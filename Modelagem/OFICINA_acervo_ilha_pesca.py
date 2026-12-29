@@ -1,5 +1,6 @@
 from OFICINA_acervo_cidade_kit import *
 from OFICINA_acervo_cidade_rua import casco
+import OFICINA_acervo_forma as fm
 
 branco, corda, cortica = 'EyeWhite', 'Rope', 'JumpOrange'
 cores_barco = (('ClothBlue', 'ClothYellow'), ('ClothRed', branco), ('PaintGreen', 'ClothYellow'), ('LabTeal', 'ClothPink'))
@@ -22,13 +23,7 @@ def rede_cheia(p, ponto, nu, nv, cor='VerdigrisDark', em='k'):
 
 
 def peixe(p, x, y, z, comp, cor='SteelGrayLight', barriga=branco, giro=0, em='k'):
-    with p.frame(x, y, z, giro):
-        h = comp * 0.17
-        perfil = [(0, -comp * 0.5), (h * 0.55, -comp * 0.4), (h, -comp * 0.12), (h * 0.8, comp * 0.12), (h * 0.22, comp * 0.34)]
-        linhas = [[(0, q, r), (-h * 0.35, q, 0), (0, q, -r), (h * 0.35, q, 0)] for r, q in [(max(0.006, a), -b) for a, b in perfil]]
-        p.aneis(linhas, lambda i, s: cor if s in (0, 3) else barriga, em=em)
-        f = comp * 0.5
-        p.prisma([(-h * 0.2, -f * 0.66), (h * 0.2, -f * 0.66), (h * 0.9, -f), (0, -f * 0.88), (-h * 0.9, -f)], 'x', -0.008, 0.008, cor, em=em)
+    with p.frame(x, y, z, giro, -90): fm.peixeDe(p, 0, 0, 0, comp, dorso=cor, meio=cor, barriga=barriga, deitado=False, lados=8, em=em)
 
 
 @cid('pesca_bilro', 0.66, 0.58, 1.05, 'almofada de renda de bilro no cavalete; rendeira em +z', frente=0.7, variantes=2)
@@ -97,15 +92,23 @@ def isopor(p, rng, i):
 
 @cid('pesca_varal_peixe', 3.36, 1.44, 1.95, 'secadouro de peixe em jirau; comprido em x', solido=[(-1.6, 0, -0.62, 1.6, 1.8, 0.62)], centra='', fora=True, variantes=2)
 def varalPeixe(p, rng, i):
+    fm.livre(p)
     for x in (-1.55, 0, 1.55):
-        for s in (-1, 1): p.cano([(x, 0, s * 0.68), (x, 1.93, -s * 0.12)], [0.05, 0.035], 'LogLight', 6)
-        p.cano([(x, 0.95, -0.4), (x, 0.95, 0.4)], 0.028, 'LogLight', 5)
-    p.cano([(-1.68, 1.72, 0), (1.68, 1.72, 0)], 0.035, 'DeadWood', 6)
-    for y, z in ((0.98, -0.34), (0.98, 0.34)): p.cano([(-1.66, y, z), (1.66, y, z)], 0.028, 'DeadWood', 5)
-    for z, y, n in ((0, 1.68, 11), (-0.36, 0.94, 10), (0.36, 0.94, 10)):
+        for s in (-1, 1): p.cano([(x + s * 0.03, 0.02, s * 0.675), (x + s * 0.035, 0.95, s * 0.3), (x + s * 0.03, 1.93, -s * 0.1)], [0.05, 0.043, 0.034], ('LogLight', 'BarkLight')[s > 0], 9)
+        p.cano([(x, 0.95, -0.44), (x, 0.955, 0.44)], 0.026, 'LogLight', 8)
+        for q in range(4): p.cano([(x - 0.075, 1.62 + 0.02 * q, 0.05), (x, 1.63 + 0.02 * q, 0.075), (x + 0.075, 1.65 + 0.02 * q, 0.05), (x + 0.075, 1.65 + 0.02 * q, -0.05), (x, 1.63 + 0.02 * q, -0.075), (x - 0.075, 1.62 + 0.02 * q, -0.05)], 0.009, 'Rope', 5, fechado=True, em='d')
+        for s in (-1, 1):
+            for q in range(3): p.cano([(x + s * 0.035 + math.cos(math.tau * k / 8) * 0.055, 0.93 + 0.018 * q, s * 0.31 + math.sin(math.tau * k / 8) * 0.06) for k in range(8)], 0.008, 'Rope', 5, fechado=True, em='d')
+    varas = ((1.74, 0.0, 11), (1.0, -0.36, 10), (1.0, 0.36, 10))
+    for q, (y, z, n) in enumerate(varas): p.cano([(-1.67, y - 0.008, z), (-0.8, y + 0.006, z), (0.1, y - 0.004, z), (0.9, y + 0.006, z), (1.67, y - 0.006, z)], [0.022, 0.03, 0.031, 0.03, 0.021], 'DeadWood', 8)
+    tons = (('KhakiLight', 'DuneLight'), ('PlasterPeach', 'PlasterCream'), ('WinterShade', 'EyeWhite'), ('DuneShadow', 'DuneLight'))
+    for v, (y, z, n) in enumerate(varas):
         for q in range(n):
-            if (q * 7 + i * 3) % 9 == 4: continue
-            peixe(p, -1.42 + 2.84 * q / (n - 1), y - 0.24, z, 0.42 + 0.08 * ((q + i) % 3), ('KhakiLight', 'PlasterPeach', 'SteelGrayLight')[(q + i) % 3], 'PlasterCream', rng.uniform(-20, 20), 'd')
+            if (q * 7 + i * 3 + v) % 9 == 4: continue
+            x, (cor, barriga), c = -1.36 + 2.72 * q / (n - 1) + rng.uniform(-0.03, 0.03), tons[(q + i + v) % 4], rng.uniform(0.44, 0.54)
+            if min(abs(x - u) for u in (-1.55, 0, 1.55)) < 0.1: x += 0.12
+            p.cano([(x, y + 0.034, z), (x, y, z + 0.036), (x, y - 0.075, z + 0.004), (x, y, z - 0.036)], 0.0045, 'Rope', 4, fechado=True, em='d')
+            with p.frame(x, y - 0.065 - c * 0.5, z, rng.uniform(-28, 28), -90, rng.uniform(-4, 4)): fm.peixeDe(p, 0, 0, 0, c, dorso=cor, meio=cor, barriga=barriga, barbatana='LogLight' if cor != 'WinterShade' else 'SteelGrayLight', deitado=False, lados=8, alto=0.3)
 
 
 @cid('pesca_rede_teto', 2.92, 1.52, 0.83, 'rede e boias penduradas do teto', onde='teto', solido=None)
@@ -255,27 +258,60 @@ def barcoVotivo(p, rng, i):
 
 @cid('pesca_santa', 1.50, 0.78, 2.95, 'nicho da padroeira com barquinho, conchas e velas', luz=(0, 1.45, 0.55), brilho=('TorchGlow', 5.0, 1.2))
 def santa(p, rng, i):
-    p.bloco(-0.62, 0, -0.38, 0.62, 0.95, 0.34, 'PlasterWhite', 0.015)
-    p.bloco(-0.65, 0.95, -0.4, 0.65, 1.03, 0.38, 'ClothBlue', 0.012)
-    for q in range(4): p.torno([(0.08, 0.34), (0.05, 0.37)], 'PlasterPeach', 8, (-0.42 + q * 0.28, 0.5, 0), 'z')
-    arco = [(math.cos(math.pi * q / 10) * 0.58, 2.2 + math.sin(math.pi * q / 10) * 0.58) for q in range(11)]
-    p.prisma([(-0.58, 1.03)][::-1] + [(0.58, 1.03)] + arco, 'z', -0.38, -0.32, 'ClothNavy')
-    dentro, fora_ = [(0.54, 1.03)] + [(x * 0.93, 2.2 + (y - 2.2) * 0.93) for x, y in arco] + [(-0.54, 1.03)], [(0.64, 1.03)] + [(x * 1.1, 2.2 + (y - 2.2) * 1.1) for x, y in arco] + [(-0.64, 1.03)]
-    p.aneis([[(a[0], a[1], -0.4), (c[0], c[1], -0.4), (c[0], c[1], -0.02), (a[0], a[1], -0.02)] for a, c in zip(dentro, fora_)], 'PlasterWhite')
+    fm.livre(p)
+    fm.chanfrado(p, -0.7, 0, -0.39, 0.7, 0.12, 0.39, 'CastleStoneLight', 0.02)
+    p.bloco(-0.62, 0.11, -0.36, 0.62, 0.95, 0.33, 'PlasterWhite', 0.015)
+    fm.chanfrado(p, -0.68, 0.93, -0.39, 0.68, 1.03, 0.38, 'CastleStoneLight', 0.022)
+    for c in range(6):
+        for l in range(4):
+            x, y = -0.5 + c * 0.2, 0.2 + l * 0.185
+            fm.chanfrado(p, x - 0.096, y - 0.088, 0.325, x + 0.096, y + 0.088, 0.34, ('EyeWhite', 'PlasterSky')[(c + l) % 2], 0.005)
+            for q in range(4):
+                a = math.tau * q / 4 + (math.pi / 4 if (c + l) % 2 else 0)
+                u, v = math.cos(a), math.sin(a)
+                fm.lamina(p, [[(x, y, 0.3412)], [(x + u * 0.032 - v * 0.017, y + v * 0.032 + u * 0.017, 0.3415), (x + u * 0.032 + v * 0.017, y + v * 0.032 - u * 0.017, 0.3415)], [(x + u * 0.07, y + v * 0.07, 0.3412)]], 'SlimeDark', em='d')
+    n = 14
+    arco = lambda r, z, base=1.03: [(r, base, z)] + [(math.cos(math.pi * q / n) * r, 2.18 + math.sin(math.pi * q / n) * r, z) for q in range(n + 1)] + [(-r, base, z)]
+    p.aneis([arco(0.5, 0.0) + arco(0.62, 0.0)[::-1], arco(0.48, 0.05) + arco(0.64, 0.05)[::-1], arco(0.5, 0.08) + arco(0.62, 0.08)[::-1]], 'PlasterWhite', (True, True), False)
+    p.aneis([arco(0.47, -0.36) + arco(0.61, -0.36)[::-1], arco(0.5, 0.02) + arco(0.61, 0.02)[::-1]], lambda a, k: 'PlasterSky' if k < n + 2 else 'PlasterWhite', (True, True), False)
+    p.aneis([arco(0.49, -0.36), arco(0.49, -0.33)], 'PlasterSky')
+    p.aneis([arco(0.6, -0.385), arco(0.615, -0.37), arco(0.615, -0.35)], 'PlasterWhite')
     for q in range(9):
         a = math.pi * (q + 0.5) / 9
-        p.bola((math.cos(a) * 0.4, 2.18 + math.sin(a) * 0.36, -0.31), 0.022, 'AgedGold', 0)
-    p.torno([(0.24, 1.03), (0.27, 1.1), (0.2, 1.5), (0.17, 1.85), (0.1, 1.98)], 'ClothBlue', 12, (0, 0, -0.06))
-    p.prisma([(-0.09, 1.08), (0.09, 1.08), (0.07, 1.9), (-0.07, 1.9)], 'z', 0.08, 0.2, branco)
-    p.bola((0, 2.07, -0.05), (0.095, 0.12, 0.095), 'PlasterPeach', 1)
-    p.torno([(0.16, 1.84), (0.135, 2.08), (0.07, 2.21)], branco, 10, (0, 0, -0.13))
-    p.torno([(0.1, 2.18), (0.13, 2.27), (0.1, 2.25)], 'AgedGold', 8, (0, 0, -0.08))
-    for s in (-1, 1): p.cano([(s * 0.16, 1.78, 0), (s * 0.2, 1.62, 0.16), (s * 0.05, 1.68, 0.26)], [0.055, 0.045, 0.03], 'ClothBlue', 6)
-    p.prisma([(-0.13, 1.66), (0.13, 1.66), (0.09, 1.58), (-0.09, 1.58)], 'z', 0.24, 0.32, 'WoodDark')
-    p.prisma([(0.0, 1.67), (0.1, 1.7), (0.0, 1.88)], 'z', 0.27, 0.285, branco)
-    for x, h in ((-0.5, 0.2), (-0.38, 0.13), (0.42, 0.23), (0.52, 0.12)):
-        p.torno([(0.032, 1.03), (0.032, 1.03 + h)], branco, 7, (x, 0, 0.22))
-        p.torno([(0.012, 1.03 + h), (0.018, 1.06 + h), (0.003, 1.1 + h)], 'TorchGlow', 5, (x, 0, 0.22), em='g')
+        p.aneis([[(math.cos(b) * 0.3 * 0 + math.cos(a) * r, 2.16 + math.sin(a) * r, -0.33 + d) for b, r, d in ((0, 0.06, 0.0), (0, 0.42, 0.0), (0, 0.44, 0.03), (0, 0.06, 0.02))], [(math.cos(a + 0.09) * r, 2.16 + math.sin(a + 0.09) * r, -0.33 + d) for r, d in ((0.06, 0.0), (0.42, 0.0), (0.44, 0.012), (0.06, 0.012))]], 'PlasterCream')
+    for q, (x, y) in enumerate(((-0.4, 1.95), (0.38, 2.02), (-0.36, 1.6), (0.4, 1.66), (-0.27, 1.82), (0.29, 1.82), (0.36, 1.36), (-0.4, 1.32))):
+        for k in range(5): fm.lamina(p, [[(x + math.cos(math.tau * k / 5 + 1.57 - 0.6) * 0.013, y + math.sin(math.tau * k / 5 + 1.57 - 0.6) * 0.013, -0.328), (x + math.cos(math.tau * k / 5 + 1.57 + 0.6) * 0.013, y + math.sin(math.tau * k / 5 + 1.57 + 0.6) * 0.013, -0.328)], [(x + math.cos(math.tau * k / 5 + 1.57) * 0.036, y + math.sin(math.tau * k / 5 + 1.57) * 0.036, -0.328)]], 'Gold')
+        p.torno([(0.013, 0), (0.008, 0.006)], 'Gold', 5, (x, y, -0.33), 'z')
+    p.torno([(0.23, 1.03), (0.235, 1.05), (0.22, 1.09), (0.2, 1.12)], 'CastleStoneLight', 24, (0, 0, -0.08))
+    for q in range(12):
+        a = math.tau * q / 12
+        fm.folhaViva(p, (math.sin(a) * 0.13, 1.105, -0.08 + math.cos(a) * 0.13), math.degrees(a), 0.1, 0.07, ('AquaShallow', 'WaterShallow', 'White')[q % 3], sobe=0.75, cai=0.45, n=3)
+    with p.frame(0, 1.1, -0.08, 0, 0, 0, 1.18):
+        fm.figura(p, 'EyeWhite', 'SlimeDark', 'PlasterSky', 'Skin', 'BarkDark', 'Gold', 'Gold', pose='bandeja')
+        fm.coroa(p, 0, 0.952, 0.008, 0.052, 0.07, 'Gold', 'Red', 8)
+        fm.aureola(p, 0, 0.915, -0.07, 0.15, 'Gold', 'AgedGold', 18)
+        casco_ = lambda z, w, y0, y1: [(math.sin(a) * w, y1 - (y1 - y0) * max(0, math.cos(a)), z) for a in (math.pi / 2 * (k / 3 - 1) for k in range(7))] + [(w * 0.75, y1 - 0.006, z), (w * 0.55, y1 - 0.02, z), (-w * 0.55, y1 - 0.02, z), (-w * 0.75, y1 - 0.006, z)]
+        with p.frame(0, 0.612, 0.172, 90, 0, 0, 1.0):
+            p.aneis([casco_(*q) for q in ((-0.085, 0.012, 0.018, 0.046), (-0.06, 0.026, 0.004, 0.04), (0.0, 0.032, 0.0, 0.036), (0.05, 0.024, 0.006, 0.042), (0.09, 0.004, 0.024, 0.056))], lambda a, k: 'HullRed' if k in (2, 3) else 'EyeWhite' if k < 6 else 'WoodLight', (True, True), True)
+            p.cano([(0, 0.015, 0.0), (0, 0.16, 0.0)], [0.0035, 0.002], 'WoodDark', 6)
+            fm.lamina(p, [[(0, 0.15, 0.002), (0, 0.15, 0.004)], [(0.012, 0.1, 0.004), (0.01, 0.1, 0.042)], [(0.004, 0.05, 0.004), (0.004, 0.05, 0.066)]], 'EyeWhite')
+            fm.lamina(p, [[(0, 0.14, -0.002)], [(0.008, 0.09, -0.004), (0.008, 0.09, -0.032)], [(0.002, 0.052, -0.004), (0.002, 0.052, -0.056)]], 'BlossomYellow')
+    for x, h, z in ((-0.52, 0.2, 0.26), (-0.42, 0.13, 0.3), (0.44, 0.22, 0.28), (0.54, 0.12, 0.3), (-0.33, 0.09, 0.29)): fm.vela(p, x, 1.03, z, h, 0.026)
+    for s in (-1, 1):
+        fm.balde(p, s * 0.6 if s > 0 else -0.6, 1.03, 0.12, 0.055, 0.13, 'EyeWhite', 'SlimeDark')
+        fm.buque(p, s * 0.6, 1.08, 0.12, 0.26, 'rosa' if s > 0 else 'margarida', 1 if s > 0 else 0, 6, 0.08, 3 + s, 0.85)
+    for q in range(15):
+        a = math.pi * (q + 0.5) / 15
+        x, y = math.cos(a) * 0.57, 2.18 + math.sin(a) * 0.57
+        with p.frame(x, y, 0.078, 0, 0, math.degrees(a) - 90):
+            tom = ('PlasterPeach', 'PlasterPink', 'CharFur')[q % 3]
+            for k in range(5): fm.lamina(p, [[(0, -0.03, 0.0)], [(math.sin((k - 2.4) * 0.42) * 0.05, -0.03 + math.cos((k - 2.4) * 0.42) * 0.05, 0.014), (math.sin((k - 1.6) * 0.42) * 0.05, -0.03 + math.cos((k - 1.6) * 0.42) * 0.05, 0.014)], [(math.sin((k - 2) * 0.42) * 0.062, -0.03 + math.cos((k - 2) * 0.42) * 0.062, 0.006)]], tom, em='d')
+    p.barra((0, 2.8, 0.03), (0, 2.95, 0.03), 0.03, 0.03, 'AgedGold')
+    p.bloco(-0.045, 2.875, 0.016, 0.045, 2.902, 0.044, 'AgedGold')
+    for q in range(5):
+        a = math.tau * q / 5 + 1.57
+        p.cano([(-0.18, 1.045, 0.3), (-0.18 + math.cos(a) * 0.03, 1.048, 0.3 + math.sin(a) * 0.03), (-0.18 + math.cos(a) * 0.062, 1.038, 0.3 + math.sin(a) * 0.062)], [0.017, 0.014, 0.004], 'BruteLight', 6)
+    p.torno([(0.035, 0), (0.028, 0.02), (0.03, 0.03), (0.018, 0.05), (0.02, 0.058), (0.004, 0.09)], 'PlasterPeach', 9, (0.2, 1.06, 0.3), 'x')
 
 
 @cid('pesca_casco_obra', 4.08, 9.57, 3.69, 'casco de barco em construção no berço; proa em +z', solido=[(-1.5, 0, -4.6, 1.5, 2.3, 2.6), (-0.8, 0, 2.6, 0.8, 2.8, 4.4)], centra='', fora=True)
@@ -357,29 +393,8 @@ def jangada(p, rng, i):
     p.torno([(0.14, 0.4), (0.18, 0.62), (0.1, 0.66)], 'Hay', 9, (0.42, 0, -0.7), em='d')
 
 
-@cid('pesca_coqueiro', 8.20, 6.64, 7.25, 'coqueiro torto de praia', solido=[(-0.24, 0, -0.24, 0.24, 2.6, 0.24)], pegada=(-0.35, 0, -0.35, 0.35, 1.0, 0.35), centra='', fora=True, variantes=4)
-def coqueiroPraia(p, rng, i):
-    alto, torto, giro = (7.2, 1.5, 20), [5.4, 0.7, 150], None
-    alto, torto, giro = ((6.9, 1.35, 20), (5.6, 0.7, 150), (6.3, 1.7, 250), (4.6, 0.4, 90))[i]
-    a = math.radians(giro)
-    ponto = lambda t: (math.sin(a) * torto * t ** 1.7, alto * t, math.cos(a) * torto * t ** 1.7)
-    for q in range(7):
-        t0, t1 = q / 7, (q + 1) / 7
-        p.cano([ponto(t0), ponto(t1)], [0.215 - 0.09 * t0, 0.185 - 0.08 * t0], 'BarkLight', 7, tampas=(q == 0, q == 6))
-    topo = Vector(ponto(1))
-    for q in range(13):
-        g = math.tau * q / 13 + 0.12 * (q % 2)
-        comp, sobe = 2.5 + 0.35 * (q % 3), 0.75 if q % 2 else 0.25
-        eixo, lado = Vector((math.sin(g), 0, math.cos(g))), Vector((math.cos(g), 0, -math.sin(g)))
-        linhas = []
-        for k in range(6):
-            t = k / 5
-            m = topo + eixo * comp * t * (1 - 0.18 * t) + Vector((0, sobe * math.sin(t * 2.2) - 1.75 * t ** 2.2, 0))
-            w = 0.42 * math.sin(min(1, t * 1.25 + 0.12) * math.pi) ** 0.6 * (1 - 0.3 * t) + 0.07
-            linhas.append([m - lado * w - Vector((0, w * 0.55, 0)), m, m + lado * w - Vector((0, w * 0.55, 0))])
-        for r, v in zip(linhas, linhas[1:]):
-            for s in (0, 1): p.k.face([r[s], v[s], v[s + 1], r[s + 1]], ('PalmLeaf', 'JungleLeafLight', 'PalmLeaf')[q % 3], both=True)
-    for q in range(5): p.bola((topo.x + math.sin(q * 1.3) * 0.24, topo.y - 0.2, topo.z + math.cos(q * 1.3) * 0.24), 0.14, ('PaintGreen', 'BarkLight')[q % 2], 1)
+@cid('pesca_coqueiro', 8.80, 7.52, 8.10, 'coqueiro torto de praia', solido=[(-0.24, 0, -0.24, 0.24, 2.6, 0.24)], pegada=(-0.35, 0, -0.35, 0.35, 1.0, 0.35), centra='', fora=True, variantes=4)
+def coqueiroPraia(p, rng, i): fm.coqueiroDe(p, (6.7, 5.6, 6.2, 4.6)[i], (1.5, 0.8, 1.8, 0.5)[i], (20, 150, 250, 90)[i], 80 + i, 12, 2.8, 9, 6, i % 2, tons=('DeadWood', 'BarkDark', 'BarkGray'), r=0.18)
 
 
 @cid('pesca_trave', 3.84, 1.12, 2.01, 'gol de várzea com rede; campo em +z', solido=[(-1.9, 0, 0.4, -1.76, 2.3, 0.54), (1.76, 0, 0.4, 1.9, 2.3, 0.54), (-1.9, 2.18, 0.4, 1.9, 2.3, 0.54)], centra='', fora=True)

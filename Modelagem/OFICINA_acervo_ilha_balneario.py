@@ -1,4 +1,5 @@
 from OFICINA_acervo_forma_lazer import *
+import OFICINA_acervo_forma as fm
 
 rosa, menta, celeste, creme, pessego, turquesa = 'PlasterPink', 'PlasterMint', 'PlasterSky', 'PlasterCream', 'PlasterPeach', 'LabTeal'
 
@@ -86,8 +87,8 @@ def coqueiro_(p, x, z, h, tomba, rng, comp=2.3, n=11, cocos=True, y=0.0):
             p.folha(linhas, ('PalmLeaf', 'LeafMid', 'JungleGrass')[q % 3], 0.012)
 
 
-@cid('bl_coqueiro', 6.03, 6.34, 7.30, 'coqueiro alto e torto com cocos', fora=True, variantes=4, pegada=(-0.35, 0, -0.35, 0.35, 7.4, 0.35), solido=[(-0.2, 0, -0.2, 0.2, 4.4, 0.2)], centra='')
-def coqueiro(p, rng, i): coqueiro_(p, 0, 0, (5.4, 6.3, 4.8, 5.9)[i], (0.7, 0.5, 0.9, 0.3)[i], rng)
+@cid('bl_coqueiro', 6.34, 6.34, 7.58, 'coqueiro alto e torto com cocos', fora=True, variantes=4, pegada=(-0.35, 0, -0.35, 0.35, 7.4, 0.35), solido=[(-0.2, 0, -0.2, 0.2, 4.4, 0.2)], centra='')
+def coqueiro(p, rng, i): fm.coqueiroDe(p, (5.4, 6.2, 4.8, 5.9)[i], (0.8, 0.6, 1.0, 0.4)[i], (30, 200, 130, 300)[i], 21 + i, (12, 13, 11, 13)[i], 2.75, 9, 7, i % 2, tons=('BarkLight', 'BarkDark', 'DeadWood'))
 
 
 @cid('bl_ombrelone', 2.86, 2.86, 2.92, 'guarda-sol de palha em camadas, com mesinha no mastro', fora=True, variantes=3, pegada=(-0.2, 0, -0.2, 0.2, 2.8, 0.2), solido=[(-0.08, 0, -0.08, 0.08, 2.3, 0.08)], centra='')
@@ -458,17 +459,57 @@ def lancha(p, rng, i):
     p.bloco(-0.24, 1.3, -3.95, 0.24, 1.66, -3.45, 'White', 0.05)
 
 
-@cid('bl_pedalinho', 1.60, 2.86, 1.97, 'pedalinho em forma de cisne; água em y 0,3', fora=True, variantes=2, solido=[(-0.8, 0, -1.2, 0.8, 0.7, 0.9)])
+@cid('bl_pedalinho', 1.66, 2.86, 1.97, 'pedalinho em forma de cisne; água em y 0,3', fora=True, variantes=2, solido=[(-0.8, 0, -1.2, 0.8, 0.7, 0.9)])
 def pedalinho(p, rng, i):
-    cor = ('White', rosa)[i]
-    sec = lambda z, w, y0, y1: [(-w * 0.7, y0, z), (w * 0.7, y0, z), (w, (y0 + y1) / 2, z), (w * 0.8, y1, z), (-w * 0.8, y1, z), (-w, (y0 + y1) / 2, z)]
-    p.aneis([sec(-1.25, 0.3, 0.3, 0.95), sec(-0.8, 0.72, 0.02, 0.72), sec(0.3, 0.8, 0.0, 0.62), sec(0.95, 0.5, 0.05, 0.66), sec(1.2, 0.2, 0.2, 0.62)], cor)
-    p.cano([(0, 0.5, 0.95), (0, 0.95, 1.18), (0, 1.45, 1.0), (0, 1.78, 0.98), (0, 1.86, 1.12)], [0.2, 0.13, 0.11, 0.12, 0.13], cor, 8, 0.1)
-    p.cano([(0, 1.84, 1.2), (0, 1.76, 1.42)], [0.07, 0.02], 'ClothOrange', 6)
+    fm.livre(p)
+    cor, sombra, faixa, banco_ = (('EyeWhite', 'SnowShadow', 'LabTeal', 'LabTeal'), ('BlossomPink', 'BlossomPinkDark', 'EyeWhite', 'EyeWhite'))[i]
+    p.fundo = True
+    perfil = ((-1.36, 0.02, 0.66, 0.97), (-1.2, 0.3, 0.3, 0.88), (-0.95, 0.55, 0.12, 0.76), (-0.55, 0.7, 0.03, 0.66), (-0.05, 0.745, 0.0, 0.62), (0.42, 0.7, 0.01, 0.62), (0.78, 0.55, 0.06, 0.66), (1.05, 0.34, 0.17, 0.72), (1.2, 0.15, 0.36, 0.78), (1.27, 0.02, 0.62, 0.8))
+    m = 7
+
+    def secao(z, w, y0, y1):
+        fora_ = [(math.copysign(abs(math.sin(a)) ** 0.75, math.sin(a)) * w, y1 - (y1 - y0) * math.cos(a) ** 0.85 if math.cos(a) > 0 else y1, z) for a in (math.pi / 2 * (k / m - 1) for k in range(2 * m + 1))]
+        raso = 0.86 if w > 0.5 else 0.5
+        piso, wi = min(y1 - 0.03, max(0.35, y0 + 0.05)), max(0.008, w - 0.055)
+        return fora_ + [(w - 0.012, y1 + 0.018, z), (wi, y1 + 0.012, z), (wi - 0.01, y1 - 0.03, z), (wi * raso, piso, z), (-wi * raso, piso, z), (-wi + 0.01, y1 - 0.03, z), (-wi, y1 + 0.012, z), (-w + 0.012, y1 + 0.018, z)]
+    p.aneis([secao(*s) for s in perfil], lambda a, k: sombra if 2 * m + 2 < k < 2 * m + 6 else cor, (True, True), True)
+    for s in (-1, 1): p.cano([(s * (w * 0.985 + 0.012), y1 - 0.075, z) for z, w, y0, y1 in perfil], [0.006, 0.016, 0.02, 0.022, 0.022, 0.022, 0.02, 0.016, 0.012, 0.005], faixa, 8)
+    borda = lambda z: next(((a[1] + (c[1] - a[1]) * (z - a[0]) / (c[0] - a[0]), a[3] + (c[3] - a[3]) * (z - a[0]) / (c[0] - a[0])) for a, c in zip(perfil, perfil[1:]) if a[0] <= z <= c[0]), (0.1, 0.8))
+    for zs, sobe in (((0.42, 0.52, 0.66, 0.82, 1.0, 1.14, 1.2), 0.1), ((-1.31, -1.2, -1.08, -0.92, -0.8, -0.72), 0.13)):
+        fim = zs[0] if zs[0] > 0 else zs[-1]
+        linhas = []
+        for z in zs:
+            w, y = borda(z)
+            t = min(1, abs(z - fim) / 0.22)
+            linhas.append([(math.sin(math.pi / 2 * u) * (w - 0.03), y - 0.02 + sobe * math.cos(math.pi / 2 * u) * (0.35 + 0.65 * t), z) for u in (-1, -0.66, -0.33, 0, 0.33, 0.66, 1)])
+        fm.manta(p, linhas, cor)
+        w, y = borda(fim)
+        topo = linhas[0] if zs[0] > 0 else linhas[-1]
+        fm.lamina(p, [topo, [(q[0], 0.34, fim) for q in topo]], cor)
+    fm.pele(p, fm.seccoes([((0, 0.62, 0.84), 0.21, 0.2), ((0, 0.84, 1.03), 0.155, 0.15), ((0, 1.1, 1.08), 0.11, 0.11), ((0, 1.36, 0.98), 0.09, 0.09), ((0, 1.6, 0.88), 0.082, 0.082), ((0, 1.79, 0.92), 0.085, 0.085), ((0, 1.855, 1.03), 0.09, 0.085), ((0, 1.835, 1.13), 0.078, 0.072), ((0, 1.8, 1.2), 0.05, 0.045)], 3), cor, 16)
+    fm.pele(p, fm.seccoes([((0, 1.82, 1.16), 0.058, 0.05), ((0, 1.785, 1.24), 0.05, 0.034, 0.03), ((0, 1.735, 1.35), 0.046, 0.018), ((0, 1.72, 1.4), 0.02, 0.01)], 2), 'BruteLight', 12)
+    fm.pele(p, [((0, 1.865, 1.13), 0.02, 0.012), ((0, 1.872, 1.17), 0.034, 0.026), ((0, 1.85, 1.215), 0.018, 0.012)], 'EyeBlack', 10)
     for s in (-1, 1):
-        p.bola((s * 0.105, 1.88, 1.14), 0.025, 'Black', 0)
-        p.bloco(s * 0.36 - 0.24, 0.6, -0.55, s * 0.36 + 0.24, 0.72, -0.1, turquesa, 0.02)
-        p.bloco(s * 0.36 - 0.24, 0.7, -0.66, s * 0.36 + 0.24, 1.15, -0.55, turquesa, 0.02)
+        fm.olho(p, (s * 0.076, 1.858, 1.08), 0.02, s, 'EyeWhite', aro='EyeBlack')
+        asa = fm.seccoes([((s * 0.66, 0.72, 0.62), 0.05, 0.12, 0.1), ((s * 0.735, 0.8, 0.35), 0.05, 0.2, 0.2), ((s * 0.755, 0.84, -0.1), 0.042, 0.22, 0.24), ((s * 0.71, 0.88, -0.55), 0.032, 0.18, 0.2), ((s * 0.58, 0.97, -0.95), 0.018, 0.1, 0.1), ((s * 0.47, 1.03, -1.16), 0.006, 0.02, 0.02)], 2)
+        fm.pele(p, asa, cor, 12)
+        a0, a1 = (92, 268) if s > 0 else (88, -88)
+        for t, comp, larg, c in ((0.66, 0.42, 0.13, sombra), (0.5, 0.36, 0.14, cor), (0.34, 0.3, 0.14, sombra), (0.19, 0.26, 0.13, cor), (0.05, 0.22, 0.11, sombra)): fm.plumagem(p, asa, t, t, 1, 5, a0, a1, comp, larg, (c, cor), 0.03, True, True)
+        x = s * 0.31
+        fm.chanfrado(p, x - 0.22, 0.32, -0.52, x + 0.22, 0.46, -0.1, cor, 0.03)
+        fm.chanfrado(p, x - 0.205, 0.455, -0.5, x + 0.205, 0.53, -0.08, banco_, 0.03)
+        with p.frame(x, 0.5, -0.53, 0, -12):
+            fm.chanfrado(p, -0.205, -0.02, -0.045, 0.205, 0.48, 0.04, banco_, 0.035)
+            for q in (-1, 0, 1): p.bloco(q * 0.12 - 0.008, 0.08, 0.034, q * 0.12 + 0.008, 0.42, 0.046, cor)
+        p.cano([(x - 0.13, 0.42, 0.24), (x + 0.13, 0.42, 0.24)], 0.014, 'MetalLight', 8)
+        for q in (-1, 1):
+            c = (x + q * 0.07, 0.42 + q * 0.055, 0.24 + q * 0.05)
+            p.barra((x + q * 0.055, 0.42, 0.24), (x + q * 0.055, c[1], c[2]), 0.012, 0.02, 'MetalLight')
+            fm.chanfrado(p, c[0] - 0.045, c[1] - 0.013, c[2] - 0.035, c[0] + 0.045, c[1] + 0.013, c[2] + 0.035, 'EyeBlack', 0.006)
+    fm.chanfrado(p, -0.05, 0.3, 0.17, 0.05, 0.47, 0.32, sombra, 0.02)
+    p.cano([(0, 0.31, -0.12), (0, 0.6, -0.08), (0, 0.72, -0.02)], [0.016, 0.014, 0.014], 'MetalLight', 8)
+    p.torno([(0.012, 0.7), (0.03, 0.72), (0.034, 0.75), (0.016, 0.785)], 'EyeBlack', 12, (0, 0, -0.015))
+    for q in range(9): fm.pena(p, (0.05 * (q - 4), 0.86, -1.1), (0.085 * (q - 4), 1.2 - 0.018 * (q - 4) ** 2, -1.38 + 0.012 * abs(q - 4)), 0.14, (cor, sombra)[q % 2], lado=(1, 0, 0), curva=0.04)
 
 
 @cid('bl_quiosque', 4.36, 4.36, 4.24, 'quiosque redondo de praia com teto de palha; atende em volta, entra por trás (-z)', fora=True, variantes=2, luz=(0, 2.4, 0), brilho=('TorchGlow', 9.0, 2.0), pegada=(-1.75, 0, -1.75, 1.75, 4.0, 1.75), solido=[(-1.55, 0, -1.1, 1.55, 1.05, 1.1), (-1.1, 0, -1.55, 1.1, 1.05, 1.55)], centra='')
@@ -626,15 +667,44 @@ def salvaVidas(p, rng, i):
     pele(p, bandeira, lambda a, j: 'ClothRed' if j < 2 else 'ClothYellow', 0.008)
 
 
-@cid('bl_flamingo', 0.90, 0.51, 1.65, 'flamingo de concreto', fora=True, variantes=2)
+@cid('bl_flamingo', 0.98, 0.51, 1.65, 'flamingo de concreto', fora=True, variantes=2)
 def flamingo(p, rng, i):
-    p.torno([(0.26, 0), (0.26, 0.08), (0.1, 0.12)], 'White', 12)
-    p.cano([(-0.04, 0.08, 0), (0, 0.8, 0)], 0.022, 'ClothPink', 6)
-    if i: p.cano([(0.05, 0.55, 0.02), (0.18, 0.62, 0.02), (0.05, 0.85, 0)], 0.02, 'ClothPink', 6)
-    else: p.cano([(0.06, 0.08, 0.04), (0.04, 0.8, 0.02)], 0.022, 'ClothPink', 6)
-    p.aneis([[(x, y + math.sin(math.tau * k / 8) * r, math.cos(math.tau * k / 8) * r * 0.85) for k in range(8)] for x, y, r in ((-0.42, 0.98, 0.03), (-0.25, 0.95, 0.14), (0.05, 0.95, 0.2), (0.24, 1.02, 0.12))], rosa)
-    p.cano([(0.2, 1.04, 0), (0.38, 1.15, 0), (0.22, 1.42, 0), (0.3, 1.62, 0), (0.42, 1.56, 0)], [0.08, 0.05, 0.045, 0.055, 0.05], rosa, 7, 0.1)
-    p.cano([(0.42, 1.56, 0), (0.47, 1.42, 0)], [0.035, 0.01], 'Black', 6)
+    fm.livre(p)
+    base, asaC, ponta_ = 'PlasterPink', 'CharTongue', 'BlossomPink'
+    p.torno([(0.25, 0), (0.25, 0.03), (0.235, 0.05), (0.21, 0.055), (0.2, 0.09), (0.17, 0.115), (0.08, 0.125)], lambda a, q: 'Concrete' if a < 3 else 'WinterShade', 20)
+    corpo = fm.seccoes([((-0.4, 0.9, 0), 0.02, 0.02), ((-0.3, 0.925, 0), 0.075, 0.07, 0.07), ((-0.14, 0.955, 0), 0.135, 0.125, 0.135), ((0.04, 0.975, 0), 0.145, 0.13, 0.15), ((0.17, 1.0, 0), 0.1, 0.105, 0.12), ((0.245, 1.04, 0), 0.056, 0.06, 0.07)], 2)
+    fm.pele(p, corpo, base, 14)
+    if i: nuca = [((0.21, 1.03, 0), 0.066, 0.07), ((0.32, 1.06, 0), 0.05, 0.052), ((0.385, 1.16, 0), 0.041, 0.042), ((0.35, 1.28, 0), 0.036, 0.037), ((0.275, 1.38, 0), 0.034, 0.035), ((0.25, 1.49, 0), 0.034, 0.035), ((0.3, 1.575, 0), 0.036, 0.037), ((0.37, 1.58, 0), 0.036, 0.036)]
+    else: nuca = [((0.21, 1.03, 0), 0.066, 0.07), ((0.31, 1.09, 0), 0.05, 0.052), ((0.33, 1.2, 0), 0.041, 0.042), ((0.265, 1.31, 0), 0.036, 0.037), ((0.215, 1.42, 0), 0.034, 0.035), ((0.225, 1.53, 0), 0.034, 0.035), ((0.29, 1.6, 0), 0.036, 0.037), ((0.355, 1.59, 0), 0.036, 0.036)]
+    fm.pele(p, fm.seccoes(nuca, 3), base, 12)
+    hx, hy = nuca[-1][0][0], nuca[-1][0][1]
+    fm.pele(p, fm.seccoes([((hx - 0.075, hy + 0.012, 0), 0.026, 0.03), ((hx - 0.03, hy + 0.012, 0), 0.046, 0.05), ((hx + 0.025, hy - 0.002, 0), 0.041, 0.045), ((hx + 0.06, hy - 0.022, 0), 0.028, 0.032)], 2), base, 12)
+    fm.pele(p, fm.seccoes([((hx + 0.045, hy - 0.012, 0), 0.03, 0.034), ((hx + 0.085, hy - 0.05, 0), 0.026, 0.026), ((hx + 0.1, hy - 0.1, 0), 0.02, 0.021), ((hx + 0.082, hy - 0.15, 0), 0.007, 0.007)], 3), lambda a, q: 'Bone' if a < 4 else 'EyeBlack', 10)
+    fm.plumagem(p, corpo, 0.12, 0.42, 4, (5, 8), 20, 160, 0.13, 0.075, (base, 'CharTongue', base), 0.1, True)
+    for s in (-1, 1):
+        p.torno([(0.0135, 0), (0.0125, s * 0.007), (0.009, s * 0.01)], 'Gold', 12, (hx - 0.006, hy + 0.016, s * 0.041), 'z')
+        p.torno([(0.008, s * 0.008), (0.006, s * 0.0135)], 'EyeBlack', 10, (hx - 0.006, hy + 0.016, s * 0.041), 'z')
+        asa = fm.seccoes([((0.15, 1.02, s * 0.1), 0.03, 0.045, 0.05), ((0.06, 1.005, s * 0.142), 0.03, 0.085, 0.09), ((-0.1, 0.975, s * 0.14), 0.026, 0.085, 0.085), ((-0.26, 0.945, s * 0.095), 0.018, 0.05, 0.05), ((-0.36, 0.925, s * 0.05), 0.008, 0.02, 0.02)], 2)
+        fm.pele(p, asa, asaC, 10)
+        a0, a1 = (-85, 85) if s > 0 else (265, 95)
+        fm.plumagem(p, asa, 0.62, 0.62, 1, 4, a0, a1, 0.24, 0.06, ('EyeBlack', 'CharTongue'), 0.03, False, True)
+        fm.plumagem(p, asa, 0.48, 0.48, 1, 5, a0, a1, 0.18, 0.068, (asaC, ponta_), 0.07, True, True)
+        fm.plumagem(p, asa, 0.3, 0.3, 1, 5, a0, a1, 0.14, 0.068, (ponta_, 'PlasterPink'), 0.09, True, True)
+        fm.plumagem(p, asa, 0.05, 0.16, 2, 5, a0, a1, 0.11, 0.06, (base, ponta_), 0.1, True, True)
+    for q in range(5): fm.pena(p, (-0.3, 0.945, (q - 2) * 0.022), (-0.47 + 0.02 * abs(q - 2), 0.86 - 0.01 * abs(q - 2), (q - 2) * 0.042), 0.055, (asaC, ponta_)[q % 2], lado=(0, 0, 1), curva=0.01)
+    perna = 'CharTongue'
+
+    def pata(x, z):
+        for g in (55, 90, 125): p.cano([(x, 0.135, z), (x + 0.085 * math.sin(math.radians(g)), 0.128, z + 0.085 * math.cos(math.radians(g)))], [0.012, 0.007], perna, 6)
+        fm.lamina(p, [[(x, 0.133, z)], [(x + 0.07 * math.sin(math.radians(g)), 0.127, z + 0.07 * math.cos(math.radians(g))) for g in (55, 90, 125)]], perna)
+    for s in (-1, 1):
+        z = s * 0.052
+        p.cano([(0.0, 0.88, z), (0.01, 0.8, z)], [0.036, 0.019], base, 10)
+        if i and s > 0: p.cano([(0.01, 0.82, z), (0.115, 0.62, z), (0.12, 0.6, z), (-0.02, 0.5, z * 0.7), (-0.05, 0.44, z * 0.6)], [0.016, 0.02, 0.02, 0.013, 0.006], perna, 9)
+        else:
+            p.cano([(0.01, 0.82, z), (-0.02, 0.53, z), (-0.022, 0.5, z), (0.0, 0.13, z)], [0.016, 0.0145, 0.0145, 0.014], perna, 9)
+            p.bola((-0.022, 0.515, z), 0.023, perna, 1)
+            pata(0.0, z)
 
 
 @cid('bl_moinho', 1.72, 1.46, 3.00, 'moinho do minigolfe com túnel embaixo', fora=True, solido=[(-0.75, 0, -0.55, -0.28, 2.2, 0.55), (0.28, 0, -0.55, 0.75, 2.2, 0.55)], centra='')
@@ -689,16 +759,41 @@ def moinhoGolfe(p, rng, i):
                     for q in range(5): bolha(p, (-w + q * w / 2, -0.015, 0.05), 0.03, ('ClothPink', 'LeafMid', 'ClothYellow')[q % 3], 7, 5)
 
 
-@cid('bl_baleia', 2.30, 1.18, 1.33, 'baleia do minigolfe, a bola entra pela boca', fora=True, solido=[(-1.0, 0, -0.55, 0.9, 1.0, -0.2), (-1.0, 0, 0.2, 0.9, 1.0, 0.55)])
+@cid('bl_baleia', 2.30, 1.40, 1.33, 'baleia do minigolfe, a bola entra pela boca', fora=True, solido=[(-1.0, 0, -0.55, 0.9, 1.0, -0.2), (-1.0, 0, 0.2, 0.9, 1.0, 0.55)])
 def baleia(p, rng, i):
-    sec = lambda x, r, y: [(x, y + math.sin(math.pi * k / 8) * r, -math.cos(math.pi * k / 8) * r * 0.62) for k in range(9)]
-    p.aneis([sec(-1.05, 0.12, 0.35), sec(-0.8, 0.45, 0.0), sec(-0.2, 0.92, 0.0), sec(0.5, 0.95, 0.0), sec(0.95, 0.72, 0.0)], turquesa)
-    p.aneis([sec(0.951, 0.42, 0.0), sec(0.97, 0.42, 0.0)], 'Black')
+    fm.livre(p)
+    n, dorso, meio, barriga = 18, 'AirlinerTeal', 'LabTeal', 'CharLace'
+    secs = ((-0.86, 0.23, 0.5, 0.2, 0.3), (-0.8, 0.3, 0.58, 0.225, 0.35), (-0.55, 0.415, 0.75, 0.235, 0.38), (-0.2, 0.505, 0.89, 0.24, 0.4), (0.15, 0.545, 0.95, 0.24, 0.41), (0.5, 0.54, 0.93, 0.245, 0.42), (0.78, 0.5, 0.84, 0.25, 0.43), (0.92, 0.455, 0.75, 0.255, 0.44), (0.985, 0.405, 0.66, 0.27, 0.455), (0.99, 0.37, 0.6, 0.3, 0.49))
+    anel = lambda x, w, h, wi, hi: [(x, math.sin(math.pi * k / n) ** 0.8 * h, math.cos(math.pi * k / n) * w * (1 + 0.1 * math.sin(math.pi * k / n))) for k in range(n + 1)] + [(x, math.sin(math.pi * k / 10) ** 0.7 * hi, math.cos(math.pi * k / 10) * wi) for k in range(10, -1, -1)]
+    tom = lambda a, k: ('CharTongue' if a < 8 else 'CharMouth') if n < k < n + 12 and k != n else barriga if k < 3 or n - 4 < k < n else meio if k < 5 or n - 6 < k < n else dorso
+    p.aneis([anel(*s) for s in secs], tom, (True, True), True)
     for s in (-1, 1):
-        p.bola((0.7, 0.66, s * 0.44), 0.075, 'EyeWhite', 1)
-        p.bola((0.76, 0.67, s * 0.48), 0.035, 'Black', 0)
-        p.aneis([[(-0.95, 0.42, 0), (-1.02, 0.5, 0), (-1.0, 0.36, 0)], [(-1.12, 0.78, s * 0.5), (-1.15, 0.84, s * 0.52), (-1.1, 0.74, s * 0.5)]], turquesa)
-    p.torno([(0.05, 0.9), (0.03, 1.05), (0.16, 1.28), (0.02, 1.33)], 'WaterShallow', 8, (0.1, 0, 0))
+        for q in range(3):
+            linha = [(x, 0.05 + 0.062 * q + 0.03 * max(0, x), s * (w * 1.005 + 0.004 * q)) for x, w in ((-0.4, 0.46), (-0.1, 0.518), (0.2, 0.548), (0.5, 0.548), (0.75, 0.512))]
+            p.cano(linha, [0.004, 0.009, 0.01, 0.009, 0.004], 'SnowShadow', 5, em='d')
+        with p.frame(0.71, 0.585, s * 0.485, 90 - s * 78, -14):
+            p.torno([(0.11, -0.05), (0.105, 0.0), (0.085, 0.022)], meio, 18, eixo='z')
+            p.torno([(0.082, 0.0), (0.078, 0.03), (0.05, 0.048)], 'EyeWhite', 18, eixo='z')
+            p.torno([(0.046, 0.042), (0.04, 0.056), (0.02, 0.062)], 'EyeBlack', 14, (0.012 * -s, 0.004, 0), 'z')
+            p.torno([(0.013, 0.058), (0.009, 0.066)], 'White', 8, (0.012 * -s + 0.014, 0.02, 0), 'z')
+            p.cano([(-0.095, 0.03, 0.025), (-0.04, 0.085, 0.045), (0.04, 0.085, 0.045), (0.095, 0.03, 0.025)], [0.012, 0.02, 0.02, 0.012], dorso, 8)
+        fm.pele(p, fm.seccoes([((0.42, 0.3, s * 0.5), 0.13, 0.04), ((0.36, 0.22, s * 0.555), 0.14, 0.034), ((0.22, 0.12, s * 0.575), 0.12, 0.026), ((0.06, 0.05, s * 0.575), 0.05, 0.014), ((0.02, 0.035, s * 0.575), 0.012, 0.006)], 2), dorso, 12)
+        cauda = fm.seccoes([((-1.03, 0.97, 0), 0.07, 0.035), ((-1.06, 1.02, s * 0.14), 0.1, 0.034), ((-1.02, 1.08, s * 0.3), 0.085, 0.024), ((-0.9, 1.11, s * 0.43), 0.025, 0.01)], 3)
+        fm.pele(p, cauda, dorso, 12)
+        for q in range(4): p.torno([(0.026 - 0.003 * q, -0.012), (0.02 - 0.003 * q, 0.012), (0.009, 0.013)], 'CharFur', 8, (-0.3 + 0.13 * q, 0.79 + 0.025 * q - 0.05 * (q % 2), s * (0.3 - 0.03 * (q % 2))), em='d')
+    fm.pele(p, fm.seccoes([((-0.62, 0.44, 0), 0.24, 0.27, 0.12), ((-0.82, 0.5, 0), 0.17, 0.16, 0.12), ((-0.97, 0.66, 0), 0.105, 0.1), ((-1.04, 0.86, 0), 0.07, 0.065), ((-1.045, 0.99, 0), 0.08, 0.04)], 3), dorso, 14)
+    lingua = [(0.55, 0.012), (0.8, 0.02), (1.0, 0.022), (1.1, 0.012), (1.145, 0.004)]
+    p.aneis([[(x, y, -w), (x, y + 0.006, 0), (x, y, w), (x, 0.0, w), (x, 0.0, -w)] for (x, y), w in zip(lingua, (0.19, 0.2, 0.2, 0.17, 0.07))], 'CharTongue', (True, True), True)
+    p.cano([(0.992, 0.05, -0.335), (0.992, 0.27, -0.31), (0.99, 0.44, -0.2), (0.99, 0.535, 0.0), (0.99, 0.44, 0.2), (0.992, 0.27, 0.31), (0.992, 0.05, 0.335)], 0.03, meio, 8, 0.05)
+    for q in range(7):
+        a = math.pi * (q + 0.5) / 7
+        p.torno([(0.03, 0), (0.026, -0.03), (0.012, -0.05)], 'CharTeeth', 8, (0.955, math.sin(a) ** 0.7 * 0.47, math.cos(a) * 0.275))
+    p.torno([(0.085, 0.915), (0.07, 0.955), (0.05, 0.965), (0.04, 0.95)], meio, 14, (0.12, 0, 0))
+    for q in range(9):
+        a, k = math.tau * q / 9, (1.0 if q % 3 else 0.0)
+        d = Vector((math.cos(a), 0, math.sin(a))) * k
+        c = Vector((0.12, 0.93, 0))
+        p.cano([c, c + d * 0.03 + Vector((0, 0.2, 0)), c + d * 0.1 + Vector((0, 0.33 + 0.02 * (q % 2), 0)), c + d * 0.19 + Vector((0, 0.3, 0)), c + d * 0.24 + Vector((0, 0.17 + 0.05 * (q % 2), 0))] if k else [c, c + Vector((0, 0.2, 0)), c + Vector((0.008 * (q - 3), 0.36, 0.008 * (q % 2)))], [0.026, 0.02, 0.026, 0.028, 0.006] if k else [0.03, 0.022, 0.01], ('AquaShallow', 'WaterShallow', 'Ice')[q % 3], 7, 0.05 if k else 0)
 
 
 @cid('bl_castelinho', 2.44, 1.06, 2.62, 'castelinho do minigolfe: a bola passa por baixo do portão', fora=True, solido=[(-1.15, 0, -0.5, -0.3, 1.6, 0.5), (0.3, 0, -0.5, 1.15, 1.6, 0.5)], centra='')

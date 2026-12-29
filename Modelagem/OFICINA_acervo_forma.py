@@ -4,8 +4,8 @@ from mathutils.geometry import tessellate_polygon
 from OFICINA_acervo_cidade_kit import *
 from ABISMO_base import Bloco
 
-__all__ = ['Livre', 'dentro', 'forma', 'lamina', 'chanfrado', 'torneado', 'tubo', 'pele', 'pano', 'corda', 'rebite', 'folhaViva', 'petala', 'pena', 'leque', 'folhudo', 'capimLongo', 'palma', 'coqueiroDe', 'copaCheia', 'arvoreDe', 'bananeiraDe',
-           'florDe', 'especies', 'flores', 'forracao', 'canteiro_de', 'estilosCanteiro', 'arbusto', 'cerca_viva', 'trepadeira', 'vasoPlanta', 'vasoBarro', 'fruta', 'peixeDe', 'rosto', 'cacho']
+__all__ = ['Livre', 'livre', 'quadros', 'seccoes', 'escama', 'plumagem', 'plumaLonga', 'olho', 'dentro', 'forma', 'lamina', 'dupla', 'chanfrado', 'torneado', 'tubo', 'pele', 'pano', 'corda', 'rebite', 'folhaViva', 'petala', 'pena', 'leque', 'folhudo', 'capimLongo', 'palma', 'coqueiroDe', 'copaCheia', 'arvoreDe', 'bananeiraDe',
+           'florDe', 'especies', 'flores', 'forracao', 'canteiro_de', 'estilosCanteiro', 'arbusto', 'cerca_viva', 'trepadeira', 'cascata', 'touceira', 'vasoPlanta', 'vasoBarro', 'fruta', 'peixeDe', 'rosto', 'cacho', 'balde', 'buque', 'alho', 'pimenta', 'maco', 'melancia', 'abacaxi', 'cesta', 'queijoDe', 'paoDe', 'linguica', 'pernil', 'bife', 'repolho', 'enraiza', 'manta', 'penca', 'casca', 'figura', 'mao', 'coroa', 'aureola', 'mecha', 'vela']
 
 crua = ZM_molde.Peca
 
@@ -14,6 +14,12 @@ class Livre(Objeto):
     def cano(self, *a, **op): return crua.cano(self, *a, **op)
 
     def torno(self, *a, **op): return crua.torno(self, *a, **op)
+
+
+def livre(p):
+    p.__class__ = Livre
+    if not hasattr(p, 'd'): p.d = p.k
+    return p
 
 
 @contextmanager
@@ -48,7 +54,7 @@ def lamina(p, linhas, cor, em='k', avesso=None, liso=True):
                 u, v = [min(j, len(a) - 1), min(j + 1, len(a) - 1)], [min(j, len(c) - 1), min(j + 1, len(c) - 1)]
                 q = list(dict.fromkeys((a[u[0]], c[v[0]], c[v[1]], a[u[1]])))
                 if len(q) < 3: continue
-                f = cam.bm.faces.new(q if lado == 0 else q[::-1])
+                f = cam.bm.faces.new(q if lado == 0 else [q[0], *q[:0:-1]])
                 f.material_index = cam.slot(tons(i, j) if callable(tons) else tons)
                 feitas.append(f)
     if liso: p.marca(feitas, cam)
@@ -75,30 +81,118 @@ def tubo(p, pts, r, cor, lados=10, curva=0.0, em='k', tampas=(True, True), fecha
     return crua.cano(p, pts, r, cor, lados, curva, tampas, em, True, fechado, achata)
 
 
+def dupla(cam, pol, cor):
+    for q in (pol, [pol[0], *pol[:0:-1]]): cam.face(q, cor)
+
+
 def suaviza(pts, vezes=1):
     pts = [Vector(q) for q in pts]
     for _ in range(vezes): pts = [pts[0]] + [q for a, c in zip(pts, pts[1:]) for q in (a.lerp(c, 0.25), a.lerp(c, 0.75))][1:-1] + [pts[-1]]
     return pts
 
 
-@forma
-def pele(p, secoes, cor, lados=14, em='k', liso=True, tampas=(True, True), quina=2.0):
-    centros = [Vector(s[0]) for s in secoes]
-    linhas = []
-    for i, s in enumerate(secoes):
-        meia, cima, baixo = s[1], s[2], s[3] if len(s) > 3 else s[2]
+def quadros(centros):
+    saida, antes = [], Vector((1, 0, 0))
+    for i in range(len(centros)):
         eixo = (centros[min(i + 1, len(centros) - 1)] - centros[max(i - 1, 0)]).normalized()
         lado = Vector((0, 1, 0)).cross(eixo)
-        lado = lado.normalized() if lado.length > 0.12 else Vector((1, 0, 0))
-        alto = eixo.cross(lado).normalized()
-        anel = []
+        lado = lado.normalized() if lado.length > 0.12 else (antes - eixo * antes.dot(eixo)).normalized()
+        if i and lado.dot(antes) < 0: lado = -lado
+        saida.append((eixo, lado, eixo.cross(lado).normalized()))
+        antes = lado
+    return saida
+
+
+def seccoes(chaves, n=3):
+    linhas = [[*Vector(c[0]), c[1], c[2], c[3] if len(c) > 3 else c[2]] for c in chaves]
+    saida = []
+    for i in range(len(linhas) - 1):
+        a, b_, c, d = linhas[max(0, i - 1)], linhas[i], linhas[i + 1], linhas[min(len(linhas) - 1, i + 2)]
+        for q in range(n):
+            t = q / n
+            v = [0.5 * (2 * y + (z - x) * t + (2 * x - 5 * y + 4 * z - w) * t * t + (3 * y - x - 3 * z + w) * t ** 3) for x, y, z, w in zip(a, b_, c, d)]
+            saida.append((Vector(v[:3]), *(max(0.002, k) for k in v[3:])))
+    u = linhas[-1]
+    return saida + [(Vector(u[:3]), *u[3:])]
+
+
+@forma
+def pele(p, secoes, cor, lados=14, em='k', liso=True, tampas=(True, True), quina=2.0):
+    centros, linhas = [Vector(s[0]) for s in secoes], []
+    for (_, lado, alto), c, s in zip(quadros(centros), centros, secoes):
+        meia, cima, baixo, anel = s[1], s[2], s[3] if len(s) > 3 else s[2], []
         for q in range(lados):
             a = math.tau * (q + 0.5) / lados
             u, v = math.cos(a), math.sin(a)
             u, v = math.copysign(abs(u) ** (2 / quina), u), math.copysign(abs(v) ** (2 / quina), v)
-            anel.append(centros[i] + lado * u * meia + alto * v * (cima if v > 0 else baixo))
+            anel.append(c + lado * u * meia + alto * v * (cima if v > 0 else baixo))
         linhas.append(anel)
     return p.aneis(linhas, cor, tampas, liso, em)
+
+
+def naPele(secoes, t, ang):
+    k = max(0.0, min(len(secoes) - 1.001, t * (len(secoes) - 1)))
+    i, f = int(k), k % 1
+    q = quadros([Vector(s[0]) for s in secoes])
+    a, c = secoes[i], secoes[i + 1]
+    eixo, lado, alto = ((q[i][j].lerp(q[i + 1][j], f)).normalized() for j in range(3))
+    meia, cima, baixo = (a[j] + (c[j] - a[j]) * f for j in (1, 2, 3)) if len(a) > 3 else (a[1] + (c[1] - a[1]) * f, a[2] + (c[2] - a[2]) * f, a[2] + (c[2] - a[2]) * f)
+    u, v = math.cos(math.radians(ang)), math.sin(math.radians(ang))
+    alt = cima if v > 0 else baixo
+    ponto = Vector(a[0]).lerp(Vector(c[0]), f) + lado * u * meia + alto * v * alt
+    return ponto, (lado * u / max(meia, 1e-4) + alto * v / max(alt, 1e-4)).normalized(), eixo
+
+
+@forma
+def escama(p, c, n, d, comp, larg, cor, levanta=0.12, redonda=False, ponta=None, em='k', gomo=0.12):
+    c, n, d = Vector(c), Vector(n).normalized(), Vector(d)
+    d = (d - n * d.dot(n)).normalized()
+    l, linhas = n.cross(d).normalized(), []
+    passos = ((0.0, 0.62), (0.45, 1.0), (0.8, 0.78), (1.0, 0)) if redonda else ((0.0, 0.6), (0.5, 1.0), (1.0, 0))
+    for t, w in passos:
+        m = c + d * comp * t + n * comp * (levanta * t - 0.02)
+        linhas.append([m] if w == 0 else [m - l * larg / 2 * w, m + n * larg * gomo * w, m + l * larg / 2 * w])
+    f = len(linhas) - 2
+    return lamina(p, linhas, (lambda i, j: ponta if i >= f else cor) if ponta else cor, em)
+
+
+@forma
+def plumagem(p, secoes, t0, t1, filas, n, a0, a1, comp, larg, cores, levanta=0.12, redonda=False, frente=False, ponta=None, em='k'):
+    for f in range(filas):
+        t = t0 + (t1 - t0) * (f / max(1, filas - 1))
+        m, k = (n if isinstance(n, int) else round(n[0] + (n[1] - n[0]) * f / max(1, filas - 1))), f / max(1, filas - 1)
+        c_, w_ = (v if not isinstance(v, tuple) else v[0] + (v[1] - v[0]) * k for v in (comp, larg))
+        for q in range(m):
+            volta_ = abs(a1 - a0) >= 359
+            a = a0 + (a1 - a0) * ((q + (0.5 if f % 2 else 0)) / m if volta_ else (q + (0.75 if f % 2 else 0.25)) / m)
+            c, nor, eixo = naPele(secoes, t, a)
+            cor = cores(f, q) if callable(cores) else cores[(f + q % 2) % len(cores)]
+            escama(p, c, nor, eixo if frente else -eixo, c_, w_, cor, levanta, redonda, ponta, em)
+
+
+@forma
+def plumaLonga(p, base, yaw, sobe, arco, comp, larg, cor, cor2=None, n=7, em='k', talo=None, ponta=0.0):
+    d, l = rumo(yaw)
+    c, linhas, passo = Vector(base), [], comp / n
+    for i in range(n + 1):
+        t = i / n
+        a = math.radians(sobe - arco * t ** 1.25)
+        eixo = d * math.cos(a) + Vector((0, math.sin(a), 0))
+        lado = eixo.cross(l).normalized()
+        w = larg / 2 * (0.35 + 0.75 * math.sin(math.pi * min(1, 0.08 + 0.8 * t)))
+        linhas.append([c.copy()] if i == n else [c - lado * w, c + l * larg * 0.1, c + lado * w])
+        c = c + eixo * passo
+    lamina(p, linhas, (lambda i, j: cor2 if j or i >= n - 2 else cor) if cor2 else cor, em)
+    if talo: crua.cano(p, [q[1] + l * larg * 0.03 for q in linhas[:-1]], [larg * 0.07 * (1 - 0.7 * i / n) for i in range(n)], talo, 4, em=em)
+
+
+@forma
+def olho(p, c, r, lado, iris='BruteLight', em='k', aro=None):
+    c, s = Vector(c), 1 if lado > 0 else -1
+    if aro: crua.torno(p, [(r * 1.5, -s * r * 0.4), (r * 1.45, s * r * 0.12), (r * 1.0, s * r * 0.25)], aro, 12, tuple(c), 'x', em=em)
+    crua.torno(p, [(r, -s * r * 0.4), (r, s * r * 0.25), (r * 0.8, s * r * 0.5)], iris, 12, tuple(c), 'x', em=em)
+    crua.torno(p, [(r * 0.6, s * r * 0.4), (r * 0.52, s * r * 0.62), (r * 0.2, s * r * 0.72)], 'EyeBlack', 10, tuple(c), 'x', em=em)
+    crua.torno(p, [(r * 0.16, s * r * 0.6), (r * 0.1, s * r * 0.76)], 'White', 6, (c.x, c.y + r * 0.25, c.z + r * 0.2), 'x', em=em)
 
 
 @forma
@@ -286,7 +380,7 @@ def heliconia(p, rng, s, cor, em, n=2):
 
 
 def geranio(p, rng, s, cor, em, n=4):
-    for q in range(9): folhaRedonda(p, q * 137.5, rng.uniform(0.07, 0.17) * s, rng.uniform(0.09, 0.2) * s, 0.055 * s, verdes[q % 3], em)
+    for q in range(5 + n): folhaRedonda(p, q * 137.5, rng.uniform(0.07, 0.17) * s, rng.uniform(0.09, 0.2) * s, 0.055 * s, verdes[q % 3], em)
     for q in range(n):
         a = q * 2.4 + 0.5
         c = Vector((math.cos(a) * 0.05 * q * s, rng.uniform(0.25, 0.34) * s, math.sin(a) * 0.05 * q * s))
@@ -332,12 +426,12 @@ def bromelia(p, rng, s, cor, em, n=1):
 
 def florRosa(p, s, cor, em):
     for volta_, (r, y, n, w) in enumerate(((0.014, 0.052, 3, 0.017), (0.027, 0.047, 4, 0.024), (0.044, 0.036, 5, 0.03))):
-        for k in range(n): petala(p, 360 * k / n + volta_ * 40, [(0.004 * s, -0.004 * s, 0), (r * 0.9 * s, y * 0.5 * s, w * s), (r * (1.0 + 0.12 * volta_) * s, y * s, w * 0.75 * s), (r * (1.05 + 0.2 * volta_) * s, y * 1.08 * s, 0)], cor[(volta_ + k) % 2], em, vinco=-0.35)
+        for k in range(n): petala(p, 360 * k / n + volta_ * 40, [(0.004 * s, -0.004 * s, 0), (r * 0.9 * s, y * 0.5 * s, w * s), (r * (1.0 + 0.12 * volta_) * s, y * s, w * 0.75 * s), (r * (1.05 + 0.2 * volta_) * s, y * 1.08 * s, 0)], cor[(volta_ + k) % 2], em, rasa=True)
     crua.torno(p, [(0.005 * s, -0.022 * s), (0.014 * s, -0.006 * s), (0.01 * s, 0.01 * s)], 'JungleGrass', 5, em=em)
 
 
 def rosa(p, rng, s, cor, em, n=3):
-    moita(p, 0, 0, 0, 0.19 * s, 0.34 * s, ('LeafDark', 'JungleGrassDark', 'BushGreen'), rng, em, 28)
+    moita(p, 0, 0, 0, 0.19 * s, 0.34 * s, ('LeafDark', 'BushGreen', 'JungleGrassDark'), rng, em, 34)
     for q in range(n):
         a = q * 2.4 + rng.uniform(-0.3, 0.3)
         c = Vector((math.cos(a) * 0.1 * s, rng.uniform(0.4, 0.5) * s, math.sin(a) * 0.1 * s))
@@ -506,6 +600,44 @@ def trepadeira(p, pts, fora=(0, 0, 1), larg=0.45, cores=('LeafMid', 'LeafDark', 
 
 
 @forma
+def cascata(p, x, y, z, yaw=0, w=1.6, h=2.0, cores=('LeafMid', 'LeafDark', 'BushGreen'), flor='BlossomPink', semente=1, em='d', cheia=1.0, folga=0.02):
+    rng = random.Random(semente * 19 + 3)
+    n = max(3, round(w / 0.24))
+    escura = {'BlossomPink': 'BlossomPinkDark', 'BlossomYellow': 'BlossomYellowDark', 'Red': 'HullRed'}.get(flor, flor)
+    with p.frame(x, y, z, yaw):
+        crua.cano(p, [(-w / 2 + w * q / 8, 0.03 * math.sin(q * 1.7 + semente), folga + 0.03 + 0.015 * math.sin(q * 2.3)) for q in range(9)], [0.012, 0.02, 0.024, 0.026, 0.026, 0.026, 0.024, 0.02, 0.012], 'BarkLight', 5, em=em)
+        for i in range(n):
+            u0 = -w / 2 + w * (i + 0.5) / n
+            comp = h * rng.uniform(0.45, 1.0) * (1 - 0.5 * (2 * u0 / w) ** 2)
+            passos, fase = max(3, round(comp / 0.16)), rng.uniform(0, 6.28)
+            pt = lambda t: Vector((u0 + 0.07 * math.sin(t * comp * 4 + fase), 0.03 - comp * t, folga + 0.035 + 0.07 * math.sin(math.pi * min(1, t * 1.6)) * (1 - 0.5 * t)))
+            crua.cano(p, [pt(q / 5) for q in range(6)], [0.014, 0.012, 0.01, 0.008, 0.006, 0.003], 'MossGreen', 3, em=em, tampas=(False, False))
+            for q in range(int(passos * 2.6 * cheia)):
+                t = (q + rng.random()) / (passos * 2.6 * cheia)
+                o, lado = pt(t), rng.choice((-1, 1))
+                d = Vector((lado * rng.uniform(0.35, 1.0), rng.uniform(-0.9, 0.35), rng.uniform(0.25, 0.8))).normalized()
+                l = d.cross(Vector((0, 0, 1))).normalized()
+                k = rng.uniform(0.11, 0.17) * (1 - 0.25 * t)
+                if flor and rng.random() < 0.34:
+                    with cabeca(p, o + d * k * 0.6, d):
+                        crua.cano(p, [(0, -k * 0.6, 0), (0, 0.01, 0)], 0.004, 'MossGreen', 3, em=em, tampas=(False, False))
+                        for j in range(3): petala(p, 120 * j, [(0, 0, 0), (0.036, 0.03, 0.034), (0.07, 0.038, 0)], flor if q % 3 else escura, em)
+                    continue
+                lamina(p, [[o], [o + d * k * 0.42 - l * k * 0.36, o + d * k * 0.45 + Vector((0, 0, k * 0.09)), o + d * k * 0.42 + l * k * 0.36], [o + d * k - Vector((0, k * 0.12, 0))]], cores[q % len(cores)], em)
+
+
+@forma
+def touceira(p, x, y, z, r=0.42, h=0.5, cores=('LeafMid', 'BushGreen', 'LeafDark'), flor=None, semente=1, em='d', folhas=32):
+    rng = random.Random(semente * 41 + 7)
+    moita(p, x, y, z, r, h, cores, rng, em, folhas, comp=max(0.1, r * 0.4))
+    if not flor: return
+    for q in range(6):
+        a, e = q * 2.39996 + semente, 0.35 + 0.17 * q
+        d = Vector((math.cos(a) * math.cos(e), math.sin(e), math.sin(a) * math.cos(e)))
+        with cabeca(p, (x + d.x * r * 0.92, y + h * (0.5 + 0.5 * d.y), z + d.z * r * 0.92), d): florHibisco(p, 0.72, (flor, 'Gold' if flor != 'BlossomYellow' else 'BruteLight'), em)
+
+
+@forma
 def vasoBarro(p, x, y, z, r, h, cor='Clay', faixa=None, lados=18, prato_=True, terra=True, em='k'):
     faixa = faixa or cor
     if prato_: crua.torno(p, [(r * 0.8, y), (r * 0.98, y + 0.012), (r * 1.02, y + 0.035), (r * 0.94, y + 0.035), (r * 0.86, y + 0.016)], faixa, lados, (x, 0, z), em=em)
@@ -549,7 +681,7 @@ def fronde(p, base, giro, comp, larg, cor, sobe, cai, n=8, em='k', cor2=None):
             a, c, m = q(t), q(min(1, t + 0.8 / n)), q(min(1, t + 0.75 / n)) + l * s * w - Vector((0, w * 0.35, 0))
             linhas.append((a, c, m))
         cam = p.camada(em)
-        for i, (a, c, m) in enumerate(linhas): cam.face([a, c, m] if s > 0 else [a, m, c], cor2 if cor2 and i % 3 == 0 else cor, both=True)
+        for i, (a, c, m) in enumerate(linhas): dupla(cam, [a, c, m] if s > 0 else [a, m, c], cor2 if cor2 and i % 3 == 0 else cor)
 
 
 def costelas(p, x, y, z, n, alto, rng, em='k', escuro=('JungleGrassDark', 'JungleGrass', 'LeafDark')):
@@ -559,14 +691,14 @@ def costelas(p, x, y, z, n, alto, rng, em='k', escuro=('JungleGrassDark', 'Jungl
         d, l = rumo(g)
         c = Vector((x, y, z)) + d * (0.08 + 0.2 * q / n) + Vector((0, h, 0))
         crua.cano(p, [(x, y - 0.03, z), Vector((x, y, z)) + d * 0.04 + Vector((0, h * 0.6, 0)), c], [0.011, 0.009, 0.007], 'CropGreen', 5, em=em, tampas=(False, False))
-        t = 0.36 * rng.uniform(0.85, 1.1) * (1 - 0.02 * q)
+        t = 0.36 * min(1.0, alto / 0.55) * rng.uniform(0.85, 1.05) * (1 - 0.02 * q)
         pt = lambda u, v: c + d * u * t + l * v * t + Vector((0, t * (0.34 * u - 0.75 * max(0, u) ** 2 + 0.14 * abs(v)), 0))
         cam = p.camada(em)
         for s in (-1, 1):
             for (u0, v0), (u1, v1) in zip(corte, corte[1:]):
                 a, b_, e, f = pt(max(0, u0), 0), pt(max(0, u1), 0), pt(u1, v1 * s), pt(u0, v0 * s)
                 pol = list(dict.fromkeys(tuple(w) for w in ((a, b_, e, f) if s > 0 else (a, f, e, b_))))
-                if len(pol) > 2: cam.face(pol, escuro[q % 3], both=True)
+                if len(pol) > 2: dupla(cam, pol, escuro[q % 3])
 
 
 def palma(p, base, giro, comp, sobe, cai, cor, cor2, n=10, larg=0.6, em='k', dobra=0.5, talo='CropGreen', grosso=0.035):
@@ -587,9 +719,9 @@ def palma(p, base, giro, comp, sobe, cai, cor, cor2, n=10, larg=0.6, em='k', dob
             m1 = c + f * w * 0.46 + Vector((0, w * (0.05 - 0.16 * dobra), 0))
             fim = (a + c) / 2 + f * w * 1.02 - Vector((0, w * (0.12 + 0.62 * dobra), 0))
             tom = cor if (i + (s > 0)) % 3 else cor2
-            for pol in ([a, c, m1, m0], [m0, m1, fim]): cam.face(pol if s > 0 else pol[::-1], tom, both=True)
+            for pol in ([a, c, m1, m0], [m0, m1, fim]): dupla(cam, pol if s > 0 else pol[::-1], tom)
     ponta = q(1.0)
-    for s in (-1, 1): cam.face([q(0.95) , ponta + (ponta - q(0.9)).normalized() * larg * 0.45, q(0.97) + l * s * larg * 0.12][:: s], cor, both=True)
+    for s in (-1, 1): dupla(cam, [q(0.95) , ponta + (ponta - q(0.9)).normalized() * larg * 0.45, q(0.97) + l * s * larg * 0.12][:: s], cor)
 
 
 def tronco(p, curva, h, r0, r1, n, tons, lados=9, pe=1.55, em='k'):
@@ -601,11 +733,11 @@ def tronco(p, curva, h, r0, r1, n, tons, lados=9, pe=1.55, em='k'):
             linhas.append([(c.x + math.cos(math.tau * (s + 0.5) / lados) * r, c.y, c.z + math.sin(math.tau * (s + 0.5) / lados) * r) for s in range(lados)])
     c = curva(1.0)
     linhas.append([(c.x + math.cos(math.tau * (s + 0.5) / lados) * r1 * 1.15, c.y, c.z + math.sin(math.tau * (s + 0.5) / lados) * r1 * 1.15) for s in range(lados)])
-    p.aneis(linhas, lambda i, s: tons[1] if i % 2 else tons[(0, 2 % len(tons))[(i // 2 + s // 3) % 5 == 0]], liso=False, em=em)
+    p.aneis(linhas, lambda i, s: tons[1] if i % 2 else tons[2 if i % 8 == 4 else 0], liso=False, em=em)
 
 
 @forma
-def coqueiroDe(p, alto=6.5, torto=1.0, giro=0.0, semente=1, folhas=12, comp=2.7, foliolos=9, cocos=6, seca=1, x=0.0, y=0.0, z=0.0, r=0.17, tons=('BarkGray', 'DeadWood', 'BarkLight'), verdesDaPalma=('PalmLeaf', 'JungleLeafLight', 'JungleGrass'), aneis_=11, lados=9):
+def coqueiroDe(p, alto=6.5, torto=1.0, giro=0.0, semente=1, folhas=12, comp=2.7, foliolos=9, cocos=6, seca=1, x=0.0, y=0.0, z=0.0, r=0.17, tons=('BarkGray', 'BarkDark', 'DeadWood'), verdesDaPalma=('PalmLeaf', 'JungleLeafLight', 'JungleGrass'), aneis_=11, lados=9):
     rng = random.Random(semente * 17 + 3)
     a = math.radians(giro)
     curva = lambda t: Vector((x + math.sin(a) * torto * t ** 1.8, y - 0.12 + (alto + 0.12) * t, z + math.cos(a) * torto * t ** 1.8))
@@ -709,7 +841,7 @@ def folhaRasgada(p, base, giro, comp, larg, sobe, cai, tons, n, rng, em='k'):
             a, c, m1, m0, f1, f0 = q(t0), q(t1), pt(u1, w1, 0.55), pt(u0, w0, 0.55), pt(u1, w1, 1.0), pt(u0, w0, 1.0)
             for pol, tom in (([a, c, m1, m0], tons[0]), ([m0, m1, f1, f0], tons[i % 2])):
                 pol = list(dict.fromkeys(tuple(v) for v in pol))
-                if len(pol) > 2: cam.face(pol if s > 0 else pol[::-1], tom, both=True)
+                if len(pol) > 2: dupla(cam, pol if s > 0 else pol[::-1], tom)
 
 
 def cacho(p, c, pencas, dedos, r, em='k', tons=('CropGreen', 'BlossomYellow')):
@@ -724,7 +856,7 @@ def cacho(p, c, pencas, dedos, r, em='k', tons=('CropGreen', 'BlossomYellow')):
 
 
 @forma
-def fruta(p, x, y, z, qual='laranja', r=0.045, giro=0, em='k', cor=None, tomba=0.0, seed=1):
+def fruta(p, x, y, z, qual='laranja', r=0.045, giro=0, em='k', cor=None, tomba=0.0, seed=1, lados=8):
     perfis = {'laranja': ('BruteLight', ((0.25, -0.97), (0.75, -0.68), (1.0, 0.0), (0.78, 0.66), (0.3, 0.95))), 'maca': ('Red', ((0.35, -0.86), (0.8, -0.66), (1.0, 0.12), (0.82, 0.7), (0.42, 0.88), (0.1, 0.72))),
               'limao': ('LeafLight', ((0.12, -1.18), (0.45, -0.9), (0.95, -0.35), (1.0, 0.2), (0.6, 0.8), (0.14, 1.12))), 'manga': ('BlossomYellow', ((0.3, -1.1), (0.85, -0.7), (1.08, 0.0), (0.85, 0.75), (0.3, 1.1))),
               'tomate': ('MushroomRed', ((0.45, -0.72), (0.9, -0.5), (1.05, 0.05), (0.88, 0.52), (0.4, 0.68), (0.12, 0.58))), 'goiaba': ('PlasterPeach', ((0.3, -0.95), (0.85, -0.55), (1.0, 0.1), (0.7, 0.8), (0.3, 1.05))),
@@ -733,11 +865,10 @@ def fruta(p, x, y, z, qual='laranja', r=0.045, giro=0, em='k', cor=None, tomba=0
     tom, perfil = perfis[qual]
     tom = cor or tom
     with p.frame(x, y, z, giro, tomba):
-        if qual == 'melancia': return
-        crua.torno(p, [(a * r, b * r) for a, b in perfil], tom, 8, em=em)
+        crua.torno(p, [(a * r, b * r) for a, b in perfil], tom, lados, em=em)
         alto = perfil[-1][1] * r
-        if qual in ('laranja', 'maca', 'tomate', 'manga', 'goiaba'): crua.cano(p, [(0, alto - 0.004, 0), (0.004, alto + r * 0.28, 0)], 0.0035, 'BarkDark' if qual != 'tomate' else 'LeafMid', 4, em=em)
-        if qual == 'tomate':
+        if lados > 6 and qual in ('laranja', 'maca', 'tomate', 'manga', 'goiaba'): crua.cano(p, [(0, alto - 0.004, 0), (0.004, alto + r * 0.28, 0)], 0.0035, 'BarkDark' if qual != 'tomate' else 'LeafMid', 4, em=em)
+        if qual == 'tomate' and lados > 6:
             for k in range(5): petala(p, 72 * k, [(0.0, alto + 0.003, 0.004), (r * 0.45, alto + 0.002, 0.005), (r * 0.8, alto - 0.004, 0)], 'LeafMid', em)
         if qual in ('laranja', 'maca') and seed % 4 == 0: folhaViva(p, (0.002, alto + r * 0.15, 0), seed * 50, r * 1.2, r * 0.6, 'LeafMid', n=2, em=em, sobe=0.6, cai=0.8)
 
@@ -792,6 +923,331 @@ def rosto(p, r, pele_='Skin', olhos=True, em='k', cabelo=None, boca='Meat', lado
             crua.cano(p, [(-0.2 * r, 0.24 * r, 0.03 * r), (0.02 * r, 0.33 * r, 0.1 * r), (0.22 * r, 0.26 * r, 0.03 * r)], [0.015 * r, 0.035 * r, 0.015 * r], sobrancelha, 5, em=em)
     canto = 0.04 if sorri else 0.0
     crua.cano(p, [(-0.24 * r, (-0.7 + canto) * r, 0.72 * r), (-0.1 * r, -0.71 * r, 0.83 * r), (0.1 * r, -0.71 * r, 0.83 * r), (0.24 * r, (-0.7 + canto) * r, 0.72 * r)], [0.02 * r, 0.055 * r, 0.055 * r, 0.02 * r], boca, 6, em=em)
+
+
+@forma
+def manta(p, linhas, cor, em='k', liso=True):
+    cam, feitas = p.camada(em), []
+    g = [[cam.vert(q) for q in l] for l in linhas]
+    for i in range(len(g) - 1):
+        for j in range(len(g[0]) - 1):
+            f = cam.bm.faces.new((g[i][j], g[i + 1][j], g[i + 1][j + 1], g[i][j + 1]))
+            f.material_index = cam.slot(cor(i, j) if callable(cor) else cor)
+            f.normal_update()
+            feitas.append(f)
+    cima = (cam.m.to_3x3() @ Vector((0, 1, 0)))
+    if sum(f.normal.dot(cima) * f.calc_area() for f in feitas) < 0:
+        for f in feitas: f.normal_flip()
+    if liso: p.marca(feitas, cam)
+    return feitas
+
+
+@forma
+def penca(p, x, y, z, n=5, comp=0.16, giro=0, tomba=0.0, tons=('BlossomYellow', 'BlossomYellowDark'), em='k', lados=6):
+    with p.frame(x, y, z, giro, tomba):
+        crua.torno(p, [(0.012, -0.012), (0.016, 0.004), (0.011, 0.03), (0.009, 0.036)], 'BlossomYellowDark', 6, em=em)
+        for q in range(n):
+            u = (q / max(1, n - 1) - 0.5)
+            d, l = rumo(u * 62)
+            o = l * u * 0.022
+            pt = lambda t: o + d * comp * (1.02 * t - 0.12 * t * t) + Vector((0, comp * (0.34 * t - 0.62 * t * t) - 0.004, 0))
+            r = comp * 0.115
+            crua.cano(p, [pt(t) for t in (0, 0.14, 0.32, 0.62, 0.86, 0.95, 1.02)], [r * 0.4, r * 0.55, r, r * 1.06, r * 0.72, r * 0.32, r * 0.2], lambda i, k, q=q: 'BarkDark' if i >= 6 else tons[(k + q) % 5 == 0], lados, em=em)
+
+
+def enraiza(*nomes): raizes.update(nomes)
+
+
+@forma
+def balde(p, x, y, z, r=0.1, h=0.22, cor='SteelGrayLight', faixa=None, agua=True, lados=14, em='k'):
+    crua.torno(p, [(r * 0.74, y), (r * 0.76, y + 0.008), (r * 0.8, y + h * 0.28), (r * 0.835, y + h * 0.3), (r * 0.835, y + h * 0.36), (r * 0.82, y + h * 0.38), (r * 0.96, y + h * 0.93), (r * 1.02, y + h * 0.95), (r * 1.02, y + h), (r * 0.94, y + h), (r * 0.9, y + h * 0.84)], lambda i, _: faixa if faixa and 2 <= i <= 4 else cor, lados, (x, 0, z), em=em, tampas=(True, False))
+    if agua: crua.torno(p, [(r * 0.91, y + h * 0.86), (r * 0.3, y + h * 0.862)], 'WaterDeep' if agua is True else agua, lados, (x, 0, z), em=em, tampas=(False, True))
+
+
+def cabecaFlor(p, c, d, especie, cor, s, em):
+    with cabeca(p, c, d):
+        if especie == 'margarida':
+            for k in range(9): petala(p, 40 * k, [(0.006 * s, 0.002 * s, 0), (0.045 * s, 0.012 * s, 0.017 * s), (0.068 * s, 0.004 * s, 0)], cor[0], em, rasa=True)
+            crua.torno(p, [(0.012 * s, -0.012 * s), (0.026 * s, 0.004 * s), (0.02 * s, 0.018 * s)], lambda i, _: 'LeafMid' if i == 0 else cor[1], 7, em=em)
+        elif especie == 'tulipa':
+            for k in range(6): petala(p, 60 * k, [(0.004 * s, 0, 0.012 * s), (0.036 * (1.0 if k % 2 else 0.86) * s, 0.03 * s, 0.028 * s), (0.032 * (1.0 if k % 2 else 0.86) * s, 0.066 * s, 0.021 * s), (0.024 * s, 0.096 * s, 0)], cor[k % 2], em, rasa=True)
+        elif especie == 'girassol':
+            for k in range(13): petala(p, 360 * k / 13, [(0.03 * s, 0.002 * s, 0.01 * s), (0.062 * s, 0.01 * s, 0.016 * s), (0.092 * s, 0.0, 0)], cor[0], em, rasa=True)
+            crua.torno(p, [(0.014 * s, -0.014 * s), (0.04 * s, 0.0), (0.036 * s, 0.014 * s), (0.012 * s, 0.018 * s)], lambda i, _: 'LeafMid' if i == 0 else 'BarkDark', 9, em=em)
+        else: florRosa(p, s, cor, em)
+
+
+@forma
+def buque(p, x, y, z, h, especie='rosa', cor=0, n=6, r=0.1, semente=1, s=0.9, em='k'):
+    rng = random.Random(semente * 17 + 3)
+    tons = tonsFlor[especie][cor % len(tonsFlor[especie])] if especie != 'lavanda' else tonsFlor['lavanda'][0]
+    for q in range(n):
+        a, d = q * 2.39996 + semente, r * math.sqrt((q + 0.3) / n)
+        c = Vector((x + math.cos(a) * d, y + h * rng.uniform(0.86, 1.02) * (1.0 - 0.28 * (d / r) ** 2), z + math.sin(a) * d))
+        crua.cano(p, [(x + math.cos(a) * d * 0.25, y, z + math.sin(a) * d * 0.25), c], 0.005, 'LeafMid', 3, em=em, tampas=(False, False))
+        if especie == 'lavanda':
+            o = Vector((x, y, z))
+            crua.cano(p, [o.lerp(c, 0.7 + 0.3 * k / 4 * 1.2) for k in range(5)], [0.006, 0.018, 0.012, 0.016, 0.003], tons[q % 2], 5, em=em, liso=False)
+        else: cabecaFlor(p, c, Vector((math.cos(a) * d * 5, 1, math.sin(a) * d * 5)), especie, tons, s, em)
+    for q in range(6): folhaViva(p, (x, y + h * 0.18, z), q * 60 + 20 * semente, r * 1.5, 0.05, ('LeafMid', 'JungleGrass')[q % 2], sobe=h / r * 0.55, cai=h / r * 0.32, n=2, em=em)
+
+
+@forma
+def alho(p, x, y, z, r=0.03, em='k', giro=0):
+    with p.frame(x, y, z, giro): crua.torno(p, [(r * 0.3, -r * 0.8), (r * 0.9, -r * 0.55), (r * 1.05, 0.0), (r * 0.72, r * 0.6), (r * 0.25, r * 1.0), (r * 0.16, r * 1.7)], lambda i, k: ('CharFur', 'Bone')[k % 2] if i < 4 else 'KhakiLight', 8, em=em)
+
+
+@forma
+def pimenta(p, x, y, z, comp=0.1, giro=0, cor='Red', em='k', cai=80):
+    d, _ = rumo(giro)
+    a = math.radians(cai)
+    o, v = Vector((x, y, z)), d * math.cos(a) - Vector((0, math.sin(a), 0))
+    crua.cano(p, [o, o + v * comp * 0.3, o + v * comp * 0.7 + d * comp * 0.06, o + v * comp + d * comp * 0.2], [comp * 0.1, comp * 0.13, comp * 0.09, comp * 0.01], cor, 6, em=em)
+    crua.cano(p, [o - v * comp * 0.16, o + v * comp * 0.03], [comp * 0.03, comp * 0.1], 'LeafMid', 5, em=em)
+
+
+@forma
+def maco(p, x, y, z, h, r, tipo='folha', cores=('LeafMid', 'JungleGrass'), semente=1, em='k', laco_='Rope'):
+    rng = random.Random(semente * 7)
+    crua.torno(p, [(r * 0.2, y - h * 0.16), (r * 0.22, y - h * 0.05), (r * 0.17, y), (r * 0.34, y + h * 0.11)], 'DryBush' if tipo != 'folha' else 'CropGreen', 7, (x, 0, z), em=em)
+    crua.torno(p, [(r * 0.24, y - h * 0.075), (r * 0.3, y - h * 0.055), (r * 0.24, y - h * 0.035)], laco_, 8, (x, 0, z), em=em, tampas=(False, False))
+    n = 15 if tipo == 'folha' else 11
+    for q in range(n):
+        a, k = q * 2.4, math.sqrt((q + 0.4) / n)
+        d = Vector((math.cos(a), 0, math.sin(a)))
+        o, fim = Vector((x, y - h * 0.04, z)) + d * r * 0.12, Vector((x, y - h * rng.uniform(0.72, 0.98) * (1 - 0.18 * k), z)) + d * r * k * 0.9
+        if tipo == 'folha':
+            m = o.lerp(fim, 0.5) + d * r * 0.3
+            l = Vector((-d.z, 0, d.x))
+            w = r * 0.32
+            lamina(p, [[o], [m - l * w, m + d * w * 0.35, m + l * w], [o.lerp(fim, 0.82) - l * w * 0.7, o.lerp(fim, 0.82) + d * w * 0.5, o.lerp(fim, 0.82) + l * w * 0.7], [fim]], cores[q % len(cores)], em)
+        else:
+            e = [o.lerp(fim, 0.5 + 0.5 * k_ / 5) for k_ in range(6)]
+            crua.cano(p, [o, e[1]], r * 0.05, 'Cactus', 3, em=em, tampas=(False, False))
+            crua.cano(p, e, [r * 0.08, r * 0.2, r * 0.13, r * 0.19, r * 0.12, r * 0.02], cores[q % len(cores)], 5, em=em, liso=False)
+
+
+@forma
+def melancia(p, x, y, z, r=0.13, giro=0, em='k', fatia=False):
+    with p.frame(x, y, z, giro):
+        if fatia:
+            arco = [(math.cos(math.radians(a)) * r, -math.sin(math.radians(a)) * r) for a in range(0, 181, 18)]
+            for f, z0, z1, cor in ((1.0, -0.022, 0.022, 'LeafDark'), (0.94, -0.0225, 0.0225, 'MeadowGrass'), (0.88, -0.023, 0.023, 'Red')): p.aneis([[(u * f, v * f + r, w) for u, v in arco] for w in (z0, z1)], cor, liso=False, em=em)
+            for s in (-1, 1):
+                for q in range(7): crua.torno(p, [(0.006, 0), (0.003, s * 0.003)], 'EyeBlack', 5, (math.cos(0.35 + q * 0.41) * r * 0.6, r - math.sin(0.35 + q * 0.41) * r * 0.6, s * 0.0228), 'z', em=em)
+            return
+        pele(p, [((0, 0, r * u), r * w, r * w) for u, w in ((-1.3, 0.12), (-1.2, 0.42), (-0.85, 0.78), (-0.35, 0.98), (0.2, 1.0), (0.75, 0.84), (1.15, 0.48), (1.3, 0.12))], lambda i, k: ('LeafDark', 'MeadowGrass', 'LeafDark')[k % 3], 15, em)
+
+
+@forma
+def abacaxi(p, x, y, z, r=0.055, em='k'):
+    linhas = [[(x + math.cos(math.tau * (k + 0.5 * (i % 2)) / 9) * r * w * (1.05 if i % 2 else 0.95), y + r * 2.6 * i / 8, z + math.sin(math.tau * (k + 0.5 * (i % 2)) / 9) * r * w * (1.05 if i % 2 else 0.95)) for k in range(9)] for i, w in enumerate((0.55, 0.86, 1.0, 1.04, 1.04, 1.0, 0.92, 0.75, 0.42))]
+    p.aneis(linhas, lambda i, k: ('BlossomYellowDark', 'ScorpionAmber', 'HayDark')[(i + k) % 3], liso=False, em=em)
+    for q in range(9): folhaViva(p, (x, y + r * 2.45 + 0.004 * q, z), q * 137.5, r * (1.5 - 0.07 * q), r * 0.42, ('Cactus', 'JungleGrass')[q % 2], sobe=1.2 + 0.14 * q, cai=0.7, n=2, em=em, cabo=0.8)
+
+
+@forma
+def repolho(p, x, y, z, r=0.13, cores=('MeadowGrass', 'LeafLight', 'CropGreen'), n=13, alto=0.8, em='k', semente=1, miolo='MeadowGrass'):
+    rng = random.Random(semente)
+    if miolo: p.bola((x, y + r * alto * 0.42, z), (r * 0.42, r * 0.45 * alto, r * 0.42), miolo, 0, em=em)
+    for q in range(n):
+        t = q / n
+        g, comp = q * 137.5 + rng.uniform(-10, 10), r * (1.12 - 0.5 * t)
+        d, l = rumo(g)
+        w, o = comp * 0.52, Vector((x, y, z)) + d * r * 0.06
+        sobe = 0.55 + 1.15 * t
+        pt = lambda u, v, a=0.0: o + d * u * comp + l * v * w + Vector((0, comp * (sobe * u - 0.55 * u * u * (1.2 - t)) * alto + abs(v) * w * 0.3 + a * comp, 0))
+        lamina(p, [[pt(0, 0)], [pt(0.4, -0.85), pt(0.42, 0, -0.03), pt(0.4, 0.85)], [pt(0.8, -1.0, 0.05), pt(0.82, -0.45, -0.04), pt(0.86, 0, 0.02), pt(0.82, 0.45, -0.04), pt(0.8, 1.0, 0.05)], [pt(1.0, -0.6, -0.02), pt(1.04, 0, 0.03), pt(1.0, 0.6, -0.02)]] if n < 1 else [[pt(0, 0)], [pt(0.45, -0.9), pt(0.45, 0, -0.03), pt(0.45, 0.9)], [pt(0.88, -0.75, 0.05), pt(0.98, 0, -0.02), pt(0.88, 0.75, 0.05)]], cores[q % len(cores)], em)
+
+
+@forma
+def cesta(p, x, y, z, r, h, cor=('Rope', 'DuneShadow'), aro='LogLight', lados=20, filas=7, em='k', boca=1.0, pe=0.74, fundo=0.72):
+    perfil, tons = [(r * pe * 0.96, y), (r * pe, y + 0.008)], []
+    for i in range(filas):
+        t0, t1 = i / filas, (i + 1) / filas
+        r0 = r * (pe + (boca - pe) * (t0 ** 0.7))
+        perfil += [(r0 * 1.02, y + 0.008 + (h * 0.9) * (t0 + 0.12 / filas)), (r * (pe + (boca - pe) * (t1 ** 0.7)) * 1.02, y + 0.008 + (h * 0.9) * (t1 - 0.12 / filas)), (r * (pe + (boca - pe) * (t1 ** 0.7)) * 0.975, y + 0.008 + h * 0.9 * t1)]
+    linhas = []
+    for i, (a, b_) in enumerate(perfil): linhas.append([(x + math.cos(math.tau * k / lados) * a * (1 + (0.018 if ((i - 2) // 3 + k) % 2 else -0.018) * (i > 1)), b_, z + math.sin(math.tau * k / lados) * a * (1 + (0.018 if ((i - 2) // 3 + k) % 2 else -0.018) * (i > 1))) for k in range(lados)])
+    linhas += [[(x + math.cos(math.tau * k / lados) * r * f, y + h * g, z + math.sin(math.tau * k / lados) * r * f) for k in range(lados)] for f, g in ((0.9, 0.92), (0.8, fundo))]
+    p.aneis(linhas, lambda i, k: cor[((i - 1) // 3 + k) % 2], (True, True), False, em)
+    for j in range(2):
+        pts = [(x + math.cos(math.tau * k / (lados + 4)) * r * boca, y + h * 0.955 + (0.009 if (k + j) % 2 else -0.009), z + math.sin(math.tau * k / (lados + 4)) * r * boca) for k in range(lados + 4)]
+        crua.cano(p, pts, r * 0.042, aro if j == 0 else 'WoodLight', 6, em=em, fechado=True)
+
+
+@forma
+def paoDe(p, x, y, z, comp=0.28, larg=0.13, alto=0.1, giro=0, cor='DesertSandDark', cortes=4, em='k', base='LogLight', fino=True):
+    with p.frame(x, y, z, giro):
+        secs = seccoes([((-comp / 2, alto * 0.42, 0), larg * 0.16, alto * 0.2, alto * 0.2), ((-comp * 0.4, alto * 0.45, 0), larg * 0.37, alto * 0.42, alto * 0.42), ((-comp * 0.15, alto * 0.46, 0), larg * 0.49, alto * 0.54, alto * 0.46), ((comp * 0.15, alto * 0.46, 0), larg * 0.49, alto * 0.54, alto * 0.46), ((comp * 0.4, alto * 0.45, 0), larg * 0.37, alto * 0.42, alto * 0.42), ((comp / 2, alto * 0.42, 0), larg * 0.16, alto * 0.2, alto * 0.2)], 2 if fino else 1)
+        pele(p, secs, lambda i, k: base if (7 <= k <= 10 if fino else 4 <= k <= 7) else cor, 14 if fino else 8, em, quina=2.3)
+        for q in range(cortes):
+            t = (q + 0.5) / cortes * 0.76 - 0.38
+            topo = alto * (0.985 - 0.55 * t * t)
+            m = [(t * comp + u * comp * 0.075, topo - abs(u) ** 2 * alto * 0.13 + 0.004, u * larg * 0.26) for u in (-1.0, -0.5, 0, 0.5, 1.0)]
+            crua.cano(p, m, [0.002, larg * 0.05, larg * 0.065, larg * 0.05, 0.002], 'DuneLight', 6, em=em, achata=0.45)
+
+
+@forma
+def linguica(p, a, c, n=3, r=0.03, cor=('RotFlesh', 'Brick'), cai=0.0, em='k', lados=8):
+    a, c = Vector(a), Vector(c)
+    for q in range(n):
+        k = lambda t: a.lerp(c, t) - Vector((0, cai * 4 * t * (1 - t), 0))
+        t0, t1 = q / n, (q + 1) / n
+        pts = [k(t0 + (t1 - t0) * f) for f in (0.0, 0.05, 0.16, 0.5, 0.84, 0.95, 1.0)]
+        crua.cano(p, pts, [r * 0.18, r * 0.55, r * 0.95, r, r * 0.95, r * 0.55, r * 0.18], cor[q % len(cor)], lados, em=em)
+
+
+@forma
+def pernil(p, x, y, z, s=1.0, cor='RotFlesh', giro=0, em='k', gordura='PlasterPeach'):
+    with p.frame(x, y, z, giro, 0, 0, s):
+        secs = seccoes([((0, -0.1, 0), 0.03, 0.03), ((0, -0.18, 0.0), 0.05, 0.045), ((0.005, -0.3, 0.0), 0.11, 0.085), ((0.01, -0.43, 0), 0.14, 0.11), ((0.0, -0.54, 0), 0.115, 0.095), ((-0.01, -0.6, 0), 0.05, 0.045)], 2)
+        pele(p, secs, lambda i, k: gordura if k in (3, 4, 5) and 2 < i < 9 else 'CharMouth' if i > 9 else cor, 14, em)
+        crua.torno(p, [(0.018, -0.13), (0.016, -0.05), (0.026, -0.03), (0.024, -0.005), (0.01, 0.004)], 'Bone', 8, em=em)
+        for h, w, d in ((-0.3, 0.113, 0.088), (-0.44, 0.143, 0.113)): crua.cano(p, [(math.cos(math.tau * k / 14) * w, h + 0.02 * math.sin(math.tau * k / 14), -math.sin(math.tau * k / 14) * d) for k in range(14)], 0.0045, 'Rope', 4, em=em, fechado=True)
+        crua.cano(p, [(0.0, -0.17, 0.05), (0.005, -0.3, 0.091), (0.01, -0.43, 0.116), (0, -0.55, 0.097)], 0.0045, 'Rope', 4, em=em)
+
+
+@forma
+def bife(p, x, y, z, s=0.1, giro=0, cor='Meat', em='k', osso=True, esp=0.02):
+    borda = ((1.0, 0.1), (0.85, 0.5), (0.4, 0.72), (-0.1, 0.62), (-0.5, 0.42), (-0.95, 0.3), (-1.08, -0.05), (-0.8, -0.32), (-0.3, -0.34), (0.1, -0.55), (0.6, -0.6), (0.95, -0.3))
+    with p.frame(x, y, z, giro):
+        anel = lambda f, h: [(u * s * f, h, v * s * f) for u, v in borda]
+        p.aneis([anel(0.96, 0), anel(1.02, esp * 0.3), anel(1.02, esp * 0.75), anel(0.97, esp)], 'PlasterPeach', (True, True), True, em)
+        cam = p.camada(em)
+        dentro_ = [(u * s * 0.86 + 0.02 * s, esp + 0.0015, v * s * 0.84) for u, v in borda]
+        cam.face(dentro_[::-1], cor)
+        if osso:
+            crua.torno(p, [(s * 0.13, esp + 0.0015), (s * 0.12, esp + 0.005)], 'Bone', 8, (-0.62 * s, 0, 0.02 * s), em=em, tampas=(False, True))
+            crua.cano(p, [(-0.5 * s, esp + 0.002, 0.05 * s), (0.0, esp + 0.002, -0.08 * s), (0.45 * s, esp + 0.002, 0.1 * s)], [0.0035, 0.004, 0.002], 'PlasterPeach', 4, em=em)
+
+
+@forma
+def queijoDe(p, x, y, z, r=0.12, h=0.09, cor='Hay', casca='ScorpionAmber', falta=58, giro=0, em='k', furos=True):
+    with p.frame(x, y, z, giro):
+        n = 24
+        ang = [math.radians(falta / 2 + (360 - falta) * q / n) for q in range(n + 1)]
+        c = 0.1
+        borda = lambda f, y_: [(math.sin(a) * r * f, y_, math.cos(a) * r * f) for a in ang] + [(0, y_, 0)]
+        p.aneis([borda(1 - c, 0), borda(1, h * 0.12), borda(1, h * 0.88), borda(1 - c * 0.7, h)], lambda i, k: cor if k >= n else casca, (True, True), False, em)
+        if not furos: return
+        for s in (-1, 1):
+            a = math.radians(falta / 2) * s
+            d, l = Vector((math.sin(a), 0, math.cos(a))), Vector((-math.cos(a) * s, 0, math.sin(a) * s))
+            for t, v, w in ((0.3, 0.6, 0.011), (0.55, 0.3, 0.014), (0.72, 0.68, 0.009), (0.86, 0.35, 0.007)):
+                m = d * r * t + Vector((0, h * v, 0)) + l * 0.0012
+                pol = [m + d * math.cos(math.tau * k / 8) * w + Vector((0, math.sin(math.tau * k / 8) * w * 0.85, 0)) for k in range(8)]
+                nor = (pol[1] - pol[0]).cross(pol[2] - pol[1])
+                p.camada(em).face(pol if nor.dot(l) > 0 else pol[::-1], 'HayDark')
+
+
+@forma
+def casca(p, niveis, n, esp, cor, forro=None, em='k', barra=None, grosso=0.004):
+    linhas, pontas = [], ([], [])
+    for y, rx, rz, zc, abre, dobra in niveis:
+        fora_, dentro_ = [], []
+        for k in range(n + 1):
+            a = math.radians(abre + (360 - 2 * abre) * k / n)
+            f = 1 + dobra * math.cos(k * math.pi * 0.5 + 0.4)
+            fora_.append((math.sin(a) * rx * f, y, zc + math.cos(a) * rz * f))
+            dentro_.append((math.sin(a) * (rx * f - esp), y, zc + math.cos(a) * (rz * f - esp)))
+        linhas.append(fora_ + dentro_[::-1])
+        pontas[0].append(fora_[0])
+        pontas[1].append(fora_[-1])
+    p.aneis(linhas, lambda i, k: (forro or cor) if n < k < 2 * n + 1 else cor, (True, True), True, em)
+    if barra:
+        for lista in pontas: crua.cano(p, lista, grosso, barra, 5, em=em)
+        crua.cano(p, linhas[0][:n + 1], grosso, barra, 5, em=em)
+
+
+@forma
+def mao(p, pulso, ponta, palma_, r, cor, em='k', lado=1, dedos=4):
+    a, c = Vector(pulso), Vector(ponta)
+    d = (c - a).normalized()
+    n = Vector(palma_).normalized()
+    l = d.cross(n).normalized() * lado
+    comp = (c - a).length
+    e = lambda u, v, w: a + d * comp * u + l * r * v + n * r * w
+    linhas = []
+    for u, w, t in ((0.0, 0.5, 0.45), (0.22, 0.85, 0.42), (0.5, 1.05, 0.36), (0.58, 0.98, 0.3)): linhas.append([e(u, math.cos(math.tau * k / 8) * w, math.sin(math.tau * k / 8) * t) for k in range(8)])
+    p.aneis(linhas, cor, liso=True, em=em)
+    for q in range(dedos):
+        v = (q - (dedos - 1) / 2) * 1.7 / dedos
+        crua.cano(p, [e(0.52, v * 0.95, 0), e(0.78, v * 1.08, 0.12), e(1.0 - 0.09 * abs(q - 1.3), v * 1.1, 0.4)], [r * 0.25, r * 0.22, r * 0.14], cor, 5, em=em)
+    crua.cano(p, [e(0.16, 0.7, 0.1), e(0.42, 1.35, 0.35), e(0.62, 1.25, 0.65)], [r * 0.27, r * 0.24, r * 0.15], cor, 5, em=em)
+
+
+@forma
+def coroa(p, x, y, z, r, h, cor='AgedGold', joia='Red', pontas=8, em='k'):
+    crua.torno(p, [(r * 0.97, y), (r * 1.06, y + h * 0.04), (r * 1.06, y + h * 0.2), (r * 1.0, y + h * 0.24), (r * 0.93, y + h * 0.22), (r * 0.92, y)], cor, max(12, pontas * 2), (x, 0, z), em=em)
+    for q in range(pontas):
+        a = math.tau * q / pontas
+        d, l = Vector((math.sin(a), 0, math.cos(a))), Vector((math.cos(a), 0, -math.sin(a)))
+        o, alto = Vector((x, y + h * 0.2, z)) + d * r * 0.99, h * (0.62 if q % 2 else 0.8)
+        w = r * 0.36
+        lamina(p, [[o - l * w, o + d * r * 0.05, o + l * w], [o - l * w * 0.42 + d * r * 0.08 + Vector((0, alto * 0.45, 0)), o + d * r * 0.14 + Vector((0, alto * 0.45, 0)), o + l * w * 0.42 + d * r * 0.08 + Vector((0, alto * 0.45, 0))], [o + d * r * 0.17 + Vector((0, alto, 0))]], cor, em)
+        p.bola(tuple(o + d * r * 0.17 + Vector((0, alto, 0))), r * 0.1, cor, 0, em=em)
+        if joia: p.bola(tuple(Vector((x, y + h * 0.12, z)) + d * r * 1.05), r * 0.085, joia if q % 2 else 'EyeWhite', 0, em=em)
+
+
+@forma
+def aureola(p, x, y, z, r, cor='Gold', cor2='AgedGold', raios=16, em='k', esp=0.006):
+    crua.cano(p, [(x + math.cos(math.tau * k / 24) * r * 0.78, y + math.sin(math.tau * k / 24) * r * 0.78, z) for k in range(24)], r * 0.05, cor, 6, em=em, fechado=True)
+    for q in range(raios):
+        a = math.tau * (q + 0.5) / raios
+        d, l = Vector((math.cos(a), math.sin(a), 0)), Vector((-math.sin(a), math.cos(a), 0))
+        comp = r * (1.0 if q % 2 else 1.18)
+        c = Vector((x, y, z))
+        lamina(p, [[c + d * r * 0.74 - l * r * 0.05, c + d * r * 0.74 + Vector((0, 0, r * 0.05)), c + d * r * 0.74 + l * r * 0.05], [c + d * r * 0.86 - l * r * 0.06, c + d * r * 0.86 + Vector((0, 0, r * 0.05)), c + d * r * 0.86 + l * r * 0.06], [c + d * comp]], cor if q % 2 else cor2, em)
+
+
+@forma
+def mecha(p, pts, r, cor, lados=6, em='k', achata=0.6):
+    pts = suaviza(pts, 1)
+    n = len(pts) - 1
+    crua.cano(p, pts, [max(r * 0.06, r * (0.55 + 0.75 * math.sin(math.pi * min(1, 0.12 + 0.8 * i / n)))) if i < n else r * 0.06 for i in range(n + 1)], cor, lados, em=em, achata=achata)
+
+
+@forma
+def vela(p, x, y, z, h=0.15, r=0.022, cor='CharFur', em='k', acesa=True):
+    crua.torno(p, [(r * 1.5, y), (r * 1.55, y + r * 0.2), (r * 1.05, y + r * 0.5), (r, y + h * 0.6), (r * 1.02, y + h), (r * 0.75, y + h * 0.97), (r * 0.2, y + h * 0.965)], cor, 12, (x, 0, z), em=em)
+    for q in range(3):
+        a = q * 2.3 + x * 20
+        d = Vector((math.cos(a), 0, math.sin(a))) * r * 0.98
+        crua.cano(p, [Vector((x, y + h * 0.99, z)) + d * 0.95, Vector((x, y + h * (0.72 - 0.12 * q), z)) + d, Vector((x, y + h * (0.6 - 0.14 * q), z)) + d], [r * 0.16, r * 0.17, r * 0.24], cor, 5, em=em)
+    crua.cano(p, [(x, y + h * 0.95, z), (x + 0.002, y + h + r * 0.55, z)], r * 0.09, 'Soot', 4, em=em)
+    if acesa: crua.torno(p, [(r * 0.08, y + h + r * 0.35), (r * 0.36, y + h + r * 0.85), (r * 0.26, y + h + r * 1.6), (0.0006, y + h + r * 2.7)], 'TorchGlow', 7, (x, 0, z), em='g')
+
+
+@forma
+def figura(p, veste='PlasterWhite', manto='SlimeDark', forro=None, pele_='Skin', cabelo='BarkDark', barra='Gold', cinto=None, veu=True, pose='bandeja', cru=False, n=36, gola=None, barba=False, tunica=None):
+    voltas = 9 if n >= 36 else 8
+    niveis = ((0.012, 0.142, 0.128, 0.09), (0.03, 0.15, 0.135, 0.1), (0.2, 0.127, 0.113, 0.09), (0.4, 0.1, 0.087, 0.06), (0.55, 0.078, 0.064, 0.02), (0.6, 0.079, 0.064, 0.0), (0.69, 0.094, 0.071, 0.0), (0.757, 0.098, 0.057, 0.0), (0.79, 0.063, 0.044, 0.0), (0.812, 0.034, 0.033, 0.0))
+    p.aneis([[(math.sin(math.tau * k / n) * rx * (1 + f * math.cos(math.tau * k * voltas / n + y * 1.5)), y, math.cos(math.tau * k / n) * rz * (1 + f * math.cos(math.tau * k * voltas / n + y * 1.5))) for k in range(n)] for y, rx, rz, f in niveis], lambda i, k: barra if i == 0 and barra else veste, (True, True), True)
+    for s in (-1, 1): pele(p, [((s * 0.045, 0.012, 0.09), 0.02, 0.016, 0.012), ((s * 0.05, 0.014, 0.135), 0.024, 0.017, 0.013), ((s * 0.052, 0.01, 0.168), 0.012, 0.008, 0.009)], pele_ if not cru else veste, 8)
+    if cinto:
+        crua.cano(p, [(math.sin(math.tau * k / 16) * 0.081, 0.575 + 0.004 * math.cos(math.tau * k / 16), math.cos(math.tau * k / 16) * 0.067) for k in range(16)], 0.009, cinto, 6, fechado=True)
+        for s in (-1, 1): crua.cano(p, [(0.004 * s, 0.575, 0.071), (0.016 * s, 0.5, 0.083), (0.024 * s, 0.38, 0.1)], [0.007, 0.007, 0.01], cinto, 5)
+    if gola: crua.cano(p, [(math.sin(math.tau * k / 14) * 0.052, 0.795 - 0.012 * math.cos(math.tau * k / 14), math.cos(math.tau * k / 14) * 0.042) for k in range(14)], 0.007, gola, 5, fechado=True)
+    crua.cano(p, [(0, 0.8, 0.0), (0, 0.85, 0.006)], [0.031, 0.027], pele_, 10)
+    with p.frame(0, 0.882, 0.012, 0, 6): rosto(p, 0.047, pele_, lados=14 if n >= 36 else 10, cabelo=True, boca='Meat' if not cru else pele_, sobrancelha=cabelo if not cru else pele_, aberto=not cru)
+    fio = cabelo if not cru else pele_
+    casca(p, ((0.80, 0.044, 0.05, -0.01, 70, 0.04), (0.84, 0.05, 0.052, -0.004, 62, 0.04), (0.885, 0.0515, 0.053, 0.008, 56, 0.02), (0.918, 0.0485, 0.051, 0.01, 40, 0.0), (0.938, 0.032, 0.036, 0.01, 12, 0.0), (0.944, 0.012, 0.014, 0.01, 4, 0.0)), 14 if n >= 36 else 8, 0.01, fio)
+    if barba:
+        for q in range(7): mecha(p, [((q - 3) * 0.012, 0.86 - 0.004 * abs(q - 3), 0.05 - 0.005 * abs(q - 3)), ((q - 3) * 0.013, 0.835, 0.06 - 0.005 * abs(q - 3)), ((q - 3) * 0.006, 0.8 + 0.006 * abs(q - 3), 0.056)], 0.009, fio, 5)
+    if manto:
+        niv = [(0.035, 0.172, 0.152, -0.014, 58, 0.055), (0.2, 0.15, 0.134, -0.012, 60, 0.055), (0.42, 0.128, 0.11, -0.01, 62, 0.04), (0.6, 0.119, 0.09, -0.008, 62, 0.02), (0.72, 0.123, 0.077, -0.006, 58, 0.0), (0.775, 0.108, 0.066, -0.004, 52, 0.0)]
+        if veu: niv += [(0.812, 0.072, 0.06, -0.004, 52, 0.0), (0.85, 0.064, 0.063, 0.0, 50, 0.0), (0.89, 0.063, 0.064, 0.006, 46, 0.0), (0.93, 0.053, 0.056, 0.008, 34, 0.0), (0.953, 0.03, 0.034, 0.008, 14, 0.0), (0.958, 0.01, 0.012, 0.008, 4, 0.0)]
+        else: niv += [(0.8, 0.06, 0.048, -0.004, 48, 0.0)]
+        casca(p, niv, 20 if n >= 36 else 14, 0.009, manto, forro or manto, barra=barra)
+    poses = {'bandeja': ((0.13, 0.615, 0.035), (0.07, 0.612, 0.118), (0.035, 0.612, 0.17), (0, 1, 0)), 'oracao': ((0.128, 0.625, 0.045), (0.035, 0.675, 0.118), (0.007, 0.735, 0.14), (-1, 0, 0)), 'abertos': ((0.135, 0.63, 0.03), (0.165, 0.56, 0.1), (0.182, 0.525, 0.145), (0, 0.6, 0.8)), 'segura': ((0.13, 0.62, 0.03), (0.06, 0.63, 0.115), (0.02, 0.645, 0.145), (0, 0.4, 1))}
+    cotovelo, pulso, ponta, palma_ = poses[pose]
+    for s in (-1, 1):
+        e = lambda v: Vector((v[0] * s, v[1], v[2]))
+        ombro, c, w = Vector((s * 0.085, 0.752, 0.0)), e(cotovelo), e(pulso)
+        pele(p, seccoes([(ombro, 0.034, 0.03), (ombro.lerp(c, 0.55), 0.034, 0.034), (c, 0.036, 0.036), (c.lerp(w, 0.55), 0.034, 0.036), (c.lerp(w, 0.96), 0.03, 0.04)], 2), lambda i, k: barra if i == 7 and barra else (tunica or veste), 12 if n >= 36 else 8)
+        crua.cano(p, [c.lerp(w, 0.85), w], [0.017, 0.0145], pele_, 8)
+        mao(p, w, e(ponta), (palma_[0] * s, palma_[1], palma_[2]), 0.0165, pele_, lado=s, dedos=4 if n >= 36 else 2)
 
 
 estilosCanteiro = {
@@ -870,3 +1326,6 @@ def canteiro_de(p, contorno, estilo='praca', borda='pedra', h=0.22, larg=0.16, b
         forracao(p, x, solo - 0.012, z, rng.uniform(0.17, 0.22), e['forro'], e['flor'] if e['flor'] and rng.random() < 0.3 else None, rng.randrange(9999), em, 7)
         return True
     espalha(0.24, 0.09, forra, 0.72)
+
+
+enraiza('p_coqueiro', 'bl_coqueiro', 'ic_coqueiro', 'pesca_coqueiro', 'p_arvore_rua', 'ic_arvore', 'ic_bananeira', 'mato_bananeira')

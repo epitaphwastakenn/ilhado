@@ -1,4 +1,5 @@
 from OFICINA_acervo_vila_kit import *
+import OFICINA_acervo_forma as fm
 
 
 @peca('trono', 1.3, 1.24, 2.6, frente=1.2)
@@ -284,23 +285,26 @@ def estatuaGuarda(b):
 
 @peca('estatua_rainha', 1.1, 1.1, 3.2)
 def estatuaRainha(b):
-    k = b.m
-    pedestal(k, 1.06, 0.7, 'CastleStone', 'CastleStoneLight')
-    with k.frame(0, 0.7, 0):
-        n = 16
-        saia = [[(math.cos(math.tau * i / n) * r * (1 + (0.07 if i % 2 else -0.03) * f), y, math.sin(math.tau * i / n) * r * q * (1 + (0.07 if i % 2 else -0.03) * f)) for i in range(n)] for r, y, q, f in ((0.42, 0, 0.95, 1), (0.36, 0.35, 0.9, 1), (0.25, 0.85, 0.85, 0.7), (0.17, 1.1, 0.8, 0), (0.2, 1.3, 0.75, 0), (0.21, 1.45, 0.65, 0), (0.08, 1.56, 0.8, 0), (0.06, 1.66, 0.95, 0))]
-        k.rings(saia, 'CastleStoneLight', smooth=True)
-        k.blob((0, 1.78, 0.015), (0.105, 0.135, 0.12), 'CastleStoneLight', 1, smooth=True)
-        k.rings([[(math.cos(math.tau * i / 10) * r, y, math.sin(math.tau * i / 10) * d - 0.045) for i in range(10)] for r, d, y in ((0.2, 0.07, 1.15), (0.17, 0.085, 1.5), (0.13, 0.1, 1.72), (0.12, 0.1, 1.86), (0.05, 0.05, 1.93))], 'CastleStone')
-        k.torneia([(0.112, 1.87), (0.125, 1.93)], 'AgedGold', 10, liso=False)
-        for i in range(5):
-            a = math.pi / 2 + math.tau * i / 5
-            k.tube((math.cos(a) * 0.105, 1.92, math.sin(a) * 0.105), (math.cos(a) * 0.13, 2.06 if i == 0 else 2.0, math.sin(a) * 0.13), 0.028, 0.002, 4, 'AgedGold')
-        for l in (-1, 1):
-            k.path([(l * 0.19, 1.43, 0), (l * 0.27, 1.2, 0.06), (l * 0.2, 1.12, 0.22), (l * 0.05, 1.18, 0.3)], [0.07, 0.065, 0.055, 0.04], 7, 'CastleStoneLight')
-        k.torneia([(0.178, 1.08), (0.182, 1.12)], 'AgedGoldDark', 12, tampas=(False, False))
-        k.rings([[(-0.24, 0.02, -0.52), (0.24, 0.02, -0.52), (0.3, 0.02, -0.34), (-0.3, 0.02, -0.34)], [(-0.24, 1.42, -0.17), (0.24, 1.42, -0.17), (0.2, 1.46, -0.06), (-0.2, 1.46, -0.06)]], 'CastleStoneDark')
-        b.mc.rings([[(math.cos(math.tau * i / 6) * r, 1.26 + y, 0.32 + math.sin(math.tau * i / 6) * r) for i in range(6)] for r, y in ((0.004, -0.13), (0.06, -0.02), (0.055, 0.06), (0.004, 0.2))], 'LumeCyan')
+    pedra, claro_, escuro_ = 'CastleStoneLight', 'Marble', 'CastleStone'
+    with fm.dentro(b, False) as p:
+        fm.chanfrado(p, -0.53, 0, -0.53, 0.53, 0.13, 0.53, escuro_, 0.02)
+        fm.chanfrado(p, -0.48, 0.125, -0.48, 0.48, 0.185, 0.48, pedra, 0.028)
+        fm.chanfrado(p, -0.41, 0.18, -0.41, 0.41, 0.58, 0.41, escuro_, 0.012)
+        for s in (-1, 1):
+            for w in ((-0.29, 0.255, s * 0.405 - 0.012, 0.29, 0.5, s * 0.405 + 0.018),): fm.chanfrado(p, *w[:2], min(w[2], w[5]), w[3], w[4], max(w[2], w[5]), pedra, 0.01)
+            fm.chanfrado(p, s * 0.405 - 0.015, 0.255, -0.29, s * 0.405 + 0.015, 0.5, 0.29, pedra, 0.01)
+        fm.chanfrado(p, -0.45, 0.575, -0.45, 0.45, 0.625, 0.45, pedra, 0.022)
+        fm.chanfrado(p, -0.49, 0.62, -0.49, 0.49, 0.7, 0.49, escuro_, 0.018)
+        for x in (-0.19, 0, 0.19):
+            for k in range(5): fm.lamina(p, [[(x, 0.375, 0.424)], [(x + math.cos(math.tau * k / 5 + 1.57 - 0.4) * 0.03, 0.375 + math.sin(math.tau * k / 5 + 1.57 - 0.4) * 0.03, 0.432), (x + math.cos(math.tau * k / 5 + 1.57 + 0.4) * 0.03, 0.375 + math.sin(math.tau * k / 5 + 1.57 + 0.4) * 0.03, 0.432)], [(x + math.cos(math.tau * k / 5 + 1.57) * 0.06, 0.375 + math.sin(math.tau * k / 5 + 1.57) * 0.06, 0.426)]], 'AgedGold')
+        with p.frame(0, 0.69, 0, 0, 0, 0, 2.42):
+            p.torno([(0.19, 0), (0.192, 0.01), (0.18, 0.02)], escuro_, 28)
+            with p.frame(0, 0.012, 0):
+                fm.figura(p, pedra, escuro_, 'CastleStoneDark', pedra, pedra, None, 'AgedGoldDark', False, 'segura', True, 36, 'AgedGold')
+                for s in (-1, 1):
+                    for q in range(3): fm.mecha(p, [(s * 0.043, 0.912, 0.022 - 0.014 * q), (s * 0.053, 0.87, 0.018 - 0.018 * q), (s * 0.05, 0.825, 0.024 - 0.018 * q), (s * (0.062 + 0.008 * q), 0.775, 0.042 - 0.02 * q), (s * (0.052 + 0.014 * q), 0.71, 0.076 - 0.02 * q)], 0.0115, pedra, 7)
+                fm.coroa(p, 0, 0.918, 0.006, 0.05, 0.085, 'AgedGold', None, 10)
+        p.torno([(0.004, 2.24), (0.05, 2.3), (0.064, 2.37), (0.05, 2.46), (0.004, 2.58)], 'LumeCyan', 6, (0, 0, 0.375), em='c', liso=False)
 
 
 @peca('pilar_vela', 0.52, 0.52, 1.36)

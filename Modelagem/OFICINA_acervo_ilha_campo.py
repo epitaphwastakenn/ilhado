@@ -1,4 +1,5 @@
 from OFICINA_acervo_cidade_kit import *
+import OFICINA_acervo_forma as fm
 
 grupos = {}
 cobre, cobreEscuro, ferroVelho = 'CopperWorn', 'AgedGoldDark', 'Rust'
@@ -49,60 +50,34 @@ def palmaFolha(p, base, giro, comp, sobe, cai, cor, cor2, n=8, larg=0.6, em='k')
         for s in (-1, 1): k.face([a, c, q(min(1.0, t + 0.17)) + lado * s * w + Vector((0, -0.32 * w - 0.16 * t, 0))], cor if (i + (s > 0)) % 3 else cor2, both=True)
 
 
-@cid('ic_coqueiro', 7.72, 7.61, 11.08, 'coqueiro alto de fazenda, quatro portes', solido=[(-0.2, 0, -0.2, 0.2, 5.0, 0.2)], pegada=(-0.3, 0, -0.3, 0.3, 5.0, 0.3), fora=True, variantes=4, frente=0.0)
-def icCoqueiro(p, rng, i):
-    h, torto, giro = (7.2, 8.6, 5.9, 9.6)[i], (0.8, 1.6, 0.4, 1.1)[i], rng.uniform(0, math.tau)
-    q = lambda t: Vector((math.sin(giro) * torto * t * t, h * t - 0.15, math.cos(giro) * torto * t * t))
-    p.cano([q(t / 9) for t in range(10)], [0.27, 0.19, 0.165, 0.15, 0.145, 0.14, 0.135, 0.13, 0.125, 0.14], 'BarkGray', 7, liso=False, tampas=(False, True))
-    for t in range(1, 9): p.cano([q(t / 9), q((t + 0.16) / 9)], 0.185 - 0.007 * t, 'BarkDark', 6, liso=False, em='d')
-    topo, m = q(1.0), (10, 11, 9, 12)[i]
-    for k in range(m): palmaFolha(p, topo, 360 * k / m + rng.uniform(-12, 12), rng.uniform(2.4, 3.2), rng.uniform(0.5, 1.3), rng.uniform(1.4, 2.6), 'PalmLeaf', 'JungleLeafLight', 6, 0.72)
-    for k in range(3): palmaFolha(p, topo, 120 * k + 30, 1.6, 1.7, 0.2, 'JungleLeafLight', 'PalmLeaf', 5, 0.4)
-    palmaFolha(p, topo - Vector((0, 0.12, 0)), giro * 57 + 90, 2.1, 0.0, 3.0, 'HayDark', 'Hay', 6, 0.45)
-    for k in range(6): p.bola(tuple(topo + Vector((math.cos(k * 1.05) * 0.26, -0.24 - 0.07 * (k % 2), math.sin(k * 1.05) * 0.26))), 0.14, ('JungleGrass', 'BarkLight', 'BlossomYellow')[k % 3])
+@cid('ic_coqueiro', 6.93, 8.35, 10.84, 'coqueiro alto de fazenda, quatro portes', solido=[(-0.2, 0, -0.2, 0.2, 5.0, 0.2)], pegada=(-0.3, 0, -0.3, 0.3, 5.0, 0.3), fora=True, variantes=4, frente=0.0)
+def icCoqueiro(p, rng, i): fm.coqueiroDe(p, (7.2, 8.6, 5.9, 9.4)[i], (0.8, 1.6, 0.4, 1.1)[i], (70, 190, 310, 20)[i], 60 + i, 13, 2.9, 9, 8, 1 + i % 2, aneis_=(12, 14, 10, 15)[i])
 
 
-@cid('ic_bananeira', 3.91, 3.54, 3.42, 'touceira de bananeira com cacho', solido=[(-0.25, 0, -0.25, 0.25, 1.8, 0.25)], pegada=(-0.4, 0, -0.4, 0.4, 2.0, 0.4), fora=True, variantes=3, frente=0.0)
-def icBananeira(p, rng, i):
-    k = p.k
-    for q in range(3):
-        a = q * 2.1 + i
-        x, z, h = math.cos(a) * 0.26, math.sin(a) * 0.26, (2.5, 2.0, 1.5)[q] + 0.2 * i
-        p.cano([(x, -0.05, z), (x * 1.3, h * 0.6, z * 1.3), (x * 1.5, h, z * 1.5)], [0.15, 0.11, 0.08], ('CropGreen', 'MossGreen')[q % 2], 7)
-        for f in range(6):
-            g = f * 1.05 + q
-            d, lado = Vector((math.cos(g), 0, math.sin(g))), Vector((-math.sin(g), 0, math.cos(g)))
-            comp = rng.uniform(1.2, 1.7) * (1 - q * 0.15)
-            pt = lambda t: Vector((x * 1.5, h - 0.05, z * 1.5)) + d * comp * t + Vector((0, 1.0 * math.sin(t * 2.0) - 0.95 * t * t, 0))
-            for a0, a1, w0, w1 in ((0.08, 0.38, 0.06, 0.27), (0.4, 0.68, 0.28, 0.27), (0.7, 1.0, 0.25, 0.03)):
-                for s in (-1, 1): k.face([pt(a0), pt(a1), pt(a1) + lado * s * w1 - Vector((0, w1 * 0.35, 0)), pt(a0) + lado * s * w0 - Vector((0, w0 * 0.35, 0))], ('JungleLeafLight', 'LeafLight', 'JungleGrass')[(f + q) % 3], both=True)
-    p.cano([(0.36, 2.4 + 0.2 * i, 0), (0.62, 2.35 + 0.2 * i, 0.05), (0.66, 1.6 + 0.2 * i, 0.05)], 0.025, 'JungleGrassDark', 5)
-    for r in range(4):
-        for a in range(6): p.caixa((0.66 + math.cos(a * 1.047) * 0.12, 2.1 - r * 0.14 + 0.2 * i, 0.05 + math.sin(a * 1.047) * 0.12), (0.06, 0.16, 0.06), 'BlossomYellow' if r < 2 else 'CropGreen')
-    p.bola((0.66, 1.5 + 0.2 * i, 0.05), (0.08, 0.13, 0.08), 'BossDark')
+@cid('ic_bananeira', 2.66, 2.52, 3.14, 'touceira de bananeira com cacho', solido=[(-0.25, 0, -0.25, 0.25, 1.8, 0.25)], pegada=(-0.4, 0, -0.4, 0.4, 2.0, 0.4), fora=True, variantes=3, frente=0.0)
+def icBananeira(p, rng, i): fm.bananeiraDe(p, ((0.02, 0.0, 2.2), (-0.26, 0.2, 1.7), (0.16, -0.3, 1.15))[:3 - (i == 2)], 3 + i, 8)
 
 
-@cid('ic_arvore', 6.21, 6.24, 6.54, 'árvore de quintal: mangueira, ipê amarelo ou jabuticabeira', solido=[(-0.28, 0, -0.28, 0.28, 2.6, 0.28)], pegada=(-0.4, 0, -0.4, 0.4, 2.6, 0.4), fora=True, variantes=3, frente=0.0)
+@cid('ic_arvore', 6.48, 6.48, 5.76, 'árvore de quintal: mangueira, ipê amarelo ou jabuticabeira', solido=[(-0.28, 0, -0.28, 0.28, 2.6, 0.28)], pegada=(-0.4, 0, -0.4, 0.4, 2.6, 0.4), fora=True, variantes=3, frente=0.0)
 def icArvore(p, rng, i):
-    cores = (('LeafDark', 'BushGreen', 'LeafMid'), ('BlossomYellow', 'BlossomYellowDark', 'BlossomYellow'), ('LeafMid', 'LeafLight', 'BushGreen'))[i]
-    h, r = (2.6, 3.2, 2.1)[i], (2.9, 2.3, 1.9)[i]
-    casca = ('BarkDark', 'BarkGray', 'BarkLight')[i]
-    p.cano([(0, -0.15, 0), (0.06, h * 0.4, 0.04), (0, h, 0.02)], [0.36, 0.25, 0.23], casca, 8, tampas=(False, True))
-    for q in range(5):
-        a = q * 1.2566 + i
-        p.cano([(0, h * 0.8, 0), (math.cos(a) * r * 0.32, h + r * 0.22, math.sin(a) * r * 0.32), (math.cos(a) * r * 0.62, h + r * 0.5, math.sin(a) * r * 0.62)], [0.15, 0.1, 0.05], casca, 6)
-    for q in range(20):
-        a, e = q * 2.39996, math.asin(max(-0.3, 1 - 1.3 * (q + 0.5) / 20))
-        k = rng.uniform(0.58, 0.8)
-        c = Vector((math.cos(a) * math.cos(e) * r * k, h + r * 0.6 + math.sin(e) * r * 0.5, math.sin(a) * math.cos(e) * r * k))
-        w = r * rng.uniform(0.27, 0.38)
-        p.bola(tuple(c), (w * 1.15, w * 0.85, w * 1.15), cores[q % 3], 0, treme=0.24, seed=q + i * 20, liso=False)
-        for f in range(7):
-            d = Vector((rng.uniform(-1, 1), rng.uniform(-0.6, 1), rng.uniform(-1, 1))).normalized()
-            if d.dot(c - Vector((0, h + r * 0.4, 0))) < 0: d = -d
-            m, lado = c + Vector((d.x * w * 1.05, d.y * w * 0.8, d.z * w * 1.05)), d.cross(Vector((0, 1, 0.2))).normalized() * (0.1 if i == 1 else 0.11)
-            p.d.face([m - lado, m + d * (0.22 if i == 1 else 0.26) - Vector((0, 0.1, 0)), m + lado], cores[(q + f) % 3], both=True)
-        if i == 0 and q % 5 == 0: p.bola((c.x * 1.2, c.y - w, c.z * 1.2), (0.09, 0.12, 0.09), 'BlossomYellow', em='d')
+    cores = (('BushGreen', 'LeafDark', 'JungleGrassDark'), ('BlossomYellow', 'BlossomYellow', 'BlossomYellowDark'), ('LeafMid', 'BushGreen', 'LeafDark'))[i]
+    h, r = (2.5, 3.1, 2.0)[i], (2.75, 2.2, 1.9)[i]
+    c = fm.arvoreDe(p, h, r, cores, ('BarkDark', 'BarkGray', 'BarkLight')[i], 11 + i * 3, (13, 11, 10)[i], (0.66, 0.6, 0.72)[i], (0.27, 0.19, 0.18)[i], 5)
+    if i == 0:
+        copa_ = BVHTree.FromBMesh(p.k.bm)
+        for q in range(14):
+            a, d = q * 2.4, r * rng.uniform(0.45, 0.8)
+            x, z = c.x + math.cos(a) * d, c.z + math.sin(a) * d
+            acha = copa_.ray_cast(Vector((x, 1.0, z)), Vector((0, 1, 0)))[0]
+            if acha is None: continue
+            y = acha.y - rng.uniform(0.2, 0.34)
+            p.cano([(x, acha.y + 0.06, z), (x, y + 0.08, z)], 0.008, 'JungleGrass', 4, em='d')
+            fm.fruta(p, x, y, z, 'manga', 0.085, em='d', cor=('BlossomYellow', 'BruteLight', 'LeafLight')[q % 3])
+    if i == 2:
+        for q in range(34):
+            a, t = q * 2.4, 0.18 + 0.72 * ((q * 0.618) % 1)
+            m = Vector((math.cos(a), 0, math.sin(a))) * 0.185
+            p.bola((m.x + 0.06 * math.sin(t * 4 + 17), h * t, m.z + 0.06 * math.cos(t * 3 + 17) - 0.06), 0.034, ('LichPurple', 'EyeBlack')[q % 2], 0, em='d')
 
 
 @cid('ic_laminas', 2.22, 0.12, 0.89, 'lâminas de serra de fita e discos pendurados; base a 0,9 m', onde='parede', solido=None)
@@ -174,11 +149,30 @@ def icAlambique(p, rng, i):
 
 @cid('ic_cana_feixe', 2.10, 0.96, 0.63, 'feixes de cana cortada', fora=True, variantes=2)
 def icCanaFeixe(p, rng, i):
-    for q in range(26):
-        y, z = 0.06 + (q // 7) * 0.15, -0.36 + (q % 7) * 0.12 + (q // 7) * 0.03
-        a = rng.uniform(-0.05, 0.05)
-        p.cano([(-1.0 + a, y, z), (0, y + 0.04, z + rng.uniform(-0.03, 0.03)), (1.0 + a, y, z)], 0.045, ('CropGreen', 'BlossomYellowDark', 'JungleLeafLight', 'Hay')[q % 4], 5, liso=False)
-    for x in (-0.5, 0.5): p.cano([(x, 0.02, -0.46), (x, 0.4, -0.42), (x, 0.62, 0), (x, 0.4, 0.42), (x, 0.02, 0.46)], 0.02, 'Rope', 5, em='d')
+    fm.livre(p)
+    n = 0
+    for fila, m in enumerate((7, 6, 5, 3)):
+        for q in range(m):
+            y, z = 0.055 + fila * 0.098, (q - (m - 1) / 2) * 0.118 + rng.uniform(-0.01, 0.01)
+            a, g, n = rng.uniform(-0.05, 0.05), rng.uniform(-0.02, 0.02), n + 1
+            r, tons = rng.uniform(0.044, 0.053), (('CropGreen', 'LeafLight'), ('BlossomYellowDark', 'HayDark'), ('JungleLeafLight', 'CropGreen'), ('BirchLeaf', 'CropGreen'))[(n + i) % 4]
+            pts, raios, k = [], [], 6
+            for s in range(k):
+                x0, x1 = -0.98 + 1.96 * s / k, -0.98 + 1.96 * (s + 1) / k
+                for x, w in ((x0 + 0.012, 0.9), (x1 - 0.012, 0.95), (x1, 1.13)):
+                    pts.append((x + a, 0.012 * math.sin(x * 2 + n), g * x))
+                    raios.append(r * w)
+            with p.frame(0, y, z, 0, rng.uniform(0, 60)): p.cano(pts, raios, lambda c, _, t=tons: 'DryBush' if c % 3 else t[(c // 3) % 2], 6, liso=False)
+            pts = [(c[0], c[1] + y, c[2] + z) for c in pts]
+            for s in (-1, 1):
+                fim = Vector(pts[0] if s < 0 else pts[-1])
+                p.torno([(r * 0.86, 0), (r * 0.8, s * 0.008)], 'MeadowGrass' if n % 2 else 'DuneLight', 7, tuple(fim), 'x')
+            if n % 3 == 0:
+                for v in range(3): fm.folhaViva(p, (pts[-1][0] - 0.02, y + 0.02, z), 90 + rng.uniform(-24, 24), -rng.uniform(0.32, 0.5), 0.035, ('DryBush', 'CropGreen', 'HayDark')[v], sobe=-0.32, cai=0.2, n=3, em='d', cabo=0.7)
+    for x in (-0.52, 0.52):
+        for d in (-0.018, 0.018): p.cano([(x + d, 0.017, -0.37), (x + d, 0.06, -0.425), (x + d, 0.17, -0.375), (x + d, 0.27, -0.31), (x + d, 0.375, -0.19), (x + d, 0.42, -0.08), (x + d, 0.42, 0.08), (x + d, 0.375, 0.19), (x + d, 0.27, 0.31), (x + d, 0.17, 0.375), (x + d, 0.06, 0.425), (x + d, 0.017, 0.37)], 0.017, 'Rope', 7, fechado=True)
+        p.torno([(0.028, -0.03), (0.036, 0), (0.028, 0.03)], 'Rope', 8, (x, 0.435, 0), 'x')
+        for s in (-1, 1): p.cano([(x, 0.435, 0), (x + 0.04 * s, 0.455, 0.03), (x + 0.075 * s, 0.425, 0.06)], [0.012, 0.011, 0.008], 'Rope', 6, em='d')
 
 
 @cid('ic_lenha', 1.28, 0.63, 0.75, 'lenha rachada empilhada, leve', fora=True, variantes=2)
@@ -329,15 +323,29 @@ def icPrensaQueijo(p, rng, i):
 
 @cid('ic_estante_queijo', 1.79, 0.47, 2.10, 'estante de cura cheia de queijos', frente=0.6, variantes=2)
 def icEstanteQueijo(p, rng, i):
+    fm.livre(p)
     for x in (-0.86, 0.86):
-        for z in (-0.2, 0.2): p.bloco(x - 0.035, 0, z - 0.035, x + 0.035, 2.1, z + 0.035, 'WoodLight')
-    for y in (0.2, 0.66, 1.12, 1.58, 2.02):
-        ripas(p, -0.86, 0.86, y, y + 0.04, -0.23, 0.23, 3, 'PlankLight', 'z', 0.15)
+        for z in (-0.2, 0.2): fm.chanfrado(p, x - 0.033, 0, z - 0.033, x + 0.033, 2.1, z + 0.033, 'WoodDark', 0.008)
+        p.barra((x, 0.25, -0.18), (x, 1.05, 0.18), 0.02, 0.045, 'WoodLight')
+        p.barra((x, 1.15, 0.18), (x, 1.95, -0.18), 0.02, 0.045, 'WoodLight')
+    for l, y in enumerate((0.2, 0.66, 1.12, 1.58, 2.02)):
+        for s in (-1, 1): p.bloco(-0.86, y - 0.035, s * 0.2 - 0.018, 0.86, y + 0.002, s * 0.2 + 0.018, 'WoodDark')
+        for q in range(4): fm.chanfrado(p, -0.84, y, -0.215 + q * 0.112, 0.84, y + 0.03, -0.215 + q * 0.112 + 0.092, ('PlankLight', 'WoodLight')[(q + l) % 2], 0.005)
         if y > 2: continue
         for q in range(4):
-            if rng.random() < 0.12: continue
-            r = rng.uniform(0.15, 0.19)
-            p.torno([(r * 0.95, y + 0.04), (r, y + 0.07), (r, y + 0.16), (r * 0.94, y + 0.185)], ('BlossomYellow', 'PlasterCream', 'BlossomYellowDark', 'HullRed')[(q + int(y * 7) + i) % 4], 12, (-0.63 + q * 0.42, 0, 0))
+            x, c = -0.63 + q * 0.42, (q * 3 + l * 2 + i) % 7
+            r, h, yy = rng.uniform(0.155, 0.185), rng.uniform(0.11, 0.15), y + 0.03
+            cor, borda = (('BlossomYellow', 'Hay'), ('CharFur', 'EyeWhite'), ('ScorpionAmber', 'Hay'), ('HullRed', 'Hay'), ('DuneLight', 'CharFur'), ('BlossomYellowDark', 'Hay'), ('BarkDark', 'Hay'))[c]
+            if c == 4:
+                for u in range(3):
+                    for v in range(2): p.torno([(0.05, yy + v * 0.055), (0.058, yy + 0.01 + v * 0.055), (0.058, yy + 0.042 + v * 0.055), (0.05, yy + 0.052 + v * 0.055)], ('EyeWhite', 'CharFur')[v], 14, (x - 0.09 + 0.09 * u, 0, 0.05 * (-1) ** u))
+                continue
+            if c in (2, 5): fm.queijoDe(p, x, yy, 0, r, h, borda, cor, 62, 20 * (-1) ** q)
+            else:
+                p.torno([(r * 0.9, yy), (r, yy + h * 0.14), (r * 1.015, yy + h * 0.5), (r, yy + h * 0.86), (r * 0.9, yy + h)], cor, 24, (x, 0, 0))
+                p.torno([(r * 0.62, yy + h - 0.001), (r * 0.58, yy + h + 0.003)], 'PlasterCream' if cor != 'CharFur' else 'HullRed', 20, (x, 0, 0), tampas=(False, True))
+                if c == 1:
+                    for v in range(8): p.cano([(x + math.cos(v * 0.785) * r * f, yy + g, math.sin(v * 0.785) * r * f) for f, g in ((0.92, 0.004), (1.03, h * 0.5), (0.92, h - 0.002))], 0.006, 'KhakiLight', 4)
 
 
 @cid('ic_cocho', 2.40, 0.80, 0.62, 'cocho de ração do curral', fora=True, variantes=2)
@@ -702,15 +710,38 @@ def icFerramentasRoca(p, rng, i):
 
 @cid('ic_horta', 2.40, 1.20, 0.50, 'canteiro de horta com couve, tomate e alface', fora=True, variantes=2)
 def icHorta(p, rng, i):
-    p.bloco(-1.2, 0, -0.6, 1.2, 0.22, 0.6, 'PlankDark', topo='Soil')
-    for q in range(8):
-        for s in (-1, 1):
-            x, z, h = -1.0 + q * 0.285, s * 0.28, (0.3, 0.2)[(q // 3 + i) % 2]
-            for f in range(5):
-                a = f * 1.2566 + q
-                u, v = Vector((math.cos(a), 0, math.sin(a))), Vector((-math.sin(a), 0, math.cos(a))) * 0.07
-                m, base = Vector((x, 0.2 + h, z)) + u * 0.09, Vector((x, 0.2, z))
-                for g in ([base, m - v, m + v], [m - v, m + u * 0.11 - Vector((0, 0.06, 0)), m + v]): p.k.face(g, (('LeafLight', 'CropGreen'), ('JungleGrass', 'LeafMid'))[(q // 3 + i) % 2][f % 2], both=True)
+    fm.livre(p)
+    for s in (-1, 1):
+        for q in range(2):
+            p.bloco(-1.2, 0.004 + q * 0.092, s * 0.578 - 0.022, 1.2, 0.09 + q * 0.092, s * 0.578 + 0.022, ('PlankDark', 'WoodLight')[q], 0.008)
+            p.bloco(s * 1.178 - 0.022, 0.004 + q * 0.092, -0.556, s * 1.178 + 0.022, 0.09 + q * 0.092, 0.556, ('WoodLight', 'PlankDark')[q], 0.008)
+        for x in (-1.13, 0, 1.13): p.bloco(x - 0.03, 0, s * 0.545 - 0.018, x + 0.03, 0.21, s * 0.545 + 0.018, 'WoodDark', 0.006)
+    n = 13
+    fm.manta(p, [[(-1.158 + 2.316 * k / n, 0.115 + 0.05 * abs(math.cos(j * math.pi / 4)) * (0 < j < 8) + 0.01 * ruido(k * 1.3, j) * (0 < j < 8), -0.558 + 1.116 * j / 8) for k in range(n + 1)] for j in range(9)], lambda a, k: 'Soil' if (a * 3 + k) % 7 else 'RootDark')
+    ordem = (('alface', 'tomate', 'cenoura'), ('couve', 'pimentao', 'alface'))[i]
+    for fila, qual in enumerate(ordem):
+        z = -0.278 * 1.0 * (1 - fila) * 1.0
+        m = {'alface': 8, 'tomate': 6, 'cenoura': 9, 'couve': 6, 'pimentao': 6}[qual]
+        for q in range(m):
+            x, y = -1.0 + 2.0 * q / (m - 1), 0.15
+            if qual == 'alface': fm.repolho(p, x, y, z, rng.uniform(0.105, 0.125), (('MeadowGrass', 'LeafLight', 'CropGreen'), ('Velvet', 'LeafLight', 'BossReserved04'))[(q // 2) % 2], 11, 0.85, 'k', q)
+            elif qual == 'couve':
+                p.cano([(x, y - 0.02, z), (x, y + 0.08, z)], [0.018, 0.014], 'MeadowGrass', 6)
+                for k in range(8): fm.folhaViva(p, (x, y + 0.02 + 0.008 * k, z), k * 137.5, 0.2 - 0.012 * k, 0.15, ('JungleGrass', 'LeafMid', 'Cactus')[k % 3], sobe=1.1 + 0.16 * k, cai=0.85, n=4, gordo=1.25, cabo=0.1, vinco=0.3)
+            elif qual == 'cenoura':
+                p.torno([(0.02, y - 0.01), (0.026, y + 0.012), (0.014, y + 0.024)], 'BruteLight', 8, (x, 0, z))
+                for k in range(6): fm.fronde(p, (x, y + 0.02, z), k * 60 + 20 * q, 0.13, 0.045, ('LeafLight', 'CropGreen')[k % 2], 1.7, 0.9, 4)
+            else:
+                p.cano([(x + 0.03, 0.11, z), (x + 0.03, 0.492, z)], 0.009, 'LogLight', 6)
+                p.cano([(x, y - 0.02, z), (x + 0.012, y + 0.14, z + 0.006), (x + 0.02, y + 0.29, z)], [0.01, 0.008, 0.005], 'CropGreen', 5)
+                for k in range(3): p.torno([(0.013, 0.2 + k * 0.09), (0.016, 0.205 + k * 0.09), (0.013, 0.21 + k * 0.09)], 'Rope', 7, (x + 0.024, 0, z), tampas=(False, False), em='d')
+                for k in range(8): fm.folhaViva(p, (x + 0.012, y + 0.05 + 0.03 * k, z), k * 137.5, 0.13 - 0.006 * k, 0.07, ('LeafMid', 'JungleGrass', 'LeafDark')[k % 3], sobe=0.7, cai=1.0, n=3)
+                for k in range(4):
+                    d, _ = fm.rumo(k * 100 + 40 * q)
+                    c = Vector((x + 0.012, y + 0.07 + 0.045 * k, z)) + d * 0.055
+                    p.cano([Vector((x + 0.012, y + 0.12 + 0.045 * k, z)), c + Vector((0, 0.03, 0))], 0.004, 'CropGreen', 4)
+                    if qual == 'tomate': fm.fruta(p, *c, 'tomate', 0.029, cor=('MushroomRed', 'Red', 'BruteLight', 'LeafLight')[(k + q) % 4])
+                    else: p.torno([(0.008, -0.038), (0.021, -0.028), (0.025, 0.008), (0.016, 0.022), (0.006, 0.018)], ('BlossomYellow', 'Red', 'LeafMid')[(k + q) % 3], 7, tuple(c))
 
 
 grupos['arvores'] = ['ic_coqueiro', 'ic_bananeira', 'ic_arvore', 'ic_caixa_agua_alta', 'ic_biruta']

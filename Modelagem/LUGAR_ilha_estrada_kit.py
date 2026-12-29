@@ -4,6 +4,7 @@ from OFICINA_acervo_cidade_porto import fio, varal_roupa
 from OFICINA_acervo_ilha_estrada import placaPintada
 from OFICINA_natureza import pedregulho
 from ABISMO_natureza import capim
+import OFICINA_acervo_forma as jardim
 from OFICINA_margem import escadaria
 from OFICINA_acervo_cidade_civico import leve
 
@@ -138,11 +139,9 @@ def flores(o, pts, cores=('BlossomPink', 'BlossomYellow', 'EyeWhite')):
     def faz():
         for i, (x, z) in enumerate(pts):
             b, rng = bloco('mato_%d_%d' % (round(x / 16), round(z / 16))), random.Random(i * 5 + 1)
-            y = o.terreno(x, z)
-            capim(b, x, y, z, 0.45, 6, i + 40, 0.34, ('JungleGrass', 'LeafMid', 'JungleGrassDark'))
-            for q in range(6):
-                a, r, h = rng.uniform(0, math.tau), rng.uniform(0.05, 0.4), rng.uniform(0.25, 0.45)
-                b.d.blob((x + math.cos(a) * r, y + h, z + math.sin(a) * r), 0.055, cores[(i + q) % len(cores)], 0, 0, q)
+            lugares = [(x + math.cos(q * 2.4 + i) * 0.17 * math.sqrt(q), z + math.sin(q * 2.4 + i) * 0.17 * math.sqrt(q)) for q in range(5)]
+            jardim.flores(b, [(u, o.terreno(u, v), v) for u, v in lugares], (('margarida', 'geranio'), ('rosa', 'margarida'), ('lavanda', 'margarida'))[i % 3], semente=i + 3)
+            for q, (u, v) in enumerate(lugares): jardim.forracao(b, u + 0.12, o.terreno(u, v) - 0.02, v - 0.1, 0.2, semente=i * 7 + q, n=6)
     o.depois.append(faz)
 
 

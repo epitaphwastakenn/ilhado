@@ -1,9 +1,18 @@
 from OFICINA_acervo_forma_casa import *
 from OFICINA_acervo_forma_lazer import *
 from OFICINA_acervo_forma_carro import amassa, cabine, carroDeLinha, choque, farolRedondo, fusquinha, kombinha, paralama, placaCarro
+import OFICINA_acervo_forma as fm
 
 brilhos.update({'est_bomba_antiga': ('TorchGlow', 5.0, 1.0), 'est_bomba_moderna': ('Flash', 4.0, 0.7), 'est_estufa': ('TorchGlow', 3.5, 0.8), 'est_projetor': ('Flash', 5.0, 1.0), 'est_forno_barro': ('TorchGlow', 6.0, 1.4), 'est_pipoqueira': ('TorchGlow', 4.5, 1.0), 'est_totem_preco': ('Flash', 9.0, 1.6), 'est_lustre_roda': ('TorchGlow', 8.5, 2.0), 'est_sirene': ('LightBladeRed', 5.0, 0.7)})
 chamasLenha = 'HotSpark'
+
+
+def garra(p, x, y, z, s, cor, unha, dedos=(-32, 0, 32), tras=True, giro=0):
+    for g in dedos + ((180,) if tras else ()):
+        d, _ = fm.rumo(g + giro)
+        c, k = Vector((x, y, z)), (0.55 if g == 180 else 1.0) * s
+        p.cano([c + Vector((0, 0.05 * s, 0)), c + d * 0.4 * k + Vector((0, 0.06 * s, 0)), c + d * 0.72 * k + Vector((0, 0.075 * s, 0)), c + d * k + Vector((0, 0.03 * s, 0))], [0.075 * s, 0.062 * s, 0.07 * s, 0.05 * s], cor, 7)
+        p.cano([c + d * 0.96 * k + Vector((0, 0.04 * s, 0)), c + d * 1.13 * k + Vector((0, 0.055 * s, 0)), c + d * 1.27 * k + Vector((0, 0.0, 0))], [0.045 * s, 0.034 * s, 0.004 * s], unha, 6)
 
 
 def pneuDeitado(p, x, y, z, r=0.31, w=0.21, n=18, giro=0.0, tomba=0.0, lama=False):
@@ -927,28 +936,47 @@ def giraGira(p, rng, i):
 penas = ('ClothRed', 'MechaYellow', 'ClothBlue', 'PaintGreen')
 
 
-def arara(p, corpo='ClothRed', asa='ClothBlue', meio='MechaYellow'):
-    p.aneis([[(math.cos(math.tau * q / 10) * r, y, z + math.sin(math.tau * q / 10) * r * 1.1) for q in range(10)] for r, y, z in ((0.035, 0.0, -0.02), (0.07, 0.05, 0.0), (0.09, 0.14, 0.01), (0.08, 0.23, 0.0), (0.055, 0.29, 0.01), (0.068, 0.35, 0.03), (0.05, 0.41, 0.03), (0.01, 0.43, 0.02))], corpo, liso=True)
-    p.bola((0, 0.345, 0.075), (0.045, 0.04, 0.03), 'EyeWhite', 1)
-    p.aneis([[(math.cos(math.tau * q / 7) * r, y + math.sin(math.tau * q / 7) * r, z) for q in range(7)] for r, y, z in ((0.036, 0.355, 0.085), (0.03, 0.35, 0.115), (0.016, 0.33, 0.135), (0.004, 0.3, 0.14))], 'EyeWhite' if corpo == 'ClothBlue' else 'PlasterCream', liso=True)
+def arara(p, corpo='Red', asa='SlimeDark', meio='BlossomYellow'):
+    fm.livre(p)
+    tronco_ = fm.seccoes([((0, -0.045, -0.085), 0.022, 0.018), ((0, 0.02, -0.05), 0.05, 0.045, 0.05), ((0, 0.12, -0.005), 0.078, 0.07, 0.08), ((0, 0.21, 0.015), 0.074, 0.066, 0.07), ((0, 0.285, 0.015), 0.055, 0.052, 0.054), ((0, 0.34, 0.025), 0.056, 0.056, 0.05)], 2)
+    fm.pele(p, tronco_, corpo, 14)
+    fm.plumagem(p, tronco_, 0.2, 0.95, 9, (8, 13), 0, 360, (0.055, 0.04), (0.042, 0.03), lambda f, q: corpo if (f + q) % 4 else {'Red': 'HullRed', 'PaintGreen': 'LeafMid', 'LeafMid': 'JungleGrass'}.get(corpo, corpo), 0.12, True)
+    fm.pele(p, fm.seccoes([((0, 0.33, -0.045), 0.03, 0.03), ((0, 0.355, -0.01), 0.052, 0.054), ((0, 0.362, 0.04), 0.053, 0.052), ((0, 0.352, 0.082), 0.038, 0.04)], 2), corpo, 14)
     for s in (-1, 1):
-        p.bola((s * 0.052, 0.37, 0.062), 0.011, 'EyeBlack', 1)
-        for a, b, c, w in ((0.27, 0.1, corpo, 0.07), (0.2, 0.0, meio, 0.075), (0.13, -0.12, asa, 0.07)):
-            p.folha([[(s * 0.082, a, -0.045), (s * 0.1, a, 0.04)], [(s * 0.098, (a + b) / 2, -0.06), (s * 0.108, (a + b) / 2, 0.03)], [(s * 0.075, b, -0.075), (s * 0.075, b, -0.045)]], c, 0.012)
-        p.cano([(s * 0.03, 0.03, 0.0), (s * 0.035, -0.01, 0.02), (s * 0.035, -0.012, 0.05)], 0.01, 'SteelGrayDark', 5)
-    for q, c in enumerate((corpo, asa, meio)):
-        x = (q - 1) * 0.026
-        p.folha([[(x - 0.02, 0.05, -0.03), (x + 0.02, 0.05, -0.03)], [(x - 0.018, -0.16, -0.08), (x + 0.018, -0.16, -0.08)], [(x - 0.004, -0.36 + abs(q - 1) * 0.08, -0.12), (x + 0.004, -0.36 + abs(q - 1) * 0.08, -0.12)]], c, 0.008)
+        with p.frame(s * 0.044, 0.352, 0.052, s * 58):
+            p.torno([(0.032, -0.012), (0.03, 0.004), (0.02, 0.01)], 'EyeWhite', 12, eixo='z')
+            for q in range(3): p.cano([(-0.02, -0.004 - q * 0.007, 0.009), (0.018, -0.006 - q * 0.007, 0.009)], 0.0012, 'EyeBlack', 3, em='d')
+        fm.olho(p, (s * 0.051, 0.368, 0.055), 0.009, s, 'BlossomYellow')
+        asaS = fm.seccoes([((s * 0.058, 0.265, 0.02), 0.018, 0.022), ((s * 0.083, 0.21, 0.0), 0.02, 0.048), ((s * 0.084, 0.11, -0.03), 0.017, 0.05), ((s * 0.06, 0.0, -0.075), 0.01, 0.03), ((s * 0.035, -0.09, -0.115), 0.004, 0.008)], 2)
+        fm.pele(p, asaS, asa, 10)
+        a0, a1 = (92, 268) if s > 0 else (88, -88)
+        for f, (t, comp, larg, cs) in enumerate(((0.55, 0.2, 0.036, (asa, 'SlimeDark')), (0.42, 0.15, 0.038, (asa, 'SlimeLight')), (0.27, 0.09, 0.036, ('LeafMid', 'JungleGrass')), (0.16, 0.075, 0.034, (meio, meio)), (0.04, 0.065, 0.032, (corpo, corpo)))): fm.plumagem(p, asaS, t, t, 1, 5, a0, a1, comp, larg, cs, 0.08, f > 1, True)
+        p.cano([(s * 0.032, 0.05, 0.0), (s * 0.034, 0.012, 0.012), (s * 0.034, -0.004, 0.014)], [0.016, 0.011, 0.009], 'SteelGrayDark', 7)
+        for d in (-1, 1): p.cano([(s * 0.034 + d * 0.006, 0.002, 0.014), (s * 0.034 + d * 0.011, 0.004, 0.036), (s * 0.034 + d * 0.012, -0.016, 0.042), (s * 0.034 + d * 0.012, -0.03, 0.032)], [0.007, 0.0075, 0.006, 0.002], 'SteelGrayDark', 6)
+    fm.pele(p, fm.seccoes([((0, 0.362, 0.078), 0.026, 0.026, 0.02), ((0, 0.358, 0.108), 0.022, 0.024, 0.014), ((0, 0.33, 0.13), 0.013, 0.014), ((0, 0.295, 0.128), 0.002, 0.003)], 3), 'EyeWhite' if corpo == 'Red' else 'EyeBlack', 10)
+    fm.pele(p, fm.seccoes([((0, 0.328, 0.078), 0.018, 0.01, 0.014), ((0, 0.318, 0.1), 0.012, 0.007, 0.009), ((0, 0.317, 0.112), 0.002, 0.002)], 2), 'EyeBlack', 8)
+    for q, c in enumerate((asa, corpo, 'SlimeLight', corpo, asa, corpo, meio)):
+        x = (q - 3) * 0.013
+        fm.pena(p, (x * 0.8, 0.01, -0.07), (x * 1.7, -0.36 + 0.05 * abs(q - 3), -0.19 + 0.004 * abs(q - 3)), 0.034, c, lado=(1, 0, 0), curva=-0.012, cor2=asa)
 
 
 @cid('est_papagaio', 0.80, 0.47, 1.87, 'papagaio no poleiro, olhando para +z', solido=[(-0.12, 0, -0.12, 0.12, 1.8, 0.12)])
 def papagaio(p, rng, i):
-    p.torno([(0.24, 0), (0.24, 0.04), (0.06, 0.08), (0.03, 0.14)], 'WoodDark', 12)
-    p.cano([(0, 0.1, 0), (0, 1.4, 0)], 0.025, 'WoodLight', 8)
-    p.cano([(-0.36, 1.4, 0), (0.36, 1.4, 0)], 0.022, 'WoodLight', 8)
-    p.torno([(0.05, 1.42), (0.07, 1.5), (0.065, 1.5), (0.045, 1.44)], 'SteelGrayLight', 10, (0.33, 0, 0))
-    p.torno([(0.05, 1.42), (0.07, 1.5), (0.065, 1.5), (0.045, 1.44)], 'SteelGrayLight', 10, (-0.33, 0, 0))
-    with p.frame(0.02, 1.435, 0, 14): arara(p, 'PaintGreen', 'ClothBlue', 'MechaYellow')
+    fm.livre(p)
+    p.torno([(0.235, 0), (0.235, 0.022), (0.215, 0.04), (0.1, 0.055), (0.06, 0.085), (0.05, 0.14), (0.034, 0.17)], 'WoodDark', 20)
+    p.torno([(0.032, 0.15), (0.027, 0.5), (0.04, 0.52), (0.045, 0.545), (0.04, 0.57), (0.026, 0.6), (0.023, 1.34), (0.036, 1.36), (0.036, 1.42), (0.02, 1.44)], lambda a, q: 'AgedGold' if a in (2, 3) else 'WoodLight', 12)
+    galho = [(-0.38, 1.405, 0.0), (-0.2, 1.4, 0.008), (0.0, 1.402, 0.0), (0.2, 1.397, -0.008), (0.38, 1.4, 0.0)]
+    p.cano(galho, [0.022, 0.024, 0.026, 0.024, 0.02], 'BarkLight', 10)
+    p.cano([(0.17, 1.4, 0), (0.21, 1.44, 0.05), (0.215, 1.46, 0.085)], [0.013, 0.01, 0.007], 'BarkLight', 6)
+    for s in (-1, 1):
+        for q in range(3): p.torno([(0.024, -0.004), (0.0275, 0), (0.024, 0.004)], 'Rope', 10, (s * (0.12 + 0.012 * q), 1.4, 0), 'x', em='d')
+        p.cano([(s * 0.33, 1.41, 0), (s * 0.33, 1.43, 0.045), (s * 0.33, 1.415, 0.075)], 0.006, 'SteelGrayDark', 6)
+        p.torno([(0.03, 1.375), (0.048, 1.385), (0.058, 1.43), (0.062, 1.432), (0.054, 1.43), (0.045, 1.405)], 'SteelGrayLight', 16, (s * 0.33, 0, 0.125))
+        p.torno([(0.046, 1.408), (0.03, 1.42), (0.008, 1.424)], 'BarkDark' if s > 0 else 'WaterShallow', 12, (s * 0.33, 0, 0.125), tampas=(False, True))
+    for q in range(7): p.bola((0.33 + 0.02 * math.cos(q * 2.4) * math.sqrt(q) * 0.7, 1.424, 0.125 + 0.02 * math.sin(q * 2.4) * math.sqrt(q) * 0.7), (0.008, 0.005, 0.005), ('Hay', 'EyeBlack')[q % 2], 0, em='d')
+    p.cano([(0.09, 1.38, 0), (0.095, 1.24, 0.0), (0.05, 1.12, 0.035), (0.026, 1.05, 0.02)], 0.0045, 'SteelGrayLight', 5, 0.05, em='d')
+    p.torno([(0.032, 1.03), (0.036, 1.045), (0.032, 1.06)], 'SteelGrayLight', 12, em='d')
+    with p.frame(0.02, 1.436, 0, 14): arara(p, 'LeafMid', 'SlimeDark', 'BlossomYellow')
 
 
 @cid('est_rede', 3.14, 1.16, 1.56, 'rede de descanso entre dois ganchos; estica em x', variantes=3, solido=[(-1.0, 0.0, -0.4, 1.0, 0.75, 0.4)], centra='')
@@ -997,46 +1025,124 @@ def fornoBarro(p, rng, i):
     tubo(p, [(0.6, 0.9, 0.9), (0.74, 2.0, 0.62)], 0.017, 'WoodLight', 7), pele(p, [[(0.74 + u * 0.13 * w, 2.0 + v, 0.62 - v * 0.24) for u in (-1, 0, 1)] for v, w in ((-0.02, 0.5), (0.05, 1), (0.25, 1), (0.31, 0.6))], 'PlankLight', 0.014)
 
 
-@cid('est_galo_sucata', 1.08, 2.63, 2.55, 'escultura de galo feita de sucata', fora=True, solido=[(-0.5, 0, -0.7, 0.5, 2.0, 0.7)])
+@cid('est_galo_sucata', 1.08, 2.83, 2.55, 'escultura de galo feita de sucata', fora=True, solido=[(-0.5, 0, -0.7, 0.5, 2.0, 0.7)])
 def galoSucata(p, rng, i):
-    p.torno([(0.55, 0), (0.55, 0.12), (0.48, 0.16)], 'Concrete', 14)
+    fm.livre(p)
+    p.torno([(0.54, 0), (0.54, 0.05), (0.5, 0.07), (0.5, 0.2), (0.47, 0.235), (0.43, 0.24)], lambda a, q: 'Concrete' if a > 1 else 'ConcreteDark', 24)
+    fm.chanfrado(p, -0.13, 0.085, 0.46, 0.13, 0.175, 0.508, 'AgedGold', 0.006)
+    for s in (-1, 1): fm.rebite(p, (s * 0.11, 0.13, 0.507), 0.009, 'BrassDark')
+    corpo = fm.seccoes([((0, 1.62, -0.74), 0.05, 0.08, 0.08), ((0, 1.44, -0.56), 0.17, 0.17, 0.2), ((0, 1.3, -0.28), 0.29, 0.26, 0.32), ((0, 1.27, 0.02), 0.33, 0.27, 0.37), ((0, 1.36, 0.28), 0.29, 0.25, 0.34), ((0, 1.56, 0.45), 0.205, 0.2, 0.24), ((0, 1.8, 0.52), 0.14, 0.15, 0.15), ((0, 2.02, 0.55), 0.105, 0.115, 0.11), ((0, 2.16, 0.6), 0.09, 0.09, 0.09)], 2)
+    fm.pele(p, corpo, lambda a, q: ('Rust', 'TimberRedDark')[(a + q) % 5 == 0], 16)
+    fm.plumagem(p, corpo, 0.1, 0.58, 7, (7, 13), 188, 352, (0.2, 0.17), (0.15, 0.13), lambda f, q: ('VerdigrisDark', 'Rust', 'TimberRedDark', 'DeepBlue')[(f * 3 + q * 2) % 4], 0.12, True)
+    fm.plumagem(p, corpo, 0.12, 0.46, 5, (5, 8), 25, 155, 0.3, 0.12, lambda f, q: ('BrassDark', 'CopperWorn', 'AgedGold')[(f + q * 2) % 3], 0.13)
+    fm.plumagem(p, corpo, 0.55, 0.96, 9, (17, 11), 0, 360, (0.36, 0.17), (0.105, 0.07), lambda f, q: (('Rust', 'CopperWorn'), ('CopperWorn', 'BruteLight'), ('BruteLight', 'AgedGold'), ('AgedGold', 'Gold'))[min(3, f * 4 // 9)][q % 2], 0.1)
     for s in (-1, 1):
-        p.cano([(s * 0.16, 0.95, 0), (s * 0.2, 0.55, 0.1), (s * 0.2, 0.16, 0)], 0.035, 'SteelGrayDark', 7)
-        for g in (-30, 0, 30): p.barra((s * 0.2, 0.18, 0), (s * 0.2 + math.sin(math.radians(g)) * 0.26, 0.18, math.cos(math.radians(g)) * 0.26), 0.04, 0.03, 'SteelGrayDark')
-    aneisG = ((-0.62, 1.42, 0.16), (-0.35, 1.2, 0.36), (0.0, 1.15, 0.42), (0.32, 1.3, 0.34), (0.5, 1.6, 0.2), (0.56, 1.95, 0.13), (0.62, 2.2, 0.12), (0.72, 2.28, 0.04))
-    linhas = [[(math.cos(math.tau * q / 9) * r, y + math.sin(math.tau * q / 9) * r, z) for q in range(9)] for z, y, r in aneisG]
-    p.aneis(linhas, lambda a, q: ('Rust', 'ClothOrange', 'TimberRed', 'BrassDark', 'Rust', 'MechaYellow')[(a * 2 + q) % 6])
-    p.prisma([(0.7, 2.28), (0.98, 2.18), (0.72, 2.14)], 'x', -0.05, 0.05, 'MechaYellow')
-    for q in range(4): p.torno([(0.1, -0.02), (0.1, 0.02)], 'ClothRed', 10, (0, 2.4 + 0.05 * math.sin(q * 1.2), 0.42 + q * 0.09), 'x')
-    p.torno([(0.07, -0.03), (0.07, 0.03)], 'ClothRed', 8, (0, 2.06, 0.74), 'x')
-    for s in (-1, 1):
-        p.torno([(0.045, s * 0.1), (0.045, s * 0.13)], 'EyeWhite', 8, (0, 2.24, 0.62), 'x')
-        for q in range(4):
-            with p.frame(s * (0.39 - q * 0.03), 1.34 - q * 0.02, 0.16 - q * 0.14, 0, 0, s * 12): p.torno([(0.2 - q * 0.02, -0.012), (0.2 - q * 0.02, 0.012)], ('SteelGrayLight', 'ClothBlue', 'BrassDark', 'Rust')[q], 10, eixo='x')
-    for q, c in enumerate(('ClothBlue', 'PaintGreen', 'Rust', 'MechaYellow', 'ClothRed', 'LabTeal')):
-        a = math.radians(100 + q * 16)
-        x = (q - 2.5) * 0.1
-        p.cano([(x * 0.6, 1.42, -0.55), (x, 1.42 + math.sin(a) * 0.85, -0.55 + math.cos(a) * 0.5 - 0.1), (x * 1.6, 1.36 + math.sin(a) * 0.72 - 0.2, -0.9 - q * 0.02 + math.cos(a) * 0.3)], [0.05, 0.045, 0.015], c, 6, 0.3)
+        asa = fm.seccoes([((s * 0.27, 1.5, 0.3), 0.05, 0.08, 0.1), ((s * 0.345, 1.42, 0.14), 0.065, 0.15, 0.19), ((s * 0.36, 1.35, -0.12), 0.055, 0.16, 0.2), ((s * 0.31, 1.31, -0.38), 0.04, 0.12, 0.14), ((s * 0.24, 1.33, -0.55), 0.02, 0.05, 0.05)], 2)
+        fm.pele(p, asa, 'TimberRedDark', 12)
+        a0, a1 = (100, 262) if s > 0 else (80, -82)
+        fm.plumagem(p, asa, 0.62, 0.42, 1, 5, a0 + (a1 - a0) * 0.42, a1, 0.62, 0.13, ('DeepBlue', 'VerdigrisDark'), 0.05, frente=True)
+        fm.plumagem(p, asa, 0.56, 0.5, 1, 5, a0 + (a1 - a0) * 0.2, a1, 0.42, 0.135, ('Rust', 'CopperWorn'), 0.09, frente=True)
+        fm.plumagem(p, asa, 0.42, 0.4, 1, 6, a0, a1, 0.27, 0.125, ('BossReserved07', 'Verdigris'), 0.12, True, True)
+        fm.plumagem(p, asa, 0.26, 0.2, 1, 6, a0, a1, 0.23, 0.125, ('Verdigris', 'VerdigrisDark'), 0.13, True, True)
+        fm.plumagem(p, asa, 0.1, 0.02, 2, 6, a0, a1, 0.22, 0.12, ('CopperWorn', 'Rust'), 0.13, True, True)
+        coxa = fm.seccoes([((s * 0.16, 1.2, 0.04), 0.15, 0.17, 0.17), ((s * 0.17, 0.98, 0.07), 0.12, 0.13, 0.14), ((s * 0.165, 0.8, 0.03), 0.062, 0.065, 0.065)], 2)
+        fm.pele(p, coxa, 'Rust', 12)
+        fm.plumagem(p, coxa, 0.35, 0.95, 4, (9, 6), 0, 360, (0.17, 0.13), (0.12, 0.08), lambda f, q: ('Rust', 'TimberRedDark', 'CopperWorn')[(f + q) % 3], 0.14, True, True)
+        x, z = s * 0.17, 0.08
+        p.cano([(s * 0.165, 0.84, 0.03), (s * 0.165, 0.74, 0.0), (x, 0.5, 0.03), (x, 0.27, z)], [0.045, 0.05, 0.038, 0.042], 'BrassDark', 10)
+        for q in range(8):
+            t = q / 8
+            c = Vector((s * 0.165, 0.72, 0.004)).lerp(Vector((x, 0.32, z - 0.008)), t)
+            p.torno([(0.041, -0.018), (0.053, -0.01), (0.053, 0.008), (0.041, 0.016)], ('AgedGold', 'BrassDark')[q % 2], 10, tuple(c), em='d')
+        p.cano([(x, 0.42, 0.03), (x - s * 0.02, 0.43, -0.06), (x - s * 0.02, 0.5, -0.12)], [0.026, 0.018, 0.003], 'AgedGold', 7)
+        garra(p, x, 0.235, z, 0.27, 'BrassDark', 'SteelGrayDark')
+        fm.olho(p, (s * 0.082, 2.2, 0.655), 0.03, s, 'Gold', aro='HullRed')
+        fm.pele(p, fm.seccoes([((s * 0.045, 2.12, 0.71), 0.022, 0.03), ((s * 0.052, 2.04, 0.735), 0.028, 0.055), ((s * 0.05, 1.95, 0.74), 0.03, 0.06), ((s * 0.045, 1.89, 0.735), 0.01, 0.02)], 2), 'Red', 10)
+        fm.escama(p, (s * 0.09, 2.16, 0.6), (s, 0, 0), (0, -1, -0.15), 0.1, 0.06, 'EyeWhite', 0.05, True)
+    fm.pele(p, fm.seccoes([((0, 2.13, 0.52), 0.07, 0.08), ((0, 2.19, 0.6), 0.092, 0.1), ((0, 2.19, 0.7), 0.078, 0.082), ((0, 2.175, 0.77), 0.05, 0.05)], 2), lambda a, q: 'HullRed' if a > 2 else 'CopperWorn', 14)
+    fm.pele(p, fm.seccoes([((0, 2.19, 0.75), 0.046, 0.042, 0.03), ((0, 2.185, 0.84), 0.034, 0.034, 0.016), ((0, 2.14, 0.93), 0.006, 0.008)], 2), 'Gold', 10)
+    fm.pele(p, fm.seccoes([((0, 2.15, 0.75), 0.034, 0.014, 0.022), ((0, 2.135, 0.83), 0.022, 0.012, 0.014), ((0, 2.125, 0.885), 0.004, 0.004)], 2), 'BlossomYellowDark', 8)
+    crista = [(0.775, 2.2), (0.8, 2.27), (0.77, 2.36), (0.735, 2.3), (0.705, 2.335), (0.695, 2.455), (0.65, 2.36), (0.625, 2.38), (0.6, 2.51), (0.555, 2.39), (0.53, 2.4), (0.49, 2.5), (0.465, 2.36), (0.435, 2.36), (0.375, 2.42), (0.4, 2.29), (0.44, 2.19), (0.55, 2.24), (0.68, 2.25)]
+    p.aneis([[(x, y, z) for z, y in ([(0.6 + (z - 0.6) * f, 2.3 + (y - 2.3) * f) for z, y in crista])] for x, f in ((-0.03, 0.9), (-0.018, 1.0), (0.018, 1.0), (0.03, 0.9))], 'Red')
+    tons = (('VerdigrisDark', 'Verdigris'), ('DeepBlue', 'BossReserved07'), ('LabTeal', 'VerdigrisDark'), ('BossReserved07', 'DeepBlue'), ('Rust', 'CopperWorn'))
+    for q in range(17):
+        s, k = (q % 2) * 2 - 1, q // 2
+        x = s * (0.012 + 0.016 * k)
+        fm.plumaLonga(p, (x, 1.52 + 0.016 * (8 - k), -0.62 + 0.004 * k), 180 + s * (2 + 3.2 * k), 92 - 9 * k, 150 - 9 * k, (1.2, 1.17, 1.1, 1.03, 0.95, 0.86, 0.77, 0.67, 0.56)[k], 0.17 - 0.006 * k, *tons[(k * 2 + q % 2) % 5], 9, talo='SteelGrayDark')
+    for q in range(12): fm.plumaLonga(p, ((q - 5.5) * 0.028, 1.58, -0.52), 180 + (q - 5.5) * 13, 35 - 3 * abs(q - 5.5), 95, 0.42 - 0.02 * abs(q - 5.5), 0.09, ('AgedGold', 'CopperWorn', 'BrassDark')[q % 3], n=4)
 
 
-@cid('est_robo_sucata', 1.32, 0.86, 2.75, 'escultura de robô feita de latas e peças', fora=True, solido=[(-0.45, 0, -0.35, 0.45, 2.6, 0.35)])
+@cid('est_robo_sucata', 1.32, 0.90, 2.75, 'escultura de robô feita de latas e peças', fora=True, solido=[(-0.45, 0, -0.35, 0.45, 2.6, 0.35)])
 def roboSucata(p, rng, i):
+    fm.livre(p)
+    aco, ferr, azul = 'SteelGrayLight', 'Rust', 'BossReserved07'
     for s in (-1, 1):
-        p.bloco(s * 0.22 - 0.15, 0, -0.18, s * 0.22 + 0.15, 0.16, 0.3, 'SteelGrayDark', 0.03)
-        for q in range(4): p.torno([(0.09, 0.16 + q * 0.18), (0.115, 0.25 + q * 0.18), (0.09, 0.34 + q * 0.18)], ('SteelGrayLight', 'Rust')[q % 2], 9, (s * 0.22, 0, 0))
-        p.torno([(0.13, s * 0.4), (0.13, s * 0.52)], 'MechaYellow', 10, (0, 1.72, 0), 'x')
-        braco = [(s * 0.52, 1.72, 0), (s * 0.58, 1.34, 0.08), (s * 0.5, 1.02, 0.34)] if s > 0 else [(s * 0.52, 1.72, 0), (s * 0.62, 2.02, 0.06), (s * 0.54, 2.42, 0.1)]
-        p.cano(braco, 0.055, 'SteelGrayLight', 7, 0.1)
-        p.bola(braco[-1], 0.09, 'ClothRed', 1)
-    p.bloco(-0.4, 0.86, -0.27, 0.4, 1.86, 0.27, 'ClothBlue', 0.05)
-    for x, y, c in ((-0.2, 1.62, 'HotSpark'), (0, 1.62, 'ClothRed'), (0.2, 1.62, 'PaintGreen')): p.torno([(0.06, 0.26), (0.05, 0.31)], c, 10, (x, y, 0), 'z', em='g' if c == 'HotSpark' else 'k')
-    p.bloco(-0.26, 1.0, 0.265, 0.26, 1.42, 0.29, 'SteelGrayDark')
-    for q in range(5): p.bloco(-0.22, 1.05 + q * 0.07, 0.288, 0.22, 1.085 + q * 0.07, 0.3, 'SteelGrayLight', em='d')
-    p.torno([(0.1, 1.84), (0.1, 1.96)], 'SteelGrayDark', 10)
-    p.torno([(0.27, 1.95), (0.27, 2.38), (0.22, 2.44)], 'ClothOrange', 12)
-    for s in (-1, 1): p.torno([(0.085, 0.24), (0.085, 0.29), (0.06, 0.3)], 'EyeWhite', 12, (s * 0.12, 2.22, 0), 'z'), p.bola((s * 0.12, 2.22, 0.3), 0.03, 'EyeBlack', 1)
-    p.bloco(-0.14, 2.03, 0.235, 0.14, 2.08, 0.28, 'ClothBlack')
-    p.torno([(0.3, 2.42), (0.1, 2.56), (0.03, 2.62), (0.02, 2.75)], 'SteelGrayLight', 12)
+        x = s * 0.22
+        fm.chanfrado(p, x - 0.15, 0, -0.2, x + 0.15, 0.1, 0.32, 'SteelGrayDark', 0.03)
+        fm.pele(p, [((x, 0.09, -0.14), 0.1, 0.07, 0.03), ((x, 0.1, 0.05), 0.125, 0.1, 0.03), ((x, 0.09, 0.22), 0.12, 0.07, 0.03), ((x, 0.08, 0.29), 0.08, 0.03, 0.03)], 'HullRed', 12)
+        for q in range(3): fm.rebite(p, (x - 0.07 + 0.07 * q, 0.05, 0.318), 0.014, aco)
+        p.cano([(x, 0.14, 0.0), (x, 0.9, 0.0)], 0.045, 'SteelGrayDark', 12)
+        mola = [(x + math.cos(t * 0.9) * 0.082, 0.2 + t * 0.0125, math.sin(t * 0.9) * 0.082) for t in range(27)]
+        p.cano(mola, 0.0145, aco, 7)
+        for y in (0.185, 0.54, 0.86): p.torno([(0.09, y - 0.02), (0.105, y - 0.008), (0.105, y + 0.008), (0.09, y + 0.02)], ferr, 18, (x, 0, 0))
+        fm.pele(p, [((x, 0.6, 0.04), 0.085, 0.07), ((x, 0.7, 0.05), 0.095, 0.085), ((x, 0.8, 0.04), 0.085, 0.07)], 'MechaYellow', 14)
+    fm.chanfrado(p, -0.34, 0.84, -0.22, 0.34, 0.94, 0.22, 'SteelGrayDark', 0.03)
+    fm.chanfrado(p, -0.4, 0.92, -0.27, 0.4, 1.84, 0.27, azul, 0.055, 3)
+    for y in (0.99, 1.77):
+        p.bloco(-0.406, y - 0.02, -0.277, 0.406, y + 0.02, 0.277, 'SteelGrayDark', 0.008)
+        for q in range(7):
+            for z in (-1, 1): fm.rebite(p, (-0.33 + 0.11 * q, y, z * 0.273), 0.0135, aco) if z > 0 else p.torno([(0.0135, 0), (0.007, -0.009)], aco, 8, (-0.33 + 0.11 * q, y, -0.273), 'z', em='d')
+    p.torno([(0.13, 0.262), (0.135, 0.275), (0.125, 0.295), (0.112, 0.292), (0.11, 0.278)], 'BrassDark', 24, (-0.19, 1.53, 0), 'z', tampas=(True, False))
+    p.torno([(0.112, 0.27), (0.11, 0.281)], 'CharFur', 24, (-0.19, 1.53, 0), 'z')
+    for q in range(9):
+        a = math.radians(-40 + 260 * q / 8)
+        p.barra((-0.19 + math.cos(a) * 0.08, 1.53 + math.sin(a) * 0.08, 0.2825), (-0.19 + math.cos(a) * 0.1, 1.53 + math.sin(a) * 0.1, 0.2825), 0.007, 0.004, 'Red' if q < 3 else 'EyeBlack')
+    p.barra((-0.19 + 0.02, 1.53 - 0.012, 0.287), (-0.19 - 0.075, 1.53 + 0.05, 0.287), 0.01, 0.005, 'Red')
+    p.torno([(0.016, 0.28), (0.012, 0.294)], 'BrassDark', 10, (-0.19, 1.53, 0), 'z')
+    for x, y, c, em in ((0.08, 1.62, 'Red', 'k'), (0.2, 1.62, 'HotSpark', 'g'), (0.32, 1.62, 'LeafMid', 'k')):
+        p.torno([(0.045, 0.262), (0.048, 0.276), (0.038, 0.282)], 'SteelGrayDark', 16, (x, y, 0), 'z')
+        p.torno([(0.036, 0.27), (0.034, 0.294), (0.018, 0.306)], c, 14, (x, y, 0), 'z', em=em)
+    for x in (0.12, 0.27):
+        p.bloco(x - 0.04, 1.42, 0.265, x + 0.04, 1.52, 0.28, 'SteelGrayDark', 0.004)
+        p.cano([(x, 1.47, 0.27), (x, 1.5 if x < 0.2 else 1.44, 0.325)], [0.011, 0.014], aco, 8)
+    fm.chanfrado(p, -0.27, 1.06, 0.262, 0.27, 1.36, 0.284, 'SteelGrayDark', 0.008)
+    for q in range(6): p.barra((-0.23, 1.095 + q * 0.046, 0.286), (0.23, 1.095 + q * 0.046, 0.286), 0.03, 0.014, aco, giro=28)
+    for sx in (-1, 1):
+        for sy in (1.08, 1.34): fm.rebite(p, (sx * 0.252, sy, 0.283), 0.0095, 'BrassDark')
+    p.cano([(0.25, 1.75, -0.26), (0.25, 1.75, -0.36), (0.25, 2.1, -0.36)], 0.04, ferr, 12, 0.07)
+    p.torno([(0.042, 2.08), (0.055, 2.1), (0.055, 2.14), (0.035, 2.135)], 'SteelGrayDark', 14, (0.25, 0, -0.36))
+    p.torno([(0.13, -0.06), (0.14, -0.045), (0.14, 0.045), (0.13, 0.06)], 'SteelGrayDark', 18, (-0.18, 1.5, -0.3), 'z')
+    for q in range(5): p.barra((-0.18, 1.5, -0.366), (-0.18 + math.cos(math.tau * q / 5) * 0.115, 1.5 + math.sin(math.tau * q / 5) * 0.115, -0.366), 0.026, 0.012, aco)
+    for s in (-1, 1):
+        p.torno([(0.11, s * 0.39), (0.14, s * 0.41), (0.145, s * 0.47), (0.12, s * 0.51), (0.05, s * 0.525)], 'MechaYellow', 18, (0, 1.68, 0), 'x')
+        for q in range(6): p.torno([(0.014, s * 0.5), (0.008, s * 0.52)], aco, 8, (0, 1.68 + math.sin(q * 1.047) * 0.095, math.cos(q * 1.047) * 0.095), 'x', em='d')
+        a, c, m = (Vector((s * 0.49, 1.68, 0)), Vector((s * 0.565, 1.36, 0.06)), Vector((s * 0.5, 1.12, 0.3))) if s > 0 else (Vector((s * 0.49, 1.68, 0)), Vector((s * 0.585, 1.94, 0.05)), Vector((s * 0.53, 2.28, 0.1)))
+        for u, v in ((a, c), (c, m)):
+            k = 7
+            p.cano([u.lerp(v, q / (2 * k)) for q in range(2 * k + 1)], [0.05 if q % 2 else 0.062 for q in range(2 * k + 1)], aco, 12)
+        p.bola(tuple(c), 0.075, ferr, 1)
+        d = (m - c).normalized()
+        l = Vector((1, 0, 0)) if s > 0 else Vector((0, 0, 1))
+        l = (l - d * l.dot(d)).normalized()
+        p.cano([m - d * 0.03, m + d * 0.05], [0.075, 0.07], 'HullRed', 14)
+        for g in (-1, 1): p.cano([m + d * 0.03 + l * g * 0.03, m + d * 0.08 + l * g * 0.085, m + d * 0.15 + l * g * 0.08, m + d * 0.19 + l * g * 0.025], [0.028, 0.026, 0.022, 0.012], 'SteelGrayDark', 8)
+    for y in range(3): p.torno([(0.09, 1.83 + y * 0.035), (0.115, 1.8475 + y * 0.035), (0.09, 1.865 + y * 0.035)], 'SteelGrayDark', 18)
+    p.torno([(0.235, 1.93), (0.262, 1.945), (0.262, 1.985), (0.25, 1.995), (0.25, 2.09), (0.258, 2.1), (0.25, 2.11), (0.25, 2.33), (0.262, 2.34), (0.262, 2.375), (0.22, 2.41)], lambda a, q: 'BruteDark' if a in (1, 2, 8, 9) else 'BruteLight', 28)
+    for s in (-1, 1):
+        with p.frame(s * 0.105, 2.225, 0.2, s * 20):
+            p.torno([(0.085, -0.02), (0.092, 0.045), (0.082, 0.062), (0.07, 0.055)], aco, 20, eixo='z')
+            p.torno([(0.074, 0.03), (0.066, 0.06), (0.04, 0.076)], 'EyeWhite', 18, eixo='z')
+            p.torno([(0.03, 0.07), (0.026, 0.084), (0.01, 0.089)], 'EyeBlack', 12, (-s * 0.008, -0.004, 0), 'z')
+            p.cano([(-0.1, 0.1 - 0.018 * s, 0.03), (0, 0.118, 0.034), (0.1, 0.1 - 0.02 * s, 0.03)], 0.014, 'SteelGrayDark', 8)
+        p.torno([(0.06, s * 0.235), (0.07, s * 0.25), (0.07, s * 0.29), (0.045, s * 0.31), (0.016, s * 0.315), (0.012, s * 0.37)], ferr, 16, (0, 2.17, 0), 'x')
+        p.bola((s * 0.375, 2.17, 0), 0.026, 'Red', 1)
+    with p.frame(0, 2.035, 0.236):
+        fm.chanfrado(p, -0.13, -0.042, 0, 0.13, 0.042, 0.028, 'EyeBlack', 0.01)
+        for q in range(6): fm.chanfrado(p, -0.118 + q * 0.0405, -0.034, 0.018, -0.084 + q * 0.0405, 0.034, 0.036, ('EyeWhite', 'AgedGold')[q == 4], 0.005)
+    p.torno([(0.032, 0.24), (0.034, 0.275), (0.02, 0.285)], ferr, 6, (0, 2.125, 0), 'z')
+    p.torno([(0.25, 2.385), (0.258, 2.39), (0.255, 2.402), (0.12, 2.52), (0.05, 2.575), (0.034, 2.6), (0.03, 2.7), (0.034, 2.705), (0.026, 2.705), (0.022, 2.62)], aco, 24)
+    p.cano([(0.2, 2.445, 0.02), (0.235, 2.53, 0.02), (0.2, 2.56, 0.02), (0.13, 2.535, 0.02)], 0.011, aco, 7, 0.03)
+    p.cano([(0.0, 2.6, 0), (0.0, 2.75, 0)], [0.008, 0.005], 'MetalDark', 6)
 
 
 @cid('est_bancada_sucata', 2.24, 0.82, 1.98, 'prateleira de peças: calotas, rádios, motores', frente=0.6, variantes=2, fora=True)

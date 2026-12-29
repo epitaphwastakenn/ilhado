@@ -2,6 +2,7 @@ from OFICINA_mer_base import *
 import ZM_moveis, ZM_sala, ZM_tecnica, ZM_deserto_pecas
 from OFICINA_acervo_forma_casa import *
 from OFICINA_acervo_ferragem import refaz, ordena, paraf, parafs, dobradica, puxador, etiqueta, rodado, argolaCano, chapaR, lateralArcos, carroceria, arcoRoda, vidroLado, farol, retrovisor, lencolDobras, inox, redondo, coxim
+import OFICINA_acervo_forma as fm
 
 
 def civ(nome, w, d, h, **op): return mer(nome, w, d, h, familia='meridiano', **op)
@@ -425,17 +426,21 @@ def mapaIlha(p, rng, i):
     p.bloco(0.42, 1.08, 0.03, 0.82, 1.2, 0.036, 'Paper')
 
 
-@civ('civ_jardineira', 2.4, 0.62, 0.95, variantes=2)
+@civ('civ_jardineira', 2.4, 0.62, 0.95, variantes=2, pegada=(-1.2, 0, -0.31, 1.2, 0.95, 0.31))
 def jardineira(p, rng, i):
-    p.bloco(-1.2, 0, -0.21, 1.2, 0.42, 0.21, ('PlasterMint', 'EyeWhite')[i], 0.02)
-    p.bloco(-1.14, 0.4, -0.15, 1.14, 0.43, 0.15, 'Soil')
-    for q in range(13):
-        x, z, a, h = -1.05 + q * 0.175, rng.uniform(-0.06, 0.06), rng.uniform(0, 6.28), rng.uniform(0.28, 0.48)
-        for k in range(3):
-            t = a + k * 2.1
-            dx, dz = math.cos(t), math.sin(t)
-            p.folha([[(x + dx * r - dz * w * e, 0.42 + h * y, z + dz * r * 0.8 + dx * w * e) for e in (-1, 1)] for r, y, w in ((0.0, 0.0, 0.03), (0.09, 0.75, 0.05), (0.2, 0.95, 0.008))], ('JungleGrass', 'LeafMid', 'JungleGrassDark')[(q + k) % 3], 0.005)
-        if q % 2 == 0: p.torno([(0.012, 0), (0.05, 0.03), (0.02, 0.06)], ('BlossomPink', 'BlossomYellow', 'ClothRed')[q // 2 % 3], 6, (x, 0.42 + h * 0.98, z))
+    fm.livre(p)
+    cor, aro = (('PlasterMint', 'EyeWhite'), ('EyeWhite', 'LabTeal'))[i]
+    borda = lambda w, d, y: [(u, y, v) for u, v in fm.redondo(w, d, 0.05, 4)]
+    p.aneis([borda(2.28, 0.32, 0.0), borda(2.28, 0.32, 0.045), borda(2.36, 0.38, 0.05), borda(2.38, 0.4, 0.065), borda(2.38, 0.4, 0.36), borda(2.4, 0.42, 0.37), borda(2.4, 0.42, 0.415), borda(2.38, 0.4, 0.43), borda(2.3, 0.32, 0.43), borda(2.28, 0.3, 0.415), borda(2.28, 0.3, 0.37)], lambda a, k: 'SteelGrayDark' if a < 2 else aro if a > 3 else cor, (True, False), True)
+    p.aneis([borda(2.285, 0.305, 0.375), borda(2.0, 0.16, 0.395)], 'Soil', (False, True), True)
+    for q in range(8):
+        x, s = -0.97 + q * 0.277, 'k'
+        if q % 2 == i:
+            for k in range(8):
+                a, r = k * 2.4, 0.018 * math.sqrt(k)
+                fm.folhaViva(p, (x + math.cos(a) * r * 1.6, 0.37, math.sin(a) * r * 1.6), 90 - math.degrees(a), 0.1, 0.07, ('JungleGrassDark', 'JungleGrass')[k % 2], ('BlossomYellowDark', 'Cactus')[k % 2], sobe=5.6 - 0.36 * k, cai=0.4, n=4, cabo=0.75, vinco=0.5, torce=0.7)
+        else: fm.florDe(p, x, 0.38, 0, ('bromelia', 'agapanto')[i], q // 2, (0.95, 0.72)[i], q + i, q * 40, s)
+    for q in range(12): fm.forracao(p, -1.05 + q * 0.19, 0.378, (0.08, -0.08)[q % 2], 0.12, ('LeafMid', 'BushGreen', 'LeafLight'), semente=q, em='k', n=5)
 
 
 @refaz('civ_luminaria', 1.30, 0.28, 0.14, 'luminária de escritório com aletas de alumínio e dois tubos', onde='teto', solido=None, luz=(0, -0.45, 0), familia='meridiano')

@@ -1,6 +1,7 @@
 from OFICINA_mer_base import *
 from OFICINA_acervo_forma_casa import *
 from OFICINA_acervo_ferragem import refaz, ordena, paraf, puxador, etiqueta, chapaR, onda
+import OFICINA_acervo_forma as fm
 
 
 @refaz('mesa_escritorio', 1.50, 0.75, 0.75, 'mesa de aço de escritório com gaveteiro; quem senta fica em +z', tampos=[(0.75, -0.7, 0.7, -0.32, 0.32)], frente=0.8, variantes=4, familia='meridiano')
@@ -279,22 +280,29 @@ def ventiladorTeto(p, rng, i):
 def lixeira(p, rng, i): velha(p, rng, ZM_deserto_pecas.lixeira)
 
 
-@mer('planta_vaso', 0.88, 0.89, 1.32, variantes=2)
+@mer('planta_vaso', 0.88, 0.89, 1.32, variantes=4, pegada=(-0.44, 0, -0.445, 0.44, 1.32, 0.445))
 def plantaVaso(p, rng, i):
-    p.torno([(0.15, 0), (0.2, 0.3), (0.215, 0.3), (0.215, 0.35), (0.185, 0.35), (0.18, 0.3)], ('Clay', 'EyeWhite')[i], 14)
-    p.disco_chao((0, 0.315, 0), 0.182, 'Soil', 14)
-    n = (11, 9)[i]
-    for q in range(n):
-        a = math.tau * q * 0.382
-        alto = 1.3 - 0.75 * q / n
-        abre = 0.1 + 0.3 * q / n
-        with p.frame(0, 0.3, 0, math.degrees(a)):
-            pts = [(0, 0, 0.02), (0, alto * 0.42, abre * 0.35), (0, alto * 0.68, abre * 0.72)]
-            p.cano(pts, 0.009, 'JungleLeafDark', 4)
-            base, l = Vector(pts[-1]), 0.34 - 0.008 * q
-            q0 = [base + Vector((0, l * u, l * v)) for u, v in ((0, 0), (0.3, 0.2), (0.38, 0.5), (0.24, 0.84))]
-            larg = (0.02, 0.085, 0.075, 0.004) if i == 0 else (0.02, 0.055, 0.045, 0.004)
-            p.folha([[(-r, c.y - 0.02, c.z), (0, c.y, c.z), (r, c.y - 0.02, c.z)] for c, r in zip(q0, larg)], ('JungleLeafLight', 'JungleLeafDark')[q % 2], 0.007)
+    fm.livre(p)
+    vaso_ = (('Clay', 'RoofTile'), ('EyeWhite', 'WinterShade'), ('LabTeal', 'LabTeal'), ('ConcreteDark', 'Concrete'))[i]
+    t = fm.vasoBarro(p, 0, 0, 0, 0.21, 0.36, *vaso_, lados=20)
+    if i == 0:
+        with p.frame(0, t, 0, 20, 0, 0, 0.76): fm.costelas(p, 0, 0, 0, 12, 0.88, rng)
+    elif i == 1:
+        for q in range(15):
+            a, k = q * 2.4, 0.024 * math.sqrt(q)
+            fm.folhaViva(p, (math.cos(a) * k * 1.6, t - 0.02, math.sin(a) * k * 1.6), 90 - math.degrees(a), 0.15, 0.085, ('JungleGrassDark', 'JungleGrass')[q % 2], ('Cactus', 'JungleGrassDark')[q % 2], sobe=6.6 - 0.24 * q, cai=0.5, n=5, cabo=0.75, vinco=0.5, torce=0.7)
+    elif i == 2:
+        for q in range(11):
+            g, c = q * 137.5, Vector((0, t, 0))
+            d, _ = fm.rumo(g)
+            m = c + d * 0.12 + Vector((0, 0.62 - 0.035 * q, 0))
+            p.cano([c - Vector((0, 0.03, 0)), c + d * 0.03 + Vector((0, 0.3, 0)), m], [0.012, 0.01, 0.006], 'CropGreen', 5, tampas=(False, False))
+            fm.fronde(p, m, g, 0.38, 0.15, ('PalmLeaf', 'JungleLeafLight', 'LeafMid')[q % 3], 0.85, 1.3, 8)
+    else:
+        p.cano([(0, t - 0.03, 0), (0.02, t + 0.25, 0.01), (-0.015, t + 0.5, 0)], [0.022, 0.018, 0.014], 'BarkGray', 8)
+        p.cano([(0.015, t + 0.2, 0.01), (0.09, t + 0.36, 0.05)], [0.013, 0.01], 'BarkGray', 6)
+        for x, y, z, n, c in ((-0.015, t + 0.5, 0, 20, 0.305), (0.09, t + 0.36, 0.05, 12, 0.25)):
+            for q in range(n): fm.folhaViva(p, (x, y - 0.03 + 0.003 * q, z), q * 137.5, c * (1 - 0.012 * q), 0.05, ('JungleGrass', 'LeafMid')[q % 2], ('BossReserved04' if q % 3 == 0 else 'LeafLight'), sobe=0.7 + 0.09 * q, cai=1.1, n=4, cabo=0.6, vinco=0.6)
 
 
 @mer('cofre_pequeno', 0.60, 0.61, 0.72, frente=0.6, tampos=[(0.72, -0.25, 0.25, -0.24, 0.2)])

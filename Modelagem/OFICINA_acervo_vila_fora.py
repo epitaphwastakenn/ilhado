@@ -1,12 +1,49 @@
 from OFICINA_acervo_vila_castelo import *
 from OFICINA_acervo_vila_oficio import paozinho
 from OFICINA_acervo_forma_casa import *
+import OFICINA_acervo_forma as fm
 
 
-@peca('prato', 0.27, 0.27, 0.05, onde='tampo', solido=None)
-def pratoLouca(b):
-    prato(b.m, 0, 0, 0, 0.13)
-    b.m.torneia([(0.06, 0.007), (0.075, 0.03), (0.03, 0.045)], 'LogLight', 8, liso=True)
+def rng_(q, k): return (math.sin(q * 12.9898 + 4.1) * 43758.5453 % 1 * 2 - 1) * k
+
+
+@peca('prato', 0.27, 0.27, 0.07, onde='tampo', solido=None, variantes=4)
+def pratoLouca(b, i):
+    with fm.dentro(b, False) as p:
+        p.torno([(0.066, 0), (0.07, 0.004), (0.085, 0.007), (0.128, 0.02), (0.134, 0.0235), (0.132, 0.0265), (0.088, 0.013), (0.07, 0.0105)], lambda a, q: 'EyeWhite', 24)
+        p.torno([(0.1205, 0.0232), (0.1235, 0.0246)], ('SlimeDark', 'HullRed', 'LabTeal', 'SlimeDark')[i], 24, tampas=(False, False))
+        if i == 0:
+            fm.pele(p, [((0.05 * u - 0.03, 0.011, 0.035), 0.036 * w, 0.03 * w, 0.003) for u, w in ((-0.9, 0.3), (-0.5, 0.85), (0.1, 1.0), (0.6, 0.8), (0.95, 0.3))], 'EyeWhite', 10)
+            for q in range(16): p.bola((-0.03 + rng_(q, 0.034), 0.034 + 0.004 * math.sin(q * 3) - 0.35 * abs(rng_(q, 0.034)), 0.035 + rng_(q + 31, 0.024)), (0.007, 0.004, 0.004), 'White', 0)
+            fm.bife(p, 0.035, 0.012, -0.02, 0.05, 40, 'BarkDark', osso=False, esp=0.012)
+            fm.pele(p, [((0.04 * u - 0.035, 0.011, -0.045), 0.03 * w, 0.013 * w, 0.003) for u, w in ((-0.95, 0.3), (-0.55, 0.85), (0.1, 1.0), (0.65, 0.8), (0.98, 0.3))], 'BossReserved04', 10)
+            for q in range(13):
+                a, d = q * 2.39996, 0.026 * math.sqrt((q + 0.3) / 13)
+                p.bola((-0.034 + math.cos(a) * d * 1.2, 0.022 - d * d * 9, -0.045 + math.sin(a) * d), (0.0058 + 0.002 * abs(math.cos(a)), 0.0038, 0.0058 + 0.002 * abs(math.sin(a))), ('CharMouth', 'BarkDark')[q % 2], 0)
+            p.aneis([[(0.04 + math.cos(math.tau * k / 14) * r * (1 + 0.13 * math.sin(k * 2.1)), y, -0.012 + math.sin(math.tau * k / 14) * r * (1 + 0.13 * math.sin(k * 2.1))) for k in range(14)] for r, y in ((0.034, 0.0245), (0.036, 0.0265), (0.028, 0.029), (0.01, 0.0295))], 'White', (True, True), True)
+            p.torno([(0.0135, 0.0285), (0.0115, 0.034), (0.006, 0.0375)], 'Gold', 12, (0.044, 0, -0.012), tampas=(False, True))
+            for q in range(3): fm.folhaViva(p, (0.06, 0.013, 0.05), 40 + q * 50, 0.042, 0.03, ('LeafLight', 'LeafMid')[q % 2], sobe=0.5, cai=0.6, n=2)
+        elif i == 1:
+            fm.peixeDe(p, 0, 0.028, 0.004, 0.2, 62, dorso='LogLight', meio='DesertSandDark', barriga='DuneShadow', barbatana='BarkLight', lados=8)
+            for q in range(3): p.torno([(0.019, 0.0), (0.02, 0.003), (0.019, 0.006)], lambda a, k: 'BlossomYellow' if a < 2 else 'DuneLight', 12, (0.045 - 0.026 * q, 0.012 + 0.003 * q, 0.062 - 0.008 * q))
+            for q in range(4): fm.folhaViva(p, (-0.05, 0.013, -0.05), 170 + q * 45, 0.045, 0.028, ('LeafLight', 'LeafMid')[q % 2], sobe=0.45, cai=0.5, n=2)
+        elif i == 2:
+            for y0, y1, cor in ((0.0115, 0.026, 'LogLight'), (0.026, 0.0305, 'CharFur'), (0.0305, 0.043, 'LogLight'), (0.043, 0.049, 'Velvet')):
+                f = [(-0.062, 0.0), (0.05, -0.042), (0.06, -0.02), (0.063, 0.0), (0.06, 0.02), (0.05, 0.042)]
+                p.aneis([[(u, y, v) for u, v in f] for y in (y0, y1)], cor)
+            fm.fruta(p, 0.036, 0.057, 0, 'maca', 0.0085, lados=8)
+            for q in range(7): p.bola((-0.02 + rng_(q, 0.06), 0.013, 0.07 + rng_(q + 9, 0.015)), 0.0035, 'LogLight', 0)
+        else:
+            for q in range(3):
+                with p.frame(-0.035 + q * 0.03, 0.02 + q * 0.004, 0.02 * (-1) ** q, 20 + 50 * q): fm.paoDe(p, 0, -0.006, 0, 0.085, 0.042, 0.03, cortes=2)
+            for q in range(6): p.bola((0.05 + rng_(q, 0.03), 0.014, -0.05 + rng_(q + 5, 0.03)), 0.004, 'DuneLight', 0)
+        for s, tipo in ((1, 'garfo'), (-1, 'faca')):
+            with p.frame(0.112 * s if tipo == 'garfo' else -0.108, 0.029, 0, 0, 0, -16 * s):
+                p.cano([(0, 0, -0.1), (0, 0.001, -0.05), (0, 0.0, 0.02), (0, 0, 0.032)], [0.0055, 0.005, 0.003, 0.0035], 'SteelGrayLight', 6, achata=0.5)
+                if tipo == 'garfo':
+                    p.bloco(-0.0095, -0.001, 0.03, 0.0095, 0.0015, 0.05, 'SteelGrayLight')
+                    for q in range(4): p.bloco(-0.0095 + q * 0.0055, -0.001, 0.05, -0.0067 + q * 0.0055, 0.0015, 0.082, 'SteelGrayLight')
+                else: p.aneis([[(u, y, z) for z, u in ((0.03, -0.004), (0.03, 0.007), (0.07, 0.0085), (0.088, 0.002), (0.09, -0.004))] for y in (-0.0008, 0.0008)], 'SteelGrayLight')
 
 
 @fino('caneca', 0.16, 0.12, 0.15, onde='tampo', solido=None, familia='vila', variantes=3)
@@ -50,23 +87,38 @@ def garrafas(p, rng, i):
         p.bloco(x - 0.018 * s, (y0 + 0.028) * s, z + (r0 * 1.03 - 0.004) * s, x + 0.018 * s, (y0 + 0.05) * s, z + (r0 * 1.03 + 0.0012) * s, t if t != 'WoodDark' else 'CrabShell', em='d')
 
 
-@peca('pao', 0.42, 0.24, 0.16, onde='tampo', solido=None)
-def pao(b):
-    k = b.m
-    cx(k, 0, 0, 0, 0.42, 0.022, 0.24, 'PlankLight')
-    paozinho(k, -0.03, 0.022, 0, 0.28, 0.1, 0.15, 84)
-    k.torneia([(0.045, 0), (0.05, 0.004), (0.05, 0.016), (0.045, 0.02)], 'DuneLight', 8, (0.15, 0.072, 0.0), 'x')
+@peca('pao', 0.42, 0.24, 0.16, onde='tampo', solido=None, variantes=2)
+def pao(b, i):
+    with fm.dentro(b, False) as p:
+        borda = fm.redondo(0.4, 0.23, 0.045, 5)
+        p.aneis([[(u * f, y, v * f) for u, v in borda] for f, y in ((0.975, 0), (1.0, 0.004), (1.0, 0.018), (0.975, 0.022))], 'PlankLight', (True, True), True)
+        p.torno([(0.013, 0.0222), (0.011, 0.0235)], 'WoodDark', 12, (0.178, 0, 0.0))
+        if i == 0:
+            fm.paoDe(p, -0.045, 0.022, -0.012, 0.25, 0.145, 0.118, 4, cortes=4)
+            for q in range(2):
+                with p.frame(0.098 + q * 0.028, 0.022, 0.0 + q * 0.012, 8 + 6 * q, 0, -14 - 26 * q):
+                    fatia = [(math.cos(math.radians(a)) * 0.058 * (1.05 if 20 < a < 160 else 1.0), 0.054 + math.sin(math.radians(a)) * 0.05) for a in range(-50, 231, 20)]
+                    p.aneis([[(x, y * f + 0.054 * (1 - f), z * f) for z, y in fatia] for x, f in ((0, 0.95), (0.003, 1), (0.013, 1), (0.016, 0.95))], lambda a, k: 'LogLight', (True, True), True)
+                    p.aneis([[(x, y * 0.88 + 0.0065, z * 0.88) for z, y in fatia] for x in (-0.0008, 0.0168)], 'DuneLight')
+        else:
+            fm.paoDe(p, -0.02, 0.022, -0.045, 0.34, 0.068, 0.06, 5, cortes=6)
+            fm.paoDe(p, -0.03, 0.022, 0.04, 0.31, 0.066, 0.058, -4, 'LogLight', 5, base='BarkLight')
+        with p.frame(0.03, 0.026, 0.098, 96):
+            p.cano([(0, 0.004, -0.075), (0, 0.005, -0.02), (0, 0.004, 0.0)], [0.009, 0.0105, 0.008], 'BarkDark', 8, achata=0.7)
+            p.aneis([[(u, y, z) for z, u in ((0.0, -0.008), (0.0, 0.009), (0.1, 0.011), (0.125, 0.004), (0.13, -0.006))] for y in (0.003, 0.0045)], 'SteelGrayLight')
+        for q in range(9): p.bola((rng_(q, 0.16), 0.0235, 0.05 + rng_(q + 20, 0.045)), 0.0032, ('LogLight', 'DuneLight')[q % 2], 0)
 
 
 @peca('queijo', 0.36, 0.3, 0.16, onde='tampo', solido=None)
 def queijo(b):
-    k = b.m
-    k.torneia([(0.15, 0), (0.155, 0.018), (0.15, 0.02)], 'PlankDark', 12)
-    ang = [math.radians(a) for a in range(75, 376, 25)]
-    base = [(0.0, 0.0)] + [(math.cos(a) * 0.12, math.sin(a) * 0.12) for a in ang]
-    k.rings([[(x, y, z) for x, z in base] for y in (0.02, 0.11)], lambda i, q: 'Hay' if q in (0, len(base) - 1) else 'DesertSandDark', smooth=False)
-    k.pol([(x, 0.1105, z) for x, z in base][::-1], 'Hay')
-    with k.frame(0.12, 0.02, 0.055, 20): k.hull([(0, 0, -0.03), (0, 0, 0.03), (-0.09, 0, 0), (0, 0.08, -0.03), (0, 0.08, 0.03), (-0.09, 0.08, 0)], 'Hay')
+    with fm.dentro(b, False) as p:
+        p.torno([(0.142, 0), (0.148, 0.004), (0.148, 0.016), (0.143, 0.02)], 'PlankDark', 28, (-0.02, 0, 0))
+        with p.frame(-0.02, 0, 0): p.torno([(0.128, 0.0202), (0.131, 0.0208)], 'WoodDark', 28, tampas=(False, False))
+        fm.queijoDe(p, -0.03, 0.02, -0.005, 0.112, 0.092, giro=78)
+        with p.frame(0.086, 0.02, 0.028, 58): fm.queijoDe(p, 0, 0, -0.05, 0.1, 0.09, falta=318, giro=180)
+        with p.frame(0.075, 0.0245, -0.085, 118):
+            p.cano([(0, 0.004, -0.06), (0, 0.005, -0.02), (0, 0.004, 0.0)], [0.007, 0.009, 0.006], 'BarkDark', 8, achata=0.7)
+            p.aneis([[(u, y, z) for z, u in ((0.0, -0.006), (0.0, 0.007), (0.06, 0.012), (0.085, 0.006), (0.08, -0.002))] for y in (0.0025, 0.004)], 'SteelGrayLight')
 
 
 @peca('pilha_livros', 0.32, 0.27, 0.3, onde='tampo', solido=None)
@@ -124,11 +176,15 @@ def potes(p, rng, i):
             p.torno([(r * 0.77, h * 0.785), (r * 0.8, h * 0.8), (r * 0.77, h * 0.815)], 'WoodDark', 16, (x, 0, z), em='d')
 
 
-@peca('vasilha', 0.34, 0.34, 0.16, onde='tampo', solido=None)
-def vasilha(b):
-    k = b.m
-    vaso(k, 0, 0, 0, [(0.07, 0), (0.13, 0.05), (0.16, 0.115)], 'PlankDark', 12, 'RoofShingleDark', 0.014)
-    for i in range(8): k.blob((math.cos(i * 2.4) * 0.035 * math.sqrt(i), 0.1 + (0.02 if i < 3 else 0), math.sin(i * 2.4) * 0.035 * math.sqrt(i)), 0.042, ('MushroomRed', 'CropGreen', 'Gold')[i % 3], 0, smooth=True)
+@peca('vasilha', 0.34, 0.34, 0.16, onde='tampo', solido=None, variantes=2)
+def vasilha(b, i):
+    with fm.dentro(b, False) as p:
+        if i == 0: p.torno([(0.06, 0), (0.066, 0.006), (0.066, 0.014), (0.1, 0.028), (0.142, 0.068), (0.162, 0.108), (0.166, 0.113), (0.161, 0.118), (0.153, 0.112), (0.13, 0.07), (0.08, 0.036), (0.02, 0.03)], lambda a, k: 'BarkLight' if a in (5, 6) else 'WoodDark' if a > 6 else 'PlankDark', 24)
+        else: p.torno([(0.06, 0), (0.066, 0.006), (0.064, 0.014), (0.1, 0.028), (0.142, 0.068), (0.162, 0.108), (0.166, 0.113), (0.161, 0.118), (0.153, 0.112), (0.13, 0.07), (0.08, 0.036), (0.02, 0.03)], lambda a, k: 'SlimeDark' if a == 4 and k % 3 else 'EyeWhite', 24)
+        lista = (('maca', 'laranja', 'limao', 'maca', 'goiaba', 'laranja', 'maca', 'limao'), ('manga', 'laranja', 'maca', 'laranja', 'manga', 'limao', 'laranja', 'maca'))[i]
+        for q, n in enumerate(lista):
+            a, r = q * 2.39996, 0.037 * math.sqrt(q)
+            fm.fruta(p, math.cos(a) * r, (0.116 if q < 1 else 0.098 if q < 4 else 0.094) + 0.1 * r * r, math.sin(a) * r, n, {'limao': 0.034}.get(n, 0.04), q * 60, tomba=(q * 37) % 60 - 30, seed=q + 1 + 3 * (q == 0), lados=8)
 
 
 @peca('martelo_ferreiro', 0.42, 0.18, 0.08, onde='tampo', solido=None)
@@ -176,24 +232,20 @@ def placaMadeira(b):
             k.chapa([(l * 0.12, 0.085), (l * 0.3, 0.085), (l * 0.3, 0.06), (l * 0.38, 0.1), (l * 0.3, 0.14), (l * 0.3, 0.115), (l * 0.12, 0.115)], 0.034, 0.039, 'BarkDark')
 
 
-@peca('canteiro', 1.8, 0.7, 0.9)
-def canteiro(b):
-    k = b.m
-    for z in (-0.31, 0.31): k.quina(-0.9, 0, z - 0.04, 0.9, 0.34, z + 0.04, 'PlankDark')
-    for x in (-0.86, 0.86): k.quina(x - 0.04, 0, -0.27, x + 0.04, 0.34, 0.27, 'WoodDark')
-    k.quina(-0.82, 0, -0.27, 0.82, 0.28, 0.27, 'Soil', 'btfed', None, 0)
-    rng = random.Random(5)
-    for i in range(12):
-        x, z = -0.7 + 0.127 * i, 0.13 * (1 if i % 2 else -1)
-        for j in range(5):
-            a = math.tau * j / 5 + i
-            q, s = math.cos(a), math.sin(a)
-            k.hull([(x, 0.26, z), (x + q * 0.09 - s * 0.03, 0.4, z + s * 0.09 + q * 0.03), (x + q * 0.09 + s * 0.03, 0.4, z + s * 0.09 - q * 0.03), (x + q * 0.12, 0.38, z + s * 0.12), (x + q * 0.07, 0.42, z + s * 0.07)], ('LeafMid', 'FernGreen', 'LeafDark')[(i + j) % 3])
-        h = 0.5 + rng.random() * 0.24
-        k.tube((x, 0.27, z), (x + 0.02, h, z), 0.009, sides=4, color='LeafDark')
-        cor = ('LumeViolet', 'CactusFlower', 'BlossomYellow')[i % 3]
-        k.torneia([(0.012, -0.02), (0.06, 0.02), (0.02, 0.028)], cor if cor != 'LumeViolet' else 'FleaLight', 6, (x + 0.02, h, z), liso=False)
-        k.blob((x + 0.02, h + 0.03, z), 0.02, 'Gold', 0)
+@peca('canteiro', 1.8, 0.7, 0.9, variantes=3)
+def canteiro(b, i):
+    with fm.dentro(b, False) as p:
+        for s in (-1, 1):
+            for q in range(3): fm.chanfrado(p, -0.86, 0.012 + q * 0.112, s * 0.315 - 0.022, 0.86, 0.118 + q * 0.112, s * 0.315 + 0.022, ('PlankDark', 'WoodLight', 'PlankDark')[(q + (s > 0)) % 3], 0.007)
+            for q in range(3): fm.chanfrado(p, s * 0.862 - 0.02, 0.012 + q * 0.112, -0.293, s * 0.862 + 0.02, 0.118 + q * 0.112, 0.293, ('WoodLight', 'PlankDark', 'PlankDark')[q], 0.007)
+            for t in (-1, 1): fm.chanfrado(p, s * 0.862 - 0.036, 0, t * 0.312 - 0.036, s * 0.862 + 0.036, 0.4, t * 0.312 + 0.036, 'WoodDark', 0.012)
+            for x in (-0.3, 0.3): p.bloco(x - 0.03, 0.02, s * 0.342 - 0.008, x + 0.03, 0.34, s * 0.342 + 0.006, 'WoodDark')
+        n = 9
+        fm.manta(p, [[(-0.842 + 1.684 * k / n, 0.27 + (0.035 + 0.012 * ruido(k * 1.7, j)) * (0 < j < 4 and 0 < k < n), z) for k in range(n + 1)] for j, z in enumerate((-0.293, -0.15, 0, 0.15, 0.293))], 'Soil')
+        alta, meio, cor = (('lavanda', 'margarida', 0), ('rosa', 'geranio', 1), ('tulipa', 'margarida', 1))[i]
+        for q in range(4): fm.florDe(p, -0.6 + q * 0.4, 0.29, -0.06, alta, cor * 0 + q, (1.18, 1.05, 1.1)[i], q + 3 * i, q * 77, 'k')
+        for q in range(5): fm.florDe(p, -0.68 + q * 0.34, 0.28, 0.125, meio, q % 3, 0.76, 9 + q, q * 60, 'k', 2)
+        for q in range(9): fm.forracao(p, -0.72 + q * 0.18, 0.285, (-0.2, 0.02, 0.21)[q % 3], 0.13, ('LeafMid', 'FernGreen', 'LeafLight'), semente=q, em='k', n=5)
 
 
 def cercaCorpo(k, w):

@@ -4,6 +4,7 @@ from LUGAR_porto_civico import aligeira, barras, fora_em, leves, pilastras
 from ABISMO_natureza import hera
 from ABISMO_obra import berco
 from LUGAR_ilha_luzia_morro import *
+import OFICINA_acervo_forma as jardim
 
 if OFICINA_acervo_ilha_luzia not in OFICINA.modulos: OFICINA.modulos.append(OFICINA_acervo_ilha_luzia)
 for dados_ in (('lz_cal', 'PlasterWhite', 'White'), ('lz_rosa', 'PlasterPink', 'PlasterPeach'), ('lz_amarelo', 'PlasterCream', 'PlasterOchre'), ('lz_ocre', 'PlasterOchre', 'PlasterCream'), ('lz_azul', 'PlasterSky', 'PlasterWhite'), ('lz_verde', 'PlasterMint', 'PlasterCream'), ('lz_pessego', 'PlasterPeach', 'PlasterPink')): pintura(*dados_)
@@ -68,17 +69,8 @@ def primavera(c, x, z, yaw, w, h, cores=('LeafMid', 'ClothPink', 'LeafDark', 'Cl
 
 
 def trepadeira(b, x, y, z, yaw, w, h, semente, cores):
-    rng = random.Random(semente)
-    with b.frame(x, y, z, yaw):
-        for i in range(max(3, round(w / 0.2))):
-            u, comp, v = -w / 2 + rng.random() * w, h * (0.3 + 0.7 * rng.random()), 0.0
-            while v < comp:
-                s, g, zz = rng.uniform(0.11, 0.155), rng.uniform(-0.9, 0.9), rng.uniform(0.015, 0.05)
-                gira = lambda a, c: (u + a * math.cos(g) - c * math.sin(g), -v + a * math.sin(g) + c * math.cos(g))
-                p, e, t, d = gira(0, -s), gira(s * 0.75, 0), gira(0, s * 0.8), gira(-s * 0.75, 0)
-                b.d.quad((*p, zz + 0.04), (*e, zz), (*t, zz), (*d, zz), rng.choice(cores))
-                v += rng.uniform(0.13, 0.2)
-                u += rng.uniform(-0.06, 0.06)
+    flor = next((q for q in cores if q.startswith('Cloth')), None)
+    jardim.cascata(b, x, y, z, yaw, w, h, tuple(q for q in cores if not q.startswith('Cloth')), {'ClothPink': 'BlossomPink', 'ClothRed': 'Red', 'ClothYellow': 'BlossomYellow'}.get(flor, flor), semente)
 
 
 def copa(b, x, y, z, r, semente, cores=('LeafMid', 'LeafDark', 'LeafLight')):

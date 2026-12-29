@@ -1,6 +1,7 @@
 from OFICINA_acervo_cidade_kit import *
 from OFICINA_acervo_forma_casa import *
 from OFICINA_acervo_ferragem import refaz, paraf, chapaR
+import OFICINA_acervo_forma as fm
 
 
 @refaz('poste_luz', 0.52, 3.24, 5.52, 'poste de rua aceso de ferro, braço em voluta para +z', solido=[(-0.13, 0, -0.13, 0.13, 5.4, 0.13)], pegada=(-0.25, 0, -0.25, 0.25, 5.4, 0.25), fora=True, luz=(0, 5.2, 1.35), variantes=2)
@@ -166,19 +167,14 @@ def coqueiro(p, x, y, z, h, seed, inclina=0.6, folhas=14):
         p.folha(linhas, ('PalmLeaf', 'JungleGrass', 'PalmLeaf', 'GrassDark')[q % 4], 0.012, liso=False)
 
 
-@cid('canteiro_coqueiro', 3.90, 4.75, 6.08, 'canteiro de alvenaria com coqueiro de 5 m e flores', solido=[(-0.8, 0, -0.8, 0.8, 0.5, 0.8), (-0.2, 0.4, -0.2, 0.2, 3.4, 0.2)], pegada=(-0.85, 0, -0.85, 0.85, 4.6, 0.85), centra='', fora=True, variantes=3)
+@cid('canteiro_coqueiro', 4.76, 4.99, 6.82, 'canteiro de alvenaria com coqueiro de 5 m e flores', solido=[(-0.8, 0, -0.8, 0.8, 0.5, 0.8), (-0.2, 0.4, -0.2, 0.2, 3.4, 0.2)], pegada=(-0.85, 0, -0.85, 0.85, 4.6, 0.85), centra='', fora=True, variantes=3)
 def canteiroCoqueiro(p, rng, i):
-    fora_ = redondo(1.6, 1.6, 0.3, 4)
-    anel = lambda f, y: [(u * f, y, v * f) for u, v in fora_]
-    p.aneis([anel(0.97, 0), anel(0.97, 0.36), anel(1.04, 0.365), anel(1.04, 0.45), anel(0.84, 0.455), anel(0.84, 0.38)], lambda q, s: ('PlasterWhite', 'Concrete', 'Concrete', 'Concrete', 'Soil')[min(q, 4)])
-    p.aneis([anel(0.985, 0.0), anel(0.985, 0.1)], 'BossReserved05', em='d')
-    p.torno([(0.6, 0.36), (0.45, 0.42), (0.1, 0.45)], 'Soil', 14)
-    coqueiro(p, 0, 0.38, 0, 4.7 + i * 0.35, 3 + i * 5, 0.5)
-    for q in range(8):
-        a = math.tau * q / 8 + 0.2
-        planta(p, math.cos(a) * 0.5, 0.37, math.sin(a) * 0.5, 0.17, 0.2, 5, seed=q + i, larg=0.05, em='d')
-        if q % 2 == 0:
-            for t in range(3): p.bola((math.cos(a + t * 0.2) * (0.47 + t * 0.05), 0.55 + t * 0.03, math.sin(a + t * 0.2) * (0.47 + t * 0.05)), 0.035, ('BlossomPink', 'BlossomYellow', 'ClothRed')[(q // 2 + i) % 3], 0, em='d')
+    fm.livre(p)
+    volta_ = lambda f: [(u * f, v * f) for u, v in redondo(1.6, 1.6, 0.34, 5)]
+    anel = lambda f, y: [(u, y, v) for u, v in volta_(f)]
+    p.aneis([anel(1.0, 0), anel(1.0, 0.09), anel(0.965, 0.11), anel(0.965, 0.345), anel(1.0, 0.362), anel(1.035, 0.38), anel(1.035, 0.44), anel(1.015, 0.46), anel(0.86, 0.46), anel(0.84, 0.44), anel(0.835, 0.32)], lambda q, s: ('ConcreteDark', 'ConcreteDark', 'PlasterWhite', 'PlasterWhite')[q] if q < 4 else 'Concrete', (True, False), True)
+    fm.canteiro_de(p, volta_(0.845), ('tropical', 'praca', 'resort')[i], None, y=0.36, semente=3 + i, cheio=1.3, livre=((0, 0, 0.3),))
+    fm.coqueiroDe(p, 4.7 + i * 0.3, 0.45, 60 + i * 110, 90 + i, 12, 2.15, 8, 6, 0, y=0.4, r=0.15, aneis_=9)
 
 
 coresConteiner = ('BossReserved05', 'CopperWorn', 'Verdigris', 'DrillPaint')

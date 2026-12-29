@@ -168,10 +168,11 @@ def cozinha_fora(o):
                 x = -4.6 + i * 1.15
                 b.k.tijolo(x - 0.05, 3.08, -3.9, x + 0.05, 3.22, 3.9, 'PlankLight')
             rng = random.Random(5)
-            for i in range(46):
-                x, z = -4.6 + rng.randrange(9) * 1.15, rng.uniform(-3.8, 3.8)
-                b.d.blob((x, 3.24, z), rng.uniform(0.24, 0.4), rng.choice(('JungleGrass', 'LeafMid', 'JungleGrassDark')), 0, 0.2, i)
-                if i % 4 == 0: b.d.blob((x + 0.03, 3.06, z), 0.1, rng.choice(('BlossomPink', 'BlossomPinkDark')), 0, 0, i)
+            for i in range(9):
+                x = -4.6 + i * 1.15
+                jardim.trepadeira(b, [(x, 3.21, -3.8), (x + 0.12, 3.23, -1.2), (x - 0.1, 3.23, 1.3), (x, 3.21, 3.8)], (0, 1, 0), 0.8, semente=i + 2, folhas=15, flor=('BlossomPink', 'BlossomPinkDark')[i % 2])
+            for z in (-3.75, 3.75):
+                for i in range(4): jardim.cascata(b, -3.4 + i * 2.3, 3.16, z + math.copysign(0.03, z), 0 if z > 0 else 180, 1.5, 0.75, semente=i + (z > 0) * 5)
     o.depois.append(pergola)
     m = o.poe('mesa_longa', 13.4, -1.4, 0, y=0.05)
     o.sobre(m, 'cesto_pao', -0.9, 0.0)
@@ -219,11 +220,8 @@ def pneus_canteiro(o, pts):
                 b.k.rings([circulo(q, 14, 0, y, False) for q, y in ((r * 0.62, 0.02), (r, 0.0), (r * 1.04, 0.14), (r, 0.3), (r * 0.62, 0.3), (r * 0.6, 0.22))], cor, (False, True))
                 b.k.pol([(u, 0.23, w) for u, _, w in circulo(r * 0.62, 14, 0, 0, False)], 'Soil')
                 b.solido(-r * 0.75, 0, -r * 0.75, r * 0.75, 0.3, r * 0.75)
-                rng = random.Random(i)
-                capim(b, 0, 0.23, 0, r * 0.5, 6, i, 0.4, ('JungleGrass', 'LeafMid', 'JungleGrassDark'))
-                for q in range(5):
-                    a, d = rng.uniform(0, math.tau), rng.uniform(0, r * 0.45)
-                    b.d.blob((math.cos(a) * d, 0.23 + rng.uniform(0.25, 0.45), math.sin(a) * d), 0.06, ('BlossomPink', 'BlossomYellow', 'EyeWhite')[(q + i) % 3], 0, 0, q)
+                jardim.flores(b, [(math.cos(q * 2.4) * r * 0.27 * math.sqrt(q), 0.23, math.sin(q * 2.4) * r * 0.27 * math.sqrt(q)) for q in range(4)], (('margarida', 'geranio'), ('rosa', 'geranio'), ('tulipa', 'margarida'))[i % 3], s=0.95, semente=i)
+                for q in range(4): jardim.forracao(b, math.cos(q * 1.57 + 0.7) * r * 0.34, 0.225, math.sin(q * 1.57 + 0.7) * r * 0.34, 0.16, semente=q + i, n=6)
     o.depois.append(faz)
 
 

@@ -1,6 +1,7 @@
 from LUGAR_ilha_balneario_kit import *
 from LUGAR_ilha_balneario_casas import boate, chales, recepcao, restaurante
 from OFICINA_chao import Chao
+import OFICINA_acervo_forma as jardim
 
 
 def covas(o):
@@ -283,12 +284,7 @@ def rotatoria(o):
         q = lambda i, r: (x0 + math.cos(math.tau * i / n) * r, z0 + math.sin(math.tau * i / n) * r)
         for i in range(n):
             prisma_(b, [q(i, 3.9), q(i, 4.3), q(i + 1, 4.3), q(i + 1, 3.9)], -0.3, 0.34, 'White')
-        rng = random.Random(4)
-        for i in range(34):
-            a, r = math.tau * i / 34, rng.uniform(2.5, 3.6)
-            p = (x0 + math.cos(a) * r, 0.0, z0 + math.sin(a) * r)
-            b.d.tube(p, (p[0], 0.26, p[2]), 0.05, sides=4, color='LeafMid')
-            b.d.blob((p[0], 0.34, p[2]), 0.12, ('ClothPink', 'ClothYellow', 'White')[i % 3])
+        jardim.canteiro_de(b, [q(i, 3.92) for i in range(n)], 'resort', None, y=0.1, buraco=[q(i, 3.12) for i in range(n)], semente=4)
     o.depois.append(faz)
     o.poe('chafariz', x0, z0, 0, y=0.0, livre=True)
     for a in (40, 160, 280): o.poe('bl_flamingo', x0 + math.sin(math.radians(a)) * 2.6, z0 + math.cos(math.radians(a)) * 2.6, a - 90, y=0.0, livre=True, semente=a % 2)
@@ -508,7 +504,7 @@ def passeios(o, solo):
     chao.rua([(0, 58), (0, 48)], 6.4, 'asfalto', solta=(1,))
     chao.portao(0, 58, 0, 6.4)
     chao.praca((0, 43.4, 8.5), 'xadrez_praia', radial=32, nome='rotatoria')
-    chao.canteiro((0, 43.4, 4.1))
+    chao.canteiro((0, 43.4, 2.95))
     chao.fura([na_piscina(math.tau * i / lados, deque(math.tau * i / lados) - 0.02)[::2] for i in range(lados)], 'deque da piscina')
     chao.fura((23.6, 40.4, 11.0, 23.6), 'minigolfe')
     chao.fura((39.6, 42.4, -47.0, -21.5), 'marina')

@@ -1,5 +1,6 @@
 from LUGAR_porto_comercio_kit import *
 import OFICINA_acervo_ilha_campo, OFICINA_acervo_cidade_civico
+import OFICINA_acervo_forma as jardim
 from OFICINA_acervo_cidade_civico import leve
 
 for modulo_ in (OFICINA_acervo_ilha_campo, OFICINA_acervo_cidade_civico):
@@ -373,37 +374,19 @@ def mato(o, raio_, n=260, semente=1, flores=('BlossomYellow', 'EyeWhite', 'Bloss
             feitos += 1
             y, b = o.terreno(x, z) - 0.06, bloco('mato_%d_%d' % (round(x / 24), round(z / 24)))
             if grande:
-                for q in range(3):
-                    p, g = (x + rng.uniform(-0.4, 0.4), y + 0.3, z + rng.uniform(-0.4, 0.4)), rng.uniform(0.35, 0.6) * alto
-                    b.d.blob(p, (g, g * 0.8, g), ('BushGreen', 'LeafMid', 'LeafDark')[(feitos + q) % 3], 0, 0.22, feitos * 3 + q)
-                    for k in range(5):
-                        d = Vector((rng.uniform(-1, 1), rng.uniform(0.1, 1), rng.uniform(-1, 1))).normalized()
-                        m, lado = Vector(p) + d * g * 0.8, d.cross(Vector((0, 1, 0.2))).normalized() * 0.09
-                        b.d.face([m - lado, m + d * 0.26, m + lado], ('LeafLight', 'LeafMid')[k % 2], both=True)
+                jardim.touceira(b, x, y + 0.02, z, rng.uniform(0.4, 0.62) * alto, rng.uniform(0.45, 0.68) * alto, (('LeafMid', 'BushGreen', 'LeafDark'), ('JungleGrass', 'LeafMid', 'JungleGrassDark'))[feitos % 2], semente=feitos)
                 continue
             for q in range(5):
                 g, h = q * 1.2566 + rng.uniform(0.1, 0.9), rng.uniform(0.25, 0.55) * alto
                 u, v = math.cos(g), math.sin(g)
                 b.d.face([(x + v * 0.05, y, z - u * 0.05), (x - v * 0.05, y, z + u * 0.05), (x + u * h * 0.55, y + h, z + v * h * 0.55)], ('JungleGrass', 'MeadowGrass', 'GrassMid', 'CropGreen')[(q + feitos) % 4], both=True)
             if feitos % 4 == 1:
-                cor = flores[(feitos // 4) % len(flores)]
-                for q in range(3):
-                    u, v, h = x + rng.uniform(-0.25, 0.25), z + rng.uniform(-0.25, 0.25), rng.uniform(0.3, 0.5)
-                    b.d.face([(u - 0.012, y, v), (u + 0.012, y, v), (u, y + h, v)], 'JungleGrassDark', both=True)
-                    b.d.torneia([(0.01, 0), (0.07, 0.03), (0.02, 0.05)], cor, 5, (u, y + h - 0.02, v))
+                cor = {'BlossomYellow': 2, 'EyeWhite': 0, 'BlossomPink': 1}.get(flores[(feitos // 4) % len(flores)], 0)
+                jardim.florDe(b, x, y + 0.04, z, 'margarida' if feitos % 3 else 'geranio', cor, rng.uniform(0.85, 1.05), feitos, rng.uniform(0, 360), 'd', 2)
     o.depois.append(faz)
 
 
 def trepadeira(c, pontos, cores=('LeafDark', 'BushGreen', 'LeafMid'), flor='BlossomPink', semente=1):
     def faz(b):
-        rng = random.Random(semente)
-        for x, topo, z, yaw, w, h in pontos:
-            with b.frame(x, topo, z, yaw):
-                for i in range(round(w * h * 11)):
-                    u = rng.uniform(-1, 1)
-                    v = -h * rng.random() ** 1.5 * (1 - 0.55 * u * u)
-                    s, a = rng.uniform(0.13, 0.21), rng.uniform(-0.6, 0.6)
-                    p, cor = Vector((u * w / 2, v + 0.1, 0.05 + rng.uniform(0, 0.1))), flor if flor and rng.random() < 0.28 else cores[i % 3]
-                    b.d.face([p + Vector((-s * 0.5, 0.0, 0)), p + Vector((s * math.sin(a), -s * 1.1, 0.07)), p + Vector((s * 0.5, 0.05, 0.02)), p + Vector((0, s * 0.55, 0.0))], cor)
-                for i in range(max(2, round(w * 1.4))): b.d.blob((-w / 2 + w * (i + 0.5) / max(2, round(w * 1.4)), 0.12, -0.05), (0.34, 0.2, 0.26), cores[i % 3], 0, 0.25, i)
+        for i, (x, topo, z, yaw, w, h) in enumerate(pontos): jardim.cascata(b, x, topo, z, yaw, w, h, cores, flor, semente * 10 + i)
     depois(c, faz)

@@ -1,6 +1,7 @@
 import sys
 from LUGAR_porto_casas import *
 from OFICINA_acervo_cidade_porto import *
+import OFICINA_acervo_forma as jardim
 
 aguaY, fundoY, caisY, beira, fimTerra = -2.2, -9.2, 0.1, -52.0, -43.0
 ruas = [(-5, 5, 38, 110), (-104, 104, 30, 38), (-29, -22, -18, 30), (22, 29, -18, 30), (-98, 98, -26, -18), (-97, -90, -18, 30), (90, 97, -18, 30), (-70, 70, 78.5, 84.5), (-80, -70.5, 38, 58)]
@@ -326,16 +327,7 @@ def verde(o, r):
 
     def lugar(x, z): return bloco('verde_%d_%d' % (round(x / 28), round(z / 28)))
 
-    def moita(b, x, z, s, i, flor=None):
-        rng = random.Random(i)
-        cores = (('LeafMid', 'BushGreen', 'LeafDark'), ('JungleGrass', 'LeafMid', 'JungleGrassDark'), ('BushGreen', 'LeafDark', 'JungleGrassDark'))[i % 3]
-        for q in range(3):
-            a = q * 2.1 + i
-            y = s * rng.uniform(0.42, 0.6)
-            b.d.blob((x + math.sin(a) * s * 0.42, y * 0.62, z + math.cos(a) * s * 0.42), (s * 0.62, y, s * 0.62), lambda d, q=q: cores[q % 2] if d.y > -0.1 else cores[2], 1 if q == 0 else 0, 0.2, i * 7 + q)
-        for _ in range(9 if flor else 0):
-            a, e = rng.uniform(0, math.tau), rng.uniform(0.3, 1.2)
-            b.d.blob((x + math.sin(a) * math.cos(e) * s * 0.95, s * (0.35 + 0.62 * math.sin(e)), z + math.cos(a) * math.cos(e) * s * 0.95), 0.06, flor, 0, 0, q)
+    def moita(b, x, z, s, i, flor=None): jardim.touceira(b, x, 0.0, z, s, s * 1.25, (('LeafMid', 'BushGreen', 'LeafDark'), ('JungleGrass', 'LeafMid', 'JungleGrassDark'), ('BushGreen', 'JungleGrass', 'JungleGrassDark'))[i % 3], flor, i)
 
     def tufo(b, x, z, rng, alto):
         for _ in range(5):
@@ -349,7 +341,7 @@ def verde(o, r):
 
     def faz():
         rng = random.Random(23)
-        itens = [(q.x, q.z, max(q.p.w, q.p.d) / 2) for q in o.itens if q.corpo is None and not q.nome.startswith('peca ')]
+        itens = [(q.x, q.z, max(q.p.caixa()[3] - q.p.caixa()[0], q.p.caixa()[5] - q.p.caixa()[2]) / 2) for q in o.itens if q.corpo is None and not q.nome.startswith('peca ')]
         vago = lambda x, z, m: all(math.hypot(x - a, z - c) > m + s for a, c, s in itens)
         postas = []
         for i in range(5200):
@@ -364,15 +356,13 @@ def verde(o, r):
                 for _ in range(4):
                     a, c = x + rng.uniform(-0.5, 0.5), z + rng.uniform(-0.5, 0.5)
                     if not grama(a, c, 0.05): continue
-                    b, h = lugar(a, c), rng.uniform(0.16, 0.3)
-                    b.d.tijolo(a - 0.008, -0.02, c - 0.008, a + 0.008, h, c + 0.008, 'JungleGrass', sem='bt')
-                    b.d.blob((a, h, c), (0.055, 0.035, 0.055), cor, 0, 0, i)
+                    jardim.florDe(lugar(a, c), a, -0.01, c, 'margarida', {'White': 0, 'BlossomPink': 1}.get(cor, 2), rng.uniform(0.6, 0.85), i, rng.uniform(0, 360), 'd', 1)
             else: tufo(lugar(x, z), x, z, rng, 0.3 if sorte < 0.8 else 0.46)
         for x0, z0, x1, z1 in ((67.8, 41.4, 73.6, 41.4), (40.6, 41.4, 44.2, 41.4), (42.0, 75.9, 70.0, 75.9), (-73.9, -8.6, -73.9, 9.6), (-73.9, 15.2, -73.9, 21.4), (-66.6, 41.4, -61.0, 41.4), (-35.0, 41.4, -24.0, 41.4), (74.0, 10.0, 74.0, 15.6)):
             L = math.hypot(x1 - x0, z1 - z0)
             for i in range(max(2, round(L / 0.78))):
                 x, z = x0 + (x1 - x0) * i * 0.78 / L, z0 + (z1 - z0) * i * 0.78 / L
-                if grama(x, z, 0.3) and vago(x, z, 0.4): lugar(x, z).d.blob((x, 0.36, z), (0.5, 0.44 + 0.05 * (i % 3), 0.5), lambda d, i=i: ('BushGreen', 'LeafMid')[i % 2] if d.y > -0.2 else 'LeafDark', 1, 0.2, i)
+                if grama(x, z, 0.3) and vago(x, z, 0.4): jardim.touceira(lugar(x, z), x, -0.02, z, 0.47, 0.78 + 0.05 * (i % 3), semente=i, folhas=40)
     o.depois.append(faz)
 
 

@@ -2,6 +2,7 @@ from ABISMO_base import *
 from OFICINA_liga import movel_sozinho
 
 acervo = {}
+raizes = set()
 
 
 class Peca:
@@ -145,7 +146,8 @@ def confere_peca(nome):
         if m is None:
             erros.append('vazia')
             continue
-        q = p.volume()
+        q, funda = p.volume(), nome in raizes and -0.22 < m[1] < 0
+        if funda: m = (m[0], 0.0, *m[2:])
         for i, eixo in enumerate('xyz'):
             if m[i] < q[i] - 0.012: erros.append('%s passa %.3f m do limite baixo em %s' % (nome, q[i] - m[i], eixo))
             if m[i + 3] > q[i + 3] + 0.012: erros.append('%s passa %.3f m do limite alto em %s' % (nome, m[i + 3] - q[i + 3], eixo))

@@ -3,6 +3,7 @@ from ABISMO_marcenaria import escrita, medida_texto
 from OFICINA_acervo_ferragem import Fina, refaz, ordena, paraf, parafs, quatro, argolaCano, chapaR, onda, despeja, cacos, cabecaRefletor, inox, redondo
 from OFICINA_acervo_cidade_kit import cid
 from OFICINA_acervo_forma_carro import carroDeLinha, fusquinha
+import OFICINA_acervo_forma as fm
 
 chamas = {'p_poste_rua': (0, 6.55, 1.75), 'p_poste_praca': (0, 3.1, 0.32), 'p_ponto_onibus': (0, 2.3, 0.1), 'p_orelhao': (0, 2.02, 0.12), 'p_refletor_cais': (0, 8.3, 0.75)}
 cinza, claro, escuro = 'Concrete', 'CastleStoneLight', 'ConcreteDark'
@@ -28,24 +29,8 @@ def fronde(k, base, giro, comp, sobe, cai, cor, cor2, n=9, larg=0.62):
             folhaDupla(k, [a, c, ponta], cor if (i + (s > 0)) % 3 else cor2)
 
 
-@coisa('coqueiro', 0.6, 0.6, 7.6, solido=[(-0.2, 0, -0.2, 0.2, 5.5, 0.2)], variantes=4, familia='rua')
-def coqueiro(b, i, alto=None):
-    k, rng = b.k, random.Random(40 + i)
-    h, entorta, giro = alto or (6.6, 7.6, 5.6, 8.4)[i], (0.9, 1.5, 0.5, 1.2)[i], rng.uniform(0, math.tau)
-    p = lambda t: Vector((math.sin(giro) * entorta * t * t, h * t, math.cos(giro) * entorta * t * t))
-    n = 11
-    aneis = []
-    for q in range(n):
-        for t, r in ((q / n, 0.155), ((q + 0.86) / n, 0.185)):
-            c, raio_ = p(t), r * (1.5 - 0.65 * min(1, t * 6)) * (1 - 0.32 * t)
-            aneis.append([c + Vector((math.cos(math.tau * j / 7) * raio_, 0, math.sin(math.tau * j / 7) * raio_)) for j in range(7)])
-    k.rings(aneis, lambda a, _: 'BarkGray' if a % 2 == 0 else 'BarkDark', smooth=False)
-    topo = p(1.0)
-    m = (10, 11, 9, 11)[i]
-    for q in range(m): fronde(k, topo + Vector((0, -0.05, 0)), 360 * q / m + rng.uniform(-12, 12), rng.uniform(2.5, 3.2), rng.uniform(0.5, 1.25), rng.uniform(1.5, 2.6), 'PalmLeaf', 'JungleLeafLight')
-    for q in range(3): fronde(k, topo, 120 * q + 30, 1.6, 1.7, 0.2, 'JungleLeafLight', 'PalmLeaf', 6, 0.4)
-    fronde(k, topo - Vector((0, 0.12, 0)), giro * 57 + 90, 2.2, 0.0, 3.0, 'HayDark', 'Hay', 7, 0.45)
-    for q in range(5): k.blob(topo + Vector((math.cos(q * 1.26) * 0.24, -0.22 - 0.05 * (q % 2), math.sin(q * 1.26) * 0.24)), 0.13, ('JungleGrass', 'BarkLight', 'JungleGrassDark')[q % 3], 0, 0, q)
+@coisa('coqueiro', 6.12, 7.51, 9.36, pegada=(-0.3, 0, -0.3, 0.3, 7.6, 0.3), solido=[(-0.2, 0, -0.2, 0.2, 5.5, 0.2)], variantes=4, familia='rua')
+def coqueiro(b, i, alto=None): fm.coqueiroDe(b, alto or (6.6, 7.4, 5.6, 8.0)[i], (0.9, 1.5, 0.5, 1.2)[i], (40, 160, 280, 220)[i], 40 + i, (11, 12, 11, 12)[i], 2.7, 8, 5, i % 2, aneis_=9, lados=8)
 
 
 def copa(k, c, r, cores, semente, n=11):
@@ -64,27 +49,23 @@ def copa(k, c, r, cores, semente, n=11):
             folhaDupla(k, [m - lado * s * 0.42, m + cai * s * 0.55 - lado * s * 0.1, m + cai * s, m + lado * s * 0.42], rng.choice(cores[:-1]))
 
 
-@coisa('arvore_rua', 1.0, 1.0, 6.2, solido=[(-0.24, 0, -0.24, 0.24, 3.0, 0.24)], variantes=4, familia='rua')
+@coisa('arvore_rua', 4.76, 4.77, 6.2, pegada=(-0.5, 0, -0.5, 0.5, 6.2, 0.5), solido=[(-0.24, 0, -0.24, 0.24, 3.0, 0.24)], variantes=4, familia='rua')
 def arvoreRua(b, i, r=1.0):
-    k, rng = b.k, random.Random(70 + i)
-    cores = (('LeafLight', 'LeafMid', 'LeafMid', 'LeafDark'), ('BlossomYellow', 'BlossomYellow', 'BlossomYellowDark'), ('LeafMid', 'BushGreen', 'LeafDark'), ('BlossomPink', 'BlossomPink', 'BlossomPinkDark'))[i]
-    h = 3.0 * r + rng.uniform(0, 0.4)
-    k.path([(0, -0.1, 0), (0.05, h * 0.35, 0.03), (-0.04, h * 0.7, 0.06), (0.03, h, 0)], [0.27, 0.19, 0.17, 0.15], 7, 'BarkGray' if i % 2 else 'BarkDark')
-    for a, y, c in ((0.4, 0.62, 1.25), (2.5, 0.7, 1.35), (4.4, 0.76, 1.15)): k.path([(0, h * y, 0.04), (math.cos(a) * c * 0.6, h * y + 0.6, math.sin(a) * c * 0.6), (math.cos(a) * c, h + 0.55, math.sin(a) * c)], [0.11, 0.085, 0.05], 5, 'BarkGray' if i % 2 else 'BarkDark', (False, True))
-    copa(k, (0, h + 1.15, 0), 2.0 * r, cores, 5 + i)
+    cores = (('LeafLight', 'LeafMid', 'LeafDark'), ('BlossomYellow', 'BlossomYellow', 'BlossomYellowDark'), ('LeafMid', 'BushGreen', 'LeafDark'), ('BlossomPink', 'BlossomPink', 'BlossomPinkDark'))[i]
+    fm.arvoreDe(b, (3.0, 3.2, 2.9, 3.1)[i] * r, 2.05 * r, cores, 'BarkGray' if i % 2 else 'BarkDark', 5 + i, 10, 0.64, 0.19 * r, 4)
 
 
-@coisa('canteiro_arvore', 1.7, 1.7, 0.3, solido=[(-0.85, 0, -0.85, 0.85, 0.24, -0.65), (-0.85, 0, 0.65, 0.85, 0.24, 0.85), (-0.85, 0, -0.65, -0.65, 0.24, 0.65), (0.65, 0, -0.65, 0.85, 0.24, 0.65)], familia='rua')
+@coisa('canteiro_arvore', 1.7, 1.7, 0.34, solido=[(-0.85, 0, -0.85, 0.85, 0.24, -0.65), (-0.85, 0, 0.65, 0.85, 0.24, 0.85), (-0.85, 0, -0.65, -0.65, 0.24, 0.65), (0.65, 0, -0.65, 0.85, 0.24, 0.65)], familia='rua')
 def canteiroArvore(b):
-    k = b.k
-    for s in (-1, 1):
-        cx(k, 0, 0, s * 0.75, 1.7, 0.26, 0.2, claro, 'b')
-        cx(k, s * 0.75, 0, 0, 0.2, 0.26, 1.3, claro, 'btf')
-    k.quad((-0.66, 0.17, -0.66), (-0.66, 0.17, 0.66), (0.66, 0.17, 0.66), (0.66, 0.17, -0.66), 'Soil')
-    rng = random.Random(3)
-    for i in range(9):
-        x, z = rng.uniform(-0.55, 0.55), rng.uniform(-0.55, 0.55)
-        if math.hypot(x, z) > 0.32: b.d.blob((x, 0.22, z), (0.14, 0.09, 0.14), ('JungleGrass', 'BushGreen', 'JungleGrassDark')[i % 3], 0, 0.2, i)
+    with fm.dentro(b) as p:
+        volta_ = lambda w: [(u, v) for u, v in fm.redondo(w, w, 0.12, 4)]
+        anel = lambda w, y: [(u, y, v) for u, v in volta_(w)]
+        p.aneis([anel(1.68, 0), anel(1.68, 0.17), anel(1.7, 0.18), anel(1.7, 0.235), anel(1.67, 0.255), anel(1.33, 0.255), anel(1.3, 0.235), anel(1.3, 0.12)], lambda a, k: 'CastleStone' if a == 0 else claro, (True, False), True)
+        fm.manta(p, [[(-0.655 + 1.31 * k / 6, 0.17 + 0.03 * ruido(k * 1.7, j * 2.3), -0.655 + 1.31 * j / 6) for k in range(7)] for j in range(7)], 'Soil')
+        rng = random.Random(3)
+        for q in range(20):
+            a, d = q * 2.39996, 0.3 + 0.24 * ((q * 0.618) % 1)
+            fm.forracao(p, math.cos(a) * d, 0.17, math.sin(a) * d, 0.23, ('JungleGrass', 'BushGreen', 'LeafMid'), 'BlossomPink' if q % 5 == 0 else 'White' if q % 5 == 2 else None, q, n=6)
 
 
 @refaz('p_poste_rua', 0.60, 4.24, 7.62, 'poste de concreto com luminária, cruzetas, isoladores e, na segunda variante, transformador', fora=True, centra='', solido=[(-0.14, 0, -0.14, 0.14, 7.4, 0.14)], pegada=(-0.22, 0, -0.22, 0.22, 7.6, 0.22), variantes=2, familia='rua')
@@ -190,16 +171,17 @@ def bancoConcreto(p, rng, i):
     if i: p.bloco(-0.45, 0.4, 0.248, 0.45, 0.425, 0.256, 'LabTeal', em='d')
 
 
-@coisa('jardineira', 2.2, 0.8, 0.95, solido=[(-1.1, 0, -0.4, 1.1, 0.5, 0.4)], variantes=3, familia='rua')
+@coisa('jardineira', 2.2, 0.8, 0.98, solido=[(-1.1, 0, -0.4, 1.1, 0.5, 0.4)], variantes=3, familia='rua')
 def jardineira(b, i):
-    k, rng = b.m, random.Random(i + 2)
-    k.rings([[(-1.0, 0, -0.32), (1.0, 0, -0.32), (1.0, 0, 0.32), (-1.0, 0, 0.32)], [(-1.1, 0.5, -0.4), (1.1, 0.5, -0.4), (1.1, 0.5, 0.4), (-1.1, 0.5, 0.4)], [(-1.0, 0.5, -0.3), (1.0, 0.5, -0.3), (1.0, 0.5, 0.3), (-1.0, 0.5, 0.3)], [(-1.0, 0.4, -0.3), (1.0, 0.4, -0.3), (1.0, 0.4, 0.3), (-1.0, 0.4, 0.3)]], lambda a, _: cinza if a < 2 else 'Soil', (False, True), False)
-    flor = (('BlossomPink', 'White'), ('BlossomYellow', 'ClothOrange'), ('Red', 'BlossomPink'))[i]
-    for q in range(11):
-        x, z = -0.88 + q * 0.176, rng.uniform(-0.15, 0.15)
-        h = rng.uniform(0.12, 0.2)
-        k.blob((x, 0.46 + h * 0.6, z), (0.17, h, 0.17), ('BushGreen', 'LeafMid', 'JungleGrassDark')[q % 3], 0, 0.15, q)
-        for _ in range(3): k.blob((x + rng.uniform(-0.12, 0.12), 0.46 + h * 1.55, z + rng.uniform(-0.13, 0.13)), 0.045, flor[q % 2], 0, 0, q)
+    with fm.dentro(b, False) as p:
+        borda = lambda w, d, y: [(u, y, v) for u, v in fm.redondo(w, d, 0.06, 4)]
+        p.aneis([borda(1.86, 0.52, 0.0), borda(1.9, 0.56, 0.02), borda(1.94, 0.58, 0.08), borda(1.99, 0.62, 0.1), borda(2.1, 0.71, 0.38), borda(2.18, 0.78, 0.4), borda(2.2, 0.8, 0.42), borda(2.2, 0.8, 0.485), borda(2.17, 0.77, 0.505), borda(2.0, 0.6, 0.505), borda(1.98, 0.58, 0.485), borda(1.97, 0.57, 0.42)], lambda a, k: escuro if a < 3 else cinza if a < 5 else claro, (True, False), True)
+        p.aneis([borda(1.975, 0.575, 0.43), borda(1.6, 0.3, 0.465)], 'Soil', (False, True), True)
+        for s in (-1, 1):
+            for x in (-0.66, 0, 0.66): fm.chanfrado(p, x - 0.26, 0.16, s * 0.335 - 0.012, x + 0.26, 0.33, s * 0.335 + 0.014, claro, 0.01)
+        alta, baixa = (('rosa', 'margarida'), ('hibisco', 'geranio'), ('agapanto', 'margarida'))[i]
+        for q in range(4): fm.florDe(p, -0.75 + q * 0.5, 0.44, (0.03, -0.05)[q % 2], alta, (1, 0, 0)[i] + q % 2 * (i == 0), (0.86, 0.95, 0.8)[i], q + i * 5, q * 70, 'k', 2 if i == 2 else 3)
+        for q in range(7): fm.florDe(p, -0.84 + q * 0.28, 0.44, (0.17 if q % 2 else -0.17), baixa, (q + 1) % 3, 0.8, 20 + q, q * 50, 'k', 2)
 
 
 @refaz('p_orelhao', 0.88, 0.90, 2.26, 'orelhão de fibra com telefone público', solido=[(-0.1, 0, -0.32, 0.1, 1.1, -0.12), (-0.4, 1.1, -0.38, 0.4, 2.2, 0.0)], centra='', frente=0.5, variantes=2, familia='rua')
@@ -464,14 +446,24 @@ def carcacaCarro(p, rng, i):
 
 @coisa('caixote_peixe', 0.9, 0.6, 0.72, familia='cais', variantes=2)
 def caixotePeixe(b, i):
-    k = b.m
-    for n, (x, y) in enumerate(((0, 0), (0.02, 0.24), (-0.02, 0.48))):
-        cor = ('ClothBlue', 'ClothYellow', 'LabTeal')[(n + i) % 3]
-        for z in (-0.27, 0.27): cx(k, x, y, z, 0.84, 0.23, 0.04, cor)
-        for s in (-1, 1): cx(k, x + s * 0.4, y, 0, 0.04, 0.23, 0.5, cor)
-        k.quad((x - 0.39, y + 0.17, -0.25), (x - 0.39, y + 0.17, 0.25), (x + 0.39, y + 0.17, 0.25), (x + 0.39, y + 0.17, -0.25), 'Ice' if n == 2 else 'Black')
-    for q in range(5):
-        with k.frame(-0.28 + q * 0.13, 0.68, 0.02 * (q % 3), 10 * q): k.rings([[(0, 0.0, -0.2)] * 1 + [(0.02, 0.03, -0.18), (-0.02, 0.03, -0.18)], [(0, -0.02, 0), (0.045, 0.02, 0), (-0.045, 0.02, 0)], [(0, 0, 0.16), (0.012, 0.012, 0.16), (-0.012, 0.012, 0.16)], [(0, -0.01, 0.22), (0.05, 0.012, 0.24), (-0.05, 0.012, 0.24)]], 'SteelGrayLight', smooth=False)
+    with fm.dentro(b, False) as p:
+        for n, (x, y, g) in enumerate(((0, 0, 0), (0.015, 0.236, 1.5), (-0.012, 0.472, -2))):
+            cor, funda = (('RoofBlue', 'BossReserved02'), ('BlossomYellow', 'BlossomYellowDark'), ('LabTeal', 'AirlinerTeal'))[(n + i) % 3]
+            with p.frame(x, y, 0, g):
+                borda = lambda w, d, h: [(u, h, v) for u, v in fm.redondo(w, d, 0.035, 3)]
+                p.aneis([borda(0.76, 0.46, 0), borda(0.78, 0.48, 0.012), borda(0.82, 0.52, 0.19), borda(0.86, 0.56, 0.194), borda(0.865, 0.565, 0.2), borda(0.865, 0.565, 0.232), borda(0.85, 0.55, 0.238), borda(0.81, 0.51, 0.238), borda(0.8, 0.5, 0.23), borda(0.77, 0.47, 0.03)], cor, (True, True), True)
+                for s in (-1, 1):
+                    for q in range(6): p.barra((-0.33 + q * 0.132, 0.02, s * 0.246), (-0.33 + q * 0.132, 0.192, s * 0.264), 0.02, 0.018, cor)
+                    p.barra((-0.4, 0.105, s * 0.253), (0.4, 0.105, s * 0.253), 0.012, 0.02, funda)
+                    fm.chanfrado(p, s * 0.402 - 0.012, 0.115, -0.085, s * 0.402 + 0.012, 0.17, 0.085, 'EyeBlack', 0.01)
+                    p.cano([(s * 0.418, 0.176, -0.09), (s * 0.424, 0.176, 0.09)], 0.011, cor, 6)
+        with p.frame(-0.012, 0.472, 0, -2):
+            m = 9
+            fm.manta(p, [[(-0.385 + 0.77 * k / m, 0.15 + 0.03 * ruido(k * 1.9, j * 2.7 + i), z) for k in range(m + 1)] for j, z in enumerate((-0.238, -0.12, 0, 0.12, 0.238))], lambda a, k: ('Frost', 'GlacierIce', 'SnowMid')[(a + k * 2) % 3], liso=False)
+            tons = (('SteelGrayDark', 'SteelGrayLight'), ('RoofSlate', 'MetalLight'), ('Red', 'CharTongue'))
+            for q in range(5):
+                d, m_ = tons[(q + i * 2) % 3]
+                fm.peixeDe(p, 0.02 * (-1) ** q, 0.185 + 0.018 * (q % 2), -0.17 + q * 0.085, 0.56 - 0.05 * (q % 3), 90 + (180 if q % 2 else 0) + 6 * (q % 3 - 1), dorso=d, meio=m_, lados=8)
 
 
 @coisa('amarrador', 0.5, 0.5, 0.62, familia='cais')

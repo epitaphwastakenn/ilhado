@@ -1,4 +1,5 @@
 from LUGAR_ilha_mato_kit import *
+import OFICINA_acervo_forma as jardim
 
 corLimo[0] = 'MossGreen'
 barro = ('Dirt', 'Soil')
@@ -54,7 +55,10 @@ def cipos(b, x, y, z, w, h, seed=1):
         u, cai = x - w / 2 + w * (i + 0.5) / max(3, round(w / 0.5)), h * rng.uniform(0.45, 1.0)
         pts = [Vector((u + 0.08 * math.sin(q * 1.7 + i), y - cai * q / 5, z + 0.09 * (i % 3) + 0.12 * math.sin(math.pi * q / 5))) for q in range(6)]
         b.d.path(pts, 0.03, 4, 'JungleGrassDark', (False, True), False)
-        for q, p in enumerate(pts[1:]): b.d.blob(p, (0.15, 0.11, 0.1), ('JungleGrass', 'MossGreen', 'LeafMid', 'JungleGrassDark')[(q + i) % 4], 0, 0.25, seed * 50 + i * 7 + q)
+        with jardim.dentro(b) as p:
+            for q in range(16):
+                c = pts[1 + q // 4].lerp(pts[min(5, 2 + q // 4)], (q % 4) / 4)
+                jardim.folhaViva(p, c, q * 137.5 + i * 40, rng.uniform(0.14, 0.22), 0.11, ('JungleGrass', 'MossGreen', 'LeafMid', 'JungleGrassDark')[(q + i) % 4], sobe=0.35, cai=1.1, n=3, em='d')
 
 
 ossada = ('OldBone', 'Bone', 'Bone')
