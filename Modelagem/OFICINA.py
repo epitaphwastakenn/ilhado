@@ -396,10 +396,12 @@ class Obra:
         velhas = os.path.join(shots, pasta_)
         if os.path.isdir(velhas) and not so and not so_lista:
             for f in os.listdir(velhas): os.remove(os.path.join(velhas, f))
-        n, lista = 0, []
+        n, lista, vezes = 0, [], {}
 
         def tira(nome, olho, alvo_, lente=20):
             nonlocal n
+            vezes[nome] = vezes.get(nome, 0) + 1
+            if vezes[nome] > 1: nome = '%s_%d' % (nome, vezes[nome])
             if so and so not in nome: return
             lista.append('%s;%s;%d' % (nome, ';'.join('%.2f' % v for v in (*olho, *alvo_)), 62 if lente > 17 else 76))
             if so_lista: return

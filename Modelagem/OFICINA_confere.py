@@ -350,7 +350,8 @@ class Mapa:
         for s in self.info['salas']:
             cx, cy, cz = s['centro']
             r = max(0.8, (s['raio'] or min(s['w'], s['d']) / 2) * 0.8)
-            if not chega(cx, cy, cz, r, 0.4): saida.append(('SALA SEM ACESSO A PE', 0, cx, cy, cz, s['nome']))
+            pes = [q for e in self.info.get('escadas', ()) for q, sala in ((e['pe'], e['de']), (e['topo'], e['para'])) if sala == s['nome'] and e['corpo'] == s['corpo']]
+            if not chega(cx, cy, cz, r, 0.4) and not any(chega(*q, 0.5, 0.4) for q in pes): saida.append(('SALA SEM ACESSO A PE', 0, cx, cy, cz, s['nome']))
         de_pe = lambda q: chega(q[0], q[1], q[2], 0.45, 0.4)
         for e in self.info['escadas']:
             for nome in ('pe', 'topo'):
