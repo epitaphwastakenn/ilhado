@@ -297,7 +297,7 @@ def plantaVaso(p, rng, i):
             d, _ = fm.rumo(g)
             m = c + d * 0.12 + Vector((0, 0.62 - 0.035 * q, 0))
             p.cano([c - Vector((0, 0.03, 0)), c + d * 0.03 + Vector((0, 0.3, 0)), m], [0.012, 0.01, 0.006], 'CropGreen', 5, tampas=(False, False))
-            fm.fronde(p, m, g, 0.38, 0.15, ('PalmLeaf', 'JungleLeafLight', 'LeafMid')[q % 3], 0.85, 1.3, 8)
+            fm.fronde(p, m, g, 0.355, 0.15, ('PalmLeaf', 'JungleLeafLight', 'LeafMid')[q % 3], 0.85, 1.3, 8)
     else:
         p.cano([(0, t - 0.03, 0), (0.02, t + 0.25, 0.01), (-0.015, t + 0.5, 0)], [0.022, 0.018, 0.014], 'BarkGray', 8)
         p.cano([(0.015, t + 0.2, 0.01), (0.09, t + 0.36, 0.05)], [0.013, 0.01], 'BarkGray', 6)

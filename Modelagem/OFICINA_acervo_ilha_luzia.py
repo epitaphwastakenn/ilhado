@@ -168,19 +168,41 @@ def santoOco(p, rng, i):
 
 @cid('lz_bancada_santeiro', 2.20, 0.86, 1.59, 'bancada de santeiro com imagem em obra, goivas e potes de tinta', frente=0.8, luz=(-0.85, 1.35, 0.1), brilho=('TorchGlow', 5.0, 1.3))
 def bancadaSanteiro(p, rng, i):
+    fm.livre(p)
     for x in (-0.98, 0.98):
-        for z in (-0.32, 0.32): p.bloco(x - 0.06, 0, z - 0.06, x + 0.06, 0.82, z + 0.06, 'WoodDark', 0.01)
-    p.bloco(-1.1, 0.82, -0.43, 1.1, 0.91, 0.43, 'WoodLight', 0.015)
-    p.bloco(-1.0, 0.24, -0.34, 1.0, 0.3, 0.34, 'PlankDark')
-    p.bloco(-0.5, 0.3, -0.25, -0.1, 0.56, 0.2, 'PlankLight', 0.01)
-    for q in range(3): p.cano([(0.15 + q * 0.2, 0.36 + (q % 2) * 0.1, -0.28), (0.18 + q * 0.2, 0.36 + (q % 2) * 0.1, 0.28)], 0.075, 'WoodLight', 7)
-    p.bloco(-1.05, 0.91, -0.43, 1.05, 1.5, -0.4, 'PlankDark')
-    for q in range(9): p.cano([(-0.3 + q * 0.13, 1.42, -0.38), (-0.3 + q * 0.13, 1.28, -0.375)], 0.013, ('ClothRed', 'WoodDark')[q % 2], 5); p.cano([(-0.3 + q * 0.13, 1.28, -0.38), (-0.3 + q * 0.13, 1.14, -0.38)], 0.007, 'MetalLight', 4)
-    imagem(p, 0.05, 0.91, 0.04, 0.7, 'WoodLight', 'WoodLight', False, 'WoodLight', False)
-    for q in range(6): p.torno([(0.05, 0), (0.055, 0.1), (0.05, 0.11)], ('ClothBlue', 'ClothRed', 'ClothYellow', 'PaintGreen', 'EyeWhite', ouro)[q], 8, (0.5 + (q % 3) * 0.16, 0.91, 0.1 + (q // 3) * 0.18))
-    for q in range(12): p.caixa((rng.uniform(-0.5, 0.4), 0.918, rng.uniform(0.15, 0.38)), (0.07, 0.012, 0.03), 'PlankLight', rot=(rng.uniform(0, 180), 0, 0))
-    p.torno([(0.09, 0), (0.09, 0.03), (0.02, 0.05), (0.02, 0.26)], velho, 8, (-0.85, 0.91, 0.05))
-    p.torno([(0.05, 0.26), (0.08, 0.34), (0.06, 0.46), (0.04, 0.5)], 'TorchGlow', 8, (-0.85, 0.91, 0.05), em='g')
+        for z in (-0.32, 0.32): fm.chanfrado(p, x - 0.05, 0, z - 0.05, x + 0.05, 0.83, z + 0.05, 'WoodDark', 0.01)
+        p.bloco(x - 0.03, 0.7, -0.3, x + 0.03, 0.8, 0.3, 'WoodDark')
+        p.bloco(x - 0.03, 0.19, -0.3, x + 0.03, 0.27, 0.3, 'WoodDark')
+    for z in (-0.32, 0.32): p.bloco(-0.96, 0.7, z - 0.025, 0.96, 0.8, z + 0.025, 'WoodDark')
+    for q in range(4): fm.chanfrado(p, -1.1, 0.82, -0.43 + q * 0.215, 1.1, 0.91, -0.43 + q * 0.215 + 0.211, ('WoodLight', 'PlankLight')[q % 2], 0.01)
+    for q in range(4): p.bloco(-1.0, 0.255, -0.33 + q * 0.168, 1.0, 0.295, -0.33 + q * 0.168 + 0.155, 'PlankDark')
+    fm.chanfrado(p, -0.6, 0.295, -0.25, -0.1, 0.56, 0.2, 'PlankLight', 0.012)
+    p.cano([(-0.42, 0.45, 0.195), (-0.42, 0.45, 0.225), (-0.28, 0.45, 0.225), (-0.28, 0.45, 0.195)], 0.009, 'SteelGrayDark', 7)
+    for x, y in ((0.12, 0.37), (0.28, 0.37), (0.44, 0.37), (0.2, 0.505), (0.36, 0.505)):
+        p.cano([(x, y, -0.28), (x + 0.004, y, 0.0), (x, y, 0.28)], [0.074, 0.077, 0.073], 'BarkLight', 12)
+        for s in (-1, 1): p.torno([(0.066, s * 0.278), (0.062, s * 0.286)], 'LogEnd', 12, (x, y, 0), 'z')
+    for q in range(3): p.bloco(-1.05, 0.9 + q * 0.2, -0.43, 1.05, 0.9 + q * 0.2 + 0.195, -0.405, ('PlankDark', 'WoodLight')[q % 2])
+    for s in (-1, 1): p.bloco(s * 1.05 - 0.03, 0.9, -0.435, s * 1.05 + 0.03, 1.59, -0.385, 'WoodDark')
+    p.bloco(-0.4, 1.28, -0.41, 0.95, 1.31, -0.35, 'WoodDark')
+    for q in range(9):
+        x = -0.3 + q * 0.14
+        p.torno([(0.008, 1.27), (0.013, 1.3), (0.017, 1.36), (0.014, 1.42), (0.009, 1.44)], ('HullRed', 'WoodDark', 'BlossomYellowDark')[q % 3], 10, (x, 0, -0.355))
+        p.cano([(x, 1.28, -0.355), (x, 1.17, -0.355), (x, 1.135, -0.345 + 0.008 * (q % 2))], [0.006, 0.006, 0.0095 if q % 2 else 0.004], 'SteelGrayLight', 7)
+    fm.chanfrado(p, -0.14, 0.908, -0.14, 0.24, 0.935, 0.22, 'PlankDark', 0.008)
+    imagem(p, 0.05, 0.935, 0.04, 0.64, 'WoodLight', 'WoodLight', False, 'WoodLight', False, pose='oracao')
+    for q, c in enumerate(('SlimeDark', 'HullRed', 'BlossomYellow', 'LeafDark', 'EyeWhite', ouro)):
+        x, z = 0.5 + (q % 3) * 0.17, 0.08 + (q // 3) * 0.18
+        p.torno([(0.05, 0.909), (0.054, 0.916), (0.05, 0.925), (0.052, 1.0), (0.057, 1.006), (0.057, 1.014), (0.048, 1.014), (0.047, 0.998)], 'Clay' if q % 2 else 'SteelGrayLight', 16, (x, 0, z), tampas=(True, False))
+        p.torno([(0.0475, 0.998), (0.01, 1.0)], c, 16, (x, 0, z), tampas=(False, True))
+        if q % 2 == 0:
+            p.cano([(x - 0.01, 0.995, z), (x + 0.04, 1.09, z - 0.02), (x + 0.065, 1.15, z - 0.03)], [0.006, 0.005, 0.004], 'WoodLight', 7)
+    for q in range(16): fm.folhaViva(p, (rng.uniform(-0.55, 0.38), 0.9105, rng.uniform(0.1, 0.36)), rng.uniform(0, 360), rng.uniform(0.05, 0.09), 0.022, ('PlankLight', 'LogEnd')[q % 2], sobe=0.9, cai=0.8, n=3, em='d')
+    with p.frame(-0.45, 0.91, 0.2, 60):
+        p.cano([(0, 0.022, -0.09), (0, 0.022, 0.04)], [0.013, 0.011], 'WoodDark', 8)
+        p.torno([(0.045, -0.055), (0.05, -0.04), (0.05, 0.04), (0.045, 0.055)], 'PlankDark', 14, (0, 0.05, 0.08), 'x')
+    p.torno([(0.085, 0.909), (0.09, 0.916), (0.085, 0.935), (0.06, 0.945), (0.075, 0.965), (0.075, 1.02), (0.04, 1.05), (0.03, 1.08), (0.05, 1.09), (0.052, 1.11)], velho, 18, (-0.85, 0, 0.05))
+    p.torno([(0.046, 1.1), (0.066, 1.18), (0.058, 1.28), (0.036, 1.36), (0.034, 1.4)], 'VisorShine', 16, (-0.85, 0, 0.05), tampas=(False, False), em='v')
+    p.torno([(0.012, 1.1), (0.024, 1.15), (0.016, 1.21), (0.001, 1.28)], 'TorchGlow', 10, (-0.85, 0, 0.05), em='g')
 
 
 @cid('lz_cruzeiro', 3.00, 3.00, 6.39, 'cruzeiro de pedra em três degraus', fora=True, solido=[(-1.5, 0, -1.5, 1.5, 0.22, 1.5), (-1.15, 0, -1.15, 1.15, 0.44, 1.15), (-0.8, 0, -0.8, 0.8, 0.66, 0.8), (-0.45, 0, -0.45, 0.45, 1.9, 0.45), (-0.2, 1.9, -0.2, 0.2, 6.3, 0.2)])
@@ -279,17 +301,48 @@ def piaBatismal(p, rng, i):
 
 @cid('lz_confessionario', 2.20, 1.02, 2.70, 'confessionário de madeira com cortina roxa', frente=0.6)
 def confessionario(p, rng, i):
-    p.bloco(-1.1, 0, -0.52, 1.1, 0.14, 0.5, 'WoodDark', 0.012)
-    p.bloco(-1.05, 0.14, -0.52, 1.05, 2.25, -0.46, 'WoodDark')
-    for x in (-1.05, -0.4, 0.34, 0.99): p.bloco(x, 0.14, -0.46, x + 0.07, 2.25, 0.42, 'WoodDark', 0.008)
-    p.bloco(-1.1, 2.25, -0.52, 1.1, 2.4, 0.5, 'WoodDark', 0.015)
-    p.prisma([(-0.7, 2.4), (0.7, 2.4), (0.3, 2.58), (0, 2.7), (-0.3, 2.58)], 'z', 0.3, 0.42, 'WoodLight')
+    fm.livre(p)
+    fm.chanfrado(p, -1.1, 0, -0.52, 1.1, 0.14, 0.5, 'WoodDark', 0.012)
+    for q in range(8): p.bloco(-1.04 + q * 0.26, 0.13, -0.5, -1.04 + q * 0.26 + 0.25, 2.26, -0.455, ('PlankDark', 'WoodLight')[q % 2])
+    for x in (-1.05, -0.385, 0.315, 0.98):
+        fm.chanfrado(p, x, 0.13, -0.486, x + 0.07, 2.255, 0.4, 'WoodDark', 0.008)
+        p.torno([(0.034, 0.16), (0.048, 0.2), (0.034, 0.25), (0.032, 1.95), (0.048, 2.0), (0.034, 2.05), (0.05, 2.12), (0.05, 2.24)], 'WoodLight', 14, (x + 0.035, 0, 0.42))
+    fm.chanfrado(p, -1.08, 2.24, -0.51, 1.08, 2.32, 0.47, 'WoodDark', 0.012)
+    fm.chanfrado(p, -1.1, 2.31, -0.52, 1.1, 2.4, 0.5, 'WoodLight', 0.02)
+    frontao = [(-0.82, 2.39), (0.82, 2.39), (0.78, 2.45), (0.5, 2.47), (0.33, 2.56), (0.14, 2.6), (-0.14, 2.6), (-0.33, 2.56), (-0.5, 2.47), (-0.78, 2.45)]
+    p.prisma(frontao, 'z', 0.34, 0.43, 'WoodDark', encolhe=0.012)
+    p.barra((0, 2.42, 0.43), (0, 2.7, 0.43), 0.035, 0.03, ouro)
+    p.barra((-0.075, 2.615, 0.43), (0.075, 2.615, 0.43), 0.035, 0.03, ouro)
     for s in (-1, 1):
-        p.bloco(min(s * 0.4, s * 1.0), 0.14, 0.32, max(s * 0.4, s * 1.0), 0.95, 0.38, 'WoodLight', 0.01)
-        p.bloco(s * 0.7 - 0.2, 0.3, 0.38, s * 0.7 + 0.2, 0.8, 0.395, 'WoodDark')
-        for q in range(5): p.bloco(s * 0.7 - 0.22 + q * 0.1, 1.3, 0.34, s * 0.7 - 0.19 + q * 0.1, 1.95, 0.36, velho)
-    p.folha([[(-0.32 + 0.66 * t, y, 0.36 + 0.035 * math.sin(t * 19)) for t in [q / 12 for q in range(13)]] for y in (2.2, 1.4, 0.75)], 'LichPurple', 0.012)
-    p.bloco(-0.33, 0.14, -0.46, 0.34, 0.56, 0.1, 'WoodLight', 0.01)
+        a, b = sorted((s * 0.385, s * 0.985))
+        a, b = a + (0.0 if s > 0 else -0.0), b
+        fm.chanfrado(p, a, 0.13, 0.31, b, 0.95, 0.37, 'WoodLight', 0.008)
+        fm.chanfrado(p, a + 0.08, 0.25, 0.362, b - 0.08, 0.83, 0.385, 'WoodDark', 0.012)
+        for q in range(4):
+            t = math.tau * q / 4
+            fm.lamina(p, [[((a + b) / 2, 0.54, 0.392)], [((a + b) / 2 + math.cos(t + u) * 0.055, 0.54 + math.sin(t + u) * 0.055, 0.398) for u in (-0.35, 0.35)], [((a + b) / 2 + math.cos(t) * 0.12, 0.54 + math.sin(t) * 0.12, 0.39)]], velho)
+        fm.chanfrado(p, a - 0.0, 0.93, 0.27, b, 0.985, 0.42, 'WoodDark', 0.01)
+        fm.chanfrado(p, a, 2.0, 0.31, b, 2.08, 0.37, 'WoodDark', 0.008)
+        for x in (a, b - 0.05): p.bloco(x, 0.98, 0.315, x + 0.05, 2.01, 0.365, 'WoodDark')
+        for q in range(25):
+            u = -3.0 + 0.25 * q
+            for v in (-1, 1):
+                x0, y0, x1, y1 = (a + b) / 2 + 0.25 * u, 1.0, (a + b) / 2 + 0.25 * u + v * 0.52, 2.0
+                xa, xb = a + 0.05, b - 0.05
+                pts = []
+                for x, y in ((x0, y0), (x1, y1)):
+                    if x < xa: y, x = y0 + (xa - x0) / (x1 - x0) * (y1 - y0), xa
+                    if x > xb: y, x = y0 + (xb - x0) / (x1 - x0) * (y1 - y0), xb
+                    pts.append((x, y))
+                if math.dist(*pts) > 0.05: p.barra((*pts[0], 0.34 + 0.006 * v), (*pts[1], 0.34 + 0.006 * v), 0.016, 0.012, velho)
+        fm.chanfrado(p, a + 0.03, 0.135, -0.45, b - 0.03, 0.5, -0.05, 'PlankDark', 0.012)
+    p.cano([(-0.33, 2.17, 0.37), (0.33, 2.17, 0.37)], 0.013, velho, 10)
+    for q in range(9): p.torno([(0.02, -0.004), (0.023, 0), (0.02, 0.004)], velho, 10, (-0.28 + 0.07 * q, 2.17, 0.37), 'x', tampas=(False, False), em='d')
+    onda = lambda t, v: 0.37 + (0.028 + 0.012 * v) * math.sin(t * 28 + v * 1.2)
+    p.folha([[(-0.31 + 0.62 * t, 2.165 - 1.5 * v, onda(t, v)) for t in (q / 24 for q in range(25))] for v in (0, 0.25, 0.5, 0.75, 1.0)], 'LichPurple', 0.012, avesso='FleaDark')
+    p.cano([(-0.31 + 0.62 * t, 0.672, onda(t, 1.0) - 0.006) for t in (q / 24 for q in range(25))], 0.011, ouro, 5)
+    fm.chanfrado(p, -0.31, 0.13, -0.455, 0.31, 0.56, 0.1, 'WoodLight', 0.012)
+    fm.chanfrado(p, -0.29, 0.555, -0.44, 0.29, 0.62, 0.09, 'LichPurple', 0.02)
 
 
 @refaz('lz_lampiao', 0.36, 0.84, 0.96, 'lampião de parede em braço de ferro; base a 2,3 m', onde='parede', solido=None, luz=(0, 0.42, 0.66), brilho=('TorchGlow', 10.0, 2.0), fora=True)
