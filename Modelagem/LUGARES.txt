@@ -93,7 +93,7 @@ ILHA/ninho_a LUGAR_ilha_ninhos.py ninho_a
 ILHA/ninho_b LUGAR_ilha_ninhos.py ninho_b
 ILHA/ninho_c LUGAR_ilha_ninhos.py ninho_c
 ILHA/ninho_d LUGAR_ilha_ninhos.py ninho_d
-ILHA/ninho_e LUGAR_ilha_ninhos.py ninho_e
+ILHA/ninho_e LUGAR_ilha_gruta.py ninho_e
 ILHA/base_naval LUGAR_ilha_naval.py base_naval
 ILHA/quartel_norte LUGAR_ilha_quartel.py quartel_norte
 # ILHA: aeroporto Coqueiro

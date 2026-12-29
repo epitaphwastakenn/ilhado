@@ -176,6 +176,13 @@ namespace Ilhado
             }
             int ia = j * verts + i;
             int column = i * 2;
+            if (undug.Count > 0)
+            {
+                a.y = Undug(ia);
+                b.y = Undug(ia + 1);
+                c.y = Undug(ia + verts + 1);
+                d.y = Undug(ia + verts);
+            }
             triangleSwatches[cell * 2] = (ushort)PickSwatch(painter, cell, a, b, c, ia, ia + 1, ia + verts + 1, WorldNoise.Hash01(column, j, rollSeed), WorldNoise.Hash01(column, j, rollSeed + 1));
             triangleSwatches[cell * 2 + 1] = (ushort)PickSwatch(painter, cell, a, c, d, ia, ia + verts + 1, ia + verts, WorldNoise.Hash01(column + 1, j, rollSeed), WorldNoise.Hash01(column + 1, j, rollSeed + 1));
         }

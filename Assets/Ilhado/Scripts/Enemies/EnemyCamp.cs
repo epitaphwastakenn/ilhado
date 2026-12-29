@@ -98,28 +98,26 @@ namespace Ilhado
         public void Alert(PlayerAgent target, Vector3 origin)
         {
             if (target == null) return;
-            float sqr = alertRadius * alertRadius;
             for (int i = 0; i < members.Count; i++)
             {
                 Enemy member = members[i];
-                if (member == null || !member.isAlive || member.target != null) continue;
-                if ((member.transform.position - origin).sqrMagnitude > sqr) continue;
+                if (member == null || !member.isAlive || member.target != null || !Reaches(member, origin)) continue;
                 member.ServerAlert(target);
             }
         }
 
         public void Alarm(Enemy source, Vector3 point)
         {
-            float sqr = alertRadius * alertRadius;
             for (int i = 0; i < members.Count; i++)
             {
                 Enemy member = members[i];
-                if (member == null || member == source || !member.isAlive || member.mood != EnemyMood.Patrol) continue;
-                if ((member.transform.position - source.transform.position).sqrMagnitude > sqr) continue;
+                if (member == null || member == source || !member.isAlive || member.mood != EnemyMood.Patrol || !Reaches(member, source.transform.position)) continue;
                 Vector2 blur = Random.insideUnitCircle * 5f;
                 member.Investigate(point + new Vector3(blur.x, 0f, blur.y), true);
             }
         }
+
+        protected virtual bool Reaches(Enemy member, Vector3 origin) => (member.transform.position - origin).sqrMagnitude <= alertRadius * alertRadius;
 
         protected void Enlist(Enemy enemy) => members.Add(enemy);
 

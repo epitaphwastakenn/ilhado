@@ -33,7 +33,7 @@ class Pele:
     def __init__(self, caixa, raio=(1.6, 1.4), quina=0.8, fundo=0.24, bruto=0.14, passo=0.7, sinal=1, semente=1, tons=mina_, base=False, baixo=0.3, abre=0.0, aba=0.0, sombra=None):
         self.x0, self.x1, self.y0, self.y1, self.z0, self.z1 = caixa
         self.caixa, self.raio, self.quina, self.fundo, self.bruto, self.passo, self.sinal, self.semente, self.tons, self.base, self.baixo, self.abre = caixa, raio, quina, fundo, bruto, passo, sinal, semente, tons, base, baixo, abre
-        self.aba, self.sombra = aba, sombra
+        self.aba, self.sombra, self.solo = aba, sombra, terra
         self.bloqueios, self.bocas, self.novas, self.vaga = [], [], [], [{}, {}, {}]
 
     def mascara(self, p):
@@ -121,7 +121,9 @@ class Pele:
                 for j in range(len(V) - 1):
                     if not vale(eixo, alto, por((U[i] + U[i + 1]) / 2, (V[j] + V[j + 1]) / 2)): continue
                     q = [vert(por(*w)) for w in ((U[i], V[j]), (U[i + 1], V[j]), (U[i + 1], V[j + 1]), (U[i], V[j + 1]))]
-                    self.quatro(k, q, rumo, rng, (i + j) % 2)
+                    self.quatro(k, q, self.dentro(sum(q, Vector()) / 4, rumo), rng, (i + j) % 2)
+
+    def dentro(self, p, rumo): return rumo
 
     def quatro(self, k, q, rumo, rng, vira):
         for t in (((0, 1, 2), (0, 2, 3)) if vira else ((1, 2, 3), (1, 3, 0))):
@@ -147,9 +149,9 @@ class Pele:
             g = [[Vector(por(u, y, w)) + self.desvia(por(u, y, w)) for w in W] for u, y, _ in volta]
             for i in range(len(U) - 1):
                 for j in range(len(W) - 1):
-                    q = [Vector(por(u, y0 + 0.014, w)) for u, w in ((U[i], W[j]), (U[i], W[j + 1]), (U[i + 1], W[j + 1]), (U[i + 1], W[j]))]
+                    q = [Vector(por(u, y0 + (0.014 if self.solo is terra else 0.014 + (0.02 + 0.012 * onda((u, 0, w), 1.3) if u not in (U[0], U[-1]) and w not in (W[0], W[-1]) else 0)), w)) for u, w in ((U[i], W[j]), (U[i], W[j + 1]), (U[i + 1], W[j + 1]), (U[i + 1], W[j]))]
                     q = q if eixo else q[::-1]
-                    for t in ((0, 1, 2), (0, 2, 3)): k.tri(*(q[a] for a in t), terra[0])
+                    for t in ((0, 1, 2), (0, 2, 3)): k.tri(*(q[a] for a in t), self.solo[0])
             for i in range(len(volta) - 1):
                 r = volta[i][2] + volta[i + 1][2]
                 r = Vector((r.x, r.y, 0)) if eixo else Vector((0, r.y, r.x))
@@ -180,13 +182,14 @@ def cortes_de(c, caixa, planos, y):
     return saida
 
 
-def escava(o, s, raio=(1.6, 1.4), quina=0.8, fundo=0.22, bruto=0.14, passo=0.7, tons=mina_, bocas=True, chao=True, livres=(), brita_=0.5, semente=None, baixo=0.26):
+def escava(o, s, raio=(1.6, 1.4), quina=0.8, fundo=0.22, bruto=0.14, passo=0.7, tons=mina_, bocas=True, chao=True, livres=(), brita_=0.5, semente=None, baixo=0.26, pele=None, solo=None, sobe=2.8):
     c = s.c
 
     def faz():
         x0, x1, z0, z1 = s.caixa
         caixa = (x0, x1, s.y, s.y + s.h, z0, z1)
-        p = Pele(caixa, raio, quina, fundo, bruto, passo, 1, semente or s.id * 3 + 2, tons, baixo=baixo)
+        p = (pele or Pele)(caixa, raio, quina, fundo, bruto, passo, 1, semente or s.id * 3 + 2, tons, baixo=baixo)
+        p.solo = solo or terra
         for f in c.furadas:
             if s.nome not in (f['de'], f['para']): continue
             fx, fz, fy = f['frente']
@@ -222,14 +225,14 @@ def escava(o, s, raio=(1.6, 1.4), quina=0.8, fundo=0.22, bruto=0.14, passo=0.7, 
         with b.frame(c.x, c.y0, c.z, c.yaw):
             p.desenha(b.k, cortes, vale, planos)
             p.batente(b.k)
-            if chao: assoalho(b, c, s, p, brita_)
-            encosto(b, c, s, p, quina, min(baixo, fundo + 0.04))
+            if chao: assoalho(b, c, s, p, brita_, solo or terra)
+            encosto(b, c, s, p, quina, min(baixo, fundo + 0.04), sobe)
     o.depois.append(faz)
 
 
-def encosto(b, c, s, p, quina, esp):
+def encosto(b, c, s, p, quina, esp, sobe=2.8):
     x0, x1, z0, z1 = s.caixa
-    y0, y1 = s.y, s.y + min(s.h, 2.8)
+    y0, y1 = s.y, s.y + min(s.h, sobe)
     for eixo, a, d, fixo, g in ((1, x0, x1, z1, -1), (1, x0, x1, z0, 1), (0, z0, z1, x1, -1), (0, z0, z1, x0, 1)):
         n = max(1, round((d - a) / 0.1))
         livre = []

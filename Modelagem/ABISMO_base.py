@@ -76,7 +76,7 @@ class Camada(Kit):
 
 
 class Bloco:
-    nomes = {'k': 'malha;%s', 'kp': 'malha;%s.perto', 'kl': 'malha;%s.longe', 'd': 'malha;%s.detalhe', 'm': 'malha;%s.moveis', 'g': 'brilho;%s', 'mg': 'brilho;%s.moveis', 'v': 'vidro;%s', 'mv': 'vidro;%s.moveis', 'vt': 'vitral;%s', 'mvt': 'vitral;%s.moveis', 'c': 'cristal;%s', 'mc': 'cristal;%s.moveis', 'a': 'agua;%s', 'ma': 'agua;%s.moveis', 'gn': 'brilho;%s.noite', 'pv': 'previa;%s'}
+    nomes = {'k': 'malha;%s', 'kp': 'malha;%s.perto', 'kl': 'malha;%s.longe', 'd': 'malha;%s.detalhe', 'm': 'malha;%s.moveis', 'g': 'brilho;%s', 'mg': 'brilho;%s.moveis', 'v': 'vidro;%s', 'mv': 'vidro;%s.moveis', 'vt': 'vitral;%s', 'mvt': 'vitral;%s.moveis', 'c': 'cristal;%s', 'mc': 'cristal;%s.moveis', 'a': 'agua;%s', 'ma': 'agua;%s.moveis', 'gn': 'brilho;%s.noite', 'pv': 'previa;%s', 't': 'terra;%s'}
     nomes.update({q + lado: nome + '.letra' + lado for q, nome in list(nomes.items()) if q in ('k', 'd', 'm', 'g', 'mg') for lado in 'NE'})
     espelhada = False
 

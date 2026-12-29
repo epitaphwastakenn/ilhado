@@ -27,7 +27,7 @@ def solo(info, X, Z):
 
 
 class Cena:
-    def __init__(self, partes, info=None, tipos=('malha', 'brilho', 'vidro'), proprias=None):
+    def __init__(self, partes, info=None, tipos=('malha', 'brilho', 'vidro', 'terra'), proprias=None):
         T, C, Q, cores, self.nomes, minha = [], [], [], {}, [], []
         for onde, q in enumerate(partes):
             if q.campos[0] not in tipos or not len(q.tris) or any(f in q.nome for f in ('.chama', '_noite', '.noite')): continue
@@ -108,7 +108,7 @@ def chega_no_chao(c):
     P = c.T.reshape(-1, 3)
     m = P[:, 1] < c.solo(P[:, 0], P[:, 2]) + 0.03
     raiz_[np.repeat(c.g, 3)[m]] = True
-    raiz_ |= np.array([q == 'malha;apoio' for q in c.nomes])[c.parte]
+    raiz_ |= np.array([q == 'malha;apoio' or q.startswith('terra;') for q in c.nomes])[c.parte]
     agua = c.info.get('agua')
     if agua is not None: raiz_ |= (c.lo[:, 1] < agua + 0.05) & (c.hi[:, 1] > agua - 0.4)
     return raiz_
@@ -131,7 +131,7 @@ def planas(c):
 
 
 def natural(c):
-    v = np.array([q.startswith(verde) or q in ('BushGreen',) for q in c.cores])
+    v = np.array([q.startswith(verde) or q in ('BushGreen', 'TreantBark', 'Soil', 'AshBark') for q in c.cores])
     return v[c.tom]
 
 

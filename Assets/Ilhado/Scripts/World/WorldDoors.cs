@@ -133,6 +133,7 @@ namespace Ilhado
             if (door == null) return false;
             if (nextToggle.TryGetValue(doorId, out float next) && Time.time < next) return false;
             if (Vector3.Distance(player.eyePosition, door.center) > interactRange + 1.5f) return false;
+            if (door.doorway.barred && (states[doorId] == opened || door.doorway.Shuts(player.transform.position))) return false;
             nextToggle[doorId] = Time.time + toggleDelay;
             states[doorId] = states[doorId] == opened ? closed : opened;
             if (door.doorway.airtight && states[doorId] == opened) StartCoroutine(Reseal(door));
@@ -157,7 +158,7 @@ namespace Ilhado
         {
             if (!IsServer || door == null || !Has(door.id) || states[door.id] == broken || info.amount <= 0f) return;
             int doorId = door.id;
-            if (door.doorway.military)
+            if (door.doorway.military || door.doorway.barred)
             {
                 HitRpc((ushort)doorId, info.point, 0.4f);
                 return;
@@ -222,7 +223,7 @@ namespace Ilhado
 
         public bool ServerPush(WorldDoor door, Enemy enemy)
         {
-            if (!IsServer || door == null || enemy == null || !Has(door.id) || states[door.id] != closed || door.doorway.airtight) return false;
+            if (!IsServer || door == null || enemy == null || !Has(door.id) || states[door.id] != closed || door.doorway.airtight || door.doorway.barred) return false;
             int doorId = door.id;
             float now = Time.time;
             if (!pressures.TryGetValue(doorId, out Pressure pressure) || now - pressure.last > 1.5f) pressure = new Pressure { since = now, nextHit = now + enemyHitDelay * 0.5f };

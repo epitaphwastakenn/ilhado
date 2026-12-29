@@ -314,6 +314,19 @@ namespace Ilhado
         static IEnumerator Use(WorldDoor door, byte wanted, string label)
         {
             if (door == null || door.isBroken || WorldDoors.instance.states[door.id] == wanted) yield break;
+            if (door.doorway.barred)
+            {
+                if (door.isOpen) yield break;
+                Vector3 back = door.doorway.rotation * Vector3.back;
+                if (door.doorway.Shuts(player.transform.position))
+                {
+                    door.Interact(player);
+                    yield return new WaitForSeconds(0.6f);
+                    if (WorldDoors.instance.states[door.id] != WorldDoors.closed) Fault("TRANCA_ABRE_POR_FORA", door.doorway.position, label);
+                    player.ServerTeleport(door.doorway.position + back * 1.1f + Vector3.up * 0.1f, 0f);
+                    yield return new WaitForSeconds(0.4f);
+                }
+            }
             Vector3 feet = player.transform.position;
             Vector3 aim = wanted == WorldDoors.opened ? door.center - Vector3.up * Mathf.Min(0.6f, door.doorway.height * 0.25f) : door.Box(0).transform.position;
             if (wanted == WorldDoors.opened && door.leafCount > 1) aim = door.Box(0).transform.position;

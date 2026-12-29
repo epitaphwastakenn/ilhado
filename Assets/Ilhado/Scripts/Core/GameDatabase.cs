@@ -42,7 +42,7 @@ namespace Ilhado
             {
                 if (table != null && table.id == id) return table;
             }
-            return PieceLocals.Civil(this, id);
+            return PieceLocals.Civil(this, id) ?? DenLoot.Table(this, id);
         }
 
         public ShopCatalog FindShop(string id)

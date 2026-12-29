@@ -426,7 +426,7 @@ class Obra:
         print('%s: %d erros, %d corpos, %d itens, montado em %.1f s' % (self.nome, len(set(self.erros)), len(self.corpos), len(self.itens), time.time() - self.t))
         grava = os.path.join(root, 'Logs', 'oficina')
         os.makedirs(grava, exist_ok=True)
-        salas = [dict(corpo=c.nome, nome=s.nome, centro=c.mundo(s.centro[0], s.y, s.centro[1]), h=s.h, ceu=s.ceu, raio=s.caixa[3] if c.polar else 0, w=0 if c.polar else s.caixa[1] - s.caixa[0], d=0 if c.polar else s.caixa[3] - s.caixa[2], yaw=c.yaw) for c in self.corpos for s in c.salas.values()]
+        salas = [dict(corpo=c.nome, nome=s.nome, centro=c.mundo(s.op.get('chega', s.centro)[0], s.y, s.op.get('chega', s.centro)[1]), h=s.h, ceu=s.ceu, raio=s.caixa[3] if c.polar else 0, w=0 if c.polar else s.caixa[1] - s.caixa[0], d=0 if c.polar else s.caixa[3] - s.caixa[2], yaw=c.yaw) for c in self.corpos for s in c.salas.values()]
         escadas = []
         for c in self.corpos:
             for e in c.escadas:

@@ -5,8 +5,6 @@ namespace Ilhado
 {
     public class CastleGarrison : EnemyCamp
     {
-        const float wakeRange = 92f;
-        const float sleepRange = 128f;
         const float returnNear = 46f;
         const float tickSeconds = 0.35f;
         const float storeyWeight = 1.4f;
@@ -16,6 +14,9 @@ namespace Ilhado
         const float plainSight = 22f;
         const float farSight = 80f;
         const float shySeconds = 4f;
+        const float denWake = 46f;
+        const float denSleep = 70f;
+        const float denStorey = 3f;
 
         public sealed class Post
         {
@@ -28,6 +29,9 @@ namespace Ilhado
 
         readonly List<Post> posts = new List<Post>();
         float tickTimer;
+        float wakeRange = 92f;
+        float sleepRange = 128f;
+        float den;
 
         public IReadOnlyList<Post> places => posts;
         public int awakeCount { get; private set; }
@@ -47,10 +51,26 @@ namespace Ilhado
                 {
                     garrison = Make<CastleGarrison>("Guarnição de " + site.info.name, site.info.position, site.info.radius, new[] { plan[i].enemyId }, 0);
                     garrison.alertRadius = 26f;
+                    garrison.Nest(site.rule != null ? site.rule.wish.den : 0f);
                 }
                 garrison.posts.Add(new Post { plan = plan[i] });
             }
             return garrison;
+        }
+
+        void Nest(float hearing)
+        {
+            if (hearing <= 0f) return;
+            den = hearing;
+            wakeRange = denWake;
+            sleepRange = denSleep;
+        }
+
+        protected override bool Reaches(Enemy member, Vector3 origin)
+        {
+            if (den <= 0f) return base.Reaches(member, origin);
+            Vector3 offset = member.transform.position - origin;
+            return Mathf.Abs(offset.y) < denStorey && offset.x * offset.x + offset.z * offset.z < den * den;
         }
 
         public static CastleGarrison CreateWild(List<AbismoPost> plan) => CreateLoose("Bichos soltos", plan);
@@ -171,7 +191,7 @@ namespace Ilhado
         {
             Vector3 point = post.plan.position;
             if (Physics.Raycast(point + Vector3.up * 1.2f, Vector3.down, out RaycastHit hit, 3f, Layers.groundMask, QueryTriggerInteraction.Ignore)) point = hit.point;
-            Enemy enemy = Game.enemies.ServerSpawn(post.plan.enemyId, point + Vector3.up * 0.05f, HealthMultiplier(), true);
+            Enemy enemy = Game.enemies.ServerSpawn(post.plan.enemyId, point + Vector3.up * 0.05f, HealthMultiplier() * (post.plan.sturdy > 0.5f ? post.plan.sturdy : 1f), true);
             if (enemy == null)
             {
                 post.empty = respawnMax;

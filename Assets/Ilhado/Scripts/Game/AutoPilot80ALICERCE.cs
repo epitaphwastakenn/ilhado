@@ -382,7 +382,7 @@ namespace Ilhado
             pilot.Note($"{(tried > 0 && arrived == tried ? "OK" : "FALHA")} guardas que desceram a escada: {arrived} de {tried}");
         }
 
-        static void SetPhase(float phase)
+        internal static void SetPhase(float phase)
         {
             WorldState world = Game.world;
             var anchor = typeof(WorldState).GetField("cycleAnchor", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance)?.GetValue(world) as Unity.Netcode.NetworkVariable<double>;

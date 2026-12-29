@@ -10,6 +10,7 @@ namespace Ilhado
         public Vector3 position;
         public float yaw;
         public float leash;
+        public float sturdy;
         public int poi;
     }
 

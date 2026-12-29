@@ -25,7 +25,8 @@ namespace Ilhado
         Camp,
         Outdoor,
         Deadzone,
-        Armory
+        Armory,
+        Gold
     }
 
     public struct PoiLootRoom
@@ -50,5 +51,8 @@ namespace Ilhado
         public bool military;
         public bool interior;
         public bool airtight;
+        public bool barred;
+
+        public bool Shuts(Vector3 point) => barred && Vector3.Dot(point - position, rotation * Vector3.forward) > 0f;
     }
 }

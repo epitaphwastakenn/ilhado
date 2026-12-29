@@ -42,13 +42,13 @@ namespace Ilhado
             if (Hanging(b.terrain, position)) Unshade(instance);
             Skins(set);
             foreach (PoiLamp lamp in instance.GetComponentsInChildren<PoiLamp>(true)) lamp.Belong(0f, 0f);
-            for (int i = 0; i < set.earth.Length; i++) b.terrain.DressEarth(set.earth[i]);
+            for (int i = 0; i < set.earth.Length; i++) b.terrain.LayEarth(set.earth[i]);
             Loot(b, owner, set);
             for (int i = 0; i < set.leaves.Length; i++) Hang(b, owner, set.leaves[i]);
             for (int i = 0; i < set.posts.Length; i++)
             {
                 AbismoSet.Spot post = set.posts[i];
-                AbismoPlaces.posts.Add(new AbismoPost { enemyId = PieceLocals.Enemy(owner.plannedMap, post.kind, i), position = b.World(post.position), yaw = b.yaw + post.yaw, leash = post.size.x > 0.5f ? post.size.x : 24f, poi = b.poiIndex });
+                AbismoPlaces.posts.Add(new AbismoPost { enemyId = PieceLocals.Enemy(owner.plannedMap, post.kind, i), position = b.World(post.position), yaw = b.yaw + post.yaw, leash = post.size.x > 0.5f ? post.size.x : 24f, sturdy = post.size.y, poi = b.poiIndex });
             }
             for (int i = 0; i < set.papers.Length; i++)
             {
@@ -242,6 +242,8 @@ namespace Ilhado
                 case "policia": return "crate_police";
                 case "ferramentas": return "crate_tools";
                 case "arsenal": return "crate_armory";
+                case "tesouro": return DenLoot.chest;
+                case "tesouro_final": return DenLoot.hoard;
                 default: return null;
             }
         }
@@ -300,10 +302,11 @@ namespace Ilhado
             Vector3 along = facing * Vector3.right;
             float width = leaf.size.x;
             float height = leaf.size.y;
+            bool barred = leaf.kind == "tranca";
             bool metal = leaf.kind == "ferro";
             bool painted = System.Enum.TryParse(leaf.kind, out Swatch paint);
             bool wide = width > 1.45f;
-            int doorway = owner.AddDoorway(new PoiDoorway { poiIndex = b.poiIndex, position = b.World(leaf.position), rotation = Quaternion.LookRotation(b.WorldDirection(outward), Vector3.up), width = width, height = height, military = metal, interior = true });
+            int doorway = owner.AddDoorway(new PoiDoorway { poiIndex = b.poiIndex, position = b.World(leaf.position), rotation = Quaternion.LookRotation(b.WorldDirection(outward), Vector3.up), width = width, height = height, military = metal, interior = true, barred = barred });
             float leafWidth = wide ? width * 0.5f - PoiDoors.gap * 1.5f : width - PoiDoors.gap * 2f;
             for (int side = 0; side < (wide ? 2 : 1); side++)
             {

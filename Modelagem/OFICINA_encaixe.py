@@ -235,7 +235,7 @@ def contido(m, a, h, i, j, folga=0.006):
     return np.all([np.abs(np.einsum('ij,ij->i', m[j] - m[i], a[i, e])) + sum(np.abs(np.einsum('ij,ij->i', a[j, k], a[i, e])) * h[j, k] for k in (0, 1)) < h[i, e] + folga for e in (0, 1)], axis=0)
 
 
-def natural(cor): return cor.startswith(('Cavern', 'Slate', 'Rock', 'Basalt', 'Scree', 'Mushroom', 'Lume', 'Veil', 'Moss', 'Bark', 'Crystal', 'Ice', 'Glacier'))
+def natural(cor): return cor.startswith(('Cavern', 'Slate', 'Rock', 'Basalt', 'Scree', 'Mushroom', 'Lume', 'Veil', 'Moss', 'Bark', 'Root', 'TreantBark', 'AshBark', 'Soil', 'Mud', 'Dirt', 'Crystal', 'Ice', 'Glacier'))
 
 
 pedra = ('CastleStone', 'StoneBlock', 'StoneDust')

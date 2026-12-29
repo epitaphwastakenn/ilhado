@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace Ilhado
 {
-    public static class AutoPilot83JOGA
+    public static partial class AutoPilot83JOGA
     {
         static AutoPilot pilot;
         static PlayerAgent player;
@@ -21,6 +21,10 @@ namespace Ilhado
             Mode("jogaGuarda", Keep);
             Mode("jogaRoubo", Robbery);
             Mode("jogaSonda", Probe);
+            Mode("grutaLuta", DenRun);
+            Mode("grutaOuro", DenGold);
+            Mode("grutaGuarda", DenKeep);
+            Mode("grutaFotos", DenPhotos);
             AutoPilot.RegisterMode("jogaQuadro", (owner, agent, t) =>
             {
                 if (t < 3f || !owner.Once("jogaQuadro")) return;
@@ -41,6 +45,17 @@ namespace Ilhado
                 owner.StartCoroutine(Game.isServer ? Host() : Guest());
             });
             AutoPilot.ShareMode("jogaRede");
+            AutoPilot.RegisterMode("grutaRede", (owner, agent, t) =>
+            {
+                if (t < 6f || !owner.Once("grutaRede")) return;
+                pilot = owner;
+                player = agent;
+                good = bad = 0;
+                owner.Once("timeout");
+                agent.vitals.godMode = Game.isServer;
+                owner.StartCoroutine(Game.isServer ? DenHost() : DenGuest());
+            });
+            AutoPilot.ShareMode("grutaRede");
         }
 
         static void Mode(string name, System.Func<IEnumerator> body) => AutoPilot.RegisterMode(name, (owner, agent, t) =>

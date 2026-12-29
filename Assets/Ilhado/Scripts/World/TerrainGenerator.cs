@@ -270,7 +270,7 @@ namespace Ilhado
                 float x = around.x + Mathf.Cos(angle) * distance;
                 float z = around.z + Mathf.Sin(angle) * distance;
                 if (x * x + z * z > limitSquared) continue;
-                if (!IsLand(x, z) || IsCaveFootprint(x, z)) continue;
+                if (!IsLand(x, z) || IsCaveFootprint(x, z) || IsDug(x, z)) continue;
                 if (GetNormal(x, z).y < minimumUp) continue;
                 QueryObstacles(new Vector3(x, 0f, z), 0.9f, queryBuffer);
                 if (queryBuffer.Count > 0) continue;
@@ -474,6 +474,7 @@ namespace Ilhado
             nodeList.Clear();
             patches.Clear();
             roads.Clear();
+            ForgetEarth();
             buckets.Clear();
             if (terrainObject != null) Discard(terrainObject);
             terrainObject = null;

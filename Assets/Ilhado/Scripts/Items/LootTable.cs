@@ -19,12 +19,14 @@ namespace Ilhado
         public string id;
         public Vector2Int rolls = new Vector2Int(2, 4);
         public LootEntry[] entries = new LootEntry[0];
+        [NonSerialized] public LootEntry[] sure;
 
         public void Roll(List<ItemStack> results, float luckPercent) => Roll(results, luckPercent, Game.items);
 
         public void Roll(List<ItemStack> results, float luckPercent, ItemDatabase database)
         {
             if (results == null || entries == null || entries.Length == 0 || database == null) return;
+            for (int i = 0; sure != null && i < sure.Length; i++) results.Add(new ItemStack(database.IndexOf(sure[i].item), UnityEngine.Random.Range(sure[i].min, sure[i].max + 1), 0));
             float luck = Mathf.Max(0f, luckPercent) / 100f;
             float total = 0f;
             for (int i = 0; i < entries.Length; i++) total += Weight(entries[i], luck);

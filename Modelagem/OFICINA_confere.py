@@ -108,7 +108,7 @@ class Mapa:
         disco = [(i, j) for i in range(-r, r + 1) for j in range(-r, r + 1) if math.hypot(i, j) * passo < raio]
         marca = np.array([[(i, j) in disco for j in range(-r, r + 1)] for i in range(-r, r + 1)])
         gordos = [(cols[0], lo[0], maximum_filter(solo, footprint=marca).ravel())]
-        malhas = [p for p in self.partes if p.campos[0] == 'colisao' and len(p.tris)]
+        malhas = [p for p in self.partes if p.campos[0] in ('colisao', 'terra') and len(p.tris)]
         for p in solidos:
             a, b = p.pontos.min(axis=0), p.pontos.max(axis=0)
             n, d = planos(p)
@@ -414,6 +414,8 @@ def uma(nome, pasta='ABISMO/', mostra=14):
     if m.info['erros']: print('  ERROS DE MONTAGEM: %d' % len(m.info['erros']))
     from OFICINA_trava import acusa, soAvisa
     travas = acusa(m)
+    calada = lambda q: any(e['regra'] in q[0] and e.get('motivo') and math.dist(e['p'], q[2:5]) <= e['raio'] for e in m.info.get('motivos', ()))
+    travas = [q for q in travas if not calada(q)]
     por = {}
     for q in travas: por.setdefault(q[0], []).append(q)
     for t, qs in por.items():

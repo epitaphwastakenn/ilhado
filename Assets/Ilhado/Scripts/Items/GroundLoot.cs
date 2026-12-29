@@ -263,7 +263,7 @@ namespace Ilhado
             LootSpot spot = spots[index];
             LootTable table = TableFor(spot.tag);
             ItemStack main = ItemStack.empty;
-            if (table != null && Random.value < chance)
+            if (table != null && (spot.tag == LootTag.Gold || Random.value < chance))
             {
                 for (int attempt = 0; attempt < 6; attempt++)
                 {

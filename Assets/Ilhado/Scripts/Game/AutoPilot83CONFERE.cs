@@ -204,6 +204,7 @@ namespace Ilhado
             AbismoSet set = site.set;
             int wet = 0;
             int cave = 0;
+            int open = 0;
             float worst = 0f;
             for (int ring = 1; ring <= 4; ring++)
             {
@@ -214,11 +215,17 @@ namespace Ilhado
                     Vector2 point = site.center + new Vector2(forward.y, -forward.x) * local.x + forward * local.y;
                     if (terrain.IsCaveFootprint(point.x, point.y)) cave++;
                     if (set.shores.Length > 0) continue;
+                    if (terrain.IsDug(point.x, point.y))
+                    {
+                        if (!terrain.EarthOver(point.x, point.y)) open++;
+                        continue;
+                    }
                     float height = terrain.GetHeight(point.x, point.y);
                     if (height < terrain.seaLevel + 0.4f && set.ReliefAt(local.x, local.y) > -0.5f) wet++;
                     if (!set.follows || set.sloped) worst = Mathf.Max(worst, Off(set, local, height - site.level));
                 }
             }
+            if (open > 0) faults.Add($"{site.info.name}: cova sem morro por cima em {open} pontos");
             if (cave > 0) faults.Add($"{site.info.name} em cima de caverna");
             if (wet > 0) faults.Add($"{site.info.name} com chão na água");
             if (worst > 0.9f && set.pieces.Length == 0) faults.Add($"{site.info.name}: chão {worst:0.0} m fora do desenho");

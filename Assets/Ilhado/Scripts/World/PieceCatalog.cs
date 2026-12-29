@@ -22,6 +22,7 @@ namespace Ilhado
             public float apartDistance;
             public int loot;
             public int crates;
+            public float den;
         }
 
         public const int generation = 5;
@@ -49,7 +50,8 @@ namespace Ilhado
             new Place { kind = PoiKind.Trader, pieces = new[] { "posto_ze" }, names = new[] { "Posto do Zé" }, beside = "porto", besideDistance = 300f, loot = 6, crates = 0 },
             new Place { kind = PoiKind.Landmark, pieces = new[] { "farol_ilha" }, names = new[] { "Farol" }, high = 0.4f, sea = 74f, loot = 20, crates = 1 },
             new Place { kind = PoiKind.FishingCamp, pieces = new[] { "pesqueiro_a", "pesqueiro_b", "pesqueiro_c" }, names = new[] { "Rancho do Pescador", "Ponta da Rede", "Pesqueiro da Barra" }, loot = 14, crates = 1 },
-            new Place { kind = PoiKind.Camp, pieces = new[] { "ninho_a", "ninho_b", "ninho_c", "ninho_d", "ninho_e" }, names = new[] { "Ninho Gosmento", "Toca das Pulgas", "Covil do Brutamonte", "Lamaçal", "Gruta Verde" }, loot = 14, crates = 1 },
+            new Place { kind = PoiKind.Camp, pieces = new[] { "ninho_a", "ninho_b", "ninho_c", "ninho_d" }, names = new[] { "Ninho Gosmento", "Toca das Pulgas", "Covil do Brutamonte", "Lamaçal" }, loot = 14, crates = 1 },
+            new Place { kind = PoiKind.Camp, pieces = new[] { "ninho_e" }, names = new[] { "Gruta Verde" }, loot = 40, crates = 8, den = 11f },
             new Place { kind = PoiKind.SurvivorCamp, pieces = new[] { "abrigo_a", "abrigo_b", "abrigo_c", "abrigo_d", "abrigo_a" }, names = new[] { "Ônibus do Centro", "Refúgio da Mata", "Abrigo do Barco Virado", "Circo Estrela do Sul", "Acampamento da Trilha" }, loot = 14, crates = 1 },
             new Place { kind = PoiKind.Cabin, pieces = new[] { "cabana_a", "cabana_b", "cabana_c", "cabana_d", "cabana_e", "cabana_f", "cabana_a", "cabana_c" }, names = new[] { "Cabana do Caçador", "Casa da Colina", "Casa da Dona Ceiça", "Chalé Serenata", "Ateliê da Magnólia", "Parque da Ilha", "Cabana do Eremita", "Refúgio do Mangue" }, loot = 14, crates = 1 }
         };

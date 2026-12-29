@@ -331,7 +331,8 @@ namespace Ilhado
             float top = float.MinValue;
             bool island = biome == Biome.Island;
             float floor = terrain.seaLevel + (island ? terrain.beachHeight * 0.8f : 0.5f);
-            float middle = terrain.GetHeight(cornerX + chunkSize * 0.5f, cornerZ + chunkSize * 0.5f);
+            bool laid = terrain.EarthNear(cornerX + chunkSize * 0.5f, cornerZ + chunkSize * 0.5f, chunkSize);
+            float middle = laid ? terrain.EarthBase(cornerX + chunkSize * 0.5f, cornerZ + chunkSize * 0.5f) : terrain.GetHeight(cornerX + chunkSize * 0.5f, cornerZ + chunkSize * 0.5f);
             chunk.bounds = new Bounds(new Vector3(cornerX + chunkSize * 0.5f, middle, cornerZ + chunkSize * 0.5f), Vector3.one);
             for (int i = 0; i < chunk.counts.Length; i++) chunk.counts[i] = 0;
             Gather(chunk, terrain, middle);
@@ -354,15 +355,18 @@ namespace Ilhado
                     float patch = SeaLife.Noise(x * 0.13f, z * 0.13f, 83) * 0.62f + SeaLife.Noise(x * 0.42f, z * 0.42f, 97) * 0.38f;
                     float thick = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(clumping.x, clumping.y, patch));
                     float roll = Unit(gx, gz, 3);
-                    if (roll >= Mathf.Lerp(clumping.z, 1f, thick) || terrain.Bare(x, z)) continue;
-                    float ground = terrain.GetHeight(x, z);
+                    if (roll >= Mathf.Lerp(clumping.z, 1f, thick)) continue;
+                    RaycastHit cover = default;
+                    bool over = laid && terrain.EarthOver(x, z);
+                    if (over ? !terrain.EarthAt(x, z, out cover) : terrain.Bare(x, z)) continue;
+                    float ground = over ? cover.point.y : terrain.GetHeight(x, z);
                     if (ground < floor || !terrain.TryGroundColorAt(x, z, out Color color)) continue;
                     GroundStyle style = terrain.PaintAt(x, z);
                     bool dead = style == GroundStyle.DeadZone;
                     if (roll >= (dead ? terrain.DeadGrass(x, z, thick) : Lushness(color, biome, thick))) continue;
                     if (style != GroundStyle.None && style != GroundStyle.Yard && !dead) continue;
-                    Vector3 normal = terrain.GetNormal(x, z);
-                    if (normal.y < 0.8f || NearBlocked(cellX, cellZ) && Covered(x, z, terrain)) continue;
+                    Vector3 normal = over ? cover.normal : terrain.GetNormal(x, z);
+                    if (normal.y < 0.8f || !over && NearBlocked(cellX, cellZ) && Covered(x, z, terrain)) continue;
                     float room = Room(x, z);
                     if (room <= 0f) continue;
                     float pick = Unit(gx, gz, 4);
@@ -421,7 +425,7 @@ namespace Ilhado
         {
             for (int j = 0; j < surveySide; j++)
             {
-                for (int i = 0; i < surveySide; i++) blocked[j * surveySide + i] = Covered(cornerX + i - 0.5f, cornerZ + j - 0.5f, terrain);
+                for (int i = 0; i < surveySide; i++) blocked[j * surveySide + i] = !terrain.EarthOver(cornerX + i - 0.5f, cornerZ + j - 0.5f) && Covered(cornerX + i - 0.5f, cornerZ + j - 0.5f, terrain);
             }
         }
 

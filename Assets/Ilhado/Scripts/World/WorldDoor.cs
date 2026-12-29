@@ -224,7 +224,8 @@ namespace Ilhado
 
         public string GetPrompt(PlayerAgent viewer)
         {
-            if (viewer == null || isBroken) return null;
+            if (viewer == null || isBroken || doorway.barred && isOpen) return null;
+            if (doorway.barred) return doorway.Shuts(viewer.transform.position) ? "Trancada por dentro" : "[E] Tirar a tranca";
             return isOpen ? "[E] Fechar porta" : "[E] Abrir porta";
         }
 
@@ -232,7 +233,7 @@ namespace Ilhado
 
         public void Interact(PlayerAgent viewer)
         {
-            if (!CanInteract(viewer)) return;
+            if (!CanInteract(viewer) || doorway.barred && (isOpen || doorway.Shuts(viewer.transform.position))) return;
             askedAt = Time.time;
             WorldDoors.instance.RequestToggleRpc((ushort)id);
         }

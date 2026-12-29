@@ -185,7 +185,7 @@ namespace Ilhado
                 if (piece == null) continue;
                 AbismoSet set = piece.GetComponent<AbismoSet>();
                 if (set == null) continue;
-                if (set.shaped) EachZoneVertex(site, site.info.radius + 12f, (index, x, z, distance) => heights[index] += set.ReliefAt(x, z));
+                if (set.shaped) EachZoneVertex(site, site.info.radius + 12f, (index, x, z, distance) => Dig(index, set.ReliefAt(x, z), set.earth.Length > 0));
                 SeatChildren(set, site.info.position, site.yaw, site.info.index, 0);
             }
         }
