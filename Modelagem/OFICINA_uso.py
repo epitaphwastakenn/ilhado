@@ -68,6 +68,33 @@ def pontilha(L, ids, lo, hi, malha=0.035):
     return P[ok], D[ok]
 
 
+class Casas:
+    lado = 3.0
+
+    def __init__(self, a, b):
+        i0, i1 = np.floor(a[:, [0, 2]] / self.lado).astype(int), np.floor(b[:, [0, 2]] / self.lado).astype(int)
+        n = (i1 - i0 + 1).prod(axis=1) if len(a) else np.zeros(0, int)
+        self.largos, self.onde = np.where(n > 9)[0], {}
+        chaves, ids = [], []
+        for i in range(3):
+            for j in range(3):
+                m = np.where((n <= 9) & (i0[:, 0] + i <= i1[:, 0]) & (i0[:, 1] + j <= i1[:, 1]))[0]
+                chaves.append((i0[m, 0] + i) * 100003 + i0[m, 1] + j)
+                ids.append(m)
+        chaves, ids = np.concatenate(chaves), np.concatenate(ids)
+        finos = np.where((n <= 9) & ((i1 - i0) > 2).any(axis=1))[0] if len(a) else np.zeros(0, int)
+        self.largos = np.concatenate((self.largos, finos))
+        ordem = np.argsort(chaves, kind='stable')
+        chaves, ids = chaves[ordem], ids[ordem]
+        q, ini = np.unique(chaves, return_index=True)
+        for c, u, v in zip(q, ini, np.append(ini[1:], len(ids))): self.onde[int(c)] = ids[u:v]
+
+    def perto(self, c0, c1):
+        i0, i1 = np.floor(c0[[0, 2]] / self.lado).astype(int), np.floor(c1[[0, 2]] / self.lado).astype(int)
+        listas = [self.onde[c] for i in range(i0[0], i1[0] + 1) for j in range(i0[1], i1[1] + 1) for c in (i * 100003 + j,) if c in self.onde]
+        return np.unique(np.concatenate((self.largos, *listas)))
+
+
 class Cena:
     def __init__(self, partes, info, proprias=None):
         T, cor, bloco, S, nomes, cores = [], [], [], [], [], {}
@@ -103,6 +130,7 @@ class Cena:
             for q in self.itens:
                 if base(q['nome']).startswith(assentos): self.senta |= (np.abs((meio - q['centro']) @ eixo(q['yaw']).T) < np.array(q['meio']) + 0.06).all(axis=1)
         self.a, self.b, self.sa, self.sb = self.T.min(axis=1), self.T.max(axis=1), self.S.min(axis=1), self.S.max(axis=1)
+        self.casa, self.casa_s = Casas(self.a, self.b), Casas(self.sa, self.sb)
         self.dono = np.full(len(self.T), -1)
         meio = self.T.mean(axis=1)
         ordem = np.argsort(meio[:, 0])
@@ -127,8 +155,9 @@ class Cena:
         E = eixo(yaw)
         cantos = np.array([(x, y, z) for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])]) @ E + p
         c0, c1 = cantos.min(axis=0), cantos.max(axis=0)
-        T, a, b = (self.S, self.sa, self.sb) if solido else (self.T, self.a, self.b)
-        k = np.where((a <= c1).all(axis=1) & (b >= c0).all(axis=1))[0]
+        T, a, b, q = (self.S, self.sa, self.sb, self.casa_s) if solido else (self.T, self.a, self.b, self.casa)
+        k = q.perto(c0, c1)
+        k = k[(a[k] <= c1).all(axis=1) & (b[k] >= c0).all(axis=1)]
         if usa is not None and not solido: k = k[usa[k]]
         if solido and not senta: k = k[~self.senta[k]]
         L = (T[k] - p) @ E.T
@@ -276,11 +305,19 @@ def corda_na_guarda(c, info, saida):
             break
 
 
+def profundo(P, meia, passo=0.05):
+    if not len(P): return None
+    ordem = np.argsort(P[:, 2])
+    _, primeiro = np.unique(np.floor((P[ordem, 0] + meia) / passo).astype(int), return_index=True)
+    pede = max(2, math.ceil(meia * 2 / passo * 0.25))
+    return float(P[ordem[np.sort(primeiro)[pede - 1]], 2]) if len(primeiro) >= pede else None
+
+
 class Uso:
     def __init__(self, c, info, pes, saida):
         self.c, self.info, self.pes, self.saida = c, info, pes, saida
         self.senta = np.array([base(q['nome']).startswith(assentos) for q in c.itens] + [False])
-        self.usa = ~self.senta[c.dono]
+        self.usa = ~self.senta[c.dono] & ~((c.dono < 0) & np.array(['.moveis' in n for n in c.nomes])[c.bloco])
 
     def acusa(self, regra, q, texto): self.saida.append((regra, 0, *q['centro'], '%s em %s: %s' % (q['nome'], q['sala'], texto)))
 
@@ -293,8 +330,9 @@ class Uso:
         P, D = self.c.corta(p, q['yaw'] + giro, (-meia, 0.3, 0), (meia, 1.7, longe), usa=usa)
         S, _ = self.c.corta(p, q['yaw'] + giro, (-meia, 0.3, 0), (meia, 1.7, longe), True, senta=False)
         d, quem = longe, ''
-        if len(P): d, quem = float(P[:, 2].min()), self.c.quem(D[P[:, 2] < P[:, 2].min() + 0.05])
-        if len(S) and not len(P): d, quem = float(S[:, 2].min()), 'colisao'
+        a, c = profundo(P, meia), profundo(S, meia)
+        if a is not None: d, quem = a, self.c.quem(D[np.abs(P[:, 2] - a) < 0.06])
+        elif c is not None: d, quem = c, 'colisao'
         return d, quem, p
 
     def melhor(self, q, giro, longe, us=None, meia=0.3):
@@ -438,6 +476,7 @@ def aguas(c, partes, info, saida):
         pe = L + f * reach - np.array((0, h, 0))
         if p.campos[1] == 'sino': pe = L - np.array((0, h, 0))
         pes.append(pe)
+        if any(q.campos[0] == 'roda' and np.linalg.norm(q.pivo - pe) < 4 for q in partes): continue
         chega = tem_agua(pe, 0.25, 0.25) or nivel_mar is not None and pe[1] < nivel_mar + 0.3
         if not chega:
             saida.append(('AGUA SEM DESTINO (7)', w, *pe, 'queda de %.1f m de altura (de %.1f %.1f %.1f) acaba onde nao ha poco nem agua' % (h, *L)))
@@ -446,7 +485,7 @@ def aguas(c, partes, info, saida):
         if len(S) > 20: saida.append(('AGUA SEM DESTINO (7)', w, *(L - (0, h / 2, 0)), 'a queda atravessa piso ou muro antes de chegar na agua'))
         if nivel_mar is not None and pe[1] < nivel_mar + 0.3: continue
         t = next((t for t in tanques if abs(t[0][1] - pe[1]) < 0.3 and em_tanque(pe, t)), None)
-        if t is None or de_movel(t[0]) or t[2] * t[3] > 40 or em_tanque(L, t): continue
+        if t is None or de_movel(t[0]) or t[2] * t[3] > 40 or em_tanque(L - f * 0.15, t): continue
         sai = any(em_tanque(q.pivo - np.array((0, 0, 1.0)) @ eixo(float(q.campos[2])) * 1.2, t) and abs(q.pivo[1] - t[0][1]) < 0.35 for q in quedas if q is not p)
         sai = sai or any(abs(q['p'][1] - t[0][1]) < 0.6 and em_tanque(q['p'], (t[0], t[1], t[2] + 0.9, t[3] + 0.9, 'caixa')) for q in correntes if q.get('tipo') in ('ralo', 'corrego'))
         if not sai: saida.append(('POCO SEM SAIDA (7)', 0, *t[0], 'a agua cai aqui e nao sai: falta corrego, calha, ladrao ou bueiro'))
