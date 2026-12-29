@@ -28,11 +28,14 @@ pisos.update({
     'ladrilho': dict(lado=(0.8, 0.8), xadrez=('PlasterCream', 'LabTeal')),
     'ladrilho_vinho': dict(lado=(0.8, 0.8), xadrez=('PlasterCream', 'TimberRed')),
     'branco': dict(lado=(0.7, 0.7), xadrez=('LabWhite', 'PlasterSky')),
-    'taco': dict(lado=(1.5, 0.24), tons=('PlankLight', 'WoodLight', 'PlankLight', 'PlankDark'), chance=1.0),
+    'taco': dict(lado=(1.9, 0.29), tons=('PlankLight', 'WoodLight', 'PlankLight', 'PlankDark'), chance=1.0),
     'cimento': dict(lado=(2.4, 2.4), tons=('Concrete', 'ConcreteDark', 'Concrete'), chance=0.6),
     'varanda': dict(lado=(0.7, 0.7), tons=('RoofTile', 'Clay', 'RoofTile'), chance=1.0)})
 cor_piso.update(granilite='FloorTile', ladrilho='PlasterCream', ladrilho_vinho='PlasterCream', branco='LabWhite', taco='PlankLight', cimento='Concrete', varanda='Clay')
 borda_piso.update(granilite='SteelGrayDark', ladrilho='LabTeal', ladrilho_vinho='TimberRed', branco='Marble', taco='WoodDark', cimento='ConcreteDark', varanda='Clay')
+
+
+estilos.setdefault('telha_barro', dict(estilos['telha'], tons=('RoofTile', 'RoofTileDark', 'RoofTile'), raros=('RoofRed',), topo='RoofTileDark', cume='RoofTileDark'))
 
 
 def depois(c, faz):
@@ -48,6 +51,14 @@ def placa_plana(b, pts, y0, y1, cor, baixo=None, lado=None, solido=True, camada=
     k.pol([(x, y0, z) for x, z in pts[::-1]], baixo or cor)
     for (x0, z0), (x1, z1) in zip(pts, pts[1:] + pts[:1]): k.quad((x0, y1, z0), (x0, y0, z0), (x1, y0, z1), (x1, y1, z1), lado or cor)
     if solido: b.casco([(x, y, z) for x, z in pts for y in (y0, y1)])
+
+
+def pinta_portas(c, fora, dentro='PlasterWhite', servico='ferro', salas_servico=()):
+    for q in c.aber:
+        if not q['passagem']: continue
+        for lado in ('cor', 'cor_dentro'): q.setdefault(lado, 'PlasterWhite')
+        if q.get('folha') is not True: continue
+        q['folha'] = servico if q['de'] in salas_servico or q['para'] in salas_servico else fora if q['para'] == 'fora' or c.salas[q['para']].ceu else dentro
 
 
 def quarto_de_roda(b, x, z, r, a0, a1, y, laje, muro, piso, cor, t=0.18, n=7):
@@ -66,7 +77,7 @@ def letreiro(c, texto, x, y, z, yaw, w, h, base, tinta, sub=None, aceso=False, m
             alto = h * (0.4 if sub else 0.56)
             escrita(b, texto, 0, h * 0.14 if sub else 0, fundo + 0.012, 0, alto, tinta, 'g' if aceso else 'k', w * 0.9)
             if sub: escrita(b, sub, 0, -h * 0.28, fundo + 0.012, 0, h * 0.19, tinta, 'k', w * 0.86)
-            if aceso: b.marca('luz', 'TorchGlow', 0, 0, 0.9, 0, 7.0, 1.6, 1.5)
+            for u in ((-w / 3, w / 3) if w > 5 else (0,)): b.marca('luz', 'TorchGlow', u, 0.1, 1.7 if w > 5 else 1.1, 0, 7.0 if aceso else 6.5, 1.6 if aceso else 1.2, 1.5)
     depois(c, faz)
 
 
@@ -132,7 +143,7 @@ def maos(c, y, pontos, sai, cor='MetalDark', alto=0.7):
     depois(c, faz)
 
 
-def telheiro(c, x0, x1, z0, z1, lado, alto, baixo, pilares=(), piso=0.2, e='telha', sai=0.35, cor='WoodDark', g=0.1, recuo=0.15):
+def telheiro(c, x0, x1, z0, z1, lado, alto, baixo, pilares=(), piso=0.2, e='telha_barro', sai=0.35, cor='WoodDark', g=0.1, recuo=0.15):
     eixo, sinal = lados_ret[lado]
     parede, beira = {'n': (z0, z1), 's': (z1, z0), 'l': (x0, x1), 'o': (x1, x0)}[lado]
     fundo, (u0, u1) = abs(beira - parede), ((x0, x1) if eixo else (z0, z1))
@@ -167,7 +178,7 @@ def cama(s, lado, u, casal=True, criados=(1,), semente=0, quadro=True):
     nome = 'cama_casal_cidade' if casal else 'cama_solteiro_cidade'
     q = s.encosta(nome, lado, u, semente=semente)
     for k in criados:
-        s.encosta('criado_mudo_cidade', lado, u + k * (acervo[nome].w / 2 + 0.3), semente=semente, cor='TorchGlow', alcance=4, forca=0.9)
+        s.encosta('com_criado', lado, u + k * (acervo[nome].w / 2 + 0.3), semente=semente, cor='TorchGlow', alcance=3.5, forca=0.7)
     if quadro: s.encosta('com_quadro', lado, u, y=1.6, semente=semente)
     return q
 
@@ -176,7 +187,7 @@ def cortinas(s, lado, u, semente=0): s.encosta('cortina_praia', lado, u, y=0.32,
 
 
 def lustra(s, pontos, nome='com_globo', **op):
-    for x, z in pontos: s.teto(nome, x, z, cor='TorchGlow', alcance=op.get('alcance', 8.5), forca=op.get('forca', 1.9))
+    for x, z in pontos: s.teto(nome, x, z, cor='PlasterCream', alcance=op.get('alcance', 8.5), forca=op.get('forca', 1.9))
 
 
 def cozinha(s, lado, u0, coisas, semente=0):

@@ -1,6 +1,15 @@
 from LUGAR_porto_comercio_kit import *
 
 
+def ondas(b):
+    with b.frame(-3.9, 0, 5.6, 0):
+        for l, cor in enumerate(('ClothNavy', 'PlasterSky', 'PlasterWhite')):
+            y = 1.3 + l * 0.26
+            for i in range(9):
+                x = -2.5 + i * 0.5 + (0.25 if l % 2 else 0)
+                b.d.pol([(x, y, 0.012 + l * 0.01), (x + 0.5, y, 0.012 + l * 0.01), (x + 0.42, y + 0.2, 0.012 + l * 0.01), (x + 0.25, y + 0.3, 0.012 + l * 0.01), (x + 0.1, y + 0.18, 0.012 + l * 0.01)], cor)
+
+
 @predio
 def bar_do_cais():
     o = Obra('bar_do_cais', 'ILHA/')
@@ -27,14 +36,17 @@ def bar_do_cais():
     c.janela('quarto', 'o', 2.2, 1.6, 1.3)
     c.janela('redes', 'l', 2.4, 1.6, 1.3)
     c.janela('redes', 'n', 5.4, 1.5, 1.3)
-    c.telhado(-7.0, 7.2, -0.6, 5.2, 7.3, 2.0, 'x', 'telha', 0.55)
+    c.telhado(-7.0, 7.2, -0.6, 5.2, 7.3, 2.0, 'x', 'telha_barro', 0.55)
     for x in (-4.6, 0.0, 5.4): c.janela('quarto' if x < 3 else 'redes', 's', x, 1.5, 0.9, 1.75)
     xs = (-7.4, -4.4, -0.9, 2.5, 7.4)
     telheiro(c, -7.4, 7.6, -6.2, -1.0, 's', 5.45, 2.98, xs, 0.2, sai=0.4)
     c.guardas.append(('madeira', [[(-7.5, 0.2, -3.1), (-7.5, 0.2, -6.1), (-1.0, 0.2, -6.1)]]))
     c.guardas.append(('madeira', [[(1.2, 0.2, -6.1), (7.5, 0.2, -6.1), (7.5, 0.2, -3.1)]]))
+    pinta_portas(c, 'ClothYellow', 'PlasterSky')
     venezianas(c, 'PlasterWhite', ('quarto', 'redes'))
     letreiro(c, 'BAR DO CAIS', 1.4, 3.5, 5.6, 0, 4.2, 0.8, 'ClothNavy', 'TorchGlow', 'PEIXE FRITO · GELADA · SINUCA', True, 'PlasterCream')
+    for nome, x, y, g in (('com_boia', -0.8, 1.7, 0), ('com_peixe_parede', -4.0, 2.4, 0), ('com_boia', 6.2, 1.7, 0)): o.poe(nome, x, 5.61, g, y=y)
+    depois(c, ondas)
     toldo(c, 1.4, 2.98, 5.6, 0, 3.0, 1.1, 0.3, ('ClothYellow', 'PlasterWhite'))
     b1, b2 = salao.poe('com_balcao', 1.3, -0.2, -90, semente=0), salao.poe('com_balcao', 1.3, 1.8, -90, semente=0)
     for z in (-0.7, 0.2, 1.2, 2.2): salao.poe('banqueta_alta', 0.62, z)
@@ -82,12 +94,12 @@ def bar_do_cais():
     quarto.poe('com_tapete', 1.2, 2.0, 90, semente=1)
     lustra(quarto, ((-1.8, 1.8),))
     quarto.saque(-0.6, 1.6, 'Bedroom')
-    redes.poe('rede_pesca', 5.4, 3.2, 0)
+    redes.poe('rede_pesca', 5.2, 2.5, 0)
     redes.poe('caixote', 6.6, 0.0)
     redes.poe('barril', 4.2, -0.1)
     redes.encosta('com_boia', 'o', 3.6, y=1.3)
     lustra(redes, ((5.4, 1.6),))
-    redes.caixa_saque('ferramentas', 'l', 4.4)
+    redes.caixa_saque('ferramentas', 'n', 6.5)
     redes.saque(5.4, 1.2, 'Fishing')
     o.vistas += [('rua', (-8, 1.8, 17), (0, 3.4, 2)), ('mar', (-9, 2.2, -17), (0, 3, -2)), ('varanda', (-6.9, 1.8, -5.4), (4, 1.4, -4.4))]
     o.termina()

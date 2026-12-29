@@ -310,4 +310,4 @@ def acaba(b, f, t, ef, ed, rng, solido, lados):
             tipo_folha = 'madeira' if f['folha'] is True else f['folha']
             b.marca('folha', tipo_folha, 0, lo + 0.012, f.get('folha_z', 0.0), f.get('folha_yaw', 0), w - 0.06, hi - lo - 0.05)
             topo = hi if tipo not in arcos else lo + min(hi - lo - 0.05, hi - flecha(f) - lo) + 0.01
-            batentes(b.d, w, lo, topo, f.get('folha_z', 0.0), -1 if abs(f.get('folha_yaw', 0)) > 90 else 1, 'MetalDark' if tipo_folha in ('ferro', 'metal', 'limpa') else 'WoodDark')
+            batentes(b.d, w, lo, topo, f.get('folha_z', 0.0), -1 if abs(f.get('folha_yaw', 0)) > 90 else 1, 'MetalDark' if tipo_folha in ('ferro', 'metal', 'limpa') else tipo_folha if tipo_folha[0].isupper() else 'WoodDark')

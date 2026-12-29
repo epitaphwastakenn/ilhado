@@ -91,11 +91,11 @@ def telhas(b):
     alta = lambda z: alturaTelha(z)
     baixoN, baixoS = eixoZ + meiaZ + 0.75, eixoZ - meiaZ - 0.02
     zn, zs = eixoZ + lanterna, eixoZ - lanterna
-    agua(b, (x0, alta(baixoN), baixoN), (x1, alta(baixoN), baixoN), (x1, alta(zn), zn), (x0, alta(zn), zn), 'telha', seed=5)
-    agua(b, (x1, alta(baixoS), baixoS), (x0, alta(baixoS), baixoS), (x0, alta(zs), zs), (x1, alta(zs), zs), 'telha', seed=6)
+    agua(b, (x0, alta(baixoN), baixoN), (x1, alta(baixoN), baixoN), (x1, alta(zn), zn), (x0, alta(zn), zn), 'telha_barro', seed=5)
+    agua(b, (x1, alta(baixoS), baixoS), (x0, alta(baixoS), baixoS), (x0, alta(zs), zs), (x1, alta(zs), zs), 'telha_barro', seed=6)
     for a, c in ((x0, -fim), (fim, x1)):
-        agua(b, (a, alta(zn), zn), (c, alta(zn), zn), (c, alta(eixoZ), eixoZ), (a, alta(eixoZ), eixoZ), 'telha', seed=7)
-        agua(b, (c, alta(zs), zs), (a, alta(zs), zs), (a, alta(eixoZ), eixoZ), (c, alta(eixoZ), eixoZ), 'telha', seed=8)
+        agua(b, (a, alta(zn), zn), (c, alta(zn), zn), (c, alta(eixoZ), eixoZ), (a, alta(eixoZ), eixoZ), 'telha_barro', seed=7)
+        agua(b, (c, alta(zs), zs), (a, alta(zs), zs), (a, alta(eixoZ), eixoZ), (c, alta(eixoZ), eixoZ), 'telha_barro', seed=8)
         b.k.tube((a, alta(eixoZ) + 0.03, eixoZ), (c, alta(eixoZ) + 0.03, eixoZ), 0.14, sides=6, color='TimberRedDark')
     y0, y1 = alta(zn) - 0.28, alta(zn) + 1.35
     for z, s_ in ((zn, 1), (zs, -1)):
@@ -120,7 +120,7 @@ def telhas(b):
         z0, h0 = eixoZ + s_ * (lanterna + 0.45), y1 + 0.05 - 0.45 * s2
         p = [(-fim - 0.4, h0, z0), (fim + 0.4, h0, z0), (fim + 0.4, y1 + 0.83, eixoZ), (-fim - 0.4, y1 + 0.83, eixoZ)]
         if s_ < 0: p = [p[1], p[0], p[3], p[2]]
-        agua(b, *p, 'telha', seed=9 + s_)
+        agua(b, *p, 'telha_barro', seed=9 + s_)
     b.k.tube((-fim - 0.45, y1 + 0.87, eixoZ), (fim + 0.45, y1 + 0.87, eixoZ), 0.14, sides=6, color='TimberRedDark')
     for x, g in ((-16.75, -90), (16.75, 90)): oitao(b, x, eixoZ, g, meiaZ * 2, 8.6, meiaZ * sobe, 0.5, 'porto_ocre', 'porto_creme', [(0.0, 3.4, 0.45, 2.1, 'janela')], 4)
 
@@ -148,7 +148,7 @@ def fachada(o, c):
                 b.d.tube((0, 0, 0.13), (-0.38, 0.22, 0.13), 0.03, sides=4, color='ClothBlack')
                 b.d.tube((0, 0, 0.14), (0.1, -0.62, 0.14), 0.022, sides=4, color='ClothBlack')
         b.k.tijolo(10.9, 13.7, -13.5, 15.3, 13.92, -9.7, 'PlasterWhite')
-        piramide(b, 11.1, 15.1, -13.3, -9.9, 13.92, 2.5, 'telha', 0.4, 0.0, 3, True)
+        piramide(b, 11.1, 15.1, -13.3, -9.9, 13.92, 2.5, 'telha_barro', 0.4, 0.0, 3, True)
     depois(c, torre)
     for x in (-6, 6):
         for u in (-1.05, 0, 1.05): o.poe('com_frade', x + u, 15.5)
@@ -162,6 +162,7 @@ def recheio(o, s):
     q = s['saguao']
     for x, z, g, nome, i in ((-1.3, 1.1, 180, 'com_banca_fruta', 0), (1.3, 1.1, 180, 'com_banca_fruta', 1), (-1.3, 3.5, 0, 'com_banca_tempero', 0), (1.3, 3.5, 0, 'com_banca_fruta', 0), (-11.8, 1.1, 180, 'com_banca_peixe', 0), (-9.3, 1.1, 180, 'com_banca_peixe', 0), (-11.8, 3.5, 0, 'com_banca_peixe', 0), (9.3, 1.1, 180, 'com_banca_tempero', 0), (11.8, 1.1, 180, 'com_banca_fruta', 1), (9.3, 3.5, 0, 'com_banca_fruta', 1)): banca(q, nome, x, z, g, i)
     q.poe('com_freezer', -9.4, 3.5, 0, semente=1)
+    for x, z, g, nome, i in ((-1.3, 7.0, 180, 'com_banca_flores', 0), (1.3, 7.0, 180, 'com_banca_fruta', 1), (-1.3, 9.3, 0, 'com_banca_fruta', 0), (1.3, 9.3, 0, 'com_banca_flores', 0), (-10.2, 7.4, 0, 'com_banca_tempero', 0)): banca(q, nome, x, z, g, i)
     q.poe('com_gondola', 11.7, 3.4, 0)
     for x in (-7.4, -4.9): q.poe('com_balcao_acougue', x, -6.2, 0)
     q.encosta('com_vitrine', 's', 3.2, semente=1)
@@ -171,10 +172,10 @@ def recheio(o, s):
     posta(o, b1, (('com_registradora', 0.5, 0, 180), ('cesto_pao', -0.4, 0)))
     posta(o, b2, (('com_balanca', 0.5, 0, 180), ('garrafas', -0.4, 0)))
     for z in (7.9, 8.9, 9.9, 10.9): q.poe('banqueta_alta', 10.2, z)
-    for x, z in ((-11.6, 8.2), (-9.0, 10.4), (-1.6, 9.6), (1.7, 10.4)):
+    for x, z in ((-10.9, 11.6), (-13.4, 11.9)):
         mesa = q.poe('com_mesa_bar', x, z, semente=1)
         volta(q, mesa, 'ed', 'com_cadeira_bar', semente=1)
-    for x, z, g in ((-7.4, 6.6, 0), (4.6, 6.6, 10), (12.4, -2.4, 0), (4.0, 0.6, 90)): q.poe('caixote_aberto', x, z, g)
+    for x, z, g in ((-8.0, 7.6, 0), (3.6, 5.4, 10), (12.4, -2.4, 0), (4.0, 0.6, 90)): q.poe('caixote_aberto', x, z, g)
     for x, z in ((-13.9, -3.0), (4.2, 3.6)): q.poe('saco_farinha', x, z, 30)
     q.poe('com_relogio', 0, eixoZ, 0, y=8.05, livre=True, cor='TorchGlow', alcance=9, forca=1.4)
     for x in (-10.5, -3.2, 3.2, 10.5):
@@ -237,7 +238,7 @@ def recheio(o, s):
     for z in (-12.2, -10.4):
         r.encosta('com_penteadeira', 'l', z)
         r.poe('com_cadeira_barbeiro', -10.6, z, 90)
-    r.encosta('sofa_sala', 's', -12.6, semente=0)
+    r.encosta('com_sofa', 's', -12.6, semente=0)
     r.encosta('com_quadro', 'o', -9.3, y=1.6, semente=3)
     r.canto('planta_vaso', 'so', 's')
     r.encosta('cabide', 'n', -15.8)
@@ -284,6 +285,7 @@ def mercado():
     o = Obra('mercado', 'ILHA/')
     c, s = estrutura(o)
     aberturas(c)
+    pinta_portas(c, 'PaintGreen', 'PaintGreen', salas_servico=('camara',))
     fachada(o, c)
     recheio(o, s)
     o.vistas += [('praca', (10, 1.8, 34), (0, 6, 0)), ('sul', (38, 1.8, 14), (0, 6, 0)), ('saguao', (-6, 1.9, 12.6), (3, 4.6, -4)), ('galeria', (-15, galeria + 1.7, 3), (6, 3.0, 2)), ('laje', (-15.6, laje_alta + 1.7, -9.6), (8, laje_alta + 2.6, -11)), ('cima', (26, 24, 30), (0, 7, 0))]

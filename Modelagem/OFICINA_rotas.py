@@ -180,7 +180,7 @@ if __name__ == '__main__':
     os.makedirs(pasta, exist_ok=True)
     zona = 'DEADZONE/' if '-zona' in sys.argv else 'ABISMO/'
     for nome in [a for a in sys.argv[1:] if not a.startswith('-')]:
-        r = Rotas(nome, zona)
+        r = Rotas(nome, next((q for q in (zona, 'ILHA/', 'TUNDRA/', 'DESERTO/') if os.path.exists(os.path.join(raiz, 'Assets/Ilhado/Modelos', q + nome + '.bytes'))), zona))
         if canto:
             linhas = r.cantos([q for q in canto.partition('=')[2].split(',') if q])
             with open(os.path.join(pasta, nome + '.txt'), 'w', encoding='utf8') as f: f.write('\n'.join(linhas) + '\n')

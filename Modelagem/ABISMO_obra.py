@@ -3,6 +3,7 @@ from ABISMO_vaos import *
 estilos['ardosia'] = dict(base='CastleRoof', tons=('CastleRoof', 'RoofSlateDark', 'CastleRoofDark', 'CastleRoof', 'RoofSlateDark'), raros=('BossReserved05', 'RoofSlate'), topo='CastleRoofDark', moldura='CastleRoofDark', vao='WoodDark', fiada=0.72, pedra=(0.9, 2.1), tinta=0.34, relevo=0.32, alto=0.05)
 estilos['ardosia_escura'] = dict(estilos['ardosia'], base='CastleRoofDark', tons=('CastleRoofDark', 'RoofSlateDark', 'SlateDark'), raros=('CastleRoof', 'CavernMossDark'))
 estilos['telha'] = dict(estilos['ardosia'], base='RoofTileDark', tons=('RoofTile', 'RoofTileDark', 'TimberRed'), raros=('RoofShingle', 'TimberRedDark'), topo='TimberRedDark')
+estilos['telha_barro'] = dict(estilos['telha'], tons=('RoofTile', 'RoofTileDark', 'RoofTile'), raros=('RoofRed',), topo='RoofTileDark', cume='RoofTileDark')
 estilos['palha'] = dict(estilos['ardosia'], base='HayDark', tons=('Hay', 'HayDark', 'DryBush'), raros=('KhakiDark',), topo='DryBush', fiada=0.9, pedra=(1.1, 2.4))
 estilos['telha_madeira'] = dict(estilos['ardosia'], base='RoofShingleDark', tons=('RoofShingle', 'RoofShingleDark', 'WoodDark'), raros=('CavernMossDark', 'DeadWood'), topo='WoodDark')
 estilos['forro'] = dict(estilos['tabua'], tinta=0.3, relevo=0.0)
@@ -245,7 +246,7 @@ def telhado(b, x0, x1, z0, z1, y, h, eixo='x', e='ardosia', beiral=0.45, oitoes=
                     x = u - f[2] / 2 + (q + 0.5) * f[2] / max(2, round(f[2] / 0.8))
                     fim = f[4] if rng.random() < 0.55 else f[3] + (f[4] - f[3]) * rng.uniform(0.2, 0.7)
                     b.k.tijolo(x - 0.07, f[3], -0.26, x + 0.07, fim, -0.1, 'WoodDark')
-    with de_telhado(b): b.k.tube((a0 - 0.05, alto + 0.04, cz), (a1 + 0.05, alto + 0.04, cz), 0.15, None, 6, 'CastleRoofDark' if 'Roof' in estilo(e)['base'] else estilo(e)['topo'])
+    with de_telhado(b): b.k.tube((a0 - 0.05, alto + 0.04, cz), (a1 + 0.05, alto + 0.04, cz), 0.15, None, 6, estilo(e).get('cume') or 'CastleRoofDark' if 'Roof' in estilo(e)['base'] else estilo(e)['topo'])
     if ponta:
         for x, on in ((a0 + 0.1, abas[0]), (a1 - 0.1, abas[1])):
             if on: remate(b, x, alto, cz, 1.1, 'AgedGold')
