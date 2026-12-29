@@ -13,6 +13,11 @@ class Objeto(ZM_molde.Peca):
         super().__init__()
         self.d = ZM_molde.Camada(self, 'd')
 
+    def texto(self, txt, c, h, cor, **op):
+        ZM_molde.finura[0] = 4 if h >= 0.1 else 2
+        try: return super().texto(txt, c, h, cor, **op)
+        finally: ZM_molde.finura[0] = 2
+
 
 camadasDe = {False: {'k': 'm', 'd': 'm', 'g': 'mg', 'v': 'mv', 'c': 'mc'}, True: {'k': 'k', 'd': 'd', 'g': 'g', 'v': 'v', 'c': 'c'}}
 
