@@ -145,5 +145,3 @@ def gambiarra_festa(b, pts, passo=0.6, cores=('TorchGlow', 'HotSpark', 'TorchGlo
 def horario3(p, sobe_=0.0):
     p = [Vector(q) + Vector((0, sobe_, 0)) for q in p]
     return p if sum(p[i - 1].x * p[i].z - p[i].x * p[i - 1].z for i in range(len(p))) < 0 else p[::-1]
-
-

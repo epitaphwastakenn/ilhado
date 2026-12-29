@@ -17,20 +17,20 @@ def recepcao(o):
         for i in range(16):
             a = math.radians(22.5 * i + 11.25)
             x, z = math.sin(a) * 8.6, math.cos(a) * 8.6
-            b.k.tube((x, -0.3, z), (x, 3.3, z), 0.13, 0.11, 8, 'WoodDark', (False, False))
-            b.solido(x - 0.1, -0.3, z - 0.1, x + 0.1, 3.2, z + 0.1)
-        gambiarra_festa(b, [(math.sin(math.tau * i / 16) * 8.72, 3.32, math.cos(math.tau * i / 16) * 8.72) for i in range(17)], 0.6, ('TorchGlow', 'HotSpark', 'Neon'), 0.055)
-        for z, yaw in ((9.15, 0), (-9.15, 180)):
-            with b.frame(0, 3.15, z, yaw):
-                b.k.tijolo(-1.9, -0.28, -0.05, 1.9, 0.34, 0.05, 'White')
-                escrita(b, 'RECEPÇÃO', 0, 0.02, 0.062, 0, 0.36, 'Neon', 'g', 3.2)
-        for i in range(32):
-            a, e = math.tau * i / 32, math.tau * (i + 1) / 32
-            q = lambda t, r: (math.sin(t) * r, math.cos(t) * r)
-            tampa(b, [q(a, 7.3), q(e, 7.3), q(e, 9.0), q(a, 9.0)], 0.1, ('PlasterPeach', 'White')[i // 2 % 2])
-            f = [(q(a, 9.0)[0], -0.4, q(a, 9.0)[1]), (q(e, 9.0)[0], -0.4, q(e, 9.0)[1]), (q(e, 9.0)[0], 0.1, q(e, 9.0)[1]), (q(a, 9.0)[0], 0.1, q(a, 9.0)[1])]
-            b.k.quad(*f, 'White')
-            b.casco([(x, h, z) for x, z in (q(a, 7.2), q(e, 7.2), q(e, 9.0), q(a, 9.0)) for h in (-0.4, 0.1)])
+            b.k.tube((x, -0.3, z), (x, 3.86, z), 0.14, 0.12, 12, 'WoodDark', (False, False))
+            b.d.tube((x, 0.08, z), (x, 0.3, z), 0.2, 0.17, 12, 'White')
+            b.solido(x - 0.1, -0.3, z - 0.1, x + 0.1, 3.7, z + 0.1)
+            e = math.radians(22.5 * (i + 1) + 11.25)
+            u, v = math.sin(e) * 8.6, math.cos(e) * 8.6
+            viga3(b, (x, 3.5, z), (u, 3.5, v), 0.16, 0.24, 'WoodDark')
+            for (p0, p1), (q0, q1) in (((x, z), (u, v)), ((u, v), (x, z))):
+                L = math.hypot(q0 - p0, q1 - p1)
+                viga3(b, (p0, 2.98, p1), (p0 + (q0 - p0) / L * 0.55, 3.5, p1 + (q1 - p1) / L * 0.55), 0.09, 0.1, 'WoodDark')
+        gambiarra_festa(b, [(math.sin(math.tau * (i + 0.5) / 16) * 8.74, 3.6, math.cos(math.tau * (i + 0.5) / 16) * 8.74) for i in range(17)], 0.6, ('TorchGlow', 'HotSpark', 'Neon'), 0.055)
+        for z, yaw in ((8.6, 0), (-8.6, 180)):
+            with b.frame(0, 3.4, z, yaw):
+                b.k.tijolo(-1.55, -0.3, -0.1, 1.55, 0.36, 0.06, 'White')
+                escrita(b, 'RECEPÇÃO', 0, 0.03, 0.072, 0, 0.4, 'Neon', 'g', placa=(3.1, 0.66))
     depois(c, enfeite)
     m = s.poe('balcao_hotel', 3.6, 3.2, -132)
     s.poe('cadeira_escritorio', 4.45, 3.95, -132)
@@ -120,15 +120,15 @@ def restaurante(o):
         for x in (-4.6, 0.0, 4.6): b.marca('luz', 'TorchGlow', x, 3.4, -7.4, 0, 9, 1.8, 1.5)
         for x in (-4.6, 0.0, 4.6): desenha(b, 'com_pendente', x, h(x), -7.4, 0, 1)
     depois(c, fora)
-    for i, (x, z) in enumerate(((-5.8, 2.4), (-5.8, -1.6), (-1.6, -1.8), (0.9, 2.0))):
+    for i, (x, z) in enumerate(((-5.8, 2.4), (-5.8, -1.6), (-2.2, -1.6), (0.9, 2.2))):
         m = sal.poe('com_mesa_restaurante', x, z, semente=i % 2)
         volta(sal, m, 'ed', 'com_cadeira', semente=2)
         posta(o, m, (('prato', 0.2, 0.08), ('caneca', -0.2, 0.0)))
-    b1 = sal.poe('com_balcao', 1.9, -2.6, -90, semente=1)
+    b1 = sal.poe('com_balcao', 1.15, -1.9, -90, semente=1)
     posta(o, b1, (('com_registradora', 0.4, 0, 180), ('garrafas', -0.5, 0)))
     sal.encosta('com_peixe_parede', 'l', -3.2, y=1.8)
     sal.encosta('com_quadro', 'l', 2.8, y=1.5, semente=0)
-    lustra(sal, ((-5.6, 2.2), (-5.6, -1.8), (-1.0, -1.6), (0.6, 2.0)), 'com_pendente')
+    lustra(sal, ((-5.6, 2.2), (-5.6, -1.8), (-1.6, -1.6), (0.6, 2.2)), 'com_pendente')
     sal.saque(-3.4, 0.4, 'Kitchen')
     sal.posto(-3.6, -2.8, 0, 'guarda')
     coz.encosta('fogao_industrial', 'n', 3.9)
@@ -200,18 +200,18 @@ def boate(o):
             with b.frame(x, 0, -9.4, yaw):
                 for k in range(5): b.g.tube((-2.6 + k * 0.5, 4.5 + k * 0.42, 0.05), (2.6, 4.5 + k * 0.42, 0.05), 0.035, sides=5, color=('Neon', 'LumeCyan')[k % 2])
         for i in range(8):
-            for j in range(7):
-                x, z = -3.0 + i, -12.3 + j * 0.86 + 0.6
+            for j in range(6):
+                x, z = -3.0 + i, -10.72 + j * 0.86
                 cor = ('Neon', 'LumeCyan', 'HotSpark', 'LumeViolet', 'LightBladeGreen')[(i * 2 + j * 3) % 5]
                 b.g.pol([(q[0], 0.33, q[1]) for q in horario([(x + 0.03, z + 0.03), (x + 0.97, z + 0.03), (x + 0.97, z + 0.83), (x + 0.03, z + 0.83)])], cor) if (i + j) % 2 else b.k.pol([(q[0], 0.33, q[1]) for q in horario([(x + 0.03, z + 0.03), (x + 0.97, z + 0.03), (x + 0.97, z + 0.83), (x + 0.03, z + 0.83)])], 'White')
-        prisma_(b, [(-3.12, -11.82), (5.12, -11.82), (5.12, -5.56), (-3.12, -5.56)], 0.1, 0.32, 'Black', 'MetalLight')
-        for x, z, cor, r in ((-1.6, -10.4, 'Neon', 1.1), (3.4, -10.4, 'LumeCyan', 1.6), (-1.6, -7.2, 'LumeViolet', 1.3), (3.4, -7.2, 'HotSpark', 0.9)): luz(b, x, 2.2, z, cor, 8.0, 2.0, 0.5, r)
+        prisma_(b, [(-3.12, -10.84), (5.12, -10.84), (5.12, -5.46), (-3.12, -5.46)], 0.1, 0.32, 'Black', 'MetalLight')
+        for x, z, cor, r in ((-1.6, -9.9, 'Neon', 1.1), (3.4, -9.9, 'LumeCyan', 1.6), (-1.6, -7.2, 'LumeViolet', 1.3), (3.4, -7.2, 'HotSpark', 0.9)): luz(b, x, 2.2, z, cor, 8.0, 2.0, 0.5, r)
         for x in (-5.6, 0.0, 5.6):
             for z in (-12.4, -6.6):
                 b.d.tube((x, 6.78, z), (x, 6.4, z), 0.05, sides=6, color='MetalDark')
                 b.k.tube((x, 6.4, z), (x * 0.9, 6.05, z + (0.3 if z < -9 else -0.3)), 0.12, 0.17, 9, 'Black')
                 b.g.tube((x * 0.9, 6.06, z + (0.3 if z < -9 else -0.3)), (x * 0.895, 6.02, z + (0.33 if z < -9 else -0.33)), 0.15, sides=9, color=('Neon', 'LumeCyan', 'HotSpark')[round(x) % 3])
-        for x, y, z, yaw, k, e in ((6.98, 1.7, -8.6, -90, 0, 0.85), (6.98, 4.8, -11.4, -90, 3, 0.6), (-6.98, 4.7, -11.2, 90, 1, 0.7), (-2.6, 2.2, -12.97, 0, 2, 1.1), (4.6, 2.2, -12.97, 0, 4, 1.1), (-4.4, 1.35, -3.93, 180, 5, 0.6), (7.42, 1.35, -9.0, 90, 2, 0.7), (11.97, 1.3, -8.6, -90, 1, 0.6)): painel80(b, x, y, z, yaw, k, e)
+        for x, y, z, yaw, k, e in ((6.98, 1.7, -9.9, -90, 0, 0.85), (6.98, 4.4, -11.4, -90, 3, 0.6), (-6.98, 4.2, -11.2, 90, 1, 0.7), (-2.6, 2.2, -12.97, 0, 2, 1.1), (4.6, 2.2, -12.97, 0, 4, 1.1), (-4.4, 1.35, -3.93, 180, 5, 0.6), (7.42, 1.2, -9.4, 90, 2, 0.6), (11.97, 1.3, -8.6, -90, 1, 0.6)): painel80(b, x, y, z, yaw, k, e)
         for y, cor in ((1.55, 'Neon'), (6.2, 'LumeCyan')):
             b.g.tube((-6.98 if y > 3 else -2.6, y, -12.96), (6.98, y, -12.96), 0.03, sides=5, color=cor)
             b.g.tube((6.96, y, -12.9), (6.96, y, -7.8), 0.03, sides=5, color=cor)
@@ -230,14 +230,14 @@ def boate(o):
     for u in (3.5, 4.4): ban.encosta('com_espelho', 'n', u, y=1.25)
     lustra(ban, ((4.9, -1.9),), alcance=7, forca=1.5)
     ban.saque(5.4, -1.8, 'Bathroom')
-    pista.poe('bl_dj', 1.0, -12.4, 0)
+    pista.poe('bl_dj', 1.0, -11.42, 0)
     pista.teto('bl_globo', 1.0, -8.9)
     pista.encosta('bl_sofa_curvo', 'l', -11.4, semente=0)
     pista.poe('bl_mesa_boate', 5.0, -11.4)
-    b1 = sob.poe('com_balcao', -5.9, -4.95, 90, semente=0)
+    b1 = sob.poe('com_balcao', -4.3, -5.2, 180, semente=0)
     posta(o, b1, (('garrafas', -0.5, 0), ('garrafas', 0.4, 0.05)))
-    for z in (-5.4, -4.6): sob.poe('banqueta_alta', -5.2, z)
-    lustra(sob, ((-4.6, -5.0), (0.2, -5.0), (4.6, -5.0)), 'com_pendente', alcance=7, forca=1.5)
+    for x in (-4.8, -3.8): sob.poe('banqueta_alta', x, -5.82)
+    lustra(sob, ((-4.2, -5.0), (0.2, -5.0), (4.6, -5.0)), 'com_pendente', alcance=7, forca=1.5)
     sob.encosta('com_jukebox', 'l', -5.1)
     pista.saque(5.4, -7.2, 'Bar')
     pista.posto(-4.4, -7.6, 0, 'guarda')
@@ -288,17 +288,22 @@ def chale_a(o, nome, x, z, yaw, i):
             q.d.tijolo(-0.95, -0.24, 0.0, 0.95, -0.15, 0.06, 'White')
             escrita(q, ('CHALÉ SOL', 'CHALÉ BRISA', 'CHALÉ COQUEIRO')[i], 0, -0.5, 0.03, 0, 0.22, cor, 'k', 2.2)
         q.marca('luz', 'TorchGlow', 0, 3.4, 2.2, 0, 9, 1.7, 1.5)
-        for u in (-3.45, 3.45):
-            q.k.tube((u, 0.2, 2.65), (u, 2.35, 2.65), 0.07, sides=8, color='White')
-            q.solido(u - 0.06, 0.2, 2.59, u + 0.06, 2.35, 2.71)
+        for u in (-3.0, 3.0):
+            q.k.tube((u, 0.2, 2.65), (u, 2.62, 2.65), 0.07, sides=10, color='White')
+            q.solido(u - 0.06, 0.2, 2.59, u + 0.06, 2.6, 2.71)
+        q.k.tube((-3.08, 2.56, 2.65), (3.08, 2.56, 2.65), 0.06, sides=10, color='White')
         for j in range(9):
-            u0 = -3.6 + 7.2 * j / 9
-            f = [(u0, 2.55, 0.02), (u0, 2.35, 2.9), (u0 + 0.8, 2.35, 2.9), (u0 + 0.8, 2.55, 0.02)]
-            if abs(u0 + 0.4) < 1.3: continue
+            u0 = -3.1 + 6.2 * j / 9
+            f = [(u0, 2.98, 0.0), (u0, 2.62, 2.9), (u0 + 6.2 / 9, 2.62, 2.9), (u0 + 6.2 / 9, 2.98, 0.0)]
             q.k.quad(*f, (cor, 'White')[j % 2])
             q.k.quad(*[(a, h - 0.05, e) for a, h, e in f[::-1]], (cor, 'White')[j % 2])
+            q.k.quad((u0, 2.57, 2.9), (u0 + 6.2 / 9, 2.57, 2.9), (u0 + 6.2 / 9, 2.62, 2.9), (u0, 2.62, 2.9), 'White')
+            if j in (0, 8):
+                k_, s_ = u0 if j == 0 else u0 + 6.2 / 9, 1 if j == 0 else -1
+                q.k.quad(*[(k_, 2.98, 0.0), (k_, 2.93, 0.0), (k_, 2.57, 2.9), (k_, 2.62, 2.9)][::s_], 'White')
     depois(c, frente)
-    d.poe('com_espreguicadeira', -2.5, 1.5, 0, semente=i)
+    for u in (-2.0, 2.0): o.excecao('VAO', *[q for q in c.mundo(u, 3.0, 1.45)], 1.2, 'toldo da varanda embaixo da empena, aberto dos lados')
+    d.poe('com_espreguicadeira', -2.2, 1.4, 0, semente=i)
     d.poe('com_jardineira', 2.6, 2.35, 180, semente=i)
     s.poe('bl_cama_redonda', 1.68, -2.72, -90, semente=i)
     s.poe('com_tapete', -0.9, -2.7, 90, semente=(1, 0, 2)[i])
@@ -338,7 +343,7 @@ def chale_b(o, nome, x, z, yaw, i):
     c.janela('sala', 'n', 1.9, 1.8, 1.5, 0.9, **br)
     for l in 'ol': c.janela('sala', l, -2.8, 1.7, 1.4, 0.9, **br)
     c.porta('sala', 'banho', 's', -1.4, 1.2, 2.4, folha='White', **br)
-    c.abre('sala', 'copa', 's', 1.8, 1.6, 2.4, 'vao')
+    c.abre('sala', 'copa', 's', 1.28, 1.4, 2.4, 'vao')
     c.porta('copa', 'fora', 'l', -6.9, 1.2, 2.4, folha=cor, **br)
     c.janela('banho', 'o', -7.0, 0.9, 0.9, 1.6, 'janela_arco', flecha=0.45, **br)
     c.janela('copa', 's', 2.5, 1.0, 1.0, 1.3, **br)

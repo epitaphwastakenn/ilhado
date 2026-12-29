@@ -151,4 +151,5 @@ def trava(mapa):
         b = len(i) // 2
         x, z = r.onde(i[b], j[b])
         saida.append(('CHAO COM VAO (13)', 0, x, float(baixo[i[b], j[b]]), z, 'piso de %.1f m a %.2f m do terreno com vao aberto embaixo, sem parede ate o chao' % (L, altura[i[b], j[b]])))
-    return saida
+    motivos = [m for m in mapa.info.get('motivos', ()) if m.get('motivo')]
+    return [q for q in saida if not any(m['regra'] in q[0] and math.dist(m['p'], q[2:5]) <= m['raio'] for m in motivos)]

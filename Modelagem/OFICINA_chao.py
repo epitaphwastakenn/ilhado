@@ -24,7 +24,7 @@ pisosDeChao = {
     'concreto': dict(ordem=5, alto=0.08, tons=('Concrete', 'Concrete', 'ConcreteDark'), malha=('xadrez_solto', 3.0, 3.0), guia=None),
     'deque': dict(ordem=5, alto=0.12, tons=('PlankLight', 'WoodLight', 'PlankLight', 'PlankDark'), malha=('faixa', 0.28, 0), pedra=0.012, junta='WoodDark', guia=('WoodDark', 'WoodDark')),
     'saibro': dict(ordem=5, alto=0.06, tons=('Clay',), guia=guiaBranca),
-    'areia': dict(ordem=1, alto=0.03, tons=('BeachSand',), macia=1.2),
+    'areia': dict(ordem=1, alto=0.03, tons=('Sand',), macia=1.2),
     'brita': dict(ordem=2, alto=0.045, tons=('Gravel',), macia=0.5)}
 
 

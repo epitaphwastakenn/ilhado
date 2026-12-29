@@ -7,6 +7,9 @@ from ABISMO_natureza import capim
 import OFICINA_acervo_forma as jardim
 from OFICINA_margem import escadaria
 from OFICINA_acervo_cidade_civico import leve
+from OFICINA_chao import Chao
+from OFICINA_acervo_forma import arbusto, canteiro_de, trepadeira, flores as floresDe
+import numpy as np
 
 for modulo_ in (OFICINA_acervo_cidade_civico, OFICINA_acervo_cidade_porto, OFICINA_acervo_ilha_estrada):
     if modulo_ not in OFICINA.modulos: OFICINA.modulos.append(modulo_)
@@ -48,49 +51,9 @@ def roda_lugares():
         if nome in lugares: lugares[nome]()
 
 
-def chapao(o, nome, x0, x1, z0, z1, y=0.05, cor='Asphalt', passo=6.0, outra=None, chance=0.0, junta=0.0, fundo=0.5):
-    def faz():
-        rng = random.Random(round(x0 * 7 + z0 * 13))
-        b = bloco(nome)
-        nx, nz = max(1, round((x1 - x0) / passo)), max(1, round((z1 - z0) / passo))
-        for i in range(nx):
-            for j in range(nz):
-                a, c, d, e = x0 + (x1 - x0) * i / nx, x0 + (x1 - x0) * (i + 1) / nx, z0 + (z1 - z0) * j / nz, z0 + (z1 - z0) * (j + 1) / nz
-                b.k.quad((a, y, d), (a, y, e), (c, y, e), (c, y, d), outra if outra and rng.random() < chance else cor)
-        for p, q in (((x0, z0), (x0, z1)), ((x0, z1), (x1, z1)), ((x1, z1), (x1, z0)), ((x1, z0), (x0, z0))): b.k.quad((p[0], y - fundo, p[1]), (q[0], y - fundo, q[1]), (q[0], y, q[1]), (p[0], y, p[1]), 'ConcreteDark' if cor != 'Asphalt' else 'Asphalt')
-        b.solido(x0, y - fundo, z0, x1, y, z1)
-    o.depois.append(faz)
-
-
-def disco_chao(o, nome, x, z, r, y=0.05, cor='Concrete', n=28, aro=None, fundo=0.5, miolo=0.0):
-    def faz():
-        b = bloco(nome)
-        p = lambda q, i: (x + math.sin(math.tau * i / n) * q, z + math.cos(math.tau * i / n) * q)
-        for i in range(n):
-            for q0, q1, c in ((miolo, r - 0.35, cor), (r - 0.35, r, aro or cor)):
-                (ax, az), (bx, bz), (cx, cz), (dx, dz) = p(q0, i), p(q1, i), p(q1, i + 1), p(q0, i + 1)
-                if q0 < 0.01: b.k.tri((ax, y, az), (bx, y, bz), (cx, y, cz), c)
-                else: b.k.quad((ax, y, az), (bx, y, bz), (cx, y, cz), (dx, y, dz), c)
-            (ax, az), (bx, bz) = p(r, i), p(r, i + 1)
-            b.k.quad((ax, y - fundo, az), (bx, y - fundo, bz), (bx, y, bz), (ax, y, az), aro or 'ConcreteDark')
-        b.casco([(*p(r, i)[:1], h, p(r, i)[1]) for i in range(n) for h in (y - fundo, y)])
-    o.depois.append(faz)
-
-
-def pinta_chao(o, nome, pts, y, cor):
-    def faz(): bloco(nome).d.pol([(x, y, z) for x, z in horario(pts)], cor)
-    o.depois.append(faz)
-
-
-def linha_chao(o, nome, x0, z0, x1, z1, y, larg=0.12, cor='White', traco=0.0, vao=0.0):
-    L = math.hypot(x1 - x0, z1 - z0)
-    dx, dz = (x1 - x0) / L, (z1 - z0) / L
-    v = 0.0
-    while v < L - 0.05:
-        fim = min(L, v + (traco or L))
-        a, c = (x0 + dx * v, z0 + dz * v), (x0 + dx * fim, z0 + dz * fim)
-        pinta_chao(o, nome, [(a[0] - dz * larg / 2, a[1] + dx * larg / 2), (c[0] - dz * larg / 2, c[1] + dx * larg / 2), (c[0] + dz * larg / 2, c[1] - dx * larg / 2), (a[0] + dz * larg / 2, a[1] - dx * larg / 2)], y, cor)
-        v = fim + vao
+def no_piso(o, x, z, folga=0.0):
+    xs, zs = np.array([x, x + folga, x - folga, x, x]), np.array([z, z, z, z + folga, z - folga])
+    return any(f.tem(xs, zs).any() for c in getattr(o, 'chaos', ()) for f in c.formas)
 
 
 def lampadinhas(o, a, c, n=9, cai=0.6, cores=('HotSpark',), luzes=1, cor='TorchGlow', alcance=8.0, forca=1.4, fio_=True):
@@ -131,13 +94,18 @@ def mureta(o, pts, h=0.85, t=0.36, cor='PlasterWhite', topo='Red', y=0.0, fundo=
 
 def mato(o, pts, cores=('JungleGrass', 'LeafMid', 'JungleGrassDark'), alto=0.45, r=0.6):
     def faz():
-        for i, (x, z) in enumerate(pts): capim(bloco('mato_%d_%d' % (round(x / 16), round(z / 16))), x, o.terreno(x, z), z, r, 7, i + 3, alto, cores)
+        for i, (x, z) in enumerate(pts):
+            if no_piso(o, x, z, r): continue
+            b = bloco('mato_%d_%d' % (round(x / 16), round(z / 16)))
+            capim(b, x, o.terreno(x, z), z, r, 7, i + 3, alto, cores)
+            if i % 3 == 0: arbusto(b, x, o.terreno(x, z) - 0.04, z, 0.42, 0.62, flor=('BlossomPink', 'BlossomYellow') if i % 2 else None, semente=i + 1, em='d')
     o.depois.append(faz)
 
 
-def flores(o, pts, cores=('BlossomPink', 'BlossomYellow', 'EyeWhite')):
+def flores(o, pts):
     def faz():
         for i, (x, z) in enumerate(pts):
+            if no_piso(o, x, z, 0.5): continue
             b, rng = bloco('mato_%d_%d' % (round(x / 16), round(z / 16))), random.Random(i * 5 + 1)
             lugares = [(x + math.cos(q * 2.4 + i) * 0.17 * math.sqrt(q), z + math.sin(q * 2.4 + i) * 0.17 * math.sqrt(q)) for q in range(5)]
             jardim.flores(b, [(u, o.terreno(u, v), v) for u, v in lugares], (('margarida', 'geranio'), ('rosa', 'margarida'), ('lavanda', 'margarida'))[i % 3], semente=i + 3)
@@ -157,7 +125,7 @@ def circulo(r, n=16, giro=0.0, y=0.0, fecha=True): return [(math.sin(math.radian
 def dir_(a, r): return math.sin(math.radians(a)) * r, math.cos(math.radians(a)) * r
 
 
-def placa(o, x, y, z, yaw, texto, w, h, corpo=None, **op): return o.item(None, placaPintada(texto, w, h, **op), x, y, z, yaw, corpo=corpo, livre=True)
+def placa(o, x, y, z, yaw, texto, w, h, corpo=None, **op): return o.item(None, placaPintada(texto, w, h, **op), x, y, z, yaw, corpo=corpo, livre='placa pregada na parede ou no poste')
 
 
 def janelas(c, s, *lista, h=1.55, y=0.95, tipo='janela'):

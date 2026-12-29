@@ -1402,6 +1402,7 @@ def placaPintada(texto, w, h, fundo='PlankLight', letra='ClothNavy', torta=0.0, 
     def faz(p, rng, i):
         n = max(1, round(h / 0.24))
         with p.frame(0, h / 2 + 0.05, 0, 0, 0, torta):
+            p.bloco(-w / 2 + 0.06, -h / 2 + 0.01, 0.013, w / 2 - 0.06, h / 2 - 0.01, 0.0205, 'WoodDark')
             for q in range(n):
                 y0, y1 = -h / 2 + h * q / n + 0.006, -h / 2 + h * (q + 1) / n - 0.006
                 d0, d1 = rng.uniform(0, 0.05), rng.uniform(0, 0.05)

@@ -4,6 +4,7 @@ from OFICINA_acervo_mecanica import amarra_barco
 nivelMar, beira = -5.0, -24.0
 andar, primeiro = 4.9, 0.4
 raioDentro = 4.3
+raioVidro = raioDentro + 0.32
 altoLente = primeiro + andar * 5
 
 
@@ -18,15 +19,15 @@ def torre(o):
         t.te = (1.25, 1.05, 0.88, 0.72, 0.58)[i]
         s[nome] = t.disco(nome, raioDentro, primeiro + andar * i, andar - 0.5, piso=pisos[i], parede='m_farol', teto='PlasterWhite')
     t.te = 0.32
-    lente = t.disco('lente', 4.05, altoLente, 3.4, piso='ladrilho_vinho', parede='est_vermelho', teto='PlasterWhite', cobre=0.3)
-    galeria = t.disco('galeria', 5.95, altoLente - 0.04, ceu=True, r0=4.37, piso='grade', laje=0.45)
+    lente = t.disco('lente', raioDentro, altoLente, 3.4, piso='ladrilho_vinho', parede='est_vermelho', teto='PlasterWhite', cobre=0.3)
+    galeria = t.disco('galeria', raioVidro + 1.6, altoLente - 0.04, ceu=True, r0=raioVidro, piso='grade', laje=0.45)
     s.update(lente=lente, galeria=galeria)
     t.solido(0, 360, 0, 6.0, -1.4, 0.32, 'CastleStoneDark', fora=True)
     t.solido(0, 360, 0, 5.78, 0.32, 1.1, 'CastleStone', fora=True)
     for i in range(1, 5): t.solido(0, 360, 4, 4.3 + (1.25, 1.05, 0.88, 0.72, 0.58)[i - 1] + 0.1, primeiro + andar * i - 0.42, primeiro + andar * i - 0.2, 'PlasterWhite', fora=True)
     for i in range(16):
         a = 22.5 * i + 7.0
-        for r, y0, y1 in ((5.2, altoLente - 1.5, altoLente - 1.05), (5.5, altoLente - 1.05, altoLente - 0.7), (5.85, altoLente - 0.7, altoLente - 0.45)): t.solido(a, a + 8.5, 4.6, r, y0, y1, 'PlasterWhite', fora=True)
+        for r, y0, y1 in ((5.3, altoLente - 1.5, altoLente - 1.05), (5.7, altoLente - 1.05, altoLente - 0.7), (6.1, altoLente - 0.7, altoLente - 0.45)): t.solido(a, a + 8.5, 4.6, r, y0, y1, 'PlasterWhite', fora=True)
     passo = math.degrees(0.3 / (raioDentro - 0.75))
     comeco = 62.0
     fins = {}
@@ -43,14 +44,14 @@ def torre(o):
         for a in angs: t.janela(n, a, w=1.2, h=2.1, y=0.98, tipo='janela_arco')
     for n in nomes[1:]: t.vazio(0, 360, 0, 1.15, s[n].y - 0.52, s[n].y + 0.01)
     for n in nomes[1:]: t.guardas.append(('ferro', [[(x, s[n].y, z) for x, _, z in circulo(1.32, 10, 18)]]))
-    t.guardas.append(('ferro', [[(x, altoLente, z) for x, _, z in circulo(5.78, 16)]]))
+    t.guardas.append(('ferro', [[(x, altoLente, z) for x, _, z in circulo(raioVidro + 1.43, 16)]]))
     return t, s
 
 
 def cupula(o, t):
     def faz():
         b, y = t.b, altoLente + 3.7
-        perfil = [(4.62, -0.02), (4.95, 0.0), (4.95, 0.16), (4.5, 0.5), (3.9, 1.05), (2.9, 1.65), (1.7, 2.1), (0.75, 2.32), (0.75, 2.75), (1.0, 2.82), (0.92, 3.0), (0.35, 3.3), (0.1, 3.5)]
+        perfil = [(4.8, -0.02), (5.2, 0.0), (5.2, 0.16), (4.7, 0.5), (4.0, 1.05), (2.9, 1.65), (1.7, 2.1), (0.75, 2.32), (0.75, 2.75), (1.0, 2.82), (0.92, 3.0), (0.35, 3.3), (0.1, 3.5)]
         anel = lambda r, h: [(math.sin(math.tau * (i + 0.5) / 16) * r, y + h, math.cos(math.tau * (i + 0.5) / 16) * r) for i in range(16)]
         with b.frame(t.x, t.y0, t.z, t.yaw):
             b.k.rings([anel(r, h) for r, h in perfil], lambda i, q: 'PlasterWhite' if i in (0, 1, 8, 9) else 'HullRed' if i == 7 else 'Red', (True, True))
@@ -59,11 +60,13 @@ def cupula(o, t):
             for i in range(16):
                 a = math.tau * (i + 0.5) / 16
                 for (r0, h0), (r1, h1) in zip(perfil[2:7], perfil[3:8]): b.d.viga((math.sin(a) * r0, y + h0 + 0.03, math.cos(a) * r0), (math.sin(a) * r1, y + h1 + 0.03, math.cos(a) * r1), 0.07, 0.07, 'HullRed', 0)
-            b.casco(anel(4.95, 0) + anel(4.95, 0.16) + anel(2.9, 1.65) + anel(0.75, 2.75))
+            b.casco(anel(5.2, 0) + anel(5.2, 0.16) + anel(2.9, 1.65) + anel(0.75, 2.75))
             for g, letra in ((0, 'N'), (90, 'L'), (180, 'S'), (270, 'O')):
                 x, z = dir_(g, 0.62)
-                b.d.tube((0, y + 4.5, 0), (x, y + 4.5, z), 0.018, None, 5, 'SteelGrayDark')
-                escrita(b, letra, x, y + 4.72, z, 0, 0.26, 'AgedGold', 'd')
+                b.d.tube((0, y + 4.5, 0), (x, y + 4.5, z), 0.018, None, 6, 'SteelGrayDark')
+                o.ponta_livre(t.x + x, t.y0 + y + 4.5, t.z + z)
+                with b.frame(x, y + 4.63, z): b.d.tijolo(-0.17, -0.15, -0.02, 0.17, 0.17, 0.0, 'PlasterWhite')
+                escrita(b, letra, x, y + 4.63, z, 0, 0.26, 'AgedGold', 'd')
     o.depois.append(faz)
 
 
@@ -76,6 +79,7 @@ def lampada_grande(o, t):
         f = bloco('lente')
         with f.frame(t.x, altoLente, t.z):
             for y0, y1, r in ((0.96, 1.06, 0.88), (2.72, 2.82, 0.88)): f.k.rings([circulo(q, 16, 0, h, False) for q, h in ((r - 0.06, y0), (r, y0), (r, y1), (r - 0.06, y1))], 'Brass', (True, True))
+            f.k.tube((0, 0.98, 0), (0, 2.8, 0), 0.045, sides=10, color='Brass')
             f.g.rings([circulo(r, 10, 0, y, False) for r, y in ((0.05, 1.3), (0.2, 1.45), (0.24, 1.85), (0.2, 2.25), (0.05, 2.4))], 'HotSpark', (True, True))
             for i in range(8):
                 x, z = dir_(45 * i + 22.5, 0.84)
@@ -138,7 +142,7 @@ def mobilia_torre(o, t, s):
     r.teto('com_globo', *dir_(235, 2.6), cor='TorchGlow', alcance=8.5, forca=2.0)
     r.saque(*dir_(228, 2.0), 'Bedroom')
     b = f.encosta('escrivaninha', 67.5)
-    o.sobre(b, 'luminaria_mesa', 0.5, 0.05)
+    o.sobre(b, 'luminaria_mesa', 0.5, 0.12)
     f.encosta('armario_vidro', 22.5)
     f.encosta('barril', 90)
     f.teto('com_pendente', *dir_(60, 2.6), cor='TorchGlow', alcance=8.5, forca=2.0, semente=1)
@@ -170,7 +174,7 @@ def casa(o):
     c.porta('sala', 'varanda', 's', 4.6, 1.9, 2.5)
     c.porta('cozinha', 'varanda', 's', -1.6, 1.3, 2.5)
     c.porta('sala', 'quarto', 'o', 1.4, 1.3, 2.5)
-    c.abre('sala', 'cozinha', 'o', -2.4, 2.0, 2.6, tipo='arco')
+    c.abre('sala', 'cozinha', 'o', -1.5, 1.6, 2.6, tipo='arco')
     c.porta('quarto', 'banheiro', 'o', 1.6, 1.25, 2.5)
     janelas(c, 'sala', ('n', 1.4, 1.4), ('l', -2.0, 1.8), ('l', 2.0, 1.8), ('s', 1.6, 1.8))
     janelas(c, 'quarto', ('n', -4.5, 1.4), ('n', -1.45, 1.4), h=1.4, y=1.12)
@@ -188,15 +192,15 @@ def casa(o):
     sala.lareira('l', 0.0, ate=7.2)
     sala.poe('com_tapete', 4.3, 0.0, 90, semente=1)
     sala.poe(leve('poltrona_sala', 0.6), 3.6, 1.7, 145, semente=1)
-    sala.poe(leve('poltrona_sala', 0.6), 3.6, -1.6, 35, semente=1)
-    m = sala.poe('mesa_redonda', 1.9, -2.7)
-    volta(sala, m, 'ft', leve('com_cadeira', 0.6), semente=1)
+    sala.poe(leve('poltrona_sala', 0.6), 3.9, -1.5, 35, semente=1)
+    m = sala.poe('mesa_redonda', 1.95, -3.35)
+    volta(sala, m, 'df', leve('com_cadeira', 0.6), semente=1)
     posta(o, m, (('garrafas', 0.0, 0.1),))
-    e = sala.encosta('com_estante_livros', 'o', 3.4)
+    sala.encosta('com_estante_livros', 'o', 3.4)
     sala.canto('civ_estante', 'nl', 'n')
     sala.encosta('com_peixe_parede', 'o', 3.4, y=2.3)
     lustra(sala, ((3.3, 2.4), (3.3, -2.4)))
-    o.item(None, 'com_arandela', 4.7, 2.05, 4.83, 0, corpo=c, livre=True)
+    o.item(None, 'com_arandela', 4.7, 2.05, 4.83, 0, corpo=c, livre='arandela presa na fachada, ao lado da porta')
     c.obra.luzes.append((c, 4.7, 2.5, 5.7, 'TorchGlow', 8.0, 1.3))
     cama(quarto, 'n', -2.25, semente=0, criados=(-1, 1), quadro=False)
     esc = quarto.encosta('mesa_escritorio', 's', -4.2, semente=1)
@@ -252,7 +256,7 @@ def maquinas(o):
     for x in (-2.6, 0.4): c.janela('sala_maquinas', 's', x, 1.8, 1.5, 1.6)
     c.friso(-4.6, 4.6, -3.4, 3.4, 4.35, 0.3, 0.16, 'PlasterWhite')
     pinta_portas(c, 'Red')
-    letreiro(c, 'CASA DE MÁQUINAS', -5.1, 3.45, -0.2, -90, 3.4, 0.46, 'AirlinerTeal', 'PlasterCream', moldura='PlasterWhite')
+    letreiro(c, 'CASA DE MÁQUINAS', -5.045, 3.45, -0.2, -90, 3.4, 0.46, 'AirlinerTeal', 'PlasterCream', moldura='PlasterWhite')
     s.poe(leve('gerador', 0.6), 0.0, 1.0, 0)
     s.poe(leve('gerador', 0.6), 0.0, -1.1, 0)
     s.encosta('painel_eletrico', 'l', -1.2)
@@ -314,33 +318,40 @@ def farol_ilha():
     mar(o, -beira, 46, 5, nivelMar, 180)
     portao(o, 0, 27, 0, 6)
     t, s = torre(o)
+    chao = Chao(o, raio=1.6)
+    chao.rua([(0, 28.4), (0, 17)], 6, 'estrada_terra', solta=(1,))
+    chao.portao(0, 27, 0, 6)
     cupula(o, t)
     lampada_grande(o, t)
     peso_do_relogio(o, t, s)
     mobilia_torre(o, t, s)
-    casa(o)
-    maquinas(o)
+    c, m = casa(o), maquinas(o)
     descida(o)
-    o.calcada([(0, 27), (0, 10), (0, -2.9)], 3.4)
-    o.calcada([(-1.8, 15.2), (-11.8, 15.2), (-11.8, 14.2)], 2.0)
-    o.calcada([(1.8, 5.2), (9.2, 5.2)], 2.0)
-    o.calcada([(2.4, -0.6), (13.9, -14), (13.9, -21.8)], 2.0)
-    o.calcada([(-6.4, -9), (-9, -9), (-11, -1.2), (-11, 1.2)], 1.8)
+    chao.praca((0, 16.6, 4.4), 'laje_rasa')
+    chao.calcada([(0, 14), (0, -2.6)], 3.0, 'laje_rasa', solta=(1,))
+    chao.calcada([(-1, 16.2), (-11.8, 16.2), (-11.8, 13.7)], 2.0, 'laje_rasa', curva=2, solta=(1,))
+    chao.calcada([(0, 5.2), (9.4, 5.2)], 2.2, 'laje_rasa', solta=(1,))
+    chao.calcada([(0, 0.4), (4.6, -2.2), (13.9, -13), (13.9, -22.8)], 2.2, 'laje_rasa', curva=4, solta=(1,))
+    chao.calcada([(-6.0, -9), (-9.6, -9), (-11.2, -2.0), (-11.2, 1.6)], 1.8, 'laje_rasa', curva=3, solta=(0, 1))
+    chao.liga(m, 'sala_maquinas', 'n', 3.0, piso='laje_rasa')
+    chao.calcada([(1.0, 14.2), (3.0, 11.0), (17.0, 11.6), (20.5, 11.8)], 1.8, 'laje_rasa', curva=3, solta=(1,))
     mureta(o, [(-23.4, -7.5), (-19.5, -15.5), (-12.5, -21.8), (11.9, -21.8)], nome='mureta_o')
     mureta(o, [(15.9, -21.8), (20.6, -17), (23.6, -8), (24.4, 1.0)], nome='mureta_l')
     pedras_soltas(o, [(-21.6, -5.6, -25.6, 3.4, 5.6, 2.2, 10), (-16.8, -6.4, -25.8, 3.4, 5.2, 2.4, 60), (-12.6, -5.8, -25.2, 2.7, 4.4, 1.6, 130), (20.4, -5.4, -25.6, 3.0, 5.4, 2.2, 200), (24.0, -6.4, -25.2, 2.8, 5.6, 2.2, 20), (-14.6, -6.6, -24.9, 2.3, 4.6, 1.9, 95), (-19.3, -6.6, -24.9, 2.3, 4.6, 1.9, 35), (22.3, -6.6, -24.9, 2.3, 4.6, 1.9, 165)], nome='costao', chao=-10.4)
     pedras_soltas(o, [(20.8, 0.1, -12.6, 1.5, 1.1, 1.2, 10), (-20.9, 0.1, -9.6, 1.3, 1.0, 1.6, 70), (9.0, 0.0, -18.6, 1.4, 0.9, 1.1, 150), (-9.6, 0.0, -17.8, 1.6, 1.1, 1.3, 210), (23.4, 0.1, 12.4, 1.4, 1.2, 1.5, 270)], nome='pedra_topo', chao=-0.6)
-    for x, z in ((-4.4, 20.5), (6.5, 11.5), (11.2, -17.2), (-8.0, 1.6)): o.poe('p_poste_praca', x, z)
-    for x, z, i in ((-21.5, 18.2, 0), (10.2, 19.5, 1), (20.4, 14.4, 2), (-7.2, 21.6, 3)): o.poe('p_coqueiro', x, z, i * 70, semente=i)
+    for x, z in ((-5.4, 19.6), (6.5, 9.6), (11.2, -17.2), (-8.0, 1.6)): o.poe('p_poste_praca', x, z)
+    for x, z, i in ((-21.5, 18.2, 0), (10.2, 19.5, 1), (20.4, 14.4, 2), (-14.4, 20.4, 3)): o.poe('p_coqueiro', x, z, i * 70, semente=i)
     for x, y, z in ((3.6, 3.4, -1.0), (-7.6, 3.4, -9.0), (0.0, 3.4, -17.0), (8.6, 0.6, -25.2), (-1.0, -2.0, -26.0)): o.ponto(None, 'luz', 'TorchGlow', x, y, z, 0, 11, 1.9, 1.5)
-    for x, y, z in ((13.6, 0.05, -23.4), (-3.6, -4.5, -25.0)): o.poe('lanterna_poste', x, z, 0, y=y, livre=True)
-    o.poe('mastro_bandeira', 4.6, 17.2, 90)
+    for x, y, z in ((13.6, 0.05, -23.4), (-3.6, -4.5, -25.0)): o.poe('lanterna_poste', x, z, 0, y=y, livre='poste na beira da plataforma')
+    o.poe('mastro_bandeira', 6.6, 16.4, 90)
     o.poe('banco_cidade', -4.6, -19.6, 180)
     o.poe('banco_cidade', 5.4, -19.6, 180, semente=1)
     o.poe('varal_roupa', -22.4, 2.2, 80)
-    o.poe('bote', -4.8, 23.2, 62, semente=1)
-    o.poe('ancora', 3.6, 22.6, -40)
-    veiculo(o, 'carro', 8.2, 20.4, 60)
+    o.poe('bote', -9.4, 22.6, 62, semente=1)
+    o.poe('ancora', 5.2, 22.8, -40)
+    o.excecao('VAO', -21.6, 3.4, 12.6, 2.0, 'beiral da empena passa por cima da laje do banheiro')
+    for x, z in ((1.52, -32.1), (1.59, -32.94)): o.ponta_livre(x, -4.8, z)
+    veiculo(o, 'carro', 9.6, 21.0, 60)
     o.posto(3.2, 12.0, 0, 'guarda')
     flores(o, [(-2.6, 18.4), (2.6, 14.6), (-2.7, 9.8), (-8.6, 14.4), (-18.8, 14.6), (9.0, 9.6)])
     mato(o, [(-23.8, 8.5), (-17.6, 20.6), (13.4, 14.2), (22.6, 6.0), (18.4, -13.6), (-15.8, -13.2), (7.6, -4.2), (-6.4, -19.4)])

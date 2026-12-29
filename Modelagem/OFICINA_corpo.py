@@ -1066,6 +1066,7 @@ class Corpo:
             for p0, p1 in ([(i, i + 1) for i in range(i0, i1)] if self.polar else [(i0, i1)]):
                 f = [self.pos(self.A[p0], self.B[j0]), self.pos(self.A[p0], self.B[j1]), self.pos(self.A[p1], self.B[j1]), self.pos(self.A[p1], self.B[j0])]
                 furos.append(f[1:] if self.polar and self.B[j0] < 0.01 else f)
+        if self.polar and s.caixa[2] > 0.05: furos += [[self.pos(a, 0.0), self.pos(a, s.caixa[2]), self.pos(b_, s.caixa[2])] for a, b_ in zip(self.A, self.A[1:])]
         limite = [self.pos(a, s.caixa[3] - 0.005) for a in self.marcos_a] if self.polar else None
         ladrilha(b.d, limite, furos, s.y + 0.012, tipo, s.id * 7 + 3, x0 + 0.005, x1 - 0.005, z0 + 0.005, z1 - 0.005)
         if tipo != 'batido' and not (s.ceu and getattr(self, 'regos', False)): self.cercadura(b.d, s, cheio_, baixo_ == -999, na, nb)

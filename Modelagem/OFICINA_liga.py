@@ -628,6 +628,8 @@ def tudo(partes, info, so=None, proprias=None):
     if saida and not c.minha.all():
         _, t = c.malha.perto(np.array([q[2:5] for q in saida], float), 0.6)
         saida = [q for q, k in zip(saida, t) if k < 0 or c.minha[c.Q[k]]]
+    motivos = [m for m in info.get('motivos', ()) if m['regra'] == 'VAO' and m.get('motivo')]
+    saida = [q for q in saida if not (q[0].startswith('VAO') and any(math.dist(m['p'], q[2:5]) <= m['raio'] for m in motivos))]
     return c, sorted(saida, key=lambda q: (q[0], -q[1]))
 
 

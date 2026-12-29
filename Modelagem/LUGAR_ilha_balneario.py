@@ -2,6 +2,7 @@ from LUGAR_ilha_balneario_kit import *
 from LUGAR_ilha_balneario_casas import boate, chales, recepcao, restaurante
 from OFICINA_acervo_mecanica import amarra_barco
 from OFICINA_chao import Chao
+from OFICINA_acervo_forma import canteiro_de, flores as floresDe
 import OFICINA_acervo_forma as jardim
 
 
@@ -41,23 +42,23 @@ def piscina(o):
             b.k.pol([(q[0], fundo_piscina, q[1]) for q in horario([(px, pz), p(a, ma - 0.9, 0)[::2], p(c, mc - 0.9, 0)[::2]])], 'LabTeal')
             for r0, r1, y in ((0.9, 0.45, -0.7), (0.45, 0.0, -0.35)):
                 tampa(b, [p(a, ma - r0, 0)[::2], p(c, mc - r0, 0)[::2], p(c, mc - r1, 0)[::2], p(a, ma - r1, 0)[::2]], y, 'White')
-                f = [p(a, ma - r0, y - 0.35), p(a, ma - r0, y), p(c, mc - r0, y), p(c, mc - r0, y - 0.35)]
+                f = [p(c, mc - r0, y - 0.35), p(c, mc - r0, y), p(a, ma - r0, y), p(a, ma - r0, y - 0.35)]
                 b.k.quad(*f, 'PlasterSky')
                 b.casco([p(t, m - q, h) for t, m in ((a, ma), (c, mc)) for q in (r0, r1) for h in (fundo_piscina - 0.5, y)])
-            b.k.quad(p(a, ma, -0.35), p(a, ma, 0.02), p(c, mc, 0.02), p(c, mc, -0.35), ('PlasterSky', 'LabTeal')[i % 2])
+            b.k.quad(p(c, mc, -0.35), p(c, mc, 0.02), p(a, ma, 0.02), p(a, ma, -0.35), ('PlasterSky', 'LabTeal')[i % 2])
             b.casco([(px, h, pz) for h in (fundo_piscina - 0.5, fundo_piscina)] + [p(t, m - 0.9, h) for t, m in ((a, ma), (c, mc)) for h in (fundo_piscina - 0.5, fundo_piscina)])
             da, dc = deque(a), deque(c)
             for r0, r1, y, cor in ((-0.06, 0.42, deque_y + 0.05, 'White'),):
                 q = [p(a, ma + r0, y), p(c, mc + r0, y), p(c, mc + r1, y), p(a, ma + r1, y)]
                 tampa(b, [k[::2] for k in q], y, cor)
-                b.k.quad(p(a, ma + r0, y - 0.1), p(a, ma + r0, y), p(c, mc + r0, y), p(c, mc + r0, y - 0.1), cor)
-                b.k.quad(p(c, mc + r1, y - 0.1), p(c, mc + r1, y), p(a, ma + r1, y), p(a, ma + r1, y - 0.1), cor)
+                b.k.quad(p(c, mc + r0, y - 0.1), p(c, mc + r0, y), p(a, ma + r0, y), p(a, ma + r0, y - 0.1), cor)
+                b.k.quad(p(a, ma + r1, y - 0.1), p(a, ma + r1, y), p(c, mc + r1, y), p(c, mc + r1, y - 0.1), cor)
             m = 4
             for j in range(m):
                 e = lambda t, w, d, k: p(t, w + 0.4 + (d - w - 0.4) * k / m, 0)[::2]
                 onda = (i // 3 + (j + (1 if (i // 3) % 2 else 0))) % 2
                 tampa(b, [e(a, ma, da, j), e(c, mc, dc, j), e(c, mc, dc, j + 1), e(a, ma, da, j + 1)], deque_y, ('PlasterPeach', 'PlasterCream')[onda])
-            b.k.quad(p(c, dc, -0.4), p(c, dc, deque_y), p(a, da, deque_y), p(a, da, -0.4), 'White')
+            b.k.quad(p(a, da, -0.4), p(a, da, deque_y), p(c, dc, deque_y), p(c, dc, -0.4), 'White')
             b.casco([p(t, w, h) for t, m_, d in ((a, ma, da), (c, mc, dc)) for w in (m_, d) for h in (-1.6, deque_y)])
         b = bloco('piscina_agua')
         for i in range(n):
@@ -105,6 +106,9 @@ def ilhota():
     for i in range(n):
         a, c = alto(i / n), alto((i + 1) / n)
         viga3(b, (a + c) / 2 - s, (a + c) / 2 + s, L / n - 0.04, 0.07, ('PlankLight', 'WoodLight')[i % 2])
+    for i in range(n):
+        a, c = alto(i / n) - Vector((0, 0.15, 0)), alto((i + 1) / n) - Vector((0, 0.15, 0))
+        for e in (-0.72, 0.72): viga3(b, a + s * e, c + s * e, 0.12, 0.16, 'WoodDark')
     for i in range(0, n, 2):
         a, c = alto(i / n), alto((i + 2) / n)
         b.casco([k + e + Vector((0, h, 0)) for k in (a, c) for e in (s, -s) for h in (0.07, -0.15)])
@@ -130,7 +134,7 @@ def torre_escorrega(o):
     depois(c, quinas)
     for y in (3.32, 6.42, 9.48): friso80(c, (-1.8, 1.8, -2.8, 2.8), y, ('White', 'ClothPink', 'White'), 0.1, 0.05)
     for x in (-1.95, 1.95):
-        for z in (-2.95, 2.95): c.solido(x - 0.09, x + 0.09, z - 0.09, z + 0.09, 9.5, 12.3, 'White')
+        for z in (-2.95, 2.95): c.solido(x - 0.09, x + 0.09, z - 0.09, z + 0.09, 9.5, 12.8, 'White')
 
     def chapeu(b):
         n = 10
@@ -144,8 +148,8 @@ def torre_escorrega(o):
             for z, f in ((3.7, 1), (-3.7, -1)):
                 k = [(u0, h(u0) - 0.1, z), (u1, h(u1) - 0.1, z), (u1, h(u1), z), (u0, h(u0), z)]
                 b.k.quad(*(k if f > 0 else k[::-1]), 'ClothPink')
-        for z in (-3.1, 3.1): b.k.tube((-2.0, 12.33, z), (2.0, 12.33, z), 0.07, sides=6, color='White')
-        for x in (-1.95, 1.95): b.k.tube((x, 12.2, -3.6), (x, 12.75, 3.6), 0.06, sides=6, color='White')
+        for z in (-2.95, 2.95): b.k.tube((-2.0, 12.33, z), (2.0, 12.33, z), 0.07, sides=8, color='White')
+        for x in (-1.95, 1.95): b.k.tube((x, 12.82, -3.6), (x, 12.82, 3.6), 0.07, sides=8, color='White')
         b.solido(-2.8, 12.7, -3.6, 2.8, 13.2, 3.6)
         with b.frame(2.12, 7.95, 0.6, 90):
             sol80(b, 0, 0.1, 0.02, 1.15)
@@ -259,7 +263,11 @@ def bar_molhado(o):
             for i in range(10):
                 t = math.tau * i / 10
                 b.g.blob((math.sin(t) * 4.2, 2.78, math.cos(t) * 4.2), 0.07, ('Neon', 'LumeCyan', 'HotSpark')[i % 3])
-            with b.frame(0, 3.35, -4.35, 180): escrita(b, 'BAR MOLHADO', 0, 0, 0, 0, 0.55, 'Neon', 'g', 4.4)
+            with b.frame(0, 2.8, -4.96, 180):
+                b.k.tijolo(-2.1, -0.34, 0, 2.1, 0.34, 0.08, 'ClothNavy')
+                for q in ((-2.18, -0.42, 2.18, -0.34), (-2.18, 0.34, 2.18, 0.42), (-2.18, -0.34, -2.1, 0.34), (2.1, -0.34, 2.18, 0.34)): b.k.tijolo(q[0], q[1], -0.02, q[2], q[3], 0.1, 'White')
+                escrita(b, 'BAR MOLHADO', 0, 0, 0.092, 0, 0.5, 'Neon', 'g', placa=(4.2, 0.68))
+            for s in (-1, 1): viga3(b, (s * 2.62, 2.28, -2.62), (s * 1.9, 2.28, -5.02), 0.1, 0.12, 'WoodDark')
         with b.frame(x, 0, z, 90 - math.degrees(a)): b.marca('saque', 'Bar', -0.6, deque_y + 0.01, -0.4, 0, 0.5, 0)
     o.depois.append(faz)
     return x, z
@@ -277,20 +285,29 @@ def portico(o):
     o.poe('bl_guarita', 9.4, 52.2, 0)
 
 
+def roda(x, z, r, n=32): return [(x + math.cos(math.tau * i / n) * r, z + math.sin(math.tau * i / n) * r) for i in range(n)]
+
+
 def rotatoria(o):
     x0, z0 = 0.0, 43.4
 
     def faz():
         b, n = bloco('rotatoria'), 32
-        q = lambda i, r: (x0 + math.cos(math.tau * i / n) * r, z0 + math.sin(math.tau * i / n) * r)
+        canteiro_de(b, roda(x0, z0, 4.3, n), 'resort', 'branco', 0.3, 0.24, buraco=roda(x0, z0, 3.0, n), semente=4, cheio=0.45)
+        fora_, dentro_ = roda(x0, z0, 4.3, n), roda(x0, z0, 3.0, n)
         for i in range(n):
-            prisma_(b, [q(i, 3.9), q(i, 4.3), q(i + 1, 4.3), q(i + 1, 3.9)], -0.3, 0.34, 'White')
-        jardim.canteiro_de(b, [q(i, 3.92) for i in range(n)], 'resort', None, y=0.1, buraco=[q(i, 3.12) for i in range(n)], semente=4)
+            j = (i + 1) % n
+            b.casco([(x, h, z) for x, z in (fora_[i], fora_[j], dentro_[j], dentro_[i]) for h in (-0.3, 0.3)])
     o.depois.append(faz)
-    o.poe('chafariz', x0, z0, 0, y=0.0, livre=True)
-    for a in (40, 160, 280): o.poe('bl_flamingo', x0 + math.sin(math.radians(a)) * 2.6, z0 + math.cos(math.radians(a)) * 2.6, a - 90, y=0.0, livre=True, semente=a % 2)
-    o.poe('bl_carrinho_golfe', 6.2, 46.6, 150, y=0.08, livre=True)
-    o.poe('bl_carrinho_golfe', -6.4, 40.6, 20, y=0.08, livre=True)
+    o.poe('chafariz', x0, z0, 0, y=0.0, livre='centro da rotatória, dentro do canteiro')
+    for a in (40, 160, 280): o.poe('bl_flamingo', x0 + math.sin(math.radians(a)) * 2.3, z0 + math.cos(math.radians(a)) * 2.3, a - 90, y=0.0, livre='no gramado do canteiro', semente=a % 2)
+    o.poe('bl_carrinho_golfe', 6.2, 46.6, 150, y=0.08, livre='estacionado na rotatória')
+    o.poe('bl_carrinho_golfe', -6.4, 40.6, 20, y=0.08, livre='estacionado na rotatória')
+
+
+def livre_de_piso(chao, x, z, folga=0.0):
+    xs, zs = np.array([x, x + folga, x - folga, x, x]), np.array([z, z, z, z + folga, z - folga])
+    return not any(f.tem(xs, zs).any() for f in chao.formas)
 
 
 def balizas(o, linhas, chao):
@@ -301,8 +318,7 @@ def balizas(o, linhas, chao):
             for i in range(n):
                 t, s = (i + 0.5) / n, 1 if i % 2 else -1
                 x, z = x0 + (x1 - x0) * t + (z1 - z0) / L * s * (w / 2 + 0.4), z0 + (z1 - z0) * t - (x1 - x0) / L * s * (w / 2 + 0.4)
-                if chao.dono_em(x, z) is not None: continue
-                o.poe('bl_balizador', x, z, 0, y=0.0, semente=q, livre='beira de caminho')
+                if livre_de_piso(chao, x, z, 0.16): o.poe('bl_balizador', x, z, 0, y=0.0, semente=q, livre='beira de caminho, fora do piso')
 
 
 def tenis(o):
@@ -339,13 +355,13 @@ def minigolfe(o):
 
     def faz():
         b = bloco('minigolfe')
-        prisma_(b, [(23.6, 11.0), (40.4, 11.0), (40.4, 23.6), (23.6, 23.6)], -0.4, 0.05, 'PlasterCream', 'White')
         for i, ((x, z0), (_, z1), peca_) in enumerate(pistas):
             a, c = min(z0, z1) - 0.6, max(z0, z1) + 0.6
             tampa(b, [(x - 0.6, a), (x + 0.6, a), (x + 0.6, c), (x - 0.6, c)], 0.075, 'ClothGreen' if i % 2 else 'PaintGreen')
             cor = ('ClothPink', 'LabTeal', 'ClothYellow', 'ClothOrange', 'ClothPink')[i]
+            b.solido(x - 0.6, -0.3, a, x + 0.6, 0.07, c)
             for q in ((x - 0.74, x - 0.6, a - 0.14, c + 0.14), (x + 0.6, x + 0.74, a - 0.14, c + 0.14), (x - 0.6, x + 0.6, a - 0.14, a), (x - 0.6, x + 0.6, c, c + 0.14)):
-                b.k.tijolo(q[0], 0.03, q[2], q[1], 0.24, q[3], cor, sem='b')
+                b.k.tijolo(q[0], -0.15, q[2], q[1], 0.24, q[3], cor, sem='b')
                 b.solido(q[0], 0.0, q[2], q[1], 0.24, q[3])
             b.d.tube((x, 0.076, z1), (x, 0.08, z1), 0.09, sides=12, color='Black')
             b.d.tube((x, 0.07, z1), (x, 1.5, z1), 0.018, sides=6, color='White')
@@ -361,9 +377,9 @@ def minigolfe(o):
         for s in (-1, 1): b.k.tijolo(25.6 + s * 0.4 - 0.2, 0.07, 17.4, 25.6 + s * 0.4 + 0.2, 0.42, 17.8, 'ClothPink', sem='b')
     o.depois.append(faz)
     for (x, z0), (_, z1), nome in pistas:
-        if nome: o.poe(nome, x, 17.0, {'bl_baleia': 90, 'bl_moinho': 0, 'bl_castelinho': 0}[nome], y=0.07, livre=True)
-    o.poe('bl_mesa_praia', 30.4, 23.0, y=0.05, livre=True)
-    o.poe('com_jardineira', 39.8, 22.9, 180, y=0.05, livre=True)
+        if nome: o.poe(nome, x, 17.0, {'bl_baleia': 90, 'bl_moinho': 0, 'bl_castelinho': 0}[nome], y=0.07, livre='ao ar livre, fora de passagem')
+    o.poe('bl_mesa_praia', 30.4, 23.0, y=0.05, livre='mesa ao lado do assento')
+    o.poe('com_jardineira', 39.8, 22.9, 180, y=0.05, livre='na areia ou no deque, longe de passagem')
     o.saques.append((33.6, 0.05, 12.0, 'Outdoor'))
 
 
@@ -374,7 +390,7 @@ def praia(o, solo):
         for i in range(30):
             for j in range(8):
                 a, c, d, e = xs[i], xs[i + 1], zs[j + 1], zs[j]
-                if math.hypot((a + c) / 2, (d + e) / 2) > 59: continue
+                if math.hypot((a + c) / 2, (d + e) / 2) > 59 or a > 42: continue
                 y = lambda x, z: solo(x, z) + 0.05
                 b = bloco('areia_%d' % (i // 6))
                 cor = 'Sand' if (d + e) / 2 > -34 else 'SandWet'
@@ -389,19 +405,18 @@ def praia(o, solo):
                 if y_ > 21.6 and meio < -18.6: continue
                 f = lambda v: meio + math.sin(v * 0.95 + k * 0.0) * 0.27
                 tampa(b, [(x, f(x) - 0.2), (y_, f(y_) - 0.2), (y_, f(y_) + 0.2), (x, f(x) + 0.2)], 0.062, 'ClothBlack', 'd')
-        for x in range(-40, 21, 4):
-            b.d.tijolo(x - 0.12, 0.05, z0 + 0.02, x + 0.12, 0.42, z0 + 0.26, 'White', sem='b')
     o.depois.append(faz)
+    for i, x in enumerate(range(-40, 21, 6)): o.poe('bl_balizador', x, -20.15, 0, y=0.05, semente=i, livre='beira do calçadão')
     base = lambda x, z: solo(x, z) + 0.05
     for i, (x, z) in enumerate(((-34, -25.5), (-25.5, -27.6), (-16.5, -25.2), (-7.5, -28.0), (2.5, -25.6), (11.5, -28.2), (19.5, -25.4))):
-        o.poe('bl_ombrelone', x, z, 0, y=base(x, z), semente=i, livre=True)
-        for s in (-1, 1): o.poe('com_espreguicadeira', x + s * 1.25, z - 0.4, 180, y=base(x, z - 0.4) - 0.03, semente=i + (s > 0), livre=True)
-        o.poe('bl_mesa_praia', x + 0.1, z + 1.5, 0, y=base(x, z + 1.5), semente=i, livre=True)
-    for x, z, i in ((-21, -22.8, 0), (7.0, -22.9, 1)): o.poe('bl_quiosque', x, z, 180, y=base(x, z), semente=i, livre=True)
-    o.poe('bl_salva_vidas', -3.0, -31.0, 180, y=base(-3, -31.0) - 0.1, livre=True)
-    o.poe('bl_pranchas', 14.6, -22.0, 180, y=base(14.6, -22), livre=True)
-    o.poe('bl_ducha', -12.0, -21.6, 180, y=base(-12, -21.6), livre=True)
-    for i, (x, z) in enumerate(((-38.5, -22.6), (-29.5, -22.2), (-11.2, -23.6), (0.5, -22.3), (16.8, -23.6), (-44, -27.0))): o.poe('bl_coqueiro', x, z, 40 * i, y=solo(x, z) - 0.05, semente=i, livre=True)
+        o.poe('bl_ombrelone', x, z, 0, y=base(x, z), semente=i, livre='na areia ou no deque, longe de passagem')
+        for s in (-1, 1): o.poe('com_espreguicadeira', x + s * 1.25, z - 0.4, 180, y=base(x, z - 0.4) - 0.03, semente=i + (s > 0), livre='na borda da piscina, embaixo do guarda-sol')
+        o.poe('bl_mesa_praia', x + 0.1, z + 1.5, 0, y=base(x, z + 1.5), semente=i, livre='mesa ao lado do assento')
+    for x, z, i in ((-21, -22.8, 0), (7.0, -22.9, 1)): o.poe('bl_quiosque', x, z, 180, y=base(x, z), semente=i, livre='na areia ou no deque, longe de passagem')
+    o.poe('bl_salva_vidas', -3.0, -31.0, 180, y=base(-3, -31.0) - 0.1, livre='na areia ou no deque, longe de passagem')
+    o.poe('bl_pranchas', 14.6, -22.0, 180, y=base(14.6, -22) - 0.12, livre='na areia ou no deque, longe de passagem')
+    o.poe('bl_ducha', -12.0, -21.6, 180, y=base(-12, -21.6), livre='na areia ou no deque, longe de passagem')
+    for i, (x, z) in enumerate(((-38.5, -22.6), (-29.5, -22.2), (-11.2, -23.6), (0.5, -22.3), (16.8, -23.6), (-44, -27.0))): o.poe('bl_coqueiro', x, z, 40 * i, y=solo(x, z) - 0.05, semente=i, livre='plantado no jardim')
 
     o.poe('bl_rede_volei', -14.5, -29.7, 0, y=min(solo(x, z) for x in (-19.3, -14.5, -9.7) for z in (-30.2, -29.2)) + 0.04, livre='rede esticada por cima da areia')
     o.saques += [(-19.2, base(-19.2, -24.9), -24.9, 'Bar'), (4.6, base(4.6, -24.8), -24.8, 'Bar'), (-9.2, base(-9.2, -26.4), -26.4, 'Outdoor')]
@@ -417,10 +432,9 @@ def marina(o, solo):
             b, n = bloco(nome), max(1, round((z1 - z0) / 0.26))
             y = lambda z: y0 + (y1 - y0) * (z - z0) / (z1 - z0)
             for i in range(n):
-                a, c = z0 + (z1 - z0) * i / n + 0.012, z0 + (z1 - z0) * (i + 1) / n - 0.012
-                f = [(x0, y(a), a), (x0, y(c), c), (x1, y(c), c), (x1, y(a), a)]
-                b.k.quad(*f, rng.choice(('PlankLight', 'WoodLight', 'DeadWood', 'PlankLight')))
-                b.k.quad((x0, y(a) - 0.08, a), (x0, y(a), a), (x1, y(a), a), (x1, y(a) - 0.08, a), 'WoodDark')
+                a, c = z0 + (z1 - z0) * i / n + 0.006, z0 + (z1 - z0) * (i + 1) / n - 0.006
+                m_ = (a + c) / 2
+                viga3(b, (x0, y(m_) - 0.1, m_), (x1, y(m_) - 0.1, m_), c - a, 0.1, rng.choice(('PlankLight', 'WoodLight', 'DeadWood', 'PlankLight')), 'k', 'WoodDark')
             b.casco([(x, y(z) - h, z) for x in (x0, x1) for z in (z0, z1) for h in (0.0, 0.3)])
             for x in (x0 + 0.08, x1 - 0.08): viga3(b, (x, y(z0) - 0.34, z0 + 0.03), (x, y(z1) - 0.34, z1 - 0.03), 0.15, 0.24, 'White')
             m = max(1, round((z1 - z0) / 4.5))
@@ -441,13 +455,12 @@ def marina(o, solo):
                 b.k.quad(*(f if s < 0 else f[::-1]), 'CastleStoneDark' if i % 2 else 'CastleStone')
             b.casco([(x, h, z) for z in (za, zc) for x, h in ((39.75, nivel(z)), (42.25, nivel(z)), (39.25, solo(39.25, z) - 0.6), (42.75, solo(42.75, z) - 0.6))])
         f = [(39.25, solo(39.25, -41.9) - 0.6, -41.9), (39.75, nivel(-41.9), -41.9), (42.25, nivel(-41.9), -41.9), (42.75, solo(42.75, -41.9) - 0.6, -41.9)]
-        b.k.quad(*f[::-1], 'CastleStone')
+        b.k.quad(*f, 'CastleStone')
         trecho(30.0, 46.0, -50.4, -47.6, baixo, baixo, 'marina_c')
         b = bloco('marina_c')
         for i, x in enumerate((31.0, 45.0, 41.0)):
             z = -49.0 if i < 2 else -40.5
-            b.k.tube((x if i < 2 else 42.25, baixo, z), (x if i < 2 else 42.25, baixo + 2.4, z), 0.05, sides=6, color='White')
-            b.g.blob((x if i < 2 else 42.25, baixo + 2.5, z), 0.14, 'TorchGlow')
+            desenha(b, 'lanterna_poste', x if i < 2 else 42.0, baixo, z, 0 if x > 40 else 180, 0)
             b.marca('luz', 'TorchGlow', x, baixo + 2.4, z, 0, 9, 1.8, 1.5)
         degraus_agua(bloco('marina_d'), 37.9, -45.6, baixo, solo)
         b = bloco('marina_d')
@@ -459,11 +472,11 @@ def marina(o, solo):
             b.k.quad(*(k if s > 0 else k[::-1]), 'CastleStone')
         b.solido(38.9, -6.0, -46.6, 39.9, baixo - 0.36, -44.6)
     o.depois.append(faz)
-    for i, (x, z, g) in enumerate(((36.4, -40.6, 180), (45.2, -41.6, 180), (35.2, -52.6, 90))): o.poe('bl_lancha', x, z, g, y=agua_y - 0.55, semente=i, livre=True)
+    for i, (x, z, g) in enumerate(((36.4, -40.6, 180), (45.2, -41.6, 180), (35.2, -52.6, 90))): o.poe('bl_lancha', x, z, g, y=agua_y - 0.55, semente=i, livre='boiando na marina')
     o.depois.append(lambda: desenha(bloco('marina_c'), 'amarrador', 38.4, baixo, -49.9))
     for x, z, g, lacos in ((36.4, -40.6, 180, ((1, 39.72, -42.63, 0.135), (3, 39.72, -37.97, 0.135))), (45.2, -41.6, 180, ((0, 42.28, -42.63, 0.135), (2, 42.28, -37.97, 0.135))), (35.2, -52.6, 90, ((1, 38.4, -49.9), (3, 30.12, -50.1, 0.135)))): amarra_barco(o, 'bl_lancha', x, agua_y - 0.55, z, g, [(q, (a, baixo, c), *m) for q, a, c, *m in lacos], agua_y, 0.12)
-    for i, (x, z, g) in enumerate(((30.6, -45.6, 30), (33.0, -46.0, -10), (27.6, -36.9, 200), (24.8, -36.2, 160))): o.poe('bl_pedalinho', x, z, g, y=agua_y - 0.3 if i < 2 else max(solo(x, z), agua_y - 0.3), semente=i, livre=True)
-    o.poe('boia_mar', 24.0, -52.0, y=agua_y - 0.45, livre=True)
+    for i, (x, z, g) in enumerate(((30.6, -45.6, 30), (33.0, -46.0, -10), (27.6, -36.9, 200), (24.8, -36.2, 160))): o.poe('bl_pedalinho', x, z, g, y=agua_y - 0.3 if i < 2 else max(solo(x, z), agua_y - 0.3), semente=i, livre='boiando na marina')
+    o.poe('boia_mar', 24.0, -52.0, y=agua_y - 0.45, livre='boiando na marina')
 
 
 def degraus_agua(b, x, z, topo, solo):
@@ -485,20 +498,20 @@ def deque_movel(o):
         yaw = math.degrees(math.atan2(px - x, pz - z))
         for s in (-0.75, 0.75):
             u, v = x + math.cos(math.radians(yaw)) * s, z - math.sin(math.radians(yaw)) * s
-            o.poe('com_espreguicadeira', u, v, yaw, y=deque_y, semente=i + (s > 0), livre=True)
-        if i % 2 == 0: o.poe('com_guarda_sol', *na_piscina(a + 0.13, margem(a + 0.13) + 2.6)[::2], yaw, y=deque_y, semente=i, livre=True)
-        else: o.poe('bl_mesa_praia', *na_piscina(a + 0.13, margem(a + 0.13) + 1.6)[::2], yaw, y=deque_y, semente=i, livre=True)
+            o.poe('com_espreguicadeira', u, v, yaw, y=deque_y, semente=i + (s > 0), livre='na borda da piscina, embaixo do guarda-sol')
+        if i % 2 == 0: o.poe('com_guarda_sol', *na_piscina(a + 0.13, margem(a + 0.13) + 2.6)[::2], yaw, y=deque_y, semente=i, livre='faz sombra nas espreguiçadeiras')
+        else: o.poe('bl_mesa_praia', *na_piscina(a + 0.13, margem(a + 0.13) + 1.6)[::2], yaw, y=deque_y, semente=i, livre='mesa ao lado do assento')
     a = math.radians(200)
     q = na_piscina(a, margem(a) + 0.75)
-    o.poe('bl_trampolim', q[0], q[2], math.degrees(math.atan2(px - q[0], pz - q[2])), y=deque_y, livre=True)
-    o.poe('bl_coqueiro', ilha[0], ilha[1] + 0.9, 0, y=0.15, semente=2, livre=True)
-    o.poe('com_espreguicadeira', ilha[0] - 0.9, ilha[1] - 0.4, 200, y=0.16, semente=1, livre=True)
+    o.poe('bl_trampolim', q[0], q[2], math.degrees(math.atan2(px - q[0], pz - q[2])), y=deque_y, livre='na areia ou no deque, longe de passagem')
+    o.poe('bl_coqueiro', ilha[0], ilha[1] + 0.9, 0, y=0.15, semente=2, livre='plantado no jardim')
+    o.poe('com_espreguicadeira', ilha[0] - 0.9, ilha[1] - 0.4, 200, y=0.16, semente=1, livre='na borda da piscina, embaixo do guarda-sol')
     for i, g in enumerate((50, 104, 150, 222, 300, 330)):
         a = math.radians(g)
         q = na_piscina(a, deque(a) + 1.0)
-        o.poe('bl_coqueiro', q[0], q[2], 60 * i, y=0.0, semente=i, livre=True)
+        o.poe('bl_coqueiro', q[0], q[2], 60 * i, y=0.0, semente=i, livre='plantado no jardim')
     o.saques += [(*na_piscina(math.radians(75), margem(math.radians(75)) + 2.6, deque_y), 'Outdoor'), (*na_piscina(math.radians(250), margem(math.radians(250)) + 2.7, deque_y), 'Clothing')]
-    o.poe('bl_ducha', *na_piscina(math.radians(135), margem(math.radians(135)) + 2.8)[::2], 0, y=deque_y, livre=True)
+    o.poe('bl_ducha', *na_piscina(math.radians(135), margem(math.radians(135)) + 2.8)[::2], 0, y=deque_y, livre='na areia ou no deque, longe de passagem')
 
 
 def passeios(o, solo):
@@ -507,10 +520,11 @@ def passeios(o, solo):
     chao.portao(0, 55.6, 0, 6.4)
     chao.calcada([(0, 55.6), (0, 48)], 6.4, 'faixas_praia', raio=1.8, nome='entrada')
     chao.praca((0, 43.4, 8.5), 'faixas_praia', radial=32, nome='rotatoria', raio=1.8)
-    chao.canteiro((0, 43.4, 2.95))
+    chao.canteiro((0, 43.4, 4.2))
+    chao.praca((0, 27, 9.0), 'faixas_praia', radial=32, raio=1.8, nome='volta da recepcao')
     chao.fura([na_piscina(math.tau * i / lados, deque(math.tau * i / lados) - 0.02)[::2] for i in range(lados)], 'deque da piscina')
-    chao.fura([(math.sin(math.tau * i / 32) * 8.98, 27 + math.cos(math.tau * i / 32) * 8.98) for i in range(32)], 'recepcao')
-    chao.fura((23.6, 40.4, 11.0, 23.6), 'minigolfe')
+    chao.praca((23.6, 40.4, 11.0, 23.6), 'concreto', raio=1.0, nome='minigolfe', alto=0.05, tons=('PlasterCream',), malha=None, guia=('White', 'White'))
+    for x, a, c in ((25.6, 13.0, 22.4), (28.8, 12.0, 22.0), (32.0, 12.4, 22.4), (35.2, 12.0, 22.0), (38.4, 12.4, 22.4)): chao.fura((x - 0.7, x + 0.7, a - 0.1, c + 0.1), 'pista do minigolfe')
     chao.fura((39.6, 42.4, -47.0, -21.5), 'marina')
     chao.praca((-37.6, -16.4, 32.9, 44.1), 'concreto', raio=0.0, nome='quadra de fora', alto=0.05, tons=('LabTeal',), malha=None, guia=('White', 'White'))
     chao.praca((-35.6, -18.4, 34.6, 42.4), 'saibro', raio=0.0, nome='saibro', alto=0.055, guia=None)
@@ -562,8 +576,8 @@ def balneario():
     restaurante(o)
     boate(o)
     chales(o)
-    for i, (x, z) in enumerate(((-12, 51), (12.6, 50.2), (-13, 32.5), (13.4, 32), (20, 45), (-33, 30.5), (-37, 15.8), (-38.5, 1.0), (44, 14.8), (42.5, -2.2), (20.8, 25.5), (-50, 15.6), (36.6, 27.0), (-23, -13.4))): o.poe('bl_coqueiro', x, z, 47 * i, semente=i, livre=True)
-    for x, z, g in ((-4.6, 50.4, 90), (-13.8, 23.4, 0), (-27.6, 21.0, 0), (17.0, 27.4, 180), (23.2, 9.8, 0), (-36.8, 6.4, 90), (37.6, -5.2, 0), (-8.6, 16.4, 0), (12.0, 12.6, 180)): o.poe('poste_luz', x, z, g, livre=True)
+    for i, (x, z) in enumerate(((-12, 51), (12.6, 50.2), (-13, 32.5), (13.4, 32), (20, 45), (-33, 30.5), (-37, 15.8), (-38.5, 1.0), (44, 14.8), (42.5, -2.2), (20.8, 25.5), (-50, 15.6), (36.6, 27.0), (-23, -13.4))): o.poe('bl_coqueiro', x, z, 47 * i, semente=i, livre='plantado no jardim')
+    for x, z, g in ((-4.6, 50.4, 90), (-13.8, 23.4, 0), (-27.6, 21.0, 0), (17.0, 27.4, 180), (23.2, 9.8, 0), (-36.8, 6.4, 90), (37.6, -5.2, 0), (-8.6, 16.4, 0), (12.0, 12.6, 180)): o.poe('poste_luz', x, z, g, livre='poste fora do passeio')
     for x, y, z, tag in o.saques: o.ponto(None, 'saque', tag, x, y, z, 0, 0.5, 0)
     aligeira_resort(o)
     sitio(o, 'nivelado', 60, 14)
@@ -577,6 +591,9 @@ def balneario():
     o.caixa(None, 'ferramentas', 44.8, -19.6, 180, y=solo(44.8, -19.6))
     o.vistas += [('chegada', (-2.0, 1.8, 66), (1.0, 5, 40)), ('piscina', (15.5, 2.2, 12.0), (-10, 3.5, 2)), ('piscina_b', (-3, 1.7, -13.4), (-14, 5, 12)), ('escorrega', (torreX, 11.2, 14.9), (-14, 5, -2)), ('mirante', (-22.6, 11.2, 18.6), (22, 0, -8)), ('bar', (3.0, 1.0, -4.6), (13, 2.2, 1.0)), ('praia', (-32, 1.0, -33.5), (6, 2.5, -14)), ('marina', (30, 1.4, -29), (42, -1, -48)), ('boate', (12.6, 1.7, 41), (28, 4, 36)), ('mar', (4, 5, -76), (0, 5, 0)), ('alto_mar', (52, 44, -70), (0, 0, 4)), ('alto_norte', (-46, 46, 78), (0, 0, 4)), ('planta', (0.5, 118, 2), (0, 0, 2)), ('minigolfe', (22.4, 1.8, 26), (33, 0.8, 16)), ('tenis', (-15, 2.0, 30.6), (-29, 1, 39)), ('longe', (60, 6, 180), (0, 6, 0), 45), ('chales_oeste', (-26, 1.7, 9), (-46, 3, 12)), ('chales_leste', (30, 1.7, 3), (48, 3, 0))]
     o.saque_nas_salas({'restaurante/cozinha': ('Kitchen', 3), 'restaurante/despensa': ('Market', 5), 'restaurante/salao': ('Living', 4), 'recepcao/saguao': ('General', 5), 'boate/cassino': ('Bar', 3), 'chale_b1/quarto': ('Bedroom', 3), 'chale_b2/quarto': ('Bedroom', 3)})
+    for x, z in ((4.2, 8.2), (10.2, -6.2), (-14.2, -8.2), (0.2, -8.2)): o.excecao('CAMINHO', x, 0.1, z, 1.2, 'onda do contorno do deque da piscina: termina no gramado de propósito, não é caminho')
+    o.excecao('CAMINHO', 4.6, 0.1, 54.9, 1.0, 'pé do pórtico, não é caminho')
+    o.excecao('VAO', 23.8, 4.35, -18.91, 1.5, 'varanda aberta: a asa do telhado cobre as mesas apoiada em dois postes')
     o.termina()
 
 
