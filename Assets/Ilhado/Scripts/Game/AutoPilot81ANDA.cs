@@ -143,7 +143,7 @@ namespace Ilhado
         {
             foreach (Collider body in hidden) if (body != null) body.enabled = true;
             hidden.Clear();
-            bool flat = stand.set != null && stand.set.pits.Length == 0;
+            bool flat = stand.set != null && !stand.set.shaped;
             float wide = stand.set != null ? stand.set.reach + 6f : 40f;
             if (!flat && stand.set != null && stand.set.seats.Length > 0 && !stand.set.follows) Game.terrain.Stage(stand.position, stand.set.reach + 2f, 18f, stand.set.ReliefAt);
             Physics.SyncTransforms();

@@ -192,6 +192,7 @@ namespace Ilhado
             var named = new Dictionary<string, Part>();
             var shells = new List<string>();
             var earth = new List<MeshFilter>();
+            var floors = new PieceFloors();
             GameObject solids = Child("Solidos", root.transform);
             Transform lamps = Child("Luzes", root.transform).transform;
             foreach (Part part in parts)
@@ -201,6 +202,12 @@ namespace Ilhado
                 string kind = fields[0];
                 if (part.triangles.Length > 0)
                 {
+                    floors.Add(kind, part.pivot, part.points, part.triangles, part.uvs);
+                    if (kind == "relevo")
+                    {
+                        PieceFloors.Shape(set, part.pivot, part.points, part.triangles);
+                        continue;
+                    }
                     if (kind == "solido") Solid(solids, part);
                     else if (kind == "colisao") Child("Colisao", root.transform).AddComponent<MeshCollider>().sharedMesh = Whole(part);
                     else if (kind == "terra") earth.Add(Earth(root.transform, part, owner));
@@ -263,6 +270,7 @@ namespace Ilhado
             set.strips = AbismoSet.Both(AbismoSet.Both(Take(spots, "pista"), Take(spots, "farol")), Take(spots, "cinema"));
             set.pumps = Take(spots, "bomba");
             set.areas = System.Array.ConvertAll(Take(spots, "area"), spot => new AbismoSet.Area { name = spot.kind.TrimEnd('*'), position = spot.position, yaw = spot.yaw, size = spot.size, open = spot.kind.EndsWith("*") });
+            if (town) floors.Press(set);
             return root;
         }
 
@@ -315,7 +323,7 @@ namespace Ilhado
                 bool woven = matter != null && block.kind == "malha";
                 var plans = new List<Vector2>();
                 var traits = new List<Color32>();
-                if (woven) AbismoMatter.Weave(block.points, block.normals, block.uvs, block.triangles, block.layer == AbismoSet.shellLayer, block.layer == AbismoSet.furnitureLayer, mirrored, plans, traits, town);
+                if (woven) AbismoMatter.Weave(block.points, block.normals, block.uvs, block.triangles, block.layer == AbismoSet.shellLayer, block.layer == AbismoSet.furnitureLayer, mirrored, plans, traits, town, block.name.StartsWith("chao"));
                 if (block.points.Count > 65000) mesh.indexFormat = IndexFormat.UInt32;
                 mesh.SetVertices(block.points);
                 mesh.SetNormals(block.normals);

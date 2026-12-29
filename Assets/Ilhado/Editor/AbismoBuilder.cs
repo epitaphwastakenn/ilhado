@@ -118,6 +118,7 @@ namespace Ilhado.EditorTools
             var shells = new HashSet<string>();
             var named = new Dictionary<string, BlenderPart>();
             var earth = new List<MeshFilter>();
+            var floors = new PieceFloors();
             Transform lamps = BuildKit.NewObject("Luzes", root.transform).transform;
             foreach (BlenderPart part in model.parts)
             {
@@ -127,6 +128,12 @@ namespace Ilhado.EditorTools
                 if (part.triangles.Length > 0)
                 {
                     string tag = fields.Length > 1 ? fields[1] : string.Empty;
+                    floors.Add(kind, part.pivot, part.points, part.triangles, part.uvs);
+                    if (kind == "relevo")
+                    {
+                        PieceFloors.Shape(set, part.pivot, part.points, part.triangles);
+                        continue;
+                    }
                     if (kind == "solido") solids.Add(part);
                     else if (kind == "colisao") AddShell(root, part, folder, "Colisao_" + tag);
                     else if (visible.Contains(kind))
@@ -201,6 +208,7 @@ namespace Ilhado.EditorTools
             set.strips = AbismoSet.Both(AbismoSet.Both(Take(spots, "pista"), Take(spots, "farol")), Take(spots, "cinema"));
             set.pumps = Take(spots, "bomba");
             set.label = saved;
+            if (town) floors.Press(set);
             set.areas = System.Array.ConvertAll(Take(spots, "area"), spot => new AbismoSet.Area { name = spot.kind.TrimEnd('*'), position = spot.position, yaw = spot.yaw, size = spot.size, open = spot.kind.EndsWith("*") });
             Take(spots, "distrito");
             Take(spots, "espelho");
@@ -285,7 +293,7 @@ namespace Ilhado.EditorTools
                 bool cloth = key.kind == "malha";
                 var plans = new List<Vector2>();
                 var traits = new List<Color32>();
-                if (cloth) AbismoMatter.Weave(block.points, block.normals, block.uvs, block.triangles, key.layer == AbismoSet.shellLayer, key.layer == AbismoSet.furnitureLayer, mirrored, plans, traits, town);
+                if (cloth) AbismoMatter.Weave(block.points, block.normals, block.uvs, block.triangles, key.layer == AbismoSet.shellLayer, key.layer == AbismoSet.furnitureLayer, mirrored, plans, traits, town, key.block.StartsWith("chao"));
                 if (block.points.Count > 65000) mesh.indexFormat = IndexFormat.UInt32;
                 mesh.SetVertices(block.points);
                 mesh.SetNormals(block.normals);

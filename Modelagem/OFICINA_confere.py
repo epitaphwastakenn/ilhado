@@ -92,7 +92,7 @@ class Mapa:
         self.nome = nome
         self.partes, self.info = junta(nome, pasta)
         solidos = [p for p in self.partes if p.campos[0] == 'solido' and len(p.tris)]
-        pts = np.concatenate([p.pontos for p in solidos])
+        pts = np.concatenate([p.pontos for p in self.partes if p.campos[0] in ('solido', 'colisao') and len(p.tris)])
         m = 6.0
         self.x0, self.z0 = math.floor(pts[:, 0].min() - m), math.floor(pts[:, 2].min() - m)
         self.nx, self.nz = int((pts[:, 0].max() + m - self.x0) / passo) + 1, int((pts[:, 2].max() + m - self.z0) / passo) + 1
@@ -163,9 +163,11 @@ class Mapa:
                     ok &= s * ((v[2] - u[2]) * (x - u[0]) - (v[0] - u[0]) * (z - u[2])) >= -1e-6
                 y = q[0][1] - (n[0] * (x - q[0][0]) + n[2] * (z - q[0][2])) / n[1]
                 cols.append((I * self.nz + J)[ok])
-                lo.append(y[ok] - 0.1)
+                macico = p.campos[1].startswith('chao')
+                lo.append(np.minimum(y[ok] - 0.1, solo[I[ok], J[ok]] - 0.3) if macico else y[ok] - 0.1)
                 hi.append(y[ok])
-                gordos += [((I + i) * self.nz + J + j, y - 0.1, y) for i, j in disco for I, J, y in ((I[ok], J[ok], y[ok]),)]
+                I, J, y = I[ok], J[ok], y[ok]
+                if abs(n[1]) > 0.35 * np.linalg.norm(n): gordos += [((I + i) * self.nz + J + j, lo[-1], y) for i, j in disco]
         self.c, self.l, self.h = empilha(cols, lo, hi)
         self.gc, self.gl, self.gh = empilha(*zip(*gordos))
         self.gchave = self.gc * vertical + self.gl

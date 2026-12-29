@@ -301,6 +301,7 @@ namespace Ilhado
                     reachAlong = Mathf.Max(0f, variant.length * scale * 0.5f - footprint);
                 }
                 if (IsCaveFootprint(x, z) || PaintAt(x, z) != GroundStyle.None) continue;
+                if (Trodden(x, z, blocking ? footprint + reachAlong * 0.6f : 0.22f)) continue;
                 if (roadNetwork != null && NearRoad(x, z, blocking || state.isNode ? 1.6f + footprint + canopy * 0.3f : 0.7f)) continue;
                 if ((blocking || state.isNode) && InClearing(new Vector2(x, z), 16f + footprint)) continue;
                 if (hasTrader && (blocking || state.isNode) && (new Vector2(x, z) - traderCenter).sqrMagnitude < Sq(traderReach + footprint + 1.5f)) continue;

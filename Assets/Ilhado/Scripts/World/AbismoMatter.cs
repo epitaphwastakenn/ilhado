@@ -70,7 +70,7 @@ namespace Ilhado
 
         static bool Loose(Layer layer) => layer == Layer.Block || layer == Layer.Grain || layer == Layer.Cloth || layer == Layer.Plain || layer == Layer.Painted || layer == Layer.Log;
 
-        public static void Weave(List<Vector3> points, List<Vector3> normals, List<Vector2> uvs, List<int> triangles, bool shell, bool soft, bool mirrored, List<Vector2> plans, List<Color32> traits, bool town = false)
+        public static void Weave(List<Vector3> points, List<Vector3> normals, List<Vector2> uvs, List<int> triangles, bool shell, bool soft, bool mirrored, List<Vector2> plans, List<Color32> traits, bool town = false, bool laid = false)
         {
             int sources = points.Count;
             var first = new int[sources];
@@ -117,7 +117,14 @@ namespace Ilhado
                 float small = Mathf.Min(span.x, span.y);
                 float large = Mathf.Max(span.x, span.y);
                 Layer layer = town ? PickTown(family, shell, soft, flat, vault, roof, span.y, small, large) : Pick(family, shell, soft, flat, vault, roof, span.y, small, large);
-                if (span.y > span.x * 1.15f && (layer == Layer.Grain || layer == Layer.Painted || layer == Layer.Log || layer == Layer.Planks && !(flat && shell && !step)))
+                bool paved = laid && flat && family != Family.Other;
+                if (paved)
+                {
+                    layer = Paving(family, layer);
+                    across = family == Family.Wood ? Level(corner, out _) : Vector3.right;
+                    along = Vector3.Cross(across, Vector3.up);
+                }
+                if (!paved && span.y > span.x * 1.15f && (layer == Layer.Grain || layer == Layer.Painted || layer == Layer.Log || layer == Layer.Planks && !(flat && shell && !step)))
                 {
                     Vector3 held = across;
                     across = along;
@@ -128,8 +135,8 @@ namespace Ilhado
                 if (count == 6) area = 0.5f * (area + Vector3.Cross(corner[4] - corner[3], corner[5] - corner[3]).magnitude);
                 bool loose = Loose(layer);
                 bool square = Mathf.Abs(area - span.x * span.y) < 0.12f * span.x * span.y;
-                byte tone = (byte)(loose && square && family != Family.Other && family != Family.Cloth ? Mathf.RoundToInt(92f + luck * 72f) : 128);
-                Vector2 shift = Rowed(layer) ? new Vector2(0f, -low.y) : loose && square ? new Vector2(luck * 7f, luck * 131f % 4f) : Vector2.zero;
+                byte tone = (byte)(!paved && loose && square && family != Family.Other && family != Family.Cloth ? Mathf.RoundToInt(92f + luck * 72f) : 128);
+                Vector2 shift = Rowed(layer) ? new Vector2(0f, -low.y) : loose && square && !paved ? new Vector2(luck * 7f, luck * 131f % 4f) : Vector2.zero;
                 var key = (Vector3Int.RoundToInt(across * 200f), (byte)layer, loose ? tone : Rowed(layer) ? (byte)Mathf.RoundToInt(Mathf.Repeat(low.y, rowLength) * 400f) : (byte)0);
                 for (int c = 0; c < count; c++)
                 {
@@ -156,6 +163,12 @@ namespace Ilhado
                     triangles[t + c] = index;
                 }
             }
+        }
+
+        static Layer Paving(Family family, Layer usual)
+        {
+            if (family == Family.Asphalt || family == Family.Snow || family == Family.Metal) return usual;
+            return family == Family.Plaster || family == Family.Paper ? Layer.Plaster : family == Family.Wood ? Layer.Grain : Layer.Block;
         }
 
         static bool Paired(List<Vector3> points, List<int> triangles, List<Vector2> uvs, int t)

@@ -175,6 +175,7 @@ namespace Ilhado
             yield return LoadPause.Work(ApplyPatches);
             if (biome == Biome.Cavern) yield return LoadPause.Work(SettleCavern);
             DigPieces(placing ? pois : null);
+            LayFloors(placing ? pois : null);
             plan.Advance();
             if (gradual && complete) yield return LoadPause.Run(LoadAssets.Places());
             PlanDeadzone(pois);

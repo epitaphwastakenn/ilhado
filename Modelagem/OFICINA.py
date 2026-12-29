@@ -101,9 +101,9 @@ class Obra:
     def chao_de_foto(self, cor='CavernRock'):
         r = self.relevo(110.0, 1.0)
         if not r: return chao_foto(cor=cor)
-        me = bpy.data.meshes.new('chaofoto')
+        me, terra = bpy.data.meshes.new('chaofoto'), getattr(self, 'solo_nu', None) or self.terreno
         n = len(r['y'])
-        pts = [flip @ Vector((r['x0'] + i * r['passo'], self.terreno(r['x0'] + i * r['passo'], r['z0'] + j * r['passo']), r['z0'] + j * r['passo'])) for i in range(n) for j in range(n)]
+        pts = [flip @ Vector((r['x0'] + i * r['passo'], terra(r['x0'] + i * r['passo'], r['z0'] + j * r['passo']), r['z0'] + j * r['passo'])) for i in range(n) for j in range(n)]
         me.from_pydata(pts, [], [(i * n + j, i * n + j + 1, (i + 1) * n + j + 1, (i + 1) * n + j) for i in range(n - 1) for j in range(n - 1)])
         me.materials.append(swatch(cor))
         q = bpy.data.objects.new('chaofoto', me)
@@ -347,6 +347,7 @@ class Obra:
 
     def monta(self):
         for c in self.corpos: c.resolve()
+        for q in getattr(self, 'chaos', ()): q.prepara()
         self.confere_itens()
         for c in self.corpos: c.desenha()
         for q in self.itens:
@@ -426,13 +427,14 @@ class Obra:
         fecha(self.nome, exporta=False)
         if exporta and (not self.erros or '-mesmo' in args()): export(self.pasta + self.nome, [o for o in bpy.context.scene.objects if not o.name.startswith(('previa', 'chaofoto') + (('corpo;',) if self.pasta != 'DEADZONE/' else ()))])
         elif exporta: print('NAO EXPORTADO: corrija os erros (ou use -mesmo para ver)')
+        for q in bpy.context.scene.objects: q.hide_render = q.hide_render or q.name.startswith(('colisao;', 'relevo;'))
         if fotos: self.fotografa(salas, escadas, '-semfoto' in args())
 
     def chao_da_foto(self, raio_=None, passo_=1.0):
         raio_ = raio_ or int(getattr(self, 'alcance', 74))
         n = int(raio_ * 2 / passo_) + 1
         me = bpy.data.meshes.new('chaofoto')
-        v = [flip @ Vector((-raio_ + i * passo_, self.terreno(-raio_ + i * passo_, -raio_ + j * passo_) - 0.06, -raio_ + j * passo_)) for i in range(n) for j in range(n)]
+        v = [flip @ Vector((-raio_ + i * passo_, (getattr(self, 'solo_nu', None) or self.terreno)(-raio_ + i * passo_, -raio_ + j * passo_) - 0.06, -raio_ + j * passo_)) for i in range(n) for j in range(n)]
         me.from_pydata(v, [], [(i * n + j, (i + 1) * n + j, (i + 1) * n + j + 1, i * n + j + 1) for i in range(n - 1) for j in range(n - 1)])
         me.materials.append(swatch('CavernRock'))
         bpy.context.scene.collection.objects.link(bpy.data.objects.new('chaofoto', me))
@@ -453,7 +455,7 @@ class Obra:
             acende_materiais()
             if getattr(self, 'agua', None) is not None: self.chao_da_foto()
             elif self.chao is not self.liso: self.chao_de_foto()
-            elif self.covas: chao_relevo(self.terreno)
+            elif self.covas: chao_relevo(getattr(self, 'solo_nu', None) or self.terreno)
             else: chao_foto(cor='CavernRock')
         alcance = max([8.0] + [math.hypot(v[0], v[1]) for q in self.itens for v in q.pol] + [math.hypot(c.x, c.z) + max(map(abs, c.B if c.polar else (*c.A, *c.B))) * (1 if c.polar else 1.2) for c in self.corpos])
         alto = max([3.0] + [c.y0 + float(c.Y[-1]) for c in self.corpos] + [q.y1 for q in self.itens])

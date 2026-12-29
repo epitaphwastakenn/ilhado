@@ -354,7 +354,7 @@ namespace Ilhado
                     float patch = SeaLife.Noise(x * 0.13f, z * 0.13f, 83) * 0.62f + SeaLife.Noise(x * 0.42f, z * 0.42f, 97) * 0.38f;
                     float thick = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(clumping.x, clumping.y, patch));
                     float roll = Unit(gx, gz, 3);
-                    if (roll >= Mathf.Lerp(clumping.z, 1f, thick)) continue;
+                    if (roll >= Mathf.Lerp(clumping.z, 1f, thick) || terrain.Bare(x, z)) continue;
                     float ground = terrain.GetHeight(x, z);
                     if (ground < floor || !terrain.TryGroundColorAt(x, z, out Color color)) continue;
                     GroundStyle style = terrain.PaintAt(x, z);

@@ -83,6 +83,13 @@ namespace Ilhado
         public string label = string.Empty;
         public TextAsset weave;
         public MeshFilter[] woven = new MeshFilter[0];
+        public byte[] floors = new byte[0];
+        public int floorSide;
+        public float floorReach;
+        public float[] relief = new float[0];
+        public int reliefSide;
+        public float reliefStep;
+        public Vector2 reliefCorner;
 
         public const string beam = "giro";
         public const string lens = "lente";
@@ -109,9 +116,32 @@ namespace Ilhado
             return ReliefAt(x, z) + Vector2.Dot(slope, new Vector2(x, z)) * Mathf.Clamp01(1f - past / 14f);
         }
 
+        public bool shaped => pits.Length > 0 || reliefSide > 1;
+
+        public bool FloorAt(float x, float z)
+        {
+            int i = Mathf.FloorToInt((x + floorReach) / PieceFloors.cell);
+            int j = Mathf.FloorToInt((z + floorReach) / PieceFloors.cell);
+            if (i < 0 || j < 0 || i >= floorSide || j >= floorSide || floors.Length == 0) return false;
+            int index = j * floorSide + i;
+            return (floors[index >> 3] & 1 << (index & 7)) != 0;
+        }
+
+        float MoldAt(float x, float z)
+        {
+            if (reliefSide < 2) return 0f;
+            float u = (x - reliefCorner.x) / reliefStep;
+            float v = (z - reliefCorner.y) / reliefStep;
+            if (u < 0f || v < 0f || u >= reliefSide - 1 || v >= reliefSide - 1) return 0f;
+            int i = (int)u;
+            int j = (int)v;
+            int index = j * reliefSide + i;
+            return Mathf.Lerp(Mathf.Lerp(relief[index], relief[index + 1], u - i), Mathf.Lerp(relief[index + reliefSide], relief[index + reliefSide + 1], u - i), v - j);
+        }
+
         public float ReliefAt(float x, float z)
         {
-            float depth = 0f;
+            float depth = MoldAt(x, z);
             for (int i = 0; i < pits.Length; i++)
             {
                 Spot pit = pits[i];
