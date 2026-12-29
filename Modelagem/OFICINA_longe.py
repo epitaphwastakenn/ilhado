@@ -1,7 +1,7 @@
 import time
 from ABISMO_base import *
 
-celula, minimo, taxas, miudo = 14.0, 300, (0.2, 0.35, 0.6), 0.1
+celula, minimo, cheia, taxas, miudo = 18.0, 300, 1800, (0.2, 0.35, 0.6), 0.1
 proprios = ('lente', 'tela', 'giro')
 
 
@@ -99,16 +99,24 @@ def despeja(kit, mat, partes):
             f[liso], f.smooth = int(l), bool(l)
 
 
-def poe_longe(o):
-    t, prontos, tira, perto, longe, quantos = time.time(), {}, {}, 0, 0, 0
-    pode = parados()
+def candidatos():
+    pode, celulas = parados(), {}
     for nome, mat, faixas, semente, b in postos_:
         k, a, z = next((q for q in faixas if q[0] is b.kits.get('k')), (None, 0, 0))
         if k is None or not pode(b) or not k.bm.is_valid or abs(mat.determinant() - 1) > 0.01: continue
         k.bm.faces.ensure_lookup_table()
-        faces = k.bm.faces[a:z]
-        n = sum(len(f.verts) - 2 for f in faces)
+        n = sum(len(f.verts) - 2 for f in k.bm.faces[a:z])
         if n < minimo: continue
+        p = mat.translation
+        celulas.setdefault((round(p.x / celula), round(p.z / celula)), []).append((nome, mat, k, a, z, semente, n))
+    return {c: q for c, q in celulas.items() if sum(v[-1] for v in q) >= cheia}
+
+
+def poe_longe(o):
+    t, prontos, tira, perto, longe, quantos = time.time(), {}, {}, 0, 0, 0
+    for celula_, (nome, mat, k, a, z, semente, n) in [(c, v) for c, q in candidatos().items() for v in q]:
+        k.bm.faces.ensure_lookup_table()
+        faces = k.bm.faces[a:z]
         volta, camada = mat.inverted(), k.bm.faces.layers.int.get('liso')
         onde, verts, dados = {}, [], []
         for f in faces:
@@ -122,8 +130,7 @@ def poe_longe(o):
             feita = simples(verts, dados)
             if chave: prontos[chave] = feita
         else: feita = prontos[chave]
-        p = mat.translation
-        lod = bloco('lod_%d_%d' % (round(p.x / celula), round(p.z / celula)))
+        lod = bloco('lod_%d_%d' % celula_)
         despeja(lod.kp, mat, [(verts, dados)])
         despeja(lod.kl, mat, feita)
         tira.setdefault(id(k), (k, []))[1].extend(range(a, z))

@@ -116,6 +116,13 @@ namespace Ilhado
                 stops.Add(new Stop { name = "cais", point = Spot(24f, -44f) });
                 if (Room("hotel", "saguao", out Vector3 lobby)) stops.Add(new Stop { name = "hotel", point = lobby, inside = true });
                 if (Room("navio", string.Empty, out Vector3 hold)) stops.Add(new Stop { name = "navio", point = hold, inside = true });
+                if (AbismoPlaces.TryStand("balneario", out AbismoStand resort))
+                {
+                    Clear(resort.World(new Vector3(12f, 0.3f, -14f)), out Vector3 pool);
+                    Clear(resort.World(new Vector3(-6f, 0.3f, 30f)), out Vector3 front);
+                    stops.Add(new Stop { name = "piscina", point = pool });
+                    stops.Add(new Stop { name = "resort", point = front });
+                }
                 return stops;
             }
             PoiInfo town = Game.pois.pois.Where(one => one.kind == PoiKind.Town).OrderByDescending(one => one.radius).First();
