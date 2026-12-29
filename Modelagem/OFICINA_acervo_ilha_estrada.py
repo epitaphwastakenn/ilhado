@@ -514,7 +514,7 @@ def armarioOleo(p, rng, i):
         for k in range(3): cx(p, -0.5 + k * 0.48, y - 0.028, 0.194, -0.42 + k * 0.48, y + 0.012, 0.199, 'HotSpark', 0)
 
 
-@cid('est_desmonta_pneu', 0.86, 1.02, 1.62, 'máquina de desmontar pneu com roda presa em cima e pedais em +z', frente=0.5)
+@cid('est_desmonta_pneu', 0.76, 0.95, 1.62, 'máquina de desmontar pneu com roda presa em cima e pedais em +z', frente=0.5)
 @esmalta
 def desmontaPneu(p, rng, i):
     macio(p, -0.36, 0.04, -0.34, 0.36, 0.6, 0.34, 'ClothRed', 0.06, 0.025, 3)
@@ -526,8 +526,8 @@ def desmontaPneu(p, rng, i):
     cx(p, -0.33, 0.04, 0.32, 0.33, 0.17, 0.36, 'ClothBlack', 0.006)
     for q, x in enumerate((-0.2, 0, 0.2)):
         ripa(p, (x, 0.13, 0.32), (x, 0.075, 0.45), 0.035, 0.025, 'SteelGrayLight', 0.005)
-        macio(p, x - 0.055, 0.055, 0.41, x + 0.055, 0.085, 0.5, 'Rubber', 0.015, 0.008, 2)
-        for k in range(3): cx(p, x - 0.042, 0.084, 0.425 + k * 0.024, x + 0.042, 0.09, 0.436 + k * 0.024, 'SteelGrayDark', 0)
+        macio(p, x - 0.055, 0.055, 0.385, x + 0.055, 0.085, 0.47, 'Rubber', 0.015, 0.008, 2)
+        for k in range(3): cx(p, x - 0.042, 0.084, 0.4 + k * 0.022, x + 0.042, 0.09, 0.411 + k * 0.022, 'SteelGrayDark', 0)
     tor(p, [(0.2, 0.59), (0.2, 0.63), (0.31, 0.64), (0.32, 0.655), (0.31, 0.67), (0.06, 0.675)], 'SteelGrayLight', 28)
     for q in range(4):
         with p.frame(0, 0.67, 0, 45 + 90 * q): cx(p, -0.035, 0, 0.12, 0.035, 0.03, 0.29, 'SteelGrayDark', 0.007), cx(p, -0.025, 0.0, 0.215, 0.025, 0.075, 0.25, 'SteelGrayDark', 0.007)
@@ -537,15 +537,15 @@ def desmontaPneu(p, rng, i):
         with p.frame(math.cos(a) * 0.365, 0.795, math.sin(a) * 0.365, 90 - math.degrees(a)): ripa(p, (-0.016, -0.045, 0.004), (0.016, 0.045, 0.004), 0.014, 0.014, 'ClothBlack', 0)
     tor(p, [(0.222, 0.71), (0.226, 0.88), (0.21, 0.888), (0.2, 0.86), (0.19, 0.79), (0.09, 0.8), (0.07, 0.83), (0.03, 0.84)], 'SteelGrayLight', 28, tampas=(True, True))
     for q in range(5): tor(p, [(0.018, 0.796), (0.018, 0.803)], 'ClothBlack', 10, (math.cos(q * 1.2566) * 0.135, 0, math.sin(q * 1.2566) * 0.135))
-    macio(p, -0.075, 0.55, -0.5, 0.075, 1.46, -0.34, 'ClothRed', 0.03, 0.015, 3)
-    macio(p, -0.085, 1.44, -0.51, 0.085, 1.6, -0.3, 'SteelGrayDark', 0.03, 0.02, 3)
+    macio(p, -0.075, 0.55, -0.47, 0.075, 1.46, -0.31, 'ClothRed', 0.03, 0.015, 3)
+    macio(p, -0.085, 1.44, -0.475, 0.085, 1.6, -0.27, 'SteelGrayDark', 0.03, 0.02, 3)
     cx(p, -0.045, 1.48, -0.33, 0.045, 1.56, 0.26, 'SteelGrayLight', 0.012)
     macio(p, -0.065, 1.44, 0.14, 0.065, 1.6, 0.27, 'SteelGrayDark', 0.025, 0.015, 3)
     tubo(p, [(0, 1.62, 0.21), (0, 0.96, 0.21)], 0.024, 'SteelGrayLight', 10)
     ripa(p, (0, 0.98, 0.21), (0.03, 0.9, 0.235), 0.06, 0.03, 'SteelGrayDark', 0.008), tor(p, [(0.026, -0.018), (0.026, 0.018)], 'MechaYellow', 10, (0.03, 0.895, 0.235), 'x')
     tubo(p, [(0.06, 1.52, 0.2), (0.16, 1.53, 0.2)], 0.01, 'SteelGrayLight', 6), bolha(p, (0.17, 1.53, 0.2), 0.024, 'ClothBlack', 10, 6)
     tubo(p, [(-0.05, 1.3, -0.33), (-0.2, 1.1, -0.36), (-0.22, 0.7, -0.35), (-0.2, 0.58, -0.3)], 0.011, 'ClothBlue', 6, 0.12)
-    macio(p, 0.33, 0.3, -0.2, 0.43, 0.36, 0.12, 'SteelGrayDark', 0.02, 0.01, 2), tor(p, [(0.055, 0.36), (0.06, 0.5), (0.04, 0.53)], 'MechaYellow', 12, (0.385, 0, -0.06)), tubo(p, [(0.385, 0.52, -0.06), (0.385, 0.64, 0.0)], 0.01, 'WoodLight', 6)
+    tor(p, [(0.05, 0.595), (0.055, 0.7), (0.035, 0.73)], 'MechaYellow', 12, (0.27, 0, -0.27)), tubo(p, [(0.27, 0.72, -0.27), (0.29, 0.83, -0.29)], 0.01, 'WoodLight', 6)
 
 
 @cid('est_calibrador', 0.52, 0.42, 1.66, 'calibrador de pneu com mostrador e mangueira enrolada no gancho', fora=True, variantes=2)
