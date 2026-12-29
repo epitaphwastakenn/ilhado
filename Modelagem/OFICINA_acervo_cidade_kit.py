@@ -69,6 +69,7 @@ def cid(nome, w, d, h, texto='', onde='chao', centra=None, luz=None, familia='ci
             if depois: depois(b, i)
         if luz: chamas[nome] = luz
         descricoes[nome] = texto
+        acervo.pop(nome, None)
         peca(nome, w, d, h, onde=onde, familia=familia, variantes=variantes, solido=solido, **op)(desenhaCid)
         return faz
     return guarda
