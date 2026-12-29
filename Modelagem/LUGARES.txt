@@ -75,6 +75,8 @@ ILHA/sobrado_a LUGAR_porto_comercio.py sobrado_a
 ILHA/sobrado_b LUGAR_porto_comercio.py sobrado_b
 ILHA/sobrado_c LUGAR_porto_comercio.py sobrado_c
 ILHA/bar_do_cais LUGAR_porto_comercio.py bar_do_cais
+ILHA/base_naval LUGAR_ilha_naval.py base_naval
+ILHA/quartel_norte LUGAR_ilha_quartel.py quartel_norte
 # ILHA: campo, serra e mato (J_CAMPO)
 ILHA/fazenda_palmeiral LUGAR_ilha_fazenda_palmeiral.py fazenda_palmeiral
 ILHA/sitio_boa_vista LUGAR_ilha_sitio_boa_vista.py sitio_boa_vista

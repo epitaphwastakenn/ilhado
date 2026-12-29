@@ -341,7 +341,7 @@ def placaSala(texto, cor='PaintGreen', letra='EyeWhite', h=0.28):
     return nome
 
 
-leves = {}
+leves, solidos_leves = {}, {}
 
 
 def reduz(verts, faces, taxa):
@@ -366,9 +366,11 @@ def leve(nome, taxa):
 
     def faz(b, i=0):
         if (nome, i) not in leves:
-            molde = Bloco('rascunho')
+            molde, antes = Bloco('rascunho'), len(Kit.solids)
             if p.variantes > 1: p.faz(molde, i)
             else: p.faz(molde)
+            solidos_leves[nome, i] = Kit.solids[antes:]
+            del Kit.solids[antes:]
             guarda = {}
             for t, q in molde.kits.items():
                 vs = list(q.bm.verts)
@@ -377,6 +379,7 @@ def leve(nome, taxa):
                 if dados[1]: guarda[t] = reduz(*dados, taxa if t not in ('mg', 'mv', 'mc') else max(taxa, 0.8))
                 q.bm.free()
             leves[nome, i] = guarda
+        Kit.solids += [[b.mat @ Vector(q) for q in s] for s in solidos_leves[nome, i]]
         for t, (verts, faces) in leves[nome, i].items():
             kit = getattr(b, t)
             liso = kit.bm.faces.layers.int.get('liso') or kit.bm.faces.layers.int.new('liso')

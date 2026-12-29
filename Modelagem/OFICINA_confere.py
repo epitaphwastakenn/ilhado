@@ -356,7 +356,9 @@ class Mapa:
         for e in self.info['escadas']:
             for nome in ('pe', 'topo'):
                 if not de_pe(e[nome]): saida.append(('ESCADA sem chegada: ' + nome, 0, *e[nome], e['de'] + ' > ' + e['para']))
-        if self.info.get('agua') is not None: saida += self.pocos(self.info['agua'], k[tudo & volta_pe])
+        if self.info.get('agua') is not None:
+            saida = [q for q in saida if not (q[0].startswith(('TETO BAIXO', 'PRESO')) and q[3] < self.info['agua'] - 1.3)]
+            saida += self.pocos(self.info['agua'], k[tudo & volta_pe])
         queda = a_pe & ~volta_pe
         self.k, self.a_pe, self.tudo = k, a_pe, tudo
         print('%s: %d solidos em colunas de %.2f m, %.0f m2 andaveis, %.1f s' % (self.nome, sum(p.campos[0] == 'solido' for p in self.partes), passo, a_pe.sum() * passo * passo, time.time() - t0))
