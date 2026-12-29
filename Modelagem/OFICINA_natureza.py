@@ -9,6 +9,7 @@ naturais = [n for n in palette if n.startswith(('Cavern', 'Lume', 'Geode', 'Fung
 valoresNaturais = np.array([palette[n] for n in naturais], float) / 255
 lidas = {}
 cinza = ('CavernRock', 'SlateDark')
+corLimo = ['CavernMossDark']
 clarao = Vector((0.35, 1.0, 0.45)).normalized()
 
 
@@ -48,7 +49,7 @@ def leFlora(nome):
     return lidas[nome]
 
 
-def flora(b, nome, x, y, z, yaw=0, s=1.0, nivel='perto', solido=True, luzes=1, forca=1.6, camada='k', pitch=0, roll=0, tintas=99):
+def flora(b, nome, x, y, z, yaw=0, s=1.0, nivel='perto', solido=True, luzes=1, forca=1.6, camada='k', pitch=0, roll=0, tintas=99, cores_=None):
     info, partes, cascos, malha = leFlora(nome)
     pos, viva, cores, tons, tri = partes.get(nivel, partes['perto'])
     with b.frame(x, y, z, yaw, pitch, roll, s):
@@ -62,12 +63,14 @@ def flora(b, nome, x, y, z, yaw=0, s=1.0, nivel='perto', solido=True, luzes=1, f
         conta = np.bincount(np.argmin(longe, axis=1), minlength=len(naturais))
         poucas = np.argsort(-conta)[:tintas]
         perto = poucas[np.argmin(longe[:, poucas], axis=1)]
-        for q, cor in zip(tri, perto):
+        luzDaFace = media.mean(axis=1)
+        corte = np.quantile(luzDaFace, [(i + 1) / len(cores_) for i in range(len(cores_) - 1)]) if cores_ else None
+        for face, (q, cor) in enumerate(zip(tri, perto)):
             aceso = viva[q].mean() > 0.42
             k = b.g if aceso else getattr(b, camada)
             try: f = k.bm.faces.new([canto(k, int(i)) for i in q])
             except ValueError: continue
-            f.material_index = k.slot(lumesFlora[tons[q[0]]] if aceso else naturais[cor])
+            f.material_index = k.slot(lumesFlora[tons[q[0]]] if aceso else cores_[int(np.searchsorted(corte, luzDaFace[face]))] if cores_ else naturais[cor])
         if solido:
             for c in cascos: b.casco([tuple(p) for p in c])
             if malha:
@@ -116,7 +119,7 @@ def rocha(b, pts, tons=cinza, seed=1, solido=True, camada='k', verde=0.0, chao=N
         cor = tons[min(1, len(tons) - 1)] if manchado(m, 5.0) > 0.12 else tons[0]
         if n.y > 0.55 and verde:
             limo = ruido(m.x * 0.3 + 3.1, m.y * 0.3, m.z * 0.3 - 7.7) * 1.4 + 0.5
-            if limo < verde: cor = 'CavernMossDark'
+            if limo < verde: cor = corLimo[0]
         k.tri(a, d, e, cor)
     if solido: b.casco(vs)
 
@@ -134,7 +137,7 @@ def agulha(b, x, z, h, r, seed, verde=0.2, y=0.0):
         for j in range(len(perfil) - 1): rocha(b, aneis[j] + aneis[j + 1] + ([Vector((0, h, 0))] if j == len(perfil) - 2 else []), seed=seed + j, verde=verde)
 
 
-def colina(b, x0, x1, z0, z1, altura, bocas, seed=1, parede=1.6, pico=10.0, abertas=(), verde=0.45):
+def colina(b, x0, x1, z0, z1, altura, bocas, seed=1, parede=1.6, pico=10.0, abertas=(), verde=0.45, tons=cinza):
     rng = random.Random(seed)
     livre = lambda lado, u, meia, baixo: not any(l == lado and abs(u - c) < w + meia and baixo < 4.6 for l, c, w in bocas)
     i = seed * 100
@@ -151,7 +154,7 @@ def colina(b, x0, x1, z0, z1, altura, bocas, seed=1, parede=1.6, pico=10.0, aber
                 if y + alto > teto_ + 1.6: y = teto_ + 1.6 - alto
                 p = (u, y, fixo + sinal * sai) if lado in 'ns' else (fixo + sinal * sai, y, u)
                 r = (larga, alto, raio_) if lado in 'ns' else (raio_, alto, larga)
-                pedregulho(b, p, r, i, 20, verde=verde, chao=-1.4)
+                pedregulho(b, p, r, i, 20, verde=verde, tons=tons, chao=-1.4)
     nx, nz = max(2, round((x1 - x0) / 3.1)), max(2, round((z1 - z0) / 3.1))
     for q in range(nx + 1):
         for w in range(nz + 1):
@@ -164,10 +167,10 @@ def colina(b, x0, x1, z0, z1, altura, bocas, seed=1, parede=1.6, pico=10.0, aber
             topo = t + 0.8 + (pico - t - 0.8) * max(0.0, 1 - d ** 1.6) * rng.uniform(0.8, 1.05)
             base = t - 0.9
             i += 1
-            pedregulho(b, (x, (topo + base) / 2, z), (r, (topo - base) / 2, r), i, 22, verde=verde, chao=None)
+            pedregulho(b, (x, (topo + base) / 2, z), (r, (topo - base) / 2, r), i, 22, verde=verde, tons=tons, chao=None)
 
 
-def forra(b, x0, x1, z0, z1, y0, y1, vaos, seed=1, sai=0.42, verde=0.12, porte=1.0):
+def forra(b, x0, x1, z0, z1, y0, y1, vaos, seed=1, sai=0.42, verde=0.12, porte=1.0, tons=cinza):
     rng, i = random.Random(seed), seed * 100
     for lado, a, c, fixo in (('n', x0, x1, z1), ('s', x0, x1, z0), ('l', z0, z1, x1), ('o', z0, z1, x0)):
         fiadas = max(1, round((y1 - y0) / 1.7 / porte))
@@ -177,7 +180,7 @@ def forra(b, x0, x1, z0, z1, y0, y1, vaos, seed=1, sai=0.42, verde=0.12, porte=1
                 u, larga, alto = a + (c - a) * (q + (0.5 if j % 2 else 0)) / n + rng.uniform(-0.2, 0.2), rng.uniform(1.2, 1.5) * porte, rng.uniform(1.05, 1.3) * porte
                 i += 1
                 if u > c + 0.2 or any(l == lado and u + larga > p and u - larga < r and y - alto < h for l, p, r, h in vaos): continue
-                pedregulho(b, (u, y, fixo) if lado in 'ns' else (fixo, y, u), (larga, alto, sai) if lado in 'ns' else (sai, alto, larga), i, 20, verde=verde, chao=y0 - 0.1, bruto=0.07)
+                pedregulho(b, (u, y, fixo) if lado in 'ns' else (fixo, y, u), (larga, alto, sai) if lado in 'ns' else (sai, alto, larga), i, 20, verde=verde, tons=tons, chao=y0 - 0.1, bruto=0.07)
 
 
 def lago(b, x, z, rx, rz, y, cor='LumeTeal', seed=1, n=28):

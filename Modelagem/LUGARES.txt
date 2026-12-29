@@ -75,6 +75,25 @@ ILHA/sobrado_a LUGAR_porto_comercio.py sobrado_a
 ILHA/sobrado_b LUGAR_porto_comercio.py sobrado_b
 ILHA/sobrado_c LUGAR_porto_comercio.py sobrado_c
 ILHA/bar_do_cais LUGAR_porto_comercio.py bar_do_cais
+# ILHA: lugares pequenos do mato (J_MATO)
+ILHA/cabana_a LUGAR_ilha_cabanas.py cabana_a
+ILHA/cabana_b LUGAR_ilha_cabanas.py cabana_b
+ILHA/cabana_c LUGAR_ilha_cabanas.py cabana_c
+ILHA/cabana_d LUGAR_ilha_cabanas.py cabana_d
+ILHA/cabana_e LUGAR_ilha_cabanas.py cabana_e
+ILHA/cabana_f LUGAR_ilha_cabanas.py cabana_f
+ILHA/pesqueiro_a LUGAR_ilha_pesqueiros.py pesqueiro_a
+ILHA/pesqueiro_b LUGAR_ilha_pesqueiros.py pesqueiro_b
+ILHA/pesqueiro_c LUGAR_ilha_pesqueiros.py pesqueiro_c
+ILHA/abrigo_a LUGAR_ilha_abrigos.py abrigo_a
+ILHA/abrigo_b LUGAR_ilha_abrigos.py abrigo_b
+ILHA/abrigo_c LUGAR_ilha_abrigos.py abrigo_c
+ILHA/abrigo_d LUGAR_ilha_abrigos.py abrigo_d
+ILHA/ninho_a LUGAR_ilha_ninhos.py ninho_a
+ILHA/ninho_b LUGAR_ilha_ninhos.py ninho_b
+ILHA/ninho_c LUGAR_ilha_ninhos.py ninho_c
+ILHA/ninho_d LUGAR_ilha_ninhos.py ninho_d
+ILHA/ninho_e LUGAR_ilha_ninhos.py ninho_e
 ILHA/base_naval LUGAR_ilha_naval.py base_naval
 ILHA/quartel_norte LUGAR_ilha_quartel.py quartel_norte
 # ILHA: campo, serra e mato (J_CAMPO)
