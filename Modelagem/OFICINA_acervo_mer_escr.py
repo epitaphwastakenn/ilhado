@@ -7,7 +7,7 @@ import OFICINA_acervo_forma as fm
 @refaz('mesa_escritorio', 1.50, 0.75, 0.75, 'mesa de aço de escritório com gaveteiro; quem senta fica em +z', tampos=[(0.75, -0.7, 0.7, -0.32, 0.32)], frente=0.8, variantes=4, familia='meridiano')
 def mesaEscritorio(p, rng, i):
     cor, escuro_, tampo = (('SteelGrayLight', 'SteelGrayDark', 'WoodLight'), ('DeepSkin', 'DeepSkinDark', 'EyeWhite'), ('OliveLight', 'OliveDark', 'WoodDark'), ('KhakiLight', 'KhakiDark', 'WoodLight'))[i]
-    s = 1 if i % 2 else -1
+    s = -1 if i % 2 else 1
     chapaR(p, 0, 0.717, 0, 1.5, 0.033, 0.75, 0.03, tampo, 0.007, 3)
     p.bloco(-0.735, 0.692, -0.36, 0.735, 0.719, 0.36, 'MetalLight')
     a, c = ordena(s * 0.27, s * 0.715)
