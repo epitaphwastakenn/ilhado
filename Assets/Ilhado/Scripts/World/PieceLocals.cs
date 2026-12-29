@@ -89,19 +89,21 @@ namespace Ilhado
 
         public static int Officers(AbismoSet set) => Mathf.Clamp(set.beats.Length / 2, fewest, most);
 
-        public static void Bring(PoiBuild b, PoiGenerator owner, AbismoSet set)
+        public static void Bring(PoiBuild b, PoiGenerator owner, AbismoSet set, GameObject piece)
         {
             for (int i = 0; i < set.pumps.Length; i++)
             {
                 AbismoSet.Spot pump = set.pumps[i];
                 owner.AddFuelPump(b.root, b.World(pump.position), b.rotation * Quaternion.Euler(0f, pump.yaw, 0f), pump.size);
             }
+            CinemaShow.Raise(b, set, piece);
             for (int i = 0; i < set.strips.Length; i++)
             {
                 AbismoSet.Spot strip = set.strips[i];
+                if (strip.kind == AbismoSet.lens || strip.kind == AbismoSet.screen) continue;
                 if (strip.kind == AbismoSet.beam)
                 {
-                    if (owner.beaconPrefab != null) b.Place(owner.beaconPrefab, strip.position, strip.yaw);
+                    if (owner.beaconPrefab != null) LighthouseBeam.Raise(b.Place(owner.beaconPrefab, strip.position, strip.yaw), piece, strip.size.x, strip.size.y);
                     continue;
                 }
                 Vector3 reach = Quaternion.Euler(0f, strip.yaw, 0f) * Vector3.forward * (strip.size.x * 0.5f);

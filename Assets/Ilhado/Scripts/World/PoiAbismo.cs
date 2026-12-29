@@ -58,7 +58,7 @@ namespace Ilhado
             for (int i = 0; i < set.fires.Length; i++) Fire(b, owner, set.fires[i]);
             for (int i = 0; i < set.banners.Length; i++) BannerCloth.Hang(b.root, b.World(set.banners[i].position), b.yaw + set.banners[i].yaw, set.banners[i].kind, set.banners[i].size, owner.material);
             for (int i = 0; i < set.traders.Length; i++) owner.SetTraderSpot(b.World(set.traders[i].position), b.yaw + set.traders[i].yaw);
-            PieceLocals.Bring(b, owner, set);
+            PieceLocals.Bring(b, owner, set, instance);
             for (int i = 0; i < set.solids.Length; i++) b.Obstacle(set.solids[i].position, set.solids[i].size.x);
             for (int i = 0; i < set.marks.Length; i++) Mark(b, set.marks[i]);
             for (int i = 0; i < set.hums.Length; i++) Hum(b, set.hums[i]);
@@ -146,7 +146,7 @@ namespace Ilhado
             for (int i = 0; i < set.skins.Length; i++)
             {
                 AbismoSet.Skin skin = set.skins[i];
-                if (skin.renderer == null) continue;
+                if (skin.renderer == null || CinemaShow.Owns(skin)) continue;
                 if (skin.layer == AbismoSet.shellLayer)
                 {
                     AbismoJoin.Add(skin.renderer, 0f);

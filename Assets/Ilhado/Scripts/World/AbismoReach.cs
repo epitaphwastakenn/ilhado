@@ -30,12 +30,14 @@ namespace Ilhado
         static readonly List<Layer> layers = new List<Layer>(512);
 
         public static bool suspended;
+        public static event System.Action<Camera> settled;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
         {
             layers.Clear();
             suspended = false;
+            settled = null;
         }
 
         public static void Clear() => layers.Clear();
@@ -56,6 +58,7 @@ namespace Ilhado
         public static void Settle(Camera view, float detail)
         {
             for (int start = 0; start < turns; start++) Tick(view, detail, start);
+            settled?.Invoke(view);
         }
 
         public static void Tick(Camera view, float detail) => Tick(view, detail, Time.frameCount % turns);

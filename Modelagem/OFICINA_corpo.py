@@ -759,7 +759,7 @@ class Corpo:
                         if l1 > a + 0.03 and l0 < b - 0.03: saida = [q for p0, p1 in saida for q in ((p0, min(p1, m0)), (max(p0, m1), p1)) if q[1] - q[0] > 0.01]
                     return saida
                 cantaria(alvo.d, u0, u1, y0, y1, livre_pedra, 0.0, 1, est, random.Random(semente * 1000), semente, self.op.get('musgo', 0.0) if fim[1] == 'fora' else 0.0, fim[1] == 'sala')
-                if fim[1] == 'sala' and self.polar:
+                if fim[1] == 'sala' and self.polar and lo == faixas[-1][0]:
                     s = self.salas_id(fim[2])
                     self.rodape(s, alvo, lambda a, c: self.sem_aros(s, x, z, yaw, livre(a, c), a, c))
                 if fim[1] == 'fora' and self.op.get('madeira') and est['base'].startswith('Plaster'): self.madeirame(livre, u0, u1, y0, y1, vira=(x, z, yaw))

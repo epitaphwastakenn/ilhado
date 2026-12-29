@@ -82,6 +82,8 @@ namespace Ilhado
         public string label = string.Empty;
 
         public const string beam = "giro";
+        public const string lens = "lente";
+        public const string screen = "tela";
 
         public static Spot[] Both(Spot[] first, Spot[] second)
         {

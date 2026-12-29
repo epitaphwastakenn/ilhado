@@ -56,7 +56,7 @@ def pares_de(chave, a, b, bloco=1500000):
 def zfight(partes, minimo=0.02, miudo=0.005):
     P, C, D, F = [], [], [], []
     for p in partes:
-        if p.campos[0] not in desenhados or not len(p.tris): continue
+        if p.campos[0] not in desenhados or not len(p.tris) or p.campos[1].startswith('filme_'): continue
         P.append(p.pontos[p.tris])
         for c in p.cores: cores_z.setdefault(c, len(cores_z))
         tinta = p.cor[p.tris[:, 0]]

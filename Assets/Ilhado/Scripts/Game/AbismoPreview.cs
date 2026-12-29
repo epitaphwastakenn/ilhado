@@ -259,7 +259,7 @@ namespace Ilhado
             set.shores = Take(spots, "mar");
             set.gates = Take(spots, "portao");
             set.beats = Take(spots, "ronda");
-            set.strips = AbismoSet.Both(Take(spots, "pista"), Take(spots, "farol"));
+            set.strips = AbismoSet.Both(AbismoSet.Both(Take(spots, "pista"), Take(spots, "farol")), Take(spots, "cinema"));
             set.pumps = Take(spots, "bomba");
             set.areas = System.Array.ConvertAll(Take(spots, "area"), spot => new AbismoSet.Area { name = spot.kind.TrimEnd('*'), position = spot.position, yaw = spot.yaw, size = spot.size, open = spot.kind.EndsWith("*") });
             return root;
