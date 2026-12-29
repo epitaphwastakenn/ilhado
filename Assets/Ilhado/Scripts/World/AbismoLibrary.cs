@@ -87,6 +87,7 @@ namespace Ilhado
         {
             var set = piece.GetComponent<AbismoSet>();
             set.label = piece.name;
+            set.Ground();
             byId[piece.name] = piece;
             sets[piece.name] = set;
         }

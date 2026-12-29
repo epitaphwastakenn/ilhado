@@ -2,7 +2,7 @@ from OFICINA_corpo import *
 from OFICINA_olhar import hasteia, olha
 from ABISMO_foto import tochas_reais
 import ABISMO_vaos
-from OFICINA_agua import tampa_cascos
+from OFICINA_casco import tampa_cascos
 from OFICINA_longe import poe_longe
 import importlib, json, time
 

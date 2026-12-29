@@ -89,13 +89,29 @@ namespace Ilhado
         public string label = string.Empty;
         public TextAsset weave;
         public MeshFilter[] woven = new MeshFilter[0];
-        public byte[] floors = new byte[0];
-        public int floorSide;
-        public float floorReach;
-        public float[] relief = new float[0];
-        public int reliefSide;
-        public float reliefStep;
-        public Vector2 reliefCorner;
+
+        static readonly byte[] noFloors = new byte[0];
+        static readonly float[] noRelief = new float[0];
+        PieceGround ground;
+        bool settled;
+
+        public byte[] floors { get => Ground() is null ? noFloors : ground.floors; set => Own().floors = value; }
+        public int floorSide { get => Ground() is null ? 0 : ground.floorSide; set => Own().floorSide = value; }
+        public float floorReach { get => Ground() is null ? 0f : ground.floorReach; set => Own().floorReach = value; }
+        public float[] relief { get => Ground() is null ? noRelief : ground.relief; set => Own().relief = value; }
+        public int reliefSide { get => Ground() is null ? 0 : ground.reliefSide; set => Own().reliefSide = value; }
+        public float reliefStep { get => Ground() is null ? 0f : ground.reliefStep; set => Own().reliefStep = value; }
+        public Vector2 reliefCorner { get => Ground() is null ? Vector2.zero : ground.reliefCorner; set => Own().reliefCorner = value; }
+
+        public PieceGround Ground()
+        {
+            if (settled) return ground;
+            ground = TryGetComponent(out PieceGround found) ? found : null;
+            settled = true;
+            return ground;
+        }
+
+        PieceGround Own() => Ground() is null ? ground = gameObject.AddComponent<PieceGround>() : ground;
 
         public const string beam = "giro";
         public const string lens = "lente";
