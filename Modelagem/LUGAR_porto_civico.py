@@ -279,12 +279,12 @@ def mobilia_hospital(o, c):
     s['consultorio'].poe('civ_papeis_chao', -2.4, -5.6)
 
     q = s['refeitorio']
-    for x in (9.4, 13.0):
+    for x in (9.0, 12.2):
         for z in (-8.6, -5.6): q.poe('mesa_refeitorio', x, z, 0)
     q.encosta('pia_inox', 'l', -3.4)
     q.encosta('geladeira', 'n', 16.9)
     q.encosta('fogao_industrial', 'n', 15.6)
-    q.poe('balcao', 14.2, -3.2, -90)
+    q.poe('civ_balcao', 14.1, -3.9, -90, semente=0)
     q.encosta('civ_maquina_lanche', 'o', -2.4)
     q.canto('lixeira', 'so')
     q.encosta('relogio_parede', 'o', -5.6, y=2.4)
@@ -438,6 +438,8 @@ def mobilia_hospital(o, c):
     q.poe('caixas_militares', -11.6, -9.4, 0)
     q.saque(-9.4, -8.6, 'Pharmacy')
 
+    for n, x, z, quem in (('refeitorio', 10.6, -3.4, 'convidado'), ('enfermaria', -9.4, 5.6, 'bicho'), ('plantao', -3.4, -6.0, 'convidado'), ('cobertura', 9.4, -7.6, 'convidado')): s[n].posto(x, z, 0, quem, 10)
+
     def pinta():
         with c.quadro():
             b = c.b
@@ -451,8 +453,8 @@ def mobilia_hospital(o, c):
 
 
 def fachada_hospital(o, c):
-    fora_em(c, letreiro('HOSPITAL SANTA AURORA', 9.4, 0.8, 'PlasterMint', 'EyeWhite', 'PlasterWhite'), 'n', -4, 8.12, 9.46)
-    fora_em(c, letreiro('EMERGÊNCIA', 4.6, 0.62, 'ClothRed', 'EyeWhite', 'EyeWhite'), 'n', 8.5, 3.6, 13.91)
+    fora_em(c, neon('HOSPITAL SANTA AURORA', 9.4, 0.84, 'EyeWhite', 'PlasterWhite', 'PaintGreen'), 'n', -4, 8.1, 9.46, cor='LabWhite', alcance=6, forca=0.8)
+    fora_em(c, neon('EMERGÊNCIA', 4.6, 0.66, 'EyeWhite', 'EyeWhite', 'ClothRed'), 'n', 8.5, 3.6, 13.91, cor='LightBladeRed', alcance=6, forca=0.9)
     for u, w in ((-14.7, 2.9), (-9, 2.9), (0.8, 2.9)): fora_em(c, toldo(w, 1.0, 'PaintGreen'), 'n', u, 2.86, 9.46)
     pilastras(c, 's', -10.85, (-18.2, -13.7, -6.3, 0.2, 18.2), 0.55, 11.9, 0.34, 0.16, 'PlasterMint')
     pilastras(c, 'o', -18.45, (-10.6, -1.4, 1.85, 9.2), 0.55, 8.0, 0.34, 0.16, 'PlasterMint')
@@ -582,7 +584,7 @@ def mobilia_delegacia(o, c):
     q.encosta('civ_estante', 's', 5.4)
     q.encosta('tambor', 'o', 6.6, semente=1)
     q.encosta('extintor', 'o', 5.2, y=0.9)
-    q.caixa_saque('ferramentas', 'o', 1.2)
+    q.caixa_saque('ferramentas', 'l', 1.9)
     q.poe('cone', 10.0, 7.2)
     q.poe('cone', 5.0, 7.2)
     saque_sala(q, 'Garage', 2)
@@ -706,7 +708,7 @@ def mobilia_delegacia(o, c):
 
 
 def fachada_delegacia(o, c):
-    fora_em(c, letreiro('DELEGACIA DE POLÍCIA', 6.0, 0.66, 'ClothNavy', 'EyeWhite', 'PlasterWhite'), 'n', 0.2, 4.2, 9.77)
+    fora_em(c, neon('DELEGACIA DE POLÍCIA', 6.0, 0.68, 'EyeWhite', 'EyeWhite', 'ClothNavy'), 'n', 0.2, 4.2, 9.77, cor='Electric', alcance=6, forca=0.8)
     fora_em(c, letreiro('PORTO COQUEIRO', 3.0, 0.42, 'ClothNavy', 'EyeWhite', 'PlasterWhite'), 'n', 7.5, 3.22, 8.36)
     for u in (-8.8, -6.2): fora_em(c, toldo(2.1, 0.9, 'ClothNavy'), 'n', u, 3.0, 8.36)
     fora_em(c, 'civ_brasao_porto', 'n', 4.75, 5.4, 8.36)
@@ -981,6 +983,7 @@ def mobilia_prefeitura(o, c):
     s['torre4'].poe('caixote', -10.8, 3.3, 5)
     s['torre4'].saque(-11.2, 5.4, 'Hunting')
     s['torre3'].saque(-10.9, 0.9, 'Tools')
+    for n, x, z, quem in (('plenario', 7.2, 2.0, 'convidado'), ('tributos', -8.4, -9.4, 'convidado'), ('secretaria', -7.6, -8.0, 'bicho')): s[n].posto(x, z, 0, quem, 10)
     q = s['terraco_o']
     for x in (-14.0, -9.6): q.poe('canteiro', x, -10.8, 0)
     q.poe('banco_jardim', -11.8, -10.6, 0)
