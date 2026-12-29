@@ -1,7 +1,7 @@
 # 0.8.4
 - Todos precisam estar na 0.8.4 para jogar juntos.
 - A Ilha inteira foi passada a limpo. Crie um mundo novo da Ilha para ver tudo no lugar.
-- Mais de 400 móveis e objetos refeitos do zero, bem mais detalhados: barcos, carros, máquinas, plantas, bichos, cadeiras, quadros e muito mais.
+- Mais de 350 móveis e objetos refeitos do zero, bem mais detalhados: barcos, carros, máquinas, plantas, bichos, cadeiras, quadros e muito mais.
 - Gruta Verde virou uma masmorra: nove ambientes, inimigos da noite a qualquer hora, um guardião e muito ouro no fim.
 - Ruas, calçadas e estradas emendam umas nas outras, com curva, esquina e meio-fio.
 - Santa Luzia com chão novo e escadaria livre.

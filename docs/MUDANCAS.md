@@ -11,7 +11,7 @@ A Ilha nova passada a limpo, de ponta a ponta. Todos os jogadores precisam usar 
 
 ### Objetos
 
-- Mais de 400 móveis e objetos refeitos com muito mais detalhe: barcos de tábua, carros, máquinas de fazenda, coqueiros, flores, bichos, comida, cadeiras, luminárias, quadros e placas.
+- Mais de 350 móveis e objetos refeitos com muito mais detalhe: barcos de tábua, carros, máquinas de fazenda, coqueiros, flores, bichos, comida, cadeiras, luminárias, quadros e placas.
 - Os objetos aparecem inteiros de perto. Só os que estão longe ficam mais simples.
 
 ### Caminhos e água
