@@ -1,4 +1,5 @@
 from ABISMO_base import *
+from OFICINA_liga import movel_sozinho
 
 acervo = {}
 
@@ -143,6 +144,7 @@ def confere_peca(nome):
         if p.onde == 'teto' and m[4] < -0.012: erros.append('%s nao encosta no teto: %.3f' % (nome, m[4]))
         erros += ['%s: faces no mesmo plano %s' % (nome, r) for r in coplanares(b)[:4]]
         erros += ['%s: malha aberta a vista, %.3f m2 de %s olhando de %s em %s' % (nome, *r) for r in avessos_vistos(b, p.onde)[:1]]
+        erros += movel_sozinho([b], nome, p.onde)[:6]
     return list(dict.fromkeys(erros))
 
 

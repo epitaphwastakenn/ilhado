@@ -59,3 +59,46 @@ def melhor_olho(q, r, alvo, longe=2.4):
             nota = min(k, 1.0) - abs(alto - 0.3) * 0.1
             if nota > melhor[0]: melhor = (nota, alvo + d * min(k * 0.95, 1.0))
     return melhor[1]
+
+
+def olho_livre(c, alvo, longe=2.6):
+    alvo = np.array(alvo, float)
+    D = np.array([(np.cos(a), alto, np.sin(a)) for alto in (0.35, 0.1, -0.4, 0.9) for a in np.arange(0, 6.28, np.pi / 8)])
+    D /= np.linalg.norm(D, axis=1)[:, None]
+    k = np.minimum(c.malha.raios(alvo + D * 0.06, D * longe)[0], 1)
+    P = alvo + D * np.maximum(k * 0.92, 0.1)[:, None] * longe
+    return P[(k - np.abs(D[:, 1] - 0.3) * 0.12 - (P[:, 1] < c.solo(P[:, 0], P[:, 2]) + 0.2)).argmax()]
+
+
+def como_no_jogo(c, alvo, olho, w=460, h=340, abre=0.62):
+    from PIL import Image, ImageDraw
+    alvo, olho, tons = np.array(alvo, float), np.array(olho, float), paleta()
+    f = (alvo - olho) / np.linalg.norm(alvo - olho)
+    d = np.cross((0, 1.0, 0), f)
+    d /= max(np.linalg.norm(d), 1e-6)
+    X, Y = np.meshgrid((np.arange(w) - w / 2) / (w / 2) * abre, (h / 2 - np.arange(h)) / (w / 2) * abre)
+    D = (f + X[..., None] * d + Y[..., None] * np.cross(f, d)).reshape(-1, 3)
+    k, t = c.malha.raios(np.tile(olho, (w * h, 1)), D * 60, None, 2)
+    img, ok = np.where(D[:, 1:2] > 0, ((150, 190, 230),), ((120, 150, 110),)).astype(float), np.isfinite(k)
+    cor, luz = np.array([tons.get(q, np.full(3, 200.0)) for q in c.cores]), np.array((0.45, 0.8, -0.4)) / 1.0
+    img[ok] = cor[c.C[t[ok]]] * (0.6 + 0.4 * np.abs(c.N[t[ok]] @ luz))[:, None]
+    m = Image.fromarray(img.clip(0, 255).reshape(h, w, 3).astype(np.uint8))
+    ImageDraw.Draw(m).ellipse((w / 2 - 13, h / 2 - 13, w / 2 + 13, h / 2 + 13), outline=(255, 0, 60), width=2)
+    return m
+
+
+def folha(c, saida, arquivo, colunas=4, cabem=24):
+    from PIL import Image, ImageDraw
+    w, h = 460, 380
+    q = saida[::max(1, -(-len(saida) // cabem))] if saida else []
+    s = Image.new('RGB', (w * colunas, h * max(1, -(-len(q) // colunas))))
+    for i, a in enumerate(q):
+        alvo = np.array(a[2:5])
+        olho = np.array(a[6]) if len(a) > 6 else olho_livre(c, alvo)
+        x, y = i % colunas * w, i // colunas * h
+        s.paste(como_no_jogo(c, alvo, olho), (x, y + 40))
+        t = '%s (%.1f %.1f %.1f) %s' % (a[0], *alvo, a[5])
+        for j in range(3): ImageDraw.Draw(s).text((x + 3, y + 1 + 13 * j), t[j * 76:(j + 1) * 76], fill=(255, 255, 255))
+    os.makedirs(os.path.dirname(arquivo), exist_ok=True)
+    s.save(arquivo, quality=88)
+    return arquivo

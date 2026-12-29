@@ -64,7 +64,7 @@ def prisma_(b, pts, y0, y1, cor, lado=None, solido=True, camada='k', baixo=False
     k = getattr(b, camada)
     k.pol([(x, y1, z) for x, z in p], cor)
     if baixo: k.pol([(x, y0, z) for x, z in p[::-1]], lado or cor)
-    for a, c in zip(p, p[1:] + p[:1]): k.quad((a[0], y0, a[1]), (a[0], y1, a[1]), (c[0], y1, c[1]), (c[0], y0, c[1]), lado or cor)
+    for a, c in zip(p, p[1:] + p[:1]): k.quad((c[0], y0, c[1]), (c[0], y1, c[1]), (a[0], y1, a[1]), (a[0], y0, a[1]), lado or cor)
     if solido: b.casco([(x, y, z) for x, z in p for y in (y0, y1)])
 
 

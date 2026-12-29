@@ -1,6 +1,7 @@
 from OFICINA_corpo import *
 from OFICINA_olhar import hasteia, olha
 from ABISMO_foto import tochas_reais
+from ABISMO_marcenaria import cabe_escritas
 import ABISMO_vaos
 from OFICINA_casco import tampa_cascos
 from OFICINA_longe import poe_longe
@@ -170,6 +171,8 @@ class Obra:
         y = base.p.tampos[tampo][0]
         c, s = math.cos(math.radians(base.yaw)), math.sin(math.radians(base.yaw))
         self.ponto(base.sala, 'papel', quem, base.x + u * c + v * s, base.y + y + 0.004, base.z - u * s + v * c, base.yaw + yaw, 0, 0, corpo=base.corpo)
+
+    def ponta_livre(self, x, y, z): self.livres.append((x, y, z))
 
     def ponto(self, sala, tipo, tag, x, y, z, yaw=0, a=0, b=0, c=0, corpo=None): self.pontos.append((corpo or (sala.c if sala else None), tipo, tag, x, y, z, yaw, a, b, c, sala.nome if sala else ''))
 
@@ -406,6 +409,8 @@ class Obra:
 
     def termina(self, fotos=True, exporta=True):
         self.monta()
+        if self.pasta not in ('ABISMO/', 'DEADZONE/'):
+            for e in cabe_escritas([k for b in blocos.values() for k in b.kits.values()]): self.erro(e)
         olha(self)
         tampa_cascos(self)
         if self.pasta not in ('ABISMO/', 'DEADZONE/') and '-inteiro' not in args(): poe_longe(self)
@@ -426,7 +431,7 @@ class Obra:
                 rumo = c.mundo(e['ponto'](e['comeco'][0] + 3, e['comeco'][1])[0], e['y0'] + 1.9, e['ponto'](e['comeco'][0] + 3, e['comeco'][1])[1]) if e['forma'] != 'curva' else None
                 escadas.append(dict(forma=e['forma'], w=e['w'], rumo=rumo, corpo=c.nome, de=e['de'].nome if e['de'] else 'fora', para=e['para'].nome, pe=c.mundo(a[0], e['y0'], a[1]), topo=c.mundo(b[0], e['y1'], b[1])))
         itens = [dict(nome=q.nome, sala=q.sala.nome if q.sala else 'fora', centro=[round(v, 2) for v in (sum(p[0] for p in q.pol) / 4, (q.y0 + q.y1) / 2, sum(p[1] for p in q.pol) / 4)], meio=[round(q.p.w / 2, 2), round((q.y1 - q.y0) / 2, 2), round(q.p.d / 2, 2)], yaw=round((q.yaw + (q.corpo.yaw if q.corpo else 0)) % 360, 1), pai=self.itens.index(q.pai) if q.pai in self.itens else None, livre=q.livre, onde=q.p.onde, frente=q.p.frente, tipo=q.tipo, raso=q.raso, familia=q.p.familia) for q in self.itens]
-        with open(os.path.join(grava, self.nome + '.json'), 'w', encoding='utf8') as f: json.dump(dict(nome=self.nome, pasta=self.pasta, salas=salas, itens=itens, escadas=escadas, vaos=self.vaos_feitos(), lances=self.lances_feitos(), bocas=self.bocas, guardas=[dict(tipo=t, linha=l) for t, l in guardas_feitas], correntes=self.correntes, motivos=self.motivos, covas=self.covas, agua=getattr(self, 'agua', None), erros=list(dict.fromkeys(self.erros)), vistas=self.vistas, relevo=self.relevo()), f, ensure_ascii=False)
+        with open(os.path.join(grava, self.nome + '.json'), 'w', encoding='utf8') as f: json.dump(dict(nome=self.nome, pasta=self.pasta, salas=salas, itens=itens, escadas=escadas, vaos=self.vaos_feitos(), lances=self.lances_feitos(), bocas=self.bocas, guardas=[dict(tipo=t, linha=l) for t, l in guardas_feitas], correntes=self.correntes, motivos=self.motivos, covas=self.covas, agua=getattr(self, 'agua', None), livres=self.livres, erros=list(dict.fromkeys(self.erros)), vistas=self.vistas, relevo=self.relevo()), f, ensure_ascii=False)
         if self.titulo: empty('titulo;' + self.titulo, 0, 0, 0)
         fecha(self.nome, exporta=False)
         if exporta and (not self.erros or '-mesmo' in args()): export(self.pasta + self.nome, [o for o in bpy.context.scene.objects if not o.name.startswith(('previa', 'chaofoto') + (('corpo;',) if self.pasta != 'DEADZONE/' else ()))])
