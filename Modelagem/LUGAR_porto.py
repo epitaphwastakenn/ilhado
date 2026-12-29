@@ -1,3 +1,4 @@
+import sys
 from LUGAR_porto_casas import *
 from OFICINA_acervo_cidade_porto import *
 
