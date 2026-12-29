@@ -1,10 +1,11 @@
 from LUGAR_ilha_naval_kit import *
+from OFICINA_chao import Chao
 
 fossoY, andar, cupulaY = -1.2, 2.9, 6.6
 centro = Vector((0.0, cupulaY, -8.0))
 raioCupula = 9.2
 pisos['qn_terra'] = dict(lado=(3.0, 3.0), tons=('Dirt',), chance=0.0)
-cor_piso['qn_terra'], borda_piso['qn_terra'] = 'Dirt', 'WoodDark'
+cor_piso['qn_terra'], borda_piso['qn_terra'] = 'Dirt', 'Dirt'
 estilos['qn_muro'] = dict(estilos['concreto'], base='ConcreteDark', tons=('ConcreteDark',), raros=('ConcreteDark',), juntas=(2.4, 1.7, 0.035, 0.01, 'SteelGrayDark'))
 estilos['qn_verde'] = dict(estilos['concreto'], base='OliveLight', tons=('OliveLight',), raros=('OliveLight',), juntas=(2.4, 1.7, 0.035, 0.01, 'OliveDark'))
 parede('qn_sala', 'PlasterCream', 'OliveLight', 1.2)
@@ -65,7 +66,7 @@ def radar(c):
     c.porta('radar', 'escada1', 'l', -7.4, 1.4, 2.5, **ferro)
     c.porta('oficial', 'radar', 'o', -13.0, 1.4, 2.5, **ferro)
     c.porta('antessala', 'radar', 'o', -1.7, 1.4, 2.5, **ferro)
-    c.porta('antessala', 'escada1', 's', 2.2, 1.3, 2.5, **ferro)
+    c.porta('antessala', 'escada1', 's', 3.0, 1.3, 2.5, **ferro)
     b = c.sala('sacada', 8.1, 11.0, -4.6, 1.0, andar, ceu=True, laje=0.35, piso='nav_piso')
     c.escada('fora', 'sacada', 9.6, -9.1, 'n', 1.8, material='concreto', guarda='amarelo')
     c.parapeito(b, 1.0, 0.18, cor='Hazard', lados='nl')
@@ -194,7 +195,7 @@ def garagem(o):
     c.janela('oficina', 's', 6.8, 2.4, 1.0, 2.2, **reta)
     t = c.sala('laje', -9.9, 9.9, -5.4, 5.4, 5.0, ceu=True, sob=True, piso='nav_piso', laje=0.5)
     c.parapeito(t, 0.95, 0.25, cor='ConcreteDark')
-    c.escada('fora', 'laje', 17.7, -4.1, 'o', 1.7, material='ferro', guarda='amarelo')
+    c.escada('fora', 'laje', -17.7, -4.1, 'l', 1.7, material='ferro', guarda='amarelo')
     for u in (-9.6, -3.1, 3.5, 9.6): c.solido(u - 0.3, u + 0.3, 5.3, 6.4, -1.0, 4.7, 'ConcreteDark', fora=True)
     c.solido(-10.4, 10.4, 5.3, 6.9, 4.4, 5.0, 'Concrete', fora=True)
     q.encosta('tanque_diesel', 'o', -3.2)
@@ -228,7 +229,7 @@ def garagem(o):
                 escrita(b, t_, u, 4.7, 6.912, 0, 0.45, 'Hazard')
             escrita(b, 'GARAGEM', 6.8, 4.7, 6.912, 0, 0.42, 'EyeWhite')
     o.depois.append(faz)
-    for u in (-3.1,): o.item(None, 'nav_luz_parede', u, 3.4, 6.4, 0, corpo=c, livre=True)
+    for u in (-3.1,): o.item(None, 'nav_luz_parede', u, 3.4, 6.4, 0, corpo=c, livre='luminária presa na parede, acima da cabeça')
     return c
 
 
@@ -246,8 +247,8 @@ def entrada(o):
     luzes(q, (0, 0), alcance=7)
     q.saque(1.2, -1.4, 'Office', 0.6)
     q.posto(0.2, -0.6, 90, 'guarda', 7)
-    o.item(None, 'nav_luz_parede', 0, 3.0, -2.45, 180, corpo=c, livre=True)
-    o.poe('cancela_mer', 40.0, 3.1, 90, livre=True)
+    o.item(None, 'nav_luz_parede', 0, 3.0, -2.45, 180, corpo=c, livre='luminária presa na parede, acima da cabeça')
+    o.poe('cancela_mer', 40.0, 5.1, 90, livre='o braço levantado passa por cima da pista')
     for z in (-6.4, -8.8): o.poe('barreira_concreto', 40.6, z, 90)
 
 
@@ -256,7 +257,7 @@ def cerca(o, a, c):
     yaw = math.degrees(math.atan2(-(c[1] - a[1]), c[0] - a[0]))
     for i in range(n):
         f = (i + 0.5) / n
-        o.poe('cerca_tela', a[0] + (c[0] - a[0]) * f, a[1] + (c[1] - a[1]) * f, yaw, livre=True)
+        o.poe('cerca_tela', a[0] + (c[0] - a[0]) * f, a[1] + (c[1] - a[1]) * f, yaw, livre='painel de cerca encaixado no vizinho')
 
 
 def dentro(o, c):
@@ -315,9 +316,9 @@ def dentro(o, c):
     luzes(q, (3.0, -1.7), alcance=7)
     q.saque(2.0, -2.5, 'Bathroom', 0.6)
     q = s['antessala']
-    q.encosta('armario_vestiario', 's', 4.2)
-    q.encosta('armario_vestiario', 's', 5.1, semente=1)
-    q.encosta('quadro_avisos', 's', 6.6, 1.0)
+    q.encosta('armario_vestiario', 's', 4.5)
+    q.encosta('armario_vestiario', 's', 5.4, semente=1)
+    q.encosta('quadro_avisos', 'n', 6.5, 1.0)
     luzes(q, (4.2, -1.7), alcance=7)
     q = s['radar']
     for z, y in ((-12.6, 90), (-9.6, 90)): q.poe('nav_radar_mesa', -4.4, z, y)
@@ -357,10 +358,10 @@ def dentro(o, c):
 def terreiro(o):
     o.poe('mastro_radio', -33.0, -10.0, 0)
     o.poe('mastro_bandeira', 16.4, 2.0, 0)
-    for x, z, y in ((22.0, 9.0, 200), (-18.0, -3.0, 40), (28.0, -8.4, -30)): o.poe('torre_luz', x, z, y, alcance=22, forca=5.0)
+    for x, z, y in ((13.6, 6.2, 200), (-18.0, -3.0, 40), (28.0, -8.4, -30)): o.poe('torre_luz', x, z, y, alcance=22, forca=5.0)
     o.ponto(None, 'veiculo', 'jipe', 18.6, 0.24, -22.6, 0)
     o.ponto(None, 'veiculo', 'caminhao', 31.4, 0.06, -10.6, 0)
-    o.ponto(None, 'veiculo', 'blindado_vaga', 28.4, 0.05, 9.4, 90)
+    o.ponto(None, 'veiculo', 'blindado_vaga', 22.6, 0.05, 5.6, 90)
     o.poe('tenda_campanha', 22.6, -4.6, -90)
     o.poe('jipe_mer', 14.6, -6.6, 24)
     o.poe('caixas_militares', 19.4, -8.0, 80)
@@ -370,7 +371,7 @@ def terreiro(o):
     for x, z, y in ((-23.6, 21.0, 0), (-16.4, 19.0, 0), (-14.0, 26.0, 0), (-5.6, 25.4, 0), (-1.4, 25.4, 0), (7.6, 25.4, 0), (-6.6, 12.6, 90), (-6.6, 9.4, 90), (-15.2, 12.6, 0), (-22.6, 12.8, 0)): o.poe('sacos_areia', x, z, y, y=0.06)
     for x, z, y in ((-13.0, 19.8, 90), (-23.4, 18.2, 4), (-20.6, 18.2, -3), (-17.8, 18.3, 2), (0.6, 20.2, 0), (4.0, 20.2, 3), (7.4, 20.2, -2), (8.4, 24.6, 0), (-13.0, 6.0, 88), (-13.1, 3.0, 92)): o.poe('sacos_areia', x, z, y, y=0.06, semente=int(x))
     for x, z, y in ((34.6, -2.6, 90), (34.6, 10.8, 90)): o.poe('sacos_areia', x, z, y)
-    for x, z, y in ((-6.0, 32.4, 8), (4.0, 33.0, -6), (13.0, 32.4, 12), (-36.6, 28.0, -40), (-41.4, 10.0, 88)): o.poe('barricada', x, z, y)
+    for x, z, y in ((-6.0, 34.4, 8), (9.4, 34.2, -6), (15.0, 33.9, 12), (-36.6, 28.0, -40), (-41.4, 10.0, 88)): o.poe('barricada', x, z, y)
     o.ponto(None, 'saque', 'Military', 20.8, 0, -7.4, 0, 0.7, 0)
     o.ponto(None, 'saque', 'Garage', -19.6, 0, -15.2, 0, 0.7, 0)
     o.ponto(None, 'saque', 'Tools', -28.4, 0, -28.0, 0, 0.7, 0)
@@ -393,6 +394,34 @@ def pinta_radar(c):
             k.d.tijolo(a + 0.04, fossoY, z0 + 0.25, a + 0.94, fossoY + 0.05, z1 - 0.25, rng.choice(('PlankDark', 'WoodDark', 'DeadWood')), sem='b')
 
 
+def torto(x0, x1, z0, z1, semente):
+    rng, pts = random.Random(semente), []
+    for (a, b), (c, d), (nx, nz) in (((x0, z0), (x1, z0), (0, -1)), ((x1, z0), (x1, z1), (1, 0)), ((x1, z1), (x0, z1), (0, 1)), ((x0, z1), (x0, z0), (-1, 0))):
+        n = max(2, round(math.dist((a, b), (c, d)) / 3.4))
+        for i in range(n):
+            f, sai = (i + 0.5) / n, rng.uniform(0.7, 2.7)
+            pts.append((a + (c - a) * f + nx * sai, b + (d - b) * f + nz * sai))
+    return pts
+
+
+def caminhos(o):
+    chao = Chao(o, raio=3.0)
+    chao.rua([(43, 1), (33.4, 1)], 7, faixa='centro')
+    for z in (-2.2, 4.2): chao.risca([(42.9, z), (35.0, z)], 0.14)
+    chao.portao(43, 1, 90, 7)
+    chao.praca([(12.2, -1.8), (13.6, -17.0), (34.6, -17.0), (34.6, 8.4), (12.2, 8.4)], 'concreto', alto=0.06, nome='patio', tons=('Concrete', 'Concrete', 'Concrete', 'Concrete', 'Concrete', 'Concrete', 'Concrete', 'ConcreteDark'))
+    chao.praca(torto(-38.0, -21.6, 9.0, 25.4, 3), 'terra', raio=2.0, nome='terra remexida')
+    chao.praca(torto(-21.6, -5.6, 2.6, 22.0, 6), 'terra', raio=2.0, nome='terra remexida')
+    chao.praca((-18.0, -12.6, -1.6, 4.4), 'terra', raio=1.5, nome='terra remexida')
+    chao.praca(torto(-14.6, 24.0, 16.6, 30.0, 8), 'terra', raio=2.0, nome='terra remexida')
+    chao.trilha([(27.9, 16.0), (31.6, 12.6), (31.6, 7.8)], 1.8, solta=(0,))
+    chao.trilha([(-23.4, -25.1), (-16.8, -22.0), (-12.6, -17.6)], 1.8, solta=(0,))
+    chao.trilha([(-14.0, -29.6), (-12.0, -22.4), (-9.4, -19.6)], 1.6, solta=(0,))
+    chao.trilha([(3.4, -32.4), (3.4, -19.6)], 1.6, solta=(0,))
+    chao.trilha([(6.2, -27.1), (3.4, -25.6)], 1.8, solta=(0,))
+    return chao
+
+
 def quartel():
     o = Obra('quartel_norte', 'ILHA/', 'Quartel do Norte')
     c = linha(o)
@@ -402,8 +431,9 @@ def quartel():
     entrada(o)
     guarita(o, 'torre_1', -34.0, -26.0, 0, alto=5.2, numero='4')
     guarita(o, 'torre_2', 27.0, 27.0, 90, alto=5.2, numero='5')
+    caminhos(o)
     terreiro(o)
-    for a, e in (((-30, -34), (-12, -44)), ((-12, -44), (12, -44.4)), ((12, -44.4), (34, -31)), ((34, -31), (43, -10)), ((42.6, 11), (34, 30)), ((-44, 0), (-41, -20)), ((-41, -20), (-30, -34))): cerca(o, a, e)
+    for a, e in (((-30, -34), (-12, -44)), ((-12, -44), (12, -44.4)), ((12, -44.4), (36.4, -32)), ((36.4, -32), (43, -10)), ((43, -10), (43, -3.2)), ((43, 5.4), (42.6, 11)), ((42.6, 11), (34, 30)), ((34, 30), (20, 35.4)), ((20, 35.4), (6.4, 35.8)), ((1.4, 36.0), (-12, 36.4)), ((-12, 36.4), (-38, 31.6)), ((-38, 31.6), (-45, 14)), ((-45, 14), (-44, 0)), ((-44, 0), (-41, -20)), ((-41, -20), (-30, -34))): cerca(o, a, e)
 
     def faz():
         orelha(bloco('orelha_1'), -14.0, -32.0, 205)
@@ -414,15 +444,11 @@ def quartel():
             q.g.tijolo(x - 0.24, 0.35, z - 0.24, x + 0.24, 0.38, z + 0.24, 'Flash')
             luz(q, x, 1.2, z, 'PlasterCream', 13, 3.4)
         b = bloco('patio_norte')
-        for x0, x1, z0, z1 in ((12.2, 44.0, -1.6, 3.6), (14.0, 34.0, -16.4, -1.6)):
-            b.k.tijolo(x0, -0.5, z0, x1, 0.04, z1, 'Concrete', sem='b')
-            b.solido(x0, -0.5, z0, x1, 0.04, z1)
-        listra(b.d, 33.8, 34.4, -1.4, 3.4, 0.052)
+        listra(b.d, 33.8, 34.4, -2.2, 4.2, 0.074)
     o.depois += [lambda: geodesica(o), faz, lambda: pinta_radar(c)]
     alivia(o)
     sitio(o, 'nivelado', 43, 18)
-    portao(o, 43, 1, 90, 7)
-    ronda(o, *[(x, 0.06, z) for x, z in ((36, 0), (28, 0), (20, 0), (13, 10), (4, 12), (-4, 4), (14, -12), (14, -20), (8, -26))])
+    ronda(o, *[(x, 0.06, z) for x, z in ((36, 0), (28, 0), (20, 0), (13, 10), (4, 12), (-4, 4), (14, -12), (14, -20), (4, -23.5))])
     for x, z, w, d, cor in ((0, -8, 17, 17, 'EyeWhite'), (25, -23, 21, 12, 'OliveDark'), (-29.5, 16, 9, 9, 'ConcreteDark'), (15.6, 22.4, 9, 9, 'ConcreteDark')): o.ponto(None, 'marca', cor, x, 0, z, 0, w, 1 if cor == 'EyeWhite' else 0, d)
     o.vistas += [('chegada', (52, 1.9, 2), (0, 6, -8), 18), ('norte', (6, 1.8, 44), (0, 6, -8), 18), ('sul', (-22, 1.8, -52), (-6, 6, -20), 18), ('cupula', (4.6, 8.4, -4.2), (-1.4, 10.6, -10.4), 13), ('cupula_vista', (-1.0, 8.4, -4.0), (3.6, 7.8, 24), 14), ('trincheira', (-22.6, 0.5, 16.2), (-9, -0.2, 16.4), 14), ('trincheira_2', (-9.0, 0.5, 22.4), (10, 0.0, 22.3), 14), ('patio', (30, 1.8, -10.6), (4, 4.6, -8), 16), ('garagem', (18, 1.8, -8.4), (25, 2.4, -22), 16), ('alto_60', (46, 30, 42), (0, 2, -6), 18), ('alto_150', (100, 48, 100), (0, 4, -6), 30)]
     o.saque_nas_salas({'linha/casamata_o': ('Military', 3), 'linha/casamata_l': ('Military', 3), 'linha/abrigo': ('Bedroom', 5), 'linha/arsenal': ('Military', 8), 'linha/radar': ('Office', 4), 'garagem/vagas': ('Garage', 4), 'garagem/oficina': ('Tools', 3)})

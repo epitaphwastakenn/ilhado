@@ -114,17 +114,18 @@ def pilares(c, lado, borda, us, y0, y1, w=0.7, sai=0.35, cor='ConcreteDark'):
         c.solido(*((u - w / 2, u + w / 2, *f) if eixo else (*f, u - w / 2, u + w / 2)), y0, y1, cor, fora=True)
 
 
-def muralha(o, nome, a, c, alto=3.7, abre=None):
+def muralha(o, nome, a, c, alto=3.7, abre=None, mergulha=None):
     L, yaw = math.dist(a, c), math.degrees(math.atan2(-(c[1] - a[1]), c[0] - a[0]))
     q = o.corpo(nome, a[0], a[1], yaw, fora=[(1.0, 'nav_base'), (None, 'nav_pintado')], te=0.3, moderno=True)
     partes = [(0, L)] if not abre else [(0, abre[0]), (abre[1], L)]
     for u0, u1 in partes:
         q.solido(u0, u1, -0.3, 0.3, -1.2, alto)
+        if mergulha: q.solido(max(u0, mergulha[0]), min(u1, mergulha[1]), -0.32, 0.32, mergulha[2], -1.2, 'ConcreteDark')
         q.solido(u0, u1, -0.4, 0.4, alto, alto + 0.18, 'ConcreteDark')
         n = max(1, round((u1 - u0) / 5.6))
         for i in range(n + 1):
             u = u0 + 0.3 + (u1 - u0 - 0.6) * i / n
-            q.solido(u - 0.3, u + 0.3, -0.52, 0.52, -1.2, alto + 0.3, 'Concrete')
+            q.solido(u - 0.3, u + 0.3, -0.52, 0.52, mergulha[2] if mergulha and mergulha[0] <= u <= mergulha[1] else -1.2, alto + 0.3, 'Concrete')
 
     def arame():
         with q.quadro() as b:
@@ -167,7 +168,7 @@ def guarita(o, nome, x, z, yaw, alto=4.4, numero='1', luz_=True):
     return c, s
 
 
-def abobada(c, x0, x1, z0, z1, y, flecha, cor='MetalPlateDark', dentro='SteelGrayLight', n=12, beiral=0.5, grosso=0.16):
+def abobada(c, x0, x1, z0, z1, y, flecha, cor='MetalPlateDark', dentro='SteelGrayLight', n=12, beiral=0.5, grosso=0.16, sem_tirante=None):
     X0, X1, Z0, Z1 = x0 - c.te, x1 + c.te, z0 - c.te, z1 + c.te
     meia, cz = (Z1 - Z0) / 2, (Z0 + Z1) / 2
     raio_ = (meia * meia + flecha * flecha) / (2 * flecha)
@@ -205,7 +206,7 @@ def abobada(c, x0, x1, z0, z1, y, flecha, cor='MetalPlateDark', dentro='SteelGra
                 x = x0 + (x1 - x0) * j / t
                 pts = [arco(raio_ - 0.12, i) for i in range(n + 1)]
                 for p, q in zip(pts, pts[1:]): b.k.tube((x, p[1], p[0]), (x, q[1], q[0]), 0.11, None, 4, 'SteelGrayDark', (False, False))
-                b.k.tube((x, y + 0.2, z0 + 0.1), (x, y + 0.2, z1 - 0.1), 0.06, None, 4, 'SteelGrayDark', (False, False))
+                if not sem_tirante or not sem_tirante[0] < x < sem_tirante[1]: b.k.tube((x, y + 0.2, z0 + 0.1), (x, y + 0.2, z1 - 0.1), 0.06, None, 4, 'SteelGrayDark', (False, False))
     c.telhados.append(faz)
 
 
@@ -252,8 +253,8 @@ def alivia(o):
 
 
 def acende_escadas(s, lado, u, alto, *nomes):
-    for n in nomes: s[n].encosta('lampada_bordo', lado, u, alto, livre=True, cor='PlasterCream', alcance=7.5, forca=2.0)
+    for n in nomes: s[n].encosta('lampada_bordo', lado, u, alto, livre='luminária alta na parede da escada', cor='PlasterCream', alcance=7.5, forca=2.0)
 
 
 def refletores(o, c, *lugares, alcance=14, forca=3.2):
-    for x, y, z, yaw in lugares: o.item(None, 'nav_luz_parede', x, y, z, yaw, corpo=c, livre=True, cor='PlasterCream', alcance=alcance, forca=forca)
+    for x, y, z, yaw in lugares: o.item(None, 'nav_luz_parede', x, y, z, yaw, corpo=c, livre='luminária presa na parede, acima da cabeça', cor='PlasterCream', alcance=alcance, forca=forca)

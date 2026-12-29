@@ -46,9 +46,10 @@ def vaos(c):
     for u, w in ((-12, 3.0), (-4.35, 3.6), (4.35, 3.6), (12, 3.0)): c.janela('saguao', 'n', u, w, 2.5, 0.45, **claro)
     for u, w in ((-12, 3.0), (-8.4, 2.8), (-4.35, 3.6), (0, 3.4), (4.35, 3.6), (8.4, 2.8), (12, 3.0)): c.janela('saguao', 'n', u, w, 2.3, 3.6, **claro)
     for u in (-7, 7):
+        c.abre('saguao', 'embarque', 's', u, 3.6, 2.9, **vao)
+    for u in (-7.7, 7.7):
         c.porta('embarque', 'fora', 's', u, 2.4, 2.7, folha='AirlinerTeal', cor='PlasterWhite', cor_dentro='PlasterWhite')
         c.janela('embarque', 's', u, 2.4, 2.3, 3.6, **claro)
-        c.abre('saguao', 'embarque', 's', u, 3.6, 2.9, **vao)
     for u, w in ((-11.3, 4.2), (-3.0, 4.0), (3.0, 4.0), (11.3, 4.2)):
         c.janela('embarque', 's', u, w, 2.5, 0.45, **claro)
         c.janela('embarque', 's', u, w, 2.3, 3.6, **claro)
@@ -96,6 +97,14 @@ def vaos(c):
     c.guardas.append(('ferro', [[Vector((x, 4.4, z)) for x, z in q] for q in (((-13.95, 3.12), (-1.45, 3.12)), ((1.45, 3.12), (13.95, 3.12)))]))
 
 
+def luminaria(b, x, z):
+    x0, x1, alto = next(q for q in arcos if q[0] <= x <= q[1])
+    topo = nasce + alto * (1 - (2 * (x - x0) / (x1 - x0) - 1) ** 2)
+    b.d.tube((x, nasce + 0.9, z), (x, topo + 0.06, z), 0.025, None, 6, 'SteelGrayDark')
+    b.k.tube((x, nasce + 0.84, z), (x, nasce + 1.0, z), 0.34, 0.1, 16, 'PlasterWhite')
+    b.g.tube((x, nasce + 0.79, z), (x, nasce + 0.85, z), 0.27, 0.27, 16, 'TorchGlow')
+
+
 def fachada(o, c):
     c.soco(-27, 27, -15, 14)
     c.friso(-27, -14.45, -15, 14, 8.1, 0.5, 0.16, 'PlasterWhite')
@@ -132,7 +141,7 @@ def fachada(o, c):
         escrita(b, 'BOA VIAGEM', 0, nasce - 1.02, 19.225, 180, 0.6, 'EyeWhite', 'k')
         with b.frame(-20.72, 0, 14.45, 0): mural(b, -5.9, 5.9, 4.5, 7.5, semente=9)
         with b.frame(-20.72, 0, 14.45, 0): mural(b, -5.9, 5.9, 0.7, 2.45, semente=4)
-        for x, t in ((-7, 'PORTÃO 1'), (7, 'PORTÃO 2')):
+        for x, t in ((-7.7, 'PORTÃO 1'), (7.7, 'PORTÃO 2')):
             b.k.tijolo(x - 1.1, 3.0, -15.6, x + 1.1, 3.46, -15.45, 'AirlinerTeal')
             escrita(b, t, x, 3.23, -15.612, 180, 0.28, 'EyeWhite', 'g')
         b.k.tijolo(13.9, 3.1, 0.75, 14.0, 3.5, 2.55, 'AirlinerTeal')
@@ -140,7 +149,7 @@ def fachada(o, c):
         for x in (-11.4, -4.2, 4.2, 11.4): b.marca('luz', 'TorchGlow', x, 5.6, 16.8, 0, 9.0, 1.4, 1.5)
         for x in (-10, 0, 10): b.marca('luz', 'TorchGlow', x, 5.6, -16.6, 0, 9.0, 1.2, 1.5)
         for x in (19, 24.5): b.marca('luz', 'TorchGlow', x, 3.2, 15.4, 0, 6.0, 1.0, 1.5)
-        for x, z in ((-11.4, 16.8), (-4.2, 16.8), (4.2, 16.8), (11.4, 16.8)): b.g.tijolo(x - 0.25, nasce + 0.8, z - 0.25, x + 0.25, nasce + 0.86, z + 0.25, 'TorchGlow')
+        for x, z in ((-11.4, 16.8), (-4.2, 16.8), (4.2, 16.8), (11.4, 16.8)): luminaria(b, x, z)
     depois(c, faz)
 
 
@@ -149,12 +158,12 @@ def saguao(o, s):
     for i, z in enumerate((3.95, 6.35, 8.75)): q.poe('aero_checkin', -10.2, z, 90, semente=i if i != 2 else 3)
     for i, z in enumerate((3.95, 6.35, 8.75)): q.poe(giratoria, -11.5, z + 0.35, 90, semente=i)
     for i in range(2): q.poe('aero_esteira', -13.38, 4.3 + i * 2.0, 90, semente=i)
-    q.poe('aero_esteira_curva', -13.38, 7.88, 180)
+    q.poe('aero_esteira_curva', -13.38, 7.9, 180)
     for x, z in ((-6.6, 4.9), (-6.6, 6.9)): q.poe('com_frade', x + 0.3, z)
     for i, (x, z, yaw) in enumerate(((3.6, 11.2, 90), (10.2, 4.4, 0), (10.2, 6.0, 180))): q.poe('aero_longarina', x, z, yaw, semente=i)
     q.poe('aero_globo', 3.9, 7.2)
     q.poe('aero_maquete', -3.9, 11.6, 0)
-    q.poe('com_tapete_grande', 0, 11.7, 0, semente=0, livre=True)
+    q.poe('com_tapete_grande', 0, 11.7, 0, semente=0, livre='tapete embaixo dos vasos da entrada')
     for i, (x, z, yaw) in enumerate(((-7.6, 11.4, 30), (6.4, 12.4, 200), (11.9, 12.6, 95), (-8.2, 5.2, 80))): q.poe('aero_carrinho', x, z, yaw, semente=i)
     for i, (x, z, yaw) in enumerate(((-7.9, 8.9, 70), (8.2, 9.6, 20), (-2.9, 4.0, 100))): q.poe('aero_malas', x, z, yaw, semente=i)
     q.poe('civ_papeis_chao', 5.6, 9.6, 40)
@@ -162,10 +171,9 @@ def saguao(o, s):
     q.poe(vaso, 13.4, 4.6)
     c = q.c
     c.solido(-6, 6, 3.4, 3.62, 9.2, 9.4, 'SteelGrayDark')
-    q.teto('aero_painel_voos', 0, 3.5, 0, livre=True).y = 9.2
-    for x, z, y in ((-10, 9.6, 9.5), (0, 7.4, 11.4), (0, 12.2, 11.4), (10, 9.6, 9.5)): q.teto('aero_pendente', x, z, livre=True).y = y
-    for x in (-10, 10): q.teto('com_globo', x, 1.7, livre=True, cor='TorchGlow', alcance=7, forca=1.2).y = 4.12
-    q.poe('aero_portico', -7.4, 1.0, 0, livre=True)
+    q.teto('aero_painel_voos', 0, 3.5, 0, livre='painel pendurado na viga do arco').y = 9.2
+    for x, z, y in ((-10, 9.6, 9.87), (0, 7.4, 11.6), (0, 12.2, 11.6), (10, 9.6, 9.87)): q.teto('aero_pendente', x, z, livre='pendurado no arco do telhado').y = y
+    for x in (-10, 10): q.teto('com_globo', x, 1.7, livre='preso embaixo do mezanino', cor='TorchGlow', alcance=7, forca=1.2).y = 4.12
     q.posto(6.4, 7.4, 180, 'guarda', 12)
     q.posto(-4.6, 7.0, 90, 'convidado', 12)
     saque_sala(q, 'General', 4)
@@ -183,9 +191,9 @@ def embarque(o, s):
             if (i, j) in ((0, 1),): continue
             q.poe('aero_longarina', x, z, 0, semente=(i + j) % 4)
             q.poe('aero_longarina', x, z - 0.72, 180, semente=(i + j) % 4)
-    q.poe('aero_raiox', -9.6, -2.4, 0, livre=True)
-    q.poe('aero_portico', -7.4, -1.6, 0, livre=True)
-    for i, (nome, x, z, yaw) in enumerate((('maca', -3.4, -5.2, 0), ('suporte_soro', -5.1, -4.8, 0), ('civ_biombo', -3.2, -3.4, 0), ('caixas_militares', 5.8, -7.4, 80), ('aero_malas', 0.2, -8.0, 30), ('aero_malas', -10.4, -7.6, 170), ('aero_malas', 11.6, -7.4, 80), ('aero_carrinho', 1.0, -12.6, 40))): q.poe(nome, x, z, yaw, semente=i)
+    q.poe('aero_raiox', -9.6, -2.8, 0, livre='esteira de raio x encostada no portico')
+    q.poe('aero_portico', -7.4, -2.8, 0, livre='portico colado na maquina de raio x')
+    for i, (nome, x, z, yaw) in enumerate((('maca', -3.4, -5.2, 0), ('suporte_soro', -5.1, -4.8, 0), ('civ_biombo', -3.2, -3.4, 0), ('caixas_militares', 4.3, -8.4, 80), ('aero_malas', 0.2, -8.0, 30), ('aero_malas', -10.4, -7.6, 170), ('aero_malas', 11.6, -7.4, 80), ('aero_carrinho', 1.0, -12.6, 40))): q.poe(nome, x, z, yaw, semente=i)
     q.poe('civ_papeis_chao', 2.2, -6.0, 60)
     q.encosta('com_freezer', 'n', 11.4)
     q.encosta('maquina_refri', 'n', 3.2)
@@ -193,7 +201,7 @@ def embarque(o, s):
     q.encosta('bebedouro', 'n', -2.4)
     q.encosta('com_mural', 'o', -4.6, y=1.6)
     for x in (-13.3, 13.3): q.poe(vaso, x, -14.2)
-    for x, z, y in ((-10, -7.6, 9.5), (0, -4.6, 11.4), (0, -11, 11.4), (10, -7.6, 9.5)): q.teto('aero_pendente', x, z, livre=True).y = y
+    for x, z, y in ((-10, -7.6, 9.87), (0, -4.6, 11.6), (0, -11, 11.6), (10, -7.6, 9.87)): q.teto('aero_pendente', x, z, livre='pendurado no arco do telhado').y = y
     q.posto(8.6, -9.0, 180, 'guarda', 12)
     q.posto(-3.4, -8.6, 90, 'bicho', 12)
     saque_sala(q, 'General', 4)
@@ -203,9 +211,9 @@ def embarque(o, s):
 
 def servico(o, s):
     q = s['triagem']
-    for i in range(2): q.poe('aero_esteira', -14.95 - i * 2.0, 7.88, 0, semente=i + 3)
-    q.poe('aero_esteira_curva', -18.53, 7.88, -90)
-    q.poe('aero_esteira', -18.53, 6.3, 90, semente=1)
+    for i in range(2): q.poe('aero_esteira', -14.98 - i * 2.0, 7.9, 0, semente=i + 3)
+    q.poe('aero_esteira_curva', -18.58, 7.9, -90)
+    q.poe('aero_esteira', -18.58, 6.3, 90, semente=1)
     q.poe('aero_carrossel', -19.2, 3.95, 0)
     q.poe('aero_trator_malas', -24.4, -1.4, -90)
     q.poe('aero_carreta_malas', -21.4, -1.4, 90, semente=0)
@@ -245,7 +253,7 @@ def servico(o, s):
 def leste(o, s):
     q = s['lanchonete']
     for x in (20.1, 22.1): q.poe('com_balcao', x, 4.9, 0, semente=2)
-    q.poe('com_registradora', 20.6, 4.9, 0, y=1.102, livre=True)
+    q.poe('com_registradora', 20.6, 4.9, 180, y=1.102, livre='em cima do balcão')
     for x in (19.6, 20.6, 21.6, 22.6): q.poe('banqueta_bar', x, 5.75, semente=1)
     q.poe('com_vitrine', 24.2, 4.9, 0, semente=1)
     for i, (x, z) in enumerate(((17.2, 7.6), (21.0, 8.6), (24.6, 9.6), (18.2, 11.4), (22.6, 12.2))):
@@ -265,7 +273,6 @@ def leste(o, s):
     q.encosta('com_freezer', 'o', 0.2, semente=1)
     q.poe('mesa_cozinha', 22.4, -0.4, 90)
     q.encosta('estante_potes', 'o', -2.4)
-    q.poe('com_balcao', 23.0, 1.7, 180, semente=0)
     q.poe('com_engradado', 26.4, -0.6, 10)
     q.poe('com_engradado', 26.4, 0.4, 100, semente=1)
     lustra(q, ((21.6, -1), (25, -1)), 'civ_luminaria', alcance=7, forca=1.5)
@@ -288,7 +295,7 @@ def leste(o, s):
     q.poe('com_vitrine', 18.4, -13.0, 0, semente=2)
     q.poe('com_vitrine', 21.2, -13.0, 0, semente=0)
     q.poe('com_balcao', 24.4, -12.6, -90, semente=1)
-    q.poe('com_registradora', 24.4, -12.8, -90, y=1.102, livre=True)
+    q.poe('com_registradora', 24.4, -12.8, 90, y=1.102, livre='em cima do balcão')
     q.encosta('com_manequim', 'l', -14.2, semente=1)
     lustra(q, ((18.4, -12), (24, -12)), 'com_globo', alcance=8, forca=1.6)
     q.saque(19.8, -11.2, 'General')

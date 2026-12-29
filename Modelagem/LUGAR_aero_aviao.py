@@ -171,6 +171,7 @@ def deriva(b, z0, z1, y0, y1, x=0.0, recua=2.6, cor='AirlinerTeal', grosso=0.22)
 
 def emblema(b, x, y, z, yaw, r=0.8):
     with b.frame(x, y, z, yaw):
+        b.d.tube((0, 0, -0.17), (0, 0, -0.004), r, None, 20, 'Airliner')
         b.d.pol([(math.sin(math.tau * i / 20) * r, math.cos(math.tau * i / 20) * r, 0) for i in range(20)], 'Airliner')
         b.d.pol([(math.sin(math.tau * i / 20) * r * 0.88, math.cos(math.tau * i / 20) * r * 0.88, 0.006) for i in range(20)], 'AirlinerOrange')
         q = lambda *p, cor='Airliner': vira(b.d, [(u * r, v * r, 0.013) for u, v in p], cor, (0, 0, 1))
@@ -220,8 +221,8 @@ def trem(b):
         for s in (-0.32, 0.32): roda(b, x + s, -1.4, 0.56, 0.34)
         b.k.tube((x, 0.56, -1.4), (x, 2.4, -1.3), 0.13, 0.17, 10, 'SteelGrayLight')
         b.k.tube((x - 0.45, 0.56, -1.4), (x + 0.45, 0.56, -1.4), 0.08, None, 8, 'SteelGrayDark')
-        b.k.viga((x, 0.9, -1.4), (x, 2.0, -2.5), 0.09, 0.09, 'SteelGrayDark')
-        for s in (-1, 1): b.k.tijolo(x + s * 0.72 - 0.03, 1.2, -2.3, x + s * 0.72 + 0.03, 2.15, -0.4, 'SteelGrayLight')
+        b.k.viga((x, 0.9, -1.4), (x, 2.42, -2.6), 0.09, 0.09, 'SteelGrayDark')
+        for s in (-1, 1): b.k.tijolo(x + s * 0.72 - 0.03, 1.2, -2.3, x + s * 0.72 + 0.03, 2.36, -0.4, 'SteelGrayLight')
         b.solido(x - 0.2, 0, -1.6, x + 0.2, 2.1, -1.2)
     for s in (-0.22, 0.22): roda(b, s, 12.2, 0.42, 0.24)
     b.k.tube((0, 0.42, 12.2), (0, 1.35, 12.0), 0.1, 0.13, 10, 'SteelGrayLight')
@@ -246,7 +247,7 @@ def exterior(b):
             y = 6.12
             x = largura(y, foraA, foraB)
             escrita(b, letra, s * (x + 0.03), y, -0.6, 90 * s, 0.62, 'ClothNavy', 'k', pitch=-46)
-        escrita(b, 'PP-CQR', s * (largura(3.4, foraA, foraB) + 0.03), 3.4, -11.4, 90 * s, 0.6, 'ClothNavy', 'k')
+        escrita(b, 'PP-CQR', s * (largura(3.9, foraA, foraB) + 0.03), 3.9, -11.4, 90 * s, 0.5, 'ClothNavy', 'k')
         for y0, y1, z0, z1 in ((4.1, 6.1, -11.0, -9.6),) + (((4.1, 6.4, 6.6, 8.2),) if s > 0 else ()):
             for ya, yb, za, zb in ((y0, y1, z0, z0), (y0, y1, z1, z1)):
                 for u, v in zip([q for q in niveis if ya <= q <= yb], [q for q in niveis if ya <= q <= yb][1:]): b.d.tube(ponto(za, s, u) * 1.0, ponto(za, s, v), 0.022, None, 4, 'SteelGrayDark', (False, False))
@@ -268,23 +269,23 @@ def folha_aberta(b):
     topo = ponto(z0, s, y1)
     b.k.quad(*[(topo.x + a, topo.y + c, z) for a, c, z in ((0, 0, z0 + 0.04), (0, 0, z1 - 0.04), (1.5, 1.05, z1 - 0.04), (1.5, 1.05, z0 + 0.04))], 'Airliner')
     b.k.quad(*[(topo.x + a, topo.y + c - 0.08, z) for a, c, z in ((1.5, 1.05, z0 + 0.04), (1.5, 1.05, z1 - 0.04), (0, 0, z1 - 0.04), (0, 0, z0 + 0.04))], 'SteelGrayLight')
-    for z in (z0 + 0.2, z1 - 0.2): b.d.tube((topo.x + 0.1, topo.y - 0.75, z), (topo.x + 1.1, topo.y + 0.68, z), 0.035, None, 5, 'SteelGrayDark')
+    for z, zc in ((z0 + 0.07, z0), (z1 - 0.07, z1)): b.d.tube(ponto(zc, s, y1 - 0.8), (topo.x + 1.2, topo.y + 0.8, z), 0.035, None, 5, 'SteelGrayDark')
 
 
 def acabamento(b):
     antepara(b, 9.5, 1.3, 2.2, 'PlasterCream')
     antepara(b, 6.0, 2.0, 2.2, 'AirlinerTeal')
-    antepara(b, -6.9, 1.9, 2.2, 'AirlinerTeal', centro=1.1)
+    antepara(b, -5.95, 1.5, 2.2, 'AirlinerTeal')
     for s in (-1, 1):
-        for z0, z1 in ((-6.75, 5.85),):
+        for z0, z1 in ((-5.8, 5.85),):
             n = 9
             for i in range(n):
                 a, c = z0 + (z1 - z0) * i / n + 0.02, z0 + (z1 - z0) * (i + 1) / n - 0.02
                 pts = [(2.22, 5.72), (1.62, 5.78), (1.5, 5.98), (1.56, 6.2)]
                 for (x0, y0), (x1, y1) in zip(pts, pts[1:]): vira(b.d, ((s * x0, y0, a), (s * x1, y1, a), (s * x1, y1, c), (s * x0, y0, c)), 'PlasterWhite', (-s, -0.6, 0))
                 b.d.tijolo(min(s * 1.5, s * 1.475), 5.9, (a + c) / 2 - 0.12, max(s * 1.5, s * 1.475), 5.94, (a + c) / 2 + 0.12, 'SteelGrayDark')
-        b.d.tijolo(min(s * 0.52, s * 0.6), 6.62, -12.8, max(s * 0.52, s * 0.6), 6.66, 9.3, 'SteelGrayLight')
-    for z in np.arange(-12, 9, 2.0): b.g.tijolo(-0.42, 6.64, z - 0.7, 0.42, 6.67, z + 0.7, 'TorchGlow', sem='c')
+        b.d.tijolo(min(s * 0.52, s * 0.6), 6.62, -12.8, max(s * 0.52, s * 0.6), 6.66, 9.46, 'SteelGrayLight')
+    for z in np.arange(-12, 9, 2.0): b.g.tijolo(-0.54, 6.62, z - 0.7, 0.54, 6.65, z + 0.7, 'TorchGlow', sem='c')
     for z in np.arange(-12.8, 9, 1.2):
         for s in (-1, 1):
             ys = [1.55, 2.1, 2.9, 3.6]
@@ -327,13 +328,13 @@ def aviao(o, x, z, yaw):
 
 def mobilia(o, porao, cab, com):
     fila = 0
-    for z in np.arange(-5.9, 5.6, 0.98):
+    for z in np.arange(-4.92, 5.6, 0.98):
         for s in (-1, 1):
             if (fila * 7 + (s > 0) * 3) % 11 == 4: continue
             cab.poe('aero_poltronas', s * 1.72, float(z), 0, semente=(fila * 3 + (s > 0)) % 4)
         fila += 1
     cab.poe('aero_carrinho_servico', 0.2, 2.6, 8, semente=1)
-    cab.poe('aero_malas', 1.72, 1.94, 0, semente=2)
+    cab.poe('aero_malas', 1.72, 2.92, 0, semente=2)
     cab.poe('aero_galley', 1.3, -12.9, 0)
     cab.poe('aero_carrinho_servico', 2.05, -11.4, 90)
     cab.poe('aero_galley', 1.45, 8.95, 180, semente=1)
@@ -375,6 +376,7 @@ def pequeno(b, x, y, z, yaw, desmontado=False, cor='AirlinerOrange', nome='PP-SO
                 if desmontado and i in (3,) and alto > -0.2 and j % 2 == 0:
                     b.d.tube(f[0], f[3], 0.03, None, 4, 'SteelGrayDark', (False, False))
                     continue
+                if desmontado: vira(k, [w - (w - Vector((0, p[3], w.z))).normalized() * 0.03 for w in f], 'SteelGrayLight', Vector((0, (p[3] + q[3]) / 2, meio.z)) - meio)
                 vira(k, f, 'CharLens' if i == 2 and 0.3 < alto < 0.9 else faixa, meio - Vector((0, (p[3] + q[3]) / 2, meio.z)))
         for q in (secoes[0], secoes[-1]): vira(k, anel(*q), 'SteelGrayDark', (0, 0, 1 if q[0] > 0 else -1))
         if desmontado:
@@ -398,7 +400,7 @@ def pequeno(b, x, y, z, yaw, desmontado=False, cor='AirlinerOrange', nome='PP-SO
         roda(b, 0, 4.3, 0.3, 0.18)
         b.solido(-0.35, 1.45, -5.6, 0.35, 1.8, -4.2)
         k.tube((0, 0.3, 4.3), (0, 1.2, 4.2), 0.06, None, 8, 'SteelGrayLight')
-        for s in (-1, 1): escrita(b, nome, s * 0.79, 2.3, -3.1, 99 * s, 0.34, 'ClothNavy', 'k')
+        for s in (-1, 1): escrita(b, nome, s * 0.79, 2.3, -3.1, 99 * s, 0.26, 'ClothNavy', 'k')
 
 
 def asa_solta(b, x, z, yaw):

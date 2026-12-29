@@ -93,7 +93,7 @@ def torre():
         argola(b, ((5.12, 14.3), (5.6, 14.6), (5.6, 14.9), (5.52, 15.0)), 'AirlinerOrange')
         argola(b, ((5.55, 16.6), (6.3, 17.5), (7.62, 18.36)), 'PlasterWhite')
         argola(b, ((7.62, 18.34), (7.7, 18.36), (7.7, 18.74), (7.61, 18.76)), 'AirlinerTeal')
-        argola(b, ((6.2, 22.0), (6.95, 22.3), (6.95, 22.36)), 'PlasterWhite')
+        argola(b, ((5.9, 21.95), (6.2, 22.0), (6.95, 22.3), (6.95, 22.36)), 'PlasterWhite')
         for i in range(2): argola(b, ((6.96, 22.36 + i * 0.4), (6.96, 22.76 + i * 0.4)), lambda j, i=i: 'TimberRed' if (i + j) % 2 else 'PlasterWhite')
         argola(b, ((6.95, 23.16), (6.8, 23.16), (6.8, 22.6)), 'PlasterWhite')
         vira(b.k, anelT(6.8, 22.62), 'ConcreteDark', (0, 1, 0))

@@ -54,7 +54,11 @@ def bombeiros():
     def faz(b):
         for u in (-6.1, 0.0):
             for i in range(3): b.k.tijolo(u - 2.3, 4.2 - 0.03, -6.3 + i * 1.3, u + 2.3, 4.2 + 0.03, -5.05 + i * 1.3, 'TimberRed')
-            for s in (-1, 1): b.d.tijolo(u + s * 2.36 - 0.04, 0.1, -6.42, u + s * 2.36 + 0.04, 4.2, -6.36, 'SteelGrayDark')
+            for s in (-1, 1):
+                x = u + s * 2.35
+                b.d.tijolo(x - 0.06, 0.1, -6.44, x + 0.06, 4.26, -6.34, 'SteelGrayDark')
+                b.d.tijolo(x - 0.06, 4.12, -6.36, x + 0.06, 4.26, -2.3, 'SteelGrayDark')
+                for z in (-6.2, -4.3, -2.4): b.d.tijolo(x - 0.03, 4.24, z - 0.03, x + 0.03, 5.1, z + 0.03, 'SteelGrayDark')
         b.k.tijolo(-6.6, 4.78, -8.72, 0.6, 5.5, -8.6, 'TimberRed')
         escrita(b, 'BOMBEIROS', -3.0, 5.14, -8.735, 180, 0.56, 'EyeWhite', 'g')
         for x in (-6.1, 0, 6.2): b.marca('luz', 'TorchGlow', x, 4.1, -7.9, 0, 8.0, 1.2, 1.5)

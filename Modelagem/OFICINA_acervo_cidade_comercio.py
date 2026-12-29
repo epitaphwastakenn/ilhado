@@ -1031,7 +1031,7 @@ def bancadaRadio(p, rng, i):
         p.bloco(-0.3, 0.04, 0.12, 0.3, 0.44, 0.15, 'WoodDark')
         p.aneis([[(math.cos(a) * r, 0.24 + math.sin(a) * r * 0.75, z) for a in (math.tau * k / 10 for k in range(10))] for z, r in ((0.12, 0.2), (0.04, 0.17), (-0.08, 0.05), (-0.17, 0.04))], 'SteelGrayDark', liso=True)
         for k in range(5): p.torno([(0.018, 0.04), (0.018, 0.11), (0.006, 0.13)], ('Brass', 'WaterShallow')[k % 2], 8, (-0.24 + k * 0.1, 0, -0.1))
-        p.cano([(-0.1, 0.26, -0.16), (0.1, 0.3, -0.24), (0.24, 0.12, -0.12)], 0.008, 'HullRed', 5, 0.08)
+        p.cano([(-0.1, 0.26, -0.16), (0.1, 0.3, -0.24), (0.24, 0.035, -0.12)], 0.008, 'HullRed', 5, 0.08)
     for k in range(6):
         x = -0.75 + k * 0.17
         p.torno([(0.008, 1.5), (0.008, 1.52)], 'MetalDark', 6, (x, 0, -d / 2 + 0.035))

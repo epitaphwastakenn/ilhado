@@ -162,12 +162,12 @@ def navLeme(p, rng, i):
         mostrador(p, x, 1.36, -0.36, 0.2, ang=x * 60)
         for k in (-1, 1): mostrador(p, x + k * 0.27, 1.02, -0.36, 0.06, ang=k * 70)
         p.cano([(x, 0.86, -0.36), (x, 0.86, -0.14)], 0.05, acoEscuro, 8)
-        p.torno([(0.2, -0.16), (0.24, -0.14), (0.24, -0.1), (0.2, -0.08)], acoClaro, 18, (x, 0.86, 0), 'z', (False, False))
+        p.torno([(0.2, -0.16), (0.24, -0.14), (0.24, -0.1), (0.2, -0.08), (0.2, -0.16)], acoClaro, 18, (x, 0.86, 0), 'z', (False, False))
         for a in range(4):
             t = math.tau * a / 4
             p.barra((x, 0.86, -0.12), (x + math.cos(t) * 0.22, 0.86 + math.sin(t) * 0.22, -0.12), 0.03, 0.02, acoClaro)
-        p.torno([(0.18, 0), (0.18, 0.03), (0.04, 0.05), (0.04, 0.44)], acoEscuro, 12, (x, 0, 0.38))
-        p.torno([(0.19, 0.44), (0.2, 0.47), (0.19, 0.52)], 'Leather', 14, (x, 0, 0.38))
+        p.torno([(0.18, 0), (0.18, 0.03), (0.04, 0.05), (0.04, 0.4), (0.15, 0.425), (0.15, 0.434)], acoEscuro, 12, (x, 0, 0.38))
+        p.torno([(0.02, 0.43), (0.19, 0.435), (0.2, 0.47), (0.19, 0.51), (0.15, 0.53), (0.02, 0.535)], 'Leather', 14, (x, 0, 0.38))
 
 
 @refaz('nav_motor', 1.22, 3.76, 1.70, 'motor diesel de submarino em linha com escape, bicos, correias, volante e painel; comprido em z', fora=False)
@@ -474,7 +474,8 @@ def navCofreArmas(p, rng, i):
         p.bloco(x - 0.2, 1.1, -0.16, x + 0.2, 1.7, 0.12, 'OliveDark', 0.05)
         for k in range(3): p.bloco(x - 0.17 + k * 0.12, 1.16, 0.12, x - 0.07 + k * 0.12, 1.34, 0.18, 'OliveLight', 0.01)
         p.torno([(0.17, 1.78), (0.18, 1.82), (0.13, 1.95), (0.05, 2.0)], 'OliveDark', 12, (x, 0, 0))
-        p.bloco(x - 0.2, 1.72, -0.2, x + 0.2, 1.77, 0.2, acoEscuro)
+        p.bloco(x - 0.2, 1.72, -0.29, x + 0.2, 1.77, 0.2, acoEscuro)
+        p.barra((x, 1.62, -0.3), (x, 1.62, -0.1), 0.05, 0.05, acoClaro)
     p.bloco(0.1, 0.12, -0.25, 1.1, 0.5, 0.22, 'OliveDark', 0.02)
     p.bloco(0.2, 0.5, -0.2, 0.95, 0.8, 0.16, 'PaintGreen', 0.02)
     p.texto('MUNIÇÃO', (0.6, 0.32, 0.225), 0.11, 'Hazard')
@@ -553,7 +554,7 @@ def navCaixaAgua(p, rng, i):
     for s in (-1, 1):
         for t in (-1, 1):
             p.bloco(s * 2.2 - 0.5, 0, t * 2.2 - 0.5, s * 2.2 + 0.5, 0.35, t * 2.2 + 0.5, 'Concrete')
-            p.barra((s * 2.2, 0.3, t * 2.2), (s * 1.75, 8.5, t * 1.75), 0.3, 0.3, acoClaro)
+            p.barra((s * 2.2, 0.3, t * 2.2), (s * 1.74, 8.76, t * 1.74), 0.3, 0.3, acoClaro)
     for y0, y1 in ((0.8, 4.4), (4.4, 8.2)):
         w0, w1 = 2.2 - y0 * 0.054, 2.2 - y1 * 0.054
         for g in range(4):
@@ -561,7 +562,7 @@ def navCaixaAgua(p, rng, i):
                 p.barra((-w0, y0, w0), (w1, y1, w1), 0.07, 0.07, acoEscuro)
                 p.barra((w0, y0, w0), (-w1, y1, w1), 0.07, 0.07, acoEscuro)
                 p.barra((-w1, y1, w1), (w1, y1, w1), 0.14, 0.14, acoClaro)
-    p.torno([(0.4, 0.0), (0.4, 8.6)], 'LeadGray', 12)
+    p.torno([(0.4, 0.0), (0.4, 8.76)], 'LeadGray', 12)
     p.torno([(0.5, 8.1), (2.3, 8.8), (2.3, 9.9)], 'EyeWhite', 20)
     p.torno([(2.31, 9.9), (2.31, 11.0)], 'HullRed', 20)
     p.torno([(2.3, 11.0), (2.3, 12.1), (0.25, 13.1), (0.2, 13.4)], 'EyeWhite', 20)

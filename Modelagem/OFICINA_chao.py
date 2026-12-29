@@ -798,7 +798,7 @@ class Chao:
             nome, i, a, c = chave[ts[0]]
             g = self.grupos[nome]
             guia = i == 'guia'
-            cor = g['guia'][a % len(g['guia'])] if guia else ('WoodDark' if a else g['tons'][0]) if i == 'trilho' else self.cor(g, self.formas[i], a, c)
+            cor = g['guia'][a % len(g['guia'])] if guia else ('Soil' if a else g['tons'][0]) if i == 'trilho' else self.cor(g, self.formas[i], a, c)
             sobe = 0.012 if guia else 0.0
             pedra = g['pedra'] if not guia and i != 'trilho' else 0
             for t in ts:

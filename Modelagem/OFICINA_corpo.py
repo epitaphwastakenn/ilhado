@@ -194,7 +194,7 @@ class Corpo:
         s = Sala(self, nome, (x0, x1, z0, z1), y, h, dict(op, piso=piso, parede=parede, teto=teto, ceu=ceu, vigas=vigas, cobre=cobre))
         s.id = len(self.salas) + 1
         self.salas[nome] = s
-        base = y - (fundo if fundo is not None else 1.4 if y < 0.6 and not self.op.get('alto') else laje)
+        base = y - (fundo if fundo is not None else max(1.4, laje) if y < 0.6 and not self.op.get('alto') else laje)
         if ceu:
             m, sob = op.get('borda', 0.0), op.get('sob')
             (self.base if sob else self.massas).append(((x0 - m, x1 + m, z0 - m, z1 + m, base, y), 1))

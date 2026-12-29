@@ -93,8 +93,10 @@ def detalhes(b):
             z = -61.5 + i * 1.5
             q = [Vector((s * (math.sqrt(raioSub ** 2 - (y - meioSub) ** 2) + 0.012), y, z + d)) for y, d in ((-0.35, -0.5), (-0.35, 0.5), (-0.62, 0.5), (-0.62, -0.5))]
             vira(b.d, q, 'DeepBlack', (s, 0.4, 0))
-        x = s * (math.sqrt(raioSub ** 2 - (-1.0 - meioSub) ** 2) + 0.05)
-        escrita(b, 'S-33', x, -1.15, -46.6 if s > 0 else -44.0, 90 * s, 1.0, 'EyeWhite', pitch=0)
+        x = s * (raioSub + 0.06)
+        zt = retoS + 0.02 + 3.92 * (math.floor(((-46.6 if s > 0 else recorte[0] - 3.7) - retoS) / 3.92) + 0.5)
+        b.k.box((x - s * 0.32, -1.15, zt), (0.7, 1.3, 3.3), 'SteelGrayDark', bevel=0.05)
+        escrita(b, 'S-33', x + s * 0.034, -1.15, zt, 90 * s, 0.9, 'EyeWhite', placa=(3.2, 1.2))
         b.k.box((s * 3.6, -2.0, -66.6), (2.6, 0.16, 1.1), 'SteelGrayDark', bevel=0.05)
         b.casco([(s * u, y, z) for u in (2.3, 4.9) for y in (-2.08, -1.92) for z in (-67.1, -66.1)])
         for k in range(2):
@@ -210,7 +212,7 @@ def submarino(o):
     for nome, x0, x1 in (('bordo_o', -2.9, -1.4), ('bordo_l', 1.4, 2.9)): c.sala(nome, x0, x1, -56.0, -50.9, convesSub, **fora)
     vel = c.sala('vela', -1.1, 1.1, -55.7, -51.2, convesSub, 2.6, piso='nav_aco', parede='nav_sub', teto='PlasterCream')
     c.porta('vela', 'conves', 'n', 0, 1.2, 2.4, **ferro)
-    c.escada('alojamento', 'conves', -1.75, -42.3, 's', 1.5, material='ferro', guarda='amarelo')
+    c.escada('alojamento', 'conves', -1.5, -42.3, 's', 1.5, material='ferro', guarda='amarelo')
     vaos = (-55.2, -47.9, -40.9)
     for a, e, w in (('torpedos', 'comando', 0), ('comando', 'alojamento', 0), ('alojamento', 'maquinas', 0)): c.abre(a, e, 'n', w, 1.6, 2.4, tipo='vao')
     c.abre('maquinas', 'fora', 'o', sum(recorte) / 2, 2.2, 2.4, tipo='vao')
@@ -251,7 +253,7 @@ def submarino(o):
     v = vel
     v.encosta('telegrafo', 's', 0.4)
     v.saque(0, -53.4, 'Armory', 0.6)
-    proa.poe('nav_antiaereo', 0, -61.3, 180, livre=True)
+    proa.poe('nav_antiaereo', 0, -61.3, 180, livre='canhão no convés curvo da proa')
     con.saque(1.8, -49.6, 'Fishing', 0.6)
     for s_, z in ((t, -61.0), (t, -57.4), (q, -53.2), (a, -46.2), (m, -34.4), (m, -39.0)): luzes(s_, (0.4 if s_ is a else 0, z), yaw=90, cor='PlasterCream', alcance=6.5, forca=1.5)
     for s_, l, z in ((t, 'l', -55.9), (q, 'l', -48.7), (q, 'o', -48.7), (m, 'o', -40.3)): s_.encosta('nav_luz_vermelha', l, z, 2.0, cor='NadirRed', alcance=5, forca=1.5)

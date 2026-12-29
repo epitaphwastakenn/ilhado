@@ -237,14 +237,16 @@ def mastroRadio(b, h=15.0):
     for i in range(3):
         b.k.tube(p(i, 0.3), p(i, h), 0.05, None, 5, 'HullRed' if i == 0 else 'EyeWhite', (False, True))
         for j in range(m): b.d.tube(p(i, 0.4 + (h - 0.4) * j / m), p(i + 1, 0.4 + (h - 0.4) * (j + 1) / m), 0.022, None, 3, 'SteelGrayLight', (False, False))
-    b.k.tube((0, h, 0), (0, h + 1.8, 0), 0.04, 0.015, 5, 'MetalLight')
+    b.k.tijolo(-0.42, h - 0.05, -0.42, 0.42, h + 0.03, 0.42, 'SteelGrayDark')
+    b.k.tube((0, h, 0), (0, h + 1.8, 0), 0.04, 0.015, 6, 'MetalLight')
     b.g.blob((0, h + 0.15, 0), 0.14, 'NadirRed', 0)
     for v, yaw, r in ((h - 1.4, 30, 0.95), (h - 3.4, 160, 0.75), (h - 5.0, 265, 0.75)):
+        for i in range(3): b.d.tube(p(i, v), p(i + 1, v), 0.035, None, 6, 'SteelGrayDark'), b.d.tube((0, v, 0), p(i, v), 0.03, None, 6, 'SteelGrayDark')
         with b.frame(0, v, 0, yaw, -14):
             anel = lambda q, d: [(math.cos(math.tau * i / 14) * q, math.sin(math.tau * i / 14) * q, 0.55 + d) for i in range(14)]
             b.d.rings([anel(0.05, 0.0), anel(r * 0.6, r * 0.1), anel(r, r * 0.3)], 'LabWhite', (True, False), True)
             b.d.rings([anel(r, r * 0.3), anel(r * 0.6, r * 0.13), anel(0.05, 0.03)], 'SteelGrayLight', (False, True), True)
-            b.d.tube((0, 0, 0.2), (0, 0, 0.56 + r * 0.8), 0.045, None, 6, 'MetalDark')
+            b.d.tube((0, 0, -0.02), (0, 0, 0.56 + r * 0.8), 0.045, None, 6, 'MetalDark')
 
 
 def chaoHeliponto(b, i, r=8.2, y=0.24, n=32):
