@@ -35,7 +35,7 @@ namespace Ilhado
         static WaterFall Read(PoiBuild b, AbismoSet.Spot spot)
         {
             Vector3 way = Quaternion.Euler(0f, b.yaw + spot.yaw, 0f) * Vector3.forward;
-            FallKind kind = spot.kind == "fio" ? FallKind.Jet : spot.kind == "sino" ? FallKind.Bell : spot.kind == "espuma" ? FallKind.Foam : FallKind.Sheet;
+            FallKind kind = spot.kind == "fio" ? FallKind.Jet : spot.kind == "sino" ? FallKind.Bell : spot.kind == "espuma" ? FallKind.Foam : spot.kind == "corre" ? FallKind.Stream : FallKind.Sheet;
             return new WaterFall { kind = kind, lip = b.World(spot.position), way = way, side = new Vector3(way.z, 0f, -way.x), width = Mathf.Max(0.02f, spot.size.x), drop = Mathf.Max(0f, spot.size.y), reach = spot.size.z, thickness = 0.12f };
         }
 
@@ -57,6 +57,11 @@ namespace Ilhado
             for (int i = 0; i < mains.Count; i++)
             {
                 WaterFall fall = mains[i];
+                if (fall.kind == FallKind.Stream)
+                {
+                    FallShapes.Stream(water, fall, origin, 0.1f, i * 7 + b.poiIndex);
+                    continue;
+                }
                 bool solid = fall.kind != FallKind.Foam;
                 float glow = fall.kind == FallKind.Jet || fall.kind == FallKind.Bell ? 0.32f : 0.16f;
                 if (solid) FallShapes.Curtain(water, fall, origin, glow, i * 7 + b.poiIndex);
@@ -78,12 +83,12 @@ namespace Ilhado
 
         void Hum(WaterFall fall, List<WaterFall> all, int index)
         {
-            float power = fall.flow * Mathf.Max(0.3f, fall.drop);
+            float power = Loudness(fall);
             Vector3 foot = fall.foot;
             for (int i = 0; i < all.Count; i++)
             {
                 if (i == index || (all[i].foot - foot).sqrMagnitude > humApart * humApart) continue;
-                float other = all[i].flow * Mathf.Max(0.3f, all[i].drop);
+                float other = Loudness(all[i]);
                 if (other > power || other == power && i < index) return;
             }
             var holder = new GameObject("Som da água");
@@ -91,6 +96,8 @@ namespace Ilhado
             holder.transform.position = foot + Vector3.up * 0.6f;
             holder.AddComponent<AbismoHum>().Setup(SfxId.Waterfall, Mathf.Lerp(16f, 34f, Mathf.Clamp01(power / 7f)), Mathf.Lerp(0.16f, 0.42f, Mathf.Clamp01(power / 5f)));
         }
+
+        static float Loudness(WaterFall fall) => fall.kind == FallKind.Stream ? 0f : fall.flow * Mathf.Max(0.3f, fall.drop);
 
         void Show(string name, SheetKit kit, Material material, float reach)
         {

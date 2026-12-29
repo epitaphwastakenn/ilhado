@@ -5,6 +5,7 @@ namespace Ilhado
     public static class FallShapes
     {
         const float pull = 9.81f;
+        const float foamLift = 0.014f;
 
         public static float Time(float drop) => Mathf.Sqrt(2f * Mathf.Max(0.05f, drop) / pull);
 
@@ -52,6 +53,28 @@ namespace Ilhado
                 }
             }
             Weave(kit, start, rows + 1, columns);
+        }
+
+        public static void Stream(SheetKit kit, WaterFall fall, Vector3 origin, float glow, int seed)
+        {
+            const int columns = 8;
+            const float pace = 1.15f;
+            int rows = Mathf.Clamp(Mathf.CeilToInt(fall.reach * 2f), 3, 60);
+            float phase = WorldNoise.Hash01(seed, 5, 11) * 40f;
+            int start = kit.points.Count;
+            for (int row = 0; row <= rows; row++)
+            {
+                float u = row / (float)rows;
+                Vector3 middle = fall.lip - origin + fall.way * (fall.reach * u) + Vector3.down * (fall.drop * u) + Vector3.up * foamLift;
+                float ends = Mathf.Clamp01(Mathf.Min(u, 1f - u) * fall.reach / 0.35f);
+                for (int column = 0; column <= columns; column++)
+                {
+                    float k = column / (float)columns * 2f - 1f;
+                    float bank = (1f - Mathf.Abs(k)) * fall.width * 0.5f;
+                    kit.Point(middle + fall.side * (k * fall.width * 0.5f), new Color(0.16f, Mathf.Lerp(0.62f, 0.4f, Mathf.Clamp01(bank * 3f)), 0f, ends * 0.9f), new Vector4(k * fall.width * 0.5f + phase, u * fall.reach / pace, bank * 1.4f, 0f), new Vector4(1.6f, 0f, glow, 0f));
+                }
+            }
+            Weave(kit, start, rows, columns);
         }
 
         static void Ribbon(SheetKit kit, WaterFall fall, Vector3 origin, Vector3 side, float across, float width, float phase, float glow)

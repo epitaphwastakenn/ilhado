@@ -10,7 +10,8 @@ namespace Ilhado
         Jet,
         Bell,
         Foam,
-        Cavern
+        Cavern,
+        Stream
     }
 
     public sealed class WaterFall

@@ -190,11 +190,11 @@ def frente(c, saida, regra, nome, p, yaw, w, d0, d1, teto, usa=None, margem=0.06
                 g = (np.array((Q[:, 0].mean(), np.clip(np.median(Q[:, 1]), 0.1, 2.0), Q[:, 2].min())) @ eixo(yaw)) + p
                 saida.append((regra, l, *g, '%s: %s tapa %.2f m dos %.2f m (%d%%), a %.2f m do vao%s, altura %.1f a %.1f' % (nome, quem, l, w, round(100 * l / w), max(0, a[2] - borda), diga, Q[:, 1].min(), Q[:, 1].max())))
     if usa is not None: return
-    P, D = c.corta(p, yaw, lo, hi, True)
+    P, D = c.corta(p, yaw, lo, (m, hi[1], min(d1, 0.85 + borda) if d1 - d0 < 2 else d1), True)
     if not len(P): return
     ruim, iu, nu = c.tapa(P, D, m, d0, d1, teto)
     cols = [u for u in np.where(np.bincount(iu[ruim], minlength=nu) >= 3)[0] if u not in vistas and u - 1 not in vistas and u + 1 not in vistas]
-    if len(cols) * 2 * m / nu < 0.16: return
+    if len(cols) * 2 * m / nu < max(0.16, 0.09 * w): return
     Q = P[ruim & np.isin(iu, cols)]
     saida.append((regra, len(cols) * 2 * m / nu, *(np.array((Q[:, 0].mean(), 1.0, Q[:, 2].min())) @ eixo(yaw) + p), '%s: colisao invisivel tapa %.2f m dos %.2f m%s' % (nome, len(cols) * 2 * m / nu, w, diga)))
 
@@ -400,7 +400,7 @@ def dentro_tri(p, T):
 
 
 def aguas(c, partes, info, saida):
-    quedas = [p for p in partes if p.campos[0] == 'queda' and len(p.campos) >= 6]
+    quedas = [p for p in partes if p.campos[0] == 'queda' and len(p.campos) >= 6 and p.campos[1] != 'corre']
     if not quedas: return
     sup = [p.pontos[p.tris] for p in partes if p.campos[0] == 'agua' and len(p.tris)]
     sup = np.concatenate(sup) if sup else np.zeros((0, 3, 3))

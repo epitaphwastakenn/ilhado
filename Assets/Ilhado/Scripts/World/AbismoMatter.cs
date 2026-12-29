@@ -85,6 +85,7 @@ namespace Ilhado
             var twins = new Dictionary<(int, Vector3Int, byte, byte), int>();
             var corner = new Vector3[6];
             Dictionary<int, List<Course>> floors = Survey(points, triangles, mirrored, out Dictionary<int, float> spread);
+            var faces = new List<Face>();
             int count = 3;
             for (int t = 0; t < triangles.Count; t += count)
             {
@@ -124,20 +125,39 @@ namespace Ilhado
                     across = family == Family.Wood ? Level(corner, out _) : Vector3.right;
                     along = Vector3.Cross(across, Vector3.up);
                 }
-                if (!paved && span.y > span.x * 1.15f && (layer == Layer.Grain || layer == Layer.Painted || layer == Layer.Log || layer == Layer.Planks && !(flat && shell && !step)))
-                {
-                    Vector3 held = across;
-                    across = along;
-                    along = -held;
-                }
-                float luck = Mix(low.x, low.y, Vector3.Dot(corner[0], normal));
                 float area = Vector3.Cross(corner[1] - corner[0], corner[2] - corner[0]).magnitude;
                 if (count == 6) area = 0.5f * (area + Vector3.Cross(corner[4] - corner[3], corner[5] - corner[3]).magnitude);
-                bool loose = Loose(layer);
+                var face = new Face { first = t, count = count, normal = normal, across = across, along = along, low = low, high = high, paint = uvs[triangles[t]], family = family, layer = layer, area = area, flat = flat, step = step, paved = paved, shift = new Vector2(Vector3.Dot(corner[0], normal), 0f) };
+                if (!paved && span.y > span.x * 1.15f && (layer == Layer.Grain || layer == Layer.Painted || layer == Layer.Log || layer == Layer.Planks && !(flat && shell && !step))) Turn(ref face);
+                faces.Add(face);
+            }
+            if (shell) UniteWalls(faces);
+            UniteCurves(faces, points, triangles, mirrored);
+            for (int f = 0; f < faces.Count; f++)
+            {
+                Face face = faces[f];
+                int t = face.first;
+                count = face.count;
+                for (int c = 0; c < count; c++)
+                {
+                    corner[c] = points[triangles[t + c]];
+                    if (mirrored) corner[c].x = -corner[c].x;
+                }
+                Vector3 normal = face.normal;
+                Vector3 across = face.across;
+                Vector3 along = face.along;
+                Vector2 low = face.low;
+                Vector2 span = face.high - face.low;
+                Family family = face.family;
+                Layer layer = face.layer;
+                float luck = Mix(low.x, low.y, Vector3.Dot(corner[0], normal));
+                float area = face.area;
+                bool loose = Loose(layer) && !face.joined;
                 bool square = Mathf.Abs(area - span.x * span.y) < 0.12f * span.x * span.y;
-                byte tone = (byte)(!paved && loose && square && family != Family.Other && family != Family.Cloth ? Mathf.RoundToInt(92f + luck * 72f) : 128);
-                Vector2 shift = Rowed(layer) ? new Vector2(0f, -low.y) : loose && square && !paved ? new Vector2(luck * 7f, luck * 131f % 4f) : Vector2.zero;
+                byte tone = (byte)(!face.paved && loose && square && family != Family.Other && family != Family.Cloth ? Mathf.RoundToInt(92f + luck * 72f) : 128);
+                Vector2 shift = Rowed(layer) ? new Vector2(0f, -low.y) : loose && square && !face.paved ? new Vector2(luck * 7f, luck * 131f % 4f) : face.joined ? face.shift : Vector2.zero;
                 var key = (Vector3Int.RoundToInt(across * 200f), (byte)layer, loose ? tone : Rowed(layer) ? (byte)Mathf.RoundToInt(Mathf.Repeat(low.y, rowLength) * 400f) : (byte)0);
+                if (face.joined && shift != Vector2.zero) key.Item1 += Vector3Int.RoundToInt(new Vector3(shift.x, shift.y, f) * 1000f);
                 for (int c = 0; c < count; c++)
                 {
                     int source = triangles[t + c];
