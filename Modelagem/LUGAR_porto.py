@@ -316,7 +316,13 @@ def verde(o, r):
     lotes = [(x, z, *((w, d) if yaw % 180 == 0 else (d, w))) for x, z, yaw, w, d, *_ in pecas.values()] + [(x, z, 12, 12) for _, x, z, _ in casas]
     perto = lambda x, z, m: any(abs(x - a) < w / 2 + m and abs(z - c) < d / 2 + m for a, c, w, d in lotes)
 
-    def grama(x, z, m=0.0): return -103 < x < 103 and -17 < z < 107 and all(r.em(x + a, z + c) == 0 for a in (-m, m) for c in (-m, m))
+    def chega(x, z):
+        for px, pz, g, meia in ((0, 110, 0, 8), (104, 34, 90, 7), (-104, 34, -90, 7), (70, 81.5, 62, 7), (-70, 81.5, -62, 7)):
+            sx, sz = math.sin(math.radians(g)), math.cos(math.radians(g))
+            if (x - px) * sx + (z - pz) * sz > -2.5 and abs((x - px) * sz - (z - pz) * sx) < meia + max(0.0, (x - px) * sx + (z - pz) * sz) * 0.12: return True
+        return False
+
+    def grama(x, z, m=0.0): return -103 < x < 103 and -17 < z < 107 and not chega(x, z) and all(r.em(x + a, z + c) == 0 for a in (-m, m) for c in (-m, m))
 
     def lugar(x, z): return bloco('verde_%d_%d' % (round(x / 28), round(z / 28)))
 

@@ -86,7 +86,7 @@ def maquinas(o, s):
     s['maq_l'].saque(12.4, 2.6, 'Office', 0.6)
     s['maq_n'].saque(3.0, 7.6, 'Tools', 0.6)
     m.posto(10.6, 1.6, -60, 'guarda', 9)
-    m.posto(1.0, 6.2, 150, 'guarda', 10)
+    m.posto(0.6, 4.2, 150, 'guarda', 10)
     s['maq_l'].posto(10.2, 4.4, -90, 'guarda', 8)
 
     def canos():

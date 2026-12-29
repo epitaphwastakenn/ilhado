@@ -531,7 +531,7 @@ def posto_estrada():
     flores(o, [(1.2, -8.4), (10.4, 2.8), (-5.6, -0.8), (5.0, 19.8), (-5.0, 20.4)])
     mato(o, [(-21.4, 13.0), (-15.0, 13.4), (13.0, 18.4), (20.8, 5.0), (0.0, -16.6), (-19.2, -17.6), (14.6, -13.0), (-22.0, 1.6)])
     o.vistas += [('chegada', (4, 1.8, 33), (-1, 3.0, 0), 20), ('patio', (3.0, 1.75, 1.6), (-6, 2.4, 12), 15), ('longe', (-38, 6, 40), (0, 3, 0), 30), ('sacada', (-6.6, 5.9, -2.6), (3, 1.6, 12), 15), ('pousada', (4.4, 1.75, -4.4), (12, 1.6, -8), 15)]
-    o.saque_nas_salas({'restaurante/salao': ('Kitchen', 4), 'restaurante/cozinha': ('Kitchen', 5), 'restaurante/sobrado': ('Market', 4)})
+    o.saque_nas_salas({'restaurante/salao': ('Living', 4), 'restaurante/cozinha': ('Kitchen', 2), 'restaurante/sobrado': ('Market', 4)})
     o.termina()
 
 

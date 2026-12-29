@@ -312,9 +312,7 @@ def baia(o, x, z, yaw):
             cores = ('MetalPlate', 'Rust', 'SteelGrayLight')
             for i in range(6):
                 u0, u1 = -3.1 + i * 1.034, -3.1 + (i + 1) * 1.034
-                p = [(u0, baixo_[0], baixo_[1]), (u0, topo[0], topo[1]), (u1, topo[0], topo[1]), (u1, baixo_[0], baixo_[1])]
-                b.k.quad(*p, cores[i % 3])
-                b.k.quad(*[(q[0], q[1] - 0.05, q[2]) for q in p[::-1]], 'MetalPlateDark')
+                b.k.viga(((u0 + u1) / 2, baixo_[0] + 0.12 + 0.03 * (i % 2), baixo_[1]), ((u0 + u1) / 2, topo[0] + 0.12 + 0.03 * (i % 2), topo[1]), u1 - u0 + 0.06 * (i % 2), 0.06, cores[i % 3], 0)
             b.casco([(u, y + d, v) for u in (-3.1, 3.1) for y, v in (topo, baixo_) for d in (-0.05, 0.02)])
             for h in (0.55, 1.05, 1.5): b.k.tijolo(-2.6, h - 0.09, -1.32, 2.6, h + 0.09, -1.24, 'PlankDark')
             b.solido(-2.6, 0, -1.34, 2.6, 1.6, -1.22)

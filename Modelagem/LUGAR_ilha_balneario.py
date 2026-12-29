@@ -606,7 +606,7 @@ def balneario():
     o.posto(-10.5, -19.0, 180, 'convidado', y=0.05)
     o.caixa(None, 'ferramentas', 44.8, -19.6, 180, y=solo(44.8, -19.6))
     o.vistas += [('chegada', (-2.0, 1.8, 66), (1.0, 5, 40)), ('piscina', (15.5, 2.2, 12.0), (-10, 3.5, 2)), ('piscina_b', (-3, 1.7, -13.4), (-14, 5, 12)), ('escorrega', (torreX, 11.2, 14.9), (-14, 5, -2)), ('mirante', (-22.6, 11.2, 18.6), (22, 0, -8)), ('bar', (3.0, 1.0, -4.6), (13, 2.2, 1.0)), ('praia', (-32, 1.0, -33.5), (6, 2.5, -14)), ('marina', (30, 1.4, -29), (42, -1, -48)), ('boate', (12.6, 1.7, 41), (28, 4, 36)), ('mar', (4, 5, -76), (0, 5, 0)), ('alto_mar', (52, 44, -70), (0, 0, 4)), ('alto_norte', (-46, 46, 78), (0, 0, 4)), ('planta', (0.5, 118, 2), (0, 0, 2)), ('minigolfe', (22.4, 1.8, 26), (33, 0.8, 16)), ('tenis', (-15, 2.0, 30.6), (-29, 1, 39)), ('longe', (60, 6, 180), (0, 6, 0), 45), ('chales_oeste', (-26, 1.7, 9), (-46, 3, 12)), ('chales_leste', (30, 1.7, 3), (48, 3, 0))]
-    o.saque_nas_salas({'restaurante/cozinha': ('Kitchen', 6), 'restaurante/despensa': ('Market', 5), 'restaurante/salao': ('Kitchen', 4), 'recepcao/saguao': ('General', 5), 'boate/cassino': ('Bar', 3), 'chale_b1/quarto': ('Bedroom', 3), 'chale_b2/quarto': ('Bedroom', 3)})
+    o.saque_nas_salas({'restaurante/cozinha': ('Kitchen', 3), 'restaurante/despensa': ('Market', 5), 'restaurante/salao': ('Living', 4), 'recepcao/saguao': ('General', 5), 'boate/cassino': ('Bar', 3), 'chale_b1/quarto': ('Bedroom', 3), 'chale_b2/quarto': ('Bedroom', 3)})
     o.termina()
 
 

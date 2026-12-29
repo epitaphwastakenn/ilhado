@@ -1,7 +1,7 @@
 from OFICINA_acervo_vila_kit import *
 from ABISMO_marcenaria import escrita, medida_texto
 
-chamas = {'p_poste_rua': (0, 6.55, 1.75), 'p_poste_praca': (0, 3.72, 0), 'p_ponto_onibus': (0, 2.3, 0.1), 'p_orelhao': (0, 2.02, 0.12), 'p_refletor_cais': (0, 8.3, 0.75)}
+chamas = {'p_poste_rua': (0, 6.55, 1.75), 'p_poste_praca': (0, 3.1, 0.32), 'p_ponto_onibus': (0, 2.3, 0.1), 'p_orelhao': (0, 2.02, 0.12), 'p_refletor_cais': (0, 8.3, 0.75)}
 cinza, claro, escuro = 'Concrete', 'CastleStoneLight', 'ConcreteDark'
 
 

@@ -374,7 +374,7 @@ def terminal():
     alto(o, s)
     placas(o, ((s['lavabo'], 'aero_aviso', 18.4, -6.6, 90, 7), (s['lanchonete'], 'aero_aviso', 15.4, 8.4, 90, 3), (s['alfandega'], 'aero_aviso', -15.4, -9.4, 90, 2)))
     o.vistas += [('rua', (24, 1.8, 46), (-4, 5, 10), 20), ('rua2', (-34, 1.8, 40), (-6, 5, 10), 20), ('patio', (20, 1.8, -44), (-2, 5, -10), 20), ('longe', (60, 14, 70), (0, 4, 0), 24), ('entrada', (0.5, 1.8, 13.2), (0, 5.2, 2), 15), ('checkin', (-3, 1.8, 10), (-12, 1.6, 5), 16), ('mezanino', (9, 6.1, 2.4), (-6, 3.4, -8), 15), ('sala_embarque', (12, 1.9, -1.2), (-6, 3, -13), 15), ('terraco', (24, 6.2, -5.2), (16, 5, -16), 16)]
-    o.saque_nas_salas({'terminal/alfandega': ('Military', 6), 'terminal/triagem': ('Clothing', 5), 'terminal/livraria': ('Market', 5), 'terminal/lanchonete': ('Kitchen', 7), 'terminal/cozinha': ('Kitchen', 7), 'terminal/embarque': ('General', 7), 'terminal/administracao': ('Office', 5), 'terminal/saguao': ('General', 4)})
+    o.saque_nas_salas({'terminal/alfandega': ('Military', 6), 'terminal/triagem': ('Clothing', 5), 'terminal/livraria': ('Market', 5), 'terminal/lanchonete': ('Kitchen', 2), 'terminal/vip': ('Living', 4), 'terminal/cozinha': ('Kitchen', 3), 'terminal/embarque': ('General', 7), 'terminal/administracao': ('Office', 5), 'terminal/saguao': ('General', 4)})
     o.termina()
 
 

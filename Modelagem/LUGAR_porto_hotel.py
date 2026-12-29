@@ -506,5 +506,5 @@ def hotel():
     quartos(o, c, s)
     cobertura(o, s)
     o.vistas += [('praca', (-20, 2.4, 30), (0, 10, 0)), ('mar', (-34, 2.4, -14), (0, 10, 0)), ('piscina', (2.6, topo + 1.7, 9.6), (-4.5, topo + 0.8, -4)), ('telhado', (-14, 34, 20), (0, 18, 0)), ('entrada', (-1.2, 1.7, 21), (-1.2, 3.2, 8))]
-    o.saque_nas_salas({'hotel/cozinha': ('Kitchen', 8), 'hotel/restaurante': ('Kitchen', 4), 'hotel/bar': ('Bar', 4), 'hotel/rouparia1': ('Clothing', 2), 'hotel/rouparia3': ('Clothing', 2)})
+    o.saque_nas_salas({'hotel/cozinha': ('Kitchen', 4), 'hotel/restaurante': ('Living', 4), 'hotel/quarto_s1': ('Bedroom', 4), 'hotel/quarto_s2': ('Bedroom', 4), 'hotel/quarto_s3': ('Bedroom', 4), 'hotel/quarto_s4': ('Bedroom', 4), 'hotel/quarto_n1': ('Bedroom', 4), 'hotel/quarto_n2': ('Bedroom', 4), 'hotel/quarto_n3': ('Bedroom', 4), 'hotel/quarto_n4': ('Bedroom', 4), 'hotel/saguao': ('Living', 4), 'hotel/bar': ('Bar', 4), 'hotel/rouparia1': ('Clothing', 2), 'hotel/rouparia3': ('Clothing', 2)})
     o.termina()

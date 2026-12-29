@@ -782,7 +782,7 @@ def predio(o, s):
 def fora_(o, s):
     t = s['teto_doca']
     t.poe('heliponto_mer', 0, -44, 0, livre=True)
-    for x, z, g in ((-11.4, -34.6, 130), (11.4, -34.6, 230), (-11.4, -53.4, 50), (11.4, -53.4, 310)): t.poe('holofote', x, z, g, alcance=20, forca=4.0)
+    for x, z, g in ((-11.4, -34.6, 130), (11.4, -34.6, 230), (-11.4, -53.4, 50), (11.4, -53.4, 310)): t.poe('holofote', x, z, g, alcance=14, forca=2.0), t.luz(x * 0.72, 3.2, -44 + (z + 44) * 0.72, 'LabWhite', 15, 2.6)
     t.poe('nav_antiaereo', -12.6, -70.0, 200)
     t.poe('nav_antiaereo', 12.6, -70.0, 160)
     for x in (-13.0, 13.0): t.poe('nav_holofote_teto', x, -58.0, 180, alcance=18, forca=3.0)
@@ -1135,7 +1135,7 @@ def base():
     ronda(o, *[(x, 0.1, z) for x, z in ((0, 58), (0, 48), (0, 38), (2, 28), (2, 18), (2, 8), (2, -2), (-10, -2), (18, 12), (18, 22), (18, 32), (-22, 34))])
     for x, z, w, d, cor in ((0, -47, 34, 54, 'ConcreteDark'), (32, -14, 23, 19, 'MetalPlateDark'), (-42, 7, 29, 14, 'MetalPlate'), (34, 25, 24, 17, 'MetalPlateDark'), (0, 64, 22, 8, 'ConcreteDark')): o.ponto(None, 'marca', cor, x, 0, z, 0, w, 0, d)
     o.vistas += [('chegada', (3, 1.8, 92), (0, 4, 60), 18), ('patio', (-3.2, 1.9, 34), (6, 4.4, -12), 15), ('patio_oeste', (-10, 1.9, 9), (-46, 3.4, 9), 16), ('treino', (-34, 1.9, 27), (-56, 1.6, 20), 16), ('helices', (4.6, 1.9, -23.4), (-0.4, -1.4, -30), 14), ('do_mar', (30, -2.6, -130), (0, 3, -60), 22), ('portal', (0, -3.0, -92), (0, 0, -60), 20), ('doca_norte', (6.5, 1.9, -23.2), (-1, -0.6, -50), 14), ('doca_sul', (-11.6, 1.9, -71.4), (2, -0.5, -40), 14), ('sub_convés'.replace('é', 'e'), (1.8, 1.9, -62), (-0.5, 1.4, -40), 14), ('doca_baixo', (-8.2, -1.5, -40.5), (0, -1.6, -28), 14), ('heliponto', (15, 10, -24), (-4, 8.6, -50), 16), ('do_comando', (22, 13.6, -22), (-6, 7, -50), 16), ('lancha', (-30, 1.8, -25.5), (-44, -2.6, -39), 18), ('alto_60', (60, 26, 60), (0, 0, -10), 18), ('alto_200', (120, 60, -170), (0, 0, -10), 30)]
-    o.saque_nas_salas({'base/paiol': ('Military', 11), 'base/cmd_armas': ('Military', 6), 'base/casamata': ('Military', 3), 'base/segura': ('Military', 4), 'base/doca': ('Military', 8), 'base/crise': ('Office', 4), 'sub/torpedos': ('Military', 3), 'quartel/aloj_a': ('Bedroom', 5), 'base/cmd_radio': ('Office', 4), 'quartel/banho': ('Bathroom', 3), 'quartel/cozinha': ('Kitchen', 7), 'quartel/refeitorio': ('Kitchen', 3), 'portaria/ponte_alta': ('Military', 3), 'portaria/guarda_o': ('Office', 2), 'base/cmd_enfermaria': ('Pharmacy', 3), 'base/bombas': ('Tools', 4), 'oficina/hangar': ('Tools', 5)})
+    o.saque_nas_salas({'base/paiol': ('Military', 11), 'base/cmd_armas': ('Military', 6), 'base/casamata': ('Military', 3), 'base/segura': ('Military', 4), 'base/doca': ('Military', 8), 'base/crise': ('Office', 4), 'sub/torpedos': ('Military', 3), 'quartel/aloj_a': ('Bedroom', 5), 'base/cmd_radio': ('Office', 4), 'quartel/banho': ('Bathroom', 3), 'quartel/cozinha': ('Kitchen', 3), 'quartel/refeitorio': ('Living', 3), 'quartel/aloj_b': ('Bedroom', 4), 'portaria/ponte_alta': ('Military', 3), 'portaria/guarda_o': ('Office', 2), 'base/cmd_enfermaria': ('Pharmacy', 3), 'base/bombas': ('Tools', 4), 'oficina/hangar': ('Tools', 5)})
     o.termina()
 
 

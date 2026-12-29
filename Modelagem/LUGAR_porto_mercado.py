@@ -289,5 +289,5 @@ def mercado():
     fachada(o, c)
     recheio(o, s)
     o.vistas += [('praca', (10, 1.8, 34), (0, 6, 0)), ('sul', (38, 1.8, 14), (0, 6, 0)), ('saguao', (-6, 1.9, 12.6), (3, 4.6, -4)), ('galeria', (-15, galeria + 1.7, 3), (6, 3.0, 2)), ('laje', (-15.6, laje_alta + 1.7, -9.6), (8, laje_alta + 2.6, -11)), ('cima', (26, 24, 30), (0, 7, 0))]
-    o.saque_nas_salas({'mercado/saguao': ('Market', 18), 'mercado/mez_s': ('Market', 4), 'mercado/camara': ('Kitchen', 5), 'mercado/deposito': ('Market', 6), 'mercado/sapataria': ('Clothing', 3), 'mercado/barbearia': ('Bathroom', 2), 'mercado/ervas': ('Pharmacy', 3)})
+    o.saque_nas_salas({'mercado/saguao': ('Market', 18), 'mercado/mez_s': ('Market', 4), 'mercado/camara': ('Kitchen', 2), 'mercado/deposito': ('Market', 6), 'mercado/sapataria': ('Clothing', 3), 'mercado/barbearia': ('Bathroom', 2), 'mercado/ervas': ('Pharmacy', 3)})
     o.termina()
