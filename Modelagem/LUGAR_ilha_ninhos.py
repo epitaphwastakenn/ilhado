@@ -14,9 +14,9 @@ def bando(o, tema, *lugares, coleira=14):
 def quem_tentou(o, x, z, yaw=0, semente=0):
     s, c = math.sin(math.radians(yaw)), math.cos(math.radians(yaw))
     o.poe('fogueira', x, z)
-    o.poe('mato_roupas', x + 1.7 * c, z - 1.7 * s, yaw, semente=semente)
+    o.poe('mato_roupas', x + 2.05 * c, z - 2.05 * s, yaw, semente=semente)
     o.poe('mato_catre', x - 1.9 * c, z + 1.9 * s, yaw + 10, semente=semente)
-    mancha(o, x, z, 2.4, 2.2, 'Dirt', 20 + semente)
+    clareira(o, x, z, 2.4, 2.2, 'Dirt', 20 + semente)
 
 
 def gosma(b, x, y, z, r, seed=1, claro='SlimeLight', escuro='SlimeDark', solido=True, detalhe=2): b.k.blob((x, y, z), r, lambda d: claro if d.y > 0.35 else 'Goo' if d.y > -0.15 else escuro, detalhe, 0.05, seed, True, solido, 1.3)
@@ -83,6 +83,7 @@ def ninho_a():
     c.soco(-3.2, 3.2, -5.6, 4.4, -1.4, 0.24, 0.1)
     c.telhado(-3.2, 3.2, -5.6, 4.4, y + 4.2, 2.6, 'z', 'telha_barro', 0.45, tesouras=2.8)
     depois(c, lambda b: agua(b, (7.8, 3.62, -0.8), (7.8, 3.62, -6.3), (3.5, 4.35, -6.3), (3.5, 4.35, -0.8), 'telha_barro', seed=6))
+    depois(c, lambda b: [placa(b, [(3.6, 3.4), (7.4, 3.4), (7.4, 3.62), (3.6, 4.27)], z - 0.12, z + 0.12, 'PlasterWhite') for z in (-5.93, -1.08)])
     c.abre('nave', 'fora', 'n', 0, 1.9, 2.8, tipo='arco')
     c.porta('nave', 'sacristia', 'l', -3.4, 1.25, 2.45)
     c.porta('sacristia', 'fora', 'n', 5.4, 1.25, 2.45)
@@ -123,10 +124,10 @@ def ninho_a():
         gosma(b, 0.6, 7.0, -3.4, (1.9, 1.0, 2.1), 4)
         gosma(b, -4.3, 1.1, -5.0, (1.7, 2.2, 2.1), 5)
         gosma(b, -4.5, 0.4, -1.6, (1.2, 1.0, 1.4), 6)
-        gosma(b, 1.8, 4.3, 5.0, (0.9, 0.8, 0.5), 8, solido=False)
-        for i, (x, z, a, e) in enumerate(((-3.9, -2.4, 5.2, 0.9), (-4.05, -0.9, 4.6, 2.1), (-3.95, 1.0, 4.4, 1.2), (-4.1, -4.1, 4.9, 0.4), (3.0, 4.95, 4.0, 1.1), (2.3, 4.98, 4.2, 2.3))): escorre(b, [(x, a, z), (x * 1.02, a - (a - e) * 0.3, z + (0.08 if x > 0 else 0)), (x * 1.03, a - (a - e) * 0.7, z + 0.05), (x * 1.02, e, z)], 0.24 - 0.02 * (i % 3), seed=i)
-        for i, (x, z, h) in enumerate(((-2.0, -3.4, 1.5), (1.2, -4.0, 1.1), (-0.8, 0.6, 1.3), (2.2, 0.8, 0.9), (0.6, -2.0, 0.8))): escorre(b, [(x, 5.0, z), (x + 0.05, 4.6, z), (x, 4.45 - h * 0.6, z), (x, 4.45 - h, z)], 0.15, seed=20 + i)
-        gosma(b, 2.45, y + 0.3, -4.6, (0.9, 0.8, 1.0), 12)
+        gosma(b, 3.0, 4.75, 5.0, (0.8, 0.5, 0.45), 8, solido=False)
+        for i, (x, z, a, e) in enumerate(((-4.32, -3.1, 5.4, 0.9), (-4.36, -0.9, 4.45, 2.1), (-4.3, 1.0, 4.4, 1.2), (-4.34, -4.3, 5.15, 0.4), (3.4, 4.95, 4.6, 1.1), (2.86, 4.98, 5.0, 2.3))): escorre(b, [(x, a, z), (x * 1.02, a - (a - e) * 0.3, z + (0.08 if x > 0 else 0)), (x * 1.03, a - (a - e) * 0.7, z + 0.05), (x * 1.02, e, z)], 0.24 - 0.02 * (i % 3), seed=i)
+        for i, (x, z, h) in enumerate(((-2.0, -3.4, 1.5), (1.2, -4.0, 1.1), (-0.8, 0.6, 1.3), (2.2, 0.8, 0.9), (0.6, -2.0, 0.8))): escorre(b, [(x, 6.95 - abs(x) * 0.71, z), (x + 0.05, 5.0, z), (x, 4.45 - h * 0.6, z), (x, 4.45 - h, z)], 0.15, seed=20 + i)
+        gosma(b, 2.7, y + 0.3, -5.1, (0.7, 0.7, 0.8), 12)
         gosma(b, 2.5, y + 0.2, 3.5, (0.8, 0.6, 0.9), 14)
         poca = lambda *a, **k: poca_gosma(b, *a, y=y + 0.03, **k)
         poca(0.3, -0.6, 1.5, 2.2, 5)
@@ -160,7 +161,8 @@ def ninho_a():
     tora_caida(o, -5.6, -14.2, 60, 4.2)
     for x, z in ((0, -6), (0, 0), (6, -6)): tronco(o, x, z, 4)
     mapa(o, 'Goo', 0, -2, 18, 18)
-    o.calcada([(0.4, 14.5), (0.2, 6.4)], 1.7)
+    caminho(o, [(0.6, 15.6), (0.4, 11.0), (0.6, 5.2)], 1.7, solta=(1,))
+    liga_portas(o, c, [('nave', 'n', 0)])
     sitio(o, 'nivelado')
     portao(o, 0.6, 15.6, 0, 4)
     o.vistas += [('chegada', (-7, 1.8, 17.5), (0, 3.4, -2)), ('longe', (26, 6, 42), (0, 4, 0)), ('nave', (0.2, 1.95, 4.0), (-0.4, 2.4, -7), 15), ('costas', (-13, 2.2, -13), (0, 3.6, -4))]
@@ -190,7 +192,7 @@ def ninho_b():
         for i in range(16):
             a = rng.uniform(0, math.tau)
             x, z = 1.9 + math.cos(a) * rng.uniform(2, 6.5), -4.8 + math.sin(a) * rng.uniform(1, 3.6)
-            capim(bloco('grama'), x, 7.2 - 0.05 * ((x - 1.9) ** 2 + (z + 4.8) ** 2), z, 0.7, 6, i, 0.5, mata)
+            capim(bloco('grama'), x, 6.95 - 0.05 * ((x - 1.9) ** 2 + (z + 4.8) ** 2), z, 0.7, 6, i, 0.5, mata)
         for i in range(5): raiz(b, [(-2.6 + i * 0.6, 3.9, 0.55), (-2.65 + i * 0.6 + rng.uniform(-0.1, 0.1), 3.3, 0.75), (-2.6 + i * 0.6 + rng.uniform(-0.15, 0.15), rng.uniform(2.5, 2.95), 0.6)], 0.05, 'RootDark')
     o.depois.append(morro)
 
@@ -235,7 +237,7 @@ def ninho_b():
     for q in ((-4.6, 4.8), (4.6, 5.4), (-11.4, 7.0), (10.6, 8.6), (0.6, 13.0), (-12.4, -3.0)): achado(o, 'Camp', *q)
     quem_tentou(o, 9.0, 12.4, -20, 1)
     coloca(o, ('mato_roupas', -4.8, 7.8, 30, {'semente': 2}), ('mato_ovos', -11.6, 1.2, 0, {'semente': 0}), ('p_arvore_rua', -13.8, 10.0, 0, {'semente': 0}), ('p_arvore_rua', 14.4, 0.2, 0, {'semente': 2}), ('mato_bananeira', -13.4, -9.8, 0))
-    mancha(o, 0.6, 5.6, 7.4, 5.2, 'Dirt', 25)
+    clareira(o, 0.6, 5.0, 7.4, 5.9, 'Dirt', 25)
     mato(o, (-14.0, 4.0, 1.1), (13.6, 6.8, 1.0), (-4.0, 13.4, 1.0), (4.8, 14.0, 1.0), (14.0, -12.0, 1.1))
     for x, z in ((-3, -5), (2, -7), (7, -6)): tronco(o, x, z, 4)
     mapa(o, 'Dirt', 1.5, -4.8, 17, 13)
@@ -265,9 +267,10 @@ def ninho_c():
         for i, a in enumerate((38, 72, 108, 142, 176, 214, 250, 290, 326)):
             x, z = giro_(a, 11.2)
             g = bloco('carros_%d' % (i // 2))
-            amassa(g, i % 4, x, 0, z, a + 90 + rng.uniform(-7, 7), rng.uniform(0.62, 0.8))
-            if i in (1, 4, 7): amassa(g, (i + 1) % 4, x * 1.02, 1.8, z * 1.02, a + 90 + rng.uniform(-5, 5), 0.52, 0, rng.uniform(-3, 3))
-            if i in (1, 3, 4, 6, 7): amassa(g, (i + 2) % 4, x * 1.01, 0.98, z * 1.01, a + 90 + rng.uniform(-6, 6), rng.uniform(0.5, 0.62), 0, rng.uniform(-4, 4))
+            amassa(g, i % 4, x, 0, z, a + 90 + rng.uniform(-7, 7), 0.62 if i in (1, 3, 4, 6, 7) else rng.uniform(0.62, 0.8))
+            alto_ = 0.88
+            if i in (1, 4, 7): amassa(g, (i + 1) % 4, x * 1.02, alto_ + 0.56, z * 1.02, a + 90 + rng.uniform(-5, 5), 0.52, 0, rng.uniform(-3, 3))
+            if i in (1, 3, 4, 6, 7): amassa(g, (i + 2) % 4, x * 1.01, alto_ - 0.08, z * 1.01, a + 90 + rng.uniform(-6, 6), 0.5, 0, rng.uniform(-3, 3))
         with b.frame(4.2, 0.12, -3.05, 40, -62): desenha(b, 'p_carcaca_carro', 0, 0, 0, 0, 3)
         x, z = giro_(180, 7.4)
         for s in (-1, 1): b.k.tube((s * 2.6, -0.3, z - 0.4), (s * 2.6, 4.6, z - 0.4), 0.13, 0.1, 8, 'Rust', solid=True)
@@ -303,7 +306,7 @@ def ninho_c():
     alto.poe('sofa_saguao', 0, -0.95, 0, semente=0)
     alto.saque(-1.7, 0.6, 'Camp')
     o.caixa(alto, 'ferramentas', 1.6, 0.8, -140)
-    g = o.corpo('barraco', -4.8, -14.0, 14, fora='m_zinco_parede', te=0.15, moderno=True, alto=True)
+    g = o.corpo('barraco', -4.6, -15.0, 14, fora='m_zinco_parede', te=0.15, moderno=True, alto=True)
     sala = g.sala('barraco', -2.2, 2.2, -1.7, 1.7, 0.12, 2.7, piso='cimento_liso', parede='m_zinco_parede', teto='Rust', laje=0.4, cobre=0.1)
     g.telhado(-2.2, 2.2, -1.7, 1.7, 2.92, 0.9, 'x', 'm_zinco', 0.35)
     g.abre('barraco', 'fora', 'l', 0.2, 1.5, 2.45, tipo='vao')
@@ -313,8 +316,8 @@ def ninho_c():
     sala.caixa_saque('mercado', 's', 1.4)
     sala.saque(0.9, 0.7, 'Garage')
     o.caixa(None, 'roupas', 6.4, 5.2, -130)
-    mancha(o, 0, 0, 10.4, 10.4, 'Dirt', 25, n=30)
-    mancha(o, 0.4, 0.6, 4.4, 4.0, 'Soil', 26)
+    clareira(o, 0, 0, 10.4, 10.4, 'Dirt', 25, n=30)
+    clareira(o, 0.4, 0.6, 4.4, 4.0, 'Soil', 26)
     planta_fora(o, (('ossinhos_a', 2.6, 2.4, 0, 1.2), ('ossinhos_a', -3.4, -2.0, 60, 1.2), ('costela_a', -5.4, 4.0, 30, 0.42)), 'ossos')
     bando(o, 'brutamonte', (1.2, -1.6), (-5.2, 1.0), (5.4, 1.4), (-1.6, 6.2), (-3.4, -5.0))
     for q in ((4.4, -4.6), (-6.0, -3.4), (2.6, 5.8), (-3.8, 3.0), (7.0, -1.4), (0.4, 13.0), (-7.6, 5.4)): achado(o, 'Camp', *q)
@@ -334,17 +337,13 @@ def ninho_d():
     o = Obra('ninho_d', 'ILHA/')
     lagoas = ((-1.0, -1.0, 8.4, 7.2), (6.6, 4.6, 3.8, 3.2), (-8.2, 5.6, 3.4, 2.8))
 
+    for i, (x, z, rx, rz) in enumerate(lagoas):
+        clareira(o, x, z, rx * 1.14, rz * 1.14, 'Dirt', 31 + i, 28)
+        clareira(o, x, z, rx * 0.96, rz * 0.96, 'Mud', 41 + i, 28)
+
     def lama():
         b, rng = bloco('lama'), random.Random(6)
         for i, (x, z, rx, rz) in enumerate(lagoas):
-            n = 28
-            f = [1 + 0.1 * math.sin(k * 1.7 + i) + rng.uniform(-0.05, 0.05) for k in range(n)]
-            pt = lambda k, q, h: (x + math.sin(math.tau * k / n) * rx * f[k % n] * q, h, z + math.cos(math.tau * k / n) * rz * f[k % n] * q)
-            faixas_ = ((1.16, -0.03, 'Dirt'), (1.06, 0.13, 'Dirt'), (0.98, 0.1, 'Soil'), (0.9, 0.045, 'Mud'), (0.5, 0.05, 'Mud'))
-            for (q0, h0, _), (q1, h1, cor) in zip(faixas_, faixas_[1:]):
-                for k in range(n):
-                    b.k.quad(pt(k, q0, h0 + i * 0.007), pt(k + 1, q0, h0 + i * 0.007), pt(k + 1, q1, h1 + i * 0.007), pt(k, q1, h1 + i * 0.007), cor if (k + int(q1 * 10)) % 9 else 'Soil')
-            for k in range(n): b.k.tri(pt(k, 0.5, 0.05 + i * 0.007), pt(k + 1, 0.5, 0.05 + i * 0.007), (x, 0.055 + i * 0.007, z), 'Mud')
             for k in range(round(rx * 3)):
                 a, d = rng.uniform(0, math.tau), rng.uniform(0.15, 0.8)
                 r = rng.uniform(0.1, 0.32)
@@ -356,7 +355,7 @@ def ninho_d():
         with b.frame(-1.6, -0.42, -0.6, 32, 13, -11): desenha(b, 'mato_trator', 0, 0, 0)
         with b.frame(6.4, -0.32, 4.2, -60, -12, 9): desenha(b, 'carroca', 0, 0, 0)
         for i, (x, z, h) in enumerate(((-0.4, 1.6, 0.5), (-3.2, -2.4, 0.6), (0.6, -2.2, 0.42), (5.4, 5.6, 0.36))): b.k.blob((x, -0.02, z), (h * 2.2, h, h * 1.8), 'Mud', 1, 0.12, i, True)
-        b.d.path([(0.5, 0.75, 1.6), (2.6, 0.4, 5.0), (3.2, 0.9, 8.6)], 0.035, 5, 'Rope', (False, False), True)
+        b.d.path([(0.2, 0.36, 1.52), (0.9, 0.34, 2.3), (2.6, 0.4, 5.0), (3.13, 0.9, 8.77)], 0.035, 5, 'Rope', (False, False), True)
         b.k.tube((3.2, -0.3, 8.7), (3.1, 1.3, 8.8), 0.13, 0.1, 7, 'BarkDark', solid=True)
         rng = random.Random(2)
         for i in range(17):
@@ -387,7 +386,7 @@ def ninho_d():
     pinta_portas(c, 'ClothBlue', 'PlasterWhite')
     casa.canto('cama_solteiro', 'so', 's')
     casa.canto('fogao_gas', 'sl', 's', semente=2)
-    casa.encosta('mato_roupas', 'l', -0.4, semente=1)
+    var.poe('mato_roupas', -2.0, 2.75, 0, semente=1)
     casa.poe('mesa_pequena', -0.5, 0.0)
     lustra(casa, ((-0.4, -0.3),))
     casa.saque(-1.2, 0.9, 'Kitchen')
@@ -402,7 +401,7 @@ def ninho_d():
     coloca(o, ('mato_ovos', -7.6, 8.8, 0, {'semente': 1}), ('mato_ovos', 8.4, 7.4, 0, {'semente': 1}), ('mato_ovos', 6.0, -6.8, 0, {'semente': 0}), ('p_arvore_rua', -14.2, 11.0, 0, {'semente': 0}))
     quem_tentou(o, 0.6, 12.4, 160, 1)
     poste(o, 4.4, 11.6, 180, False)
-    juncos(o, (-10.0, -3.4, 1.3), (8.8, -0.6, 1.1), (-5.2, 8.2, 0.9), (-11.8, 3.6, 1.2), (10.8, 3.4, 1.0), (4.0, -8.8, 1.0))
+    juncos(o, (-10.0, -3.4, 1.3), (8.8, -0.6, 1.1), (-5.2, 8.2, 0.9), (-11.8, 3.6, 1.2), (10.8, 3.4, 1.0), (3.4, -12.6, 1.0))
     tora_caida(o, 13.0, 9.2, 40, 4.6)
     placas_no_poste(o, -3.2, 14.8, 14, (('ESTRADA DO BREJO', 'PlasterCream', 'WoodDark', 9), ('ATOLEIRO', 'BlossomYellow', 'Black', -6)))
     mato(o, (-12.8, 0.4, 1.1), (12.6, 0.0, 1.1), (6.8, 13.4, 1.0), (-7.6, 13.0, 1.0), (4.4, -13.6, 1.1))

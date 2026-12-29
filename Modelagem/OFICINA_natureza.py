@@ -65,12 +65,16 @@ def flora(b, nome, x, y, z, yaw=0, s=1.0, nivel='perto', solido=True, luzes=1, f
         perto = poucas[np.argmin(longe[:, poucas], axis=1)]
         luzDaFace = media.mean(axis=1)
         corte = np.quantile(luzDaFace, [(i + 1) / len(cores_) for i in range(len(cores_) - 1)]) if cores_ else None
+        osso = nome.startswith(('cranio', 'costela', 'vertebra', 'ossinhos'))
         for face, (q, cor) in enumerate(zip(tri, perto)):
             aceso = viva[q].mean() > 0.42
             k = b.g if aceso else getattr(b, camada)
             try: f = k.bm.faces.new([canto(k, int(i)) for i in q])
             except ValueError: continue
             f.material_index = k.slot(lumesFlora[tons[q[0]]] if aceso else cores_[int(np.searchsorted(corte, luzDaFace[face]))] if cores_ else naturais[cor])
+            if osso:
+                g = k.bm.faces.new([k.vert(pos[int(v)]) for v in reversed(q)])
+                g.material_index = f.material_index
         if solido:
             for c in cascos: b.casco([tuple(p) for p in c])
             if malha:

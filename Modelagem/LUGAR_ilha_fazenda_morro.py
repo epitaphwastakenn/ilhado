@@ -2,7 +2,6 @@ from LUGAR_ilha_campo_kit import *
 
 y1, y2, y3 = 3.0, 6.0, 9.0
 faces = (6.0, -8.0, -22.0, -37.5)
-agua_x = (4.2, 7.6)
 estilos['muro_seco'] = dict(estilos['campo_pedra'], tinta=0.7, relevo=0.35, fiada=0.55, pedra=(0.7, 1.6))
 estilos['muro_seco']['tons'] = ('StoneBlockDark', 'StoneDust', 'Concrete', 'StoneBlock')
 
@@ -20,10 +19,8 @@ def patamares(o):
     c.escada('baixo', 'meio', 30.4, b_ + 4.5, 's', 1.8, material='pedra', guarda='ferro')
     c.escada('meio', 'alto_', -22.6, d + 4.5, 's', 1.8, material='pedra', guarda='ferro')
     c.escada('fora', 'baixo', 32.0, a + 4.5, 's', 1.8, material='pedra', guarda='ferro')
-    larg = agua_x[1] - agua_x[0] + 0.2
-    m = sum(agua_x) / 2
-    for s_, extra in ((t1, [('n', -24.0, 2.0)]), (t2, []), (t3, [])): c.parapeito(s_, 0.75, 0.4, cor='StoneBlock', abre=extra + [('n', m, larg)], lados='nlo')
-    trepadeira(c, [(-31, y1 + 0.8, 6.42, 0, 4, 2.6), (-13.5, y1 + 0.8, 6.42, 0, 5.5, 2.4), (14, y1 + 0.8, 6.42, 0, 5, 2.8), (24, y1 + 0.8, 6.42, 0, 4, 1.8), (-20, y2 + 0.8, -7.58, 0, 6, 2.4), (14, y2 + 0.8, -7.58, 0, 4, 2.2), (24, y2 + 0.8, -7.58, 0, 5, 2.6), (-15, y3 + 0.8, -21.58, 0, 4, 2.4), (12.5, y3 + 0.8, -21.58, 0, 5, 2.6), (21, y3 + 0.8, -21.58, 0, 4, 2.0), (34.42, y1 + 0.8, -2, 90, 6, 2.4), (32.42, y2 + 0.8, -15, 90, 7, 2.6), (-34.42, y1 + 0.8, -2, -90, 6, 2.4), (-32.42, y2 + 0.8, -15, -90, 6, 2.4), (25.42, y3 + 0.8, -30, 90, 6, 2.4), (-25.42, y3 + 0.8, -30, -90, 6, 2.2)])
+    for s_, extra in ((t1, [('n', -24.0, 2.4)]), (t2, []), (t3, [])): c.parapeito(s_, 0.75, 0.4, cor='StoneBlock', abre=extra, lados='nlo')
+    trepadeira(c, [(-31, y1 + 0.76, 6.02, 0, 4, 2.6), (-13.5, y1 + 0.76, 6.02, 0, 5.5, 2.4), (14, y1 + 0.76, 6.02, 0, 5, 2.8), (24, y1 + 0.76, 6.02, 0, 4, 1.8), (-20, y2 + 0.76, -7.98, 0, 6, 2.4), (14, y2 + 0.76, -7.98, 0, 4, 2.2), (24, y2 + 0.76, -7.98, 0, 5, 2.6), (-15, y3 + 0.76, -21.98, 0, 4, 2.4), (12.5, y3 + 0.76, -21.98, 0, 5, 2.6), (21, y3 + 0.76, -21.98, 0, 4, 2.0), (34.02, y1 + 0.76, -2, 90, 6, 2.4), (32.02, y2 + 0.76, -15, 90, 7, 2.6), (-34.02, y1 + 0.76, -2, -90, 6, 2.4), (-32.02, y2 + 0.76, -15, -90, 6, 2.4), (25.02, y3 + 0.76, -30, 90, 6, 2.4), (-25.02, y3 + 0.76, -30, -90, 6, 2.2)])
     o.cova(0, -21, 29, 14.5, 2.5, 9)
     o.cova(0, -26, 27, 11.0, 5.4, 9.5)
     o.cova(0, -31, 20, 4.2, 8.4, 11)
@@ -31,27 +28,40 @@ def patamares(o):
 
 
 def agua_do_morro(o, c):
-    x0, x1 = agua_x
-    m = (x0 + x1) / 2
     a, b_, d, e = faces
-    niveis = ((y3, d, 5.0), (y2, b_, 4.2), (y1, a, 4.2))
-    for y, z, fundo in niveis: tanque_pedra(c, x0, x1, z - fundo, z + 0.02, 0.5, 0.75, 0.3, 'StoneBlock', y, (m - 0.83, m + 0.83))
-    tanque_pedra(c, x0 - 1.0, x1 + 1.0, a + 0.42, a + 5.4, 0.42, 0.62, 0.3, 'StoneBlock', 0.0)
+    n1, n2, n3 = y1 - 0.12, y2 - 0.12, y3 - 0.12
+    corrego(o, [(7.4, n3, e + 3.2), (7.4, n3, -29.5), (5.9, n3, -27.0), (5.9, n3, d + 0.1), (5.9, n2, d + 1.6), (5.9, n2, -16.6), (4.4, n2, -13.4), (5.9, n2, -10.4), (5.9, n2, b_ + 0.1), (5.9, n1, b_ + 1.6), (5.9, n1, -3.4), (7.2, n1, -0.4), (5.9, n1, 2.6), (5.9, n1, a + 0.1), (5.9, 0.2, a + 1.6), (5.9, 0.2, 10.4), (9.0, 0.2, 11.6), (27.4, 0.2, 11.6)], 1.3, corpo=c, travessias=((5.9, n3, -24.6, 90), (5.9, n2, -11.0 + 1.6, 90), (5.9, n1, 4.0, 90), (12.0, 0.2, 11.6, 0), (22.6, 0.2, 11.6, 0)), semente=3)
+    corrego(o, [(10.3, n2, -17.2), (6.3, n2, -17.2)], 0.6, corpo=c, comeca=None, acaba=None, semente=4)
 
-    def corre(b):
-        for y, z, fundo in niveis:
-            b.k.tijolo(m - 0.95, y + 0.3, z + 0.02, m + 0.95, y + 0.4, z + 0.72, 'StoneBlockDark')
-            for s in (-1, 1): b.k.tijolo(m + s * 0.95 - 0.12, y + 0.24, z + 0.025, m + s * 0.95 + 0.12, y + 0.78, z + 0.72, 'StoneBlock')
-            b.a.quad((m - 0.83, y + 0.505, z + 0.7), (m + 0.83, y + 0.505, z + 0.7), (m + 0.83, y + 0.505, z - 0.36), (m - 0.83, y + 0.505, z - 0.36), 'LumeTeal')
-            queda(b, m, y + 0.5, z + 0.7, 0, 1.6, 0.45)
-        for i, (x, y, z, r) in enumerate(((m, 0.5, 0, 1.5), (m - 1.4, 0.3, 0.4, 1.0), (m + 1.5, 0.4, 0.2, 1.1), (m + 0.3, 1.5, -0.5, 1.0))): b.d.blob((x, y3 + y, d - 6.0 + z), (r, r * 0.85, r * 0.9), ('RockMid', 'StoneBlockDark', 'MossRock')[i % 3], 1, 0.2, i + 3)
-        b.casco([(m + math.cos(math.tau * i / 8) * 2.0, y3 + yy, d - 6.0 + math.sin(math.tau * i / 8) * 1.0) for i in range(8) for yy in (0, 1.6)])
-        queda(b, m, y3 + 1.35, d - 5.15, 0, 0.7, 0.6)
-    depois(c, corre)
+    def bica():
+        b = bloco('bica')
+        with b.frame(12.1, y2, -17.2):
+            tanque(b, -2.72, 0.95, 0, 0.44, 0.24, 0.1, 0, False)
+            queda(b, -3.16, 0.94, 0, -90, 0.34, 0.12)
+        for i in range(6):
+            g = math.radians(-20 + i * 44)
+            b.k.blob((10.42 + math.cos(g) * 0.5, y2 + 0.02, -17.2 - math.sin(g) * 0.5), (0.26, 0.24, 0.24), ('RockMid', 'StoneBlockDark', 'MossRock')[i % 3], 1, 0.16, i + 5)
+        p, q = Vector((6.35, y2 + 2.35, d + 0.62)), Vector((9.55, y2 + 1.72, -17.2))
+        k, L = (q - p).normalized(), (q - p).length
+        lado = Vector((k.z, 0, -k.x)).normalized()
+        cima = lado.cross(k) * (1 if lado.cross(k).y > 0 else -1)
+        for s, h, w, t in ((0, 0.0, 0.44, 0.06), (-1, 0.13, 0.06, 0.32), (1, 0.13, 0.06, 0.32)):
+            o_ = lado * s * 0.22 + cima * h
+            b.k.viga(tuple(p + o_), tuple(q + o_), w, t, 'PlankDark' if s == 0 else 'WoodDark', 0)
+        f_ = [p - lado * 0.19 + cima * 0.16, q - lado * 0.19 + cima * 0.16, q + lado * 0.19 + cima * 0.16, p + lado * 0.19 + cima * 0.16]
+        b.a.quad(*(f_ if (f_[1] - f_[0]).cross(f_[2] - f_[0]).y > 0 else f_[::-1]), 'LumeTeal')
+        yaw = math.degrees(math.atan2(k.x, k.z))
+        b.marca('queda', 'corre', p.x, p.y + 0.16, p.z, yaw, 0.36, p.y - q.y, L)
+        queda(b, q.x, q.y + 0.15, q.z, yaw, 0.34, 0.12)
+        for t in (0.12, 0.55, 0.93):
+            m = p.lerp(q, t)
+            for s in (-1, 1): b.k.tube((m.x + lado.x * s * 0.34, y2 - 0.1, m.z + lado.z * s * 0.34), (m.x + lado.x * s * 0.27, m.y + 0.3, m.z + lado.z * s * 0.27), 0.06, 0.05, 7, 'BarkDark', solid=True)
+            b.k.tube((m.x - lado.x * 0.36, m.y - 0.07, m.z - lado.z * 0.36), (m.x + lado.x * 0.36, m.y - 0.07, m.z + lado.z * 0.36), 0.055, sides=7, color='BarkDark')
+    o.depois.append(bica)
 
 
 def monjolo(o):
-    x, z, y = 10.6, -10.6, y2
+    x, z, y = 12.1, -17.2, y2
     c = o.corpo('monjolo', x, z, 0, y=y, fora='tabua_natural', te=0.2, alto=True, moderno=True)
     for sx in (-2.4, 2.4):
         for sz in (-2.0, 2.0): c.solido(sx - 0.11, sx + 0.11, sz - 0.11, sz + 0.11, 0, 2.7, 'WoodDark')
@@ -68,7 +78,8 @@ def monjolo(o):
         with b.frame(-0.5, 1.0, 0.0, 0, 0, 7):
             b.k.tijolo(-2.4, -0.17, -0.19, 2.3, 0.17, 0.19, 'BarkLight')
             b.k.tijolo(-2.75, -0.2, -0.3, -1.7, 0.2, 0.3, 'PlankDark')
-            b.k.tijolo(-2.65, 0.2, -0.22, -1.8, 0.21, 0.22, 'AquaShallow')
+            b.a.quad((-2.69, 0.205, -0.24), (-2.69, 0.205, 0.24), (-1.76, 0.205, 0.24), (-1.76, 0.205, -0.24), 'LumeTeal')
+            for q in ((-2.75, -0.3, -2.69, 0.3), (-1.76, -0.3, -1.7, 0.3), (-2.69, -0.3, -1.76, -0.24), (-2.69, 0.24, -1.76, 0.3)): b.k.tijolo(q[0], 0.2, q[1], q[2], 0.26, q[3], 'WoodDark')
             b.k.tijolo(2.05, -0.95, -0.1, 2.25, 0.3, 0.1, 'WoodDark')
             b.d.torneia([(0.1, -1.15), (0.12, -0.95)], 'MetalDark', 8, (2.15, 0, 0))
         for s in (-1, 1): b.k.tijolo(-0.62, 0, s * 0.33 - 0.08, -0.38, 1.25, s * 0.33 + 0.08, 'WoodDark')
@@ -76,12 +87,10 @@ def monjolo(o):
         b.solido(-3.1, 0.6, -0.3, 1.9, 1.3, 0.3)
         b.k.torneia([(0.42, 0), (0.45, 0.1), (0.36, 0.3), (0.44, 0.6), (0.38, 0.6), (0.2, 0.3)], 'BarkDark', 12, (1.72, 0, 0))
         b.solido(1.3, 0, -0.42, 2.14, 0.6, 0.42)
-        b.k.tube((-5.2 + 0.9, 1.42, 0), (-2.75, 1.2, 0), 0.14, sides=8, color='LogLight')
-        b.k.tijolo(-4.0, 0, -0.08, -3.84, 1.3, 0.08, 'WoodDark')
     depois(c, faz)
-    o.poe('saco_farinha', 12.2, -11.8, 0, y=y)
-    o.poe('ic_formas', 12.0, -9.6, 90, y=y)
-    o.ponto(None, 'saque', 'Farm', 9.6, y, -8.9, 0, 0.6, 0)
+    o.poe('saco_farinha', 13.7, -18.4, 0, y=y)
+    o.poe('ic_formas', 13.5, -16.2, 90, y=y)
+    o.ponto(None, 'saque', 'Farm', 11.4, y, -15.2, 0, 0.6, 0)
     o.ponto(None, 'luz', 'TorchGlow', x, y + 2.3, z, 0, 8, 1.3, 1.5)
 
 
@@ -142,8 +151,9 @@ def casa_azul(o):
     quarto.caixa_saque('roupas', 's', -0.6)
     quarto.saque(-2.6, 2.8, 'Bedroom')
     alto_.encosta('escrivaninha', 'o', -0.8)
+    alto_.poe('cadeira_simples', 2.05, -0.8, -90)
     alto_.encosta(estante_, 'o', -2.6)
-    alto_.poe('ic_luneta', 2.0, 3.2, 0)
+    alto_.poe('ic_luneta', 2.0, 2.8, 0)
     lampadas(alto_, ((3.0, 0.6),), 2.75, alcance=10)
     alto_.caixa_saque('nobre', 's', 3.6)
     alto_.saque(3.0, -1.6, 'Office')
@@ -207,24 +217,24 @@ def tulha(o):
     c.janela('tulhas', 's', -4.4, 1.6, 1.3, 1.0)
     c.janela('tulhas', 's', 4.4, 1.6, 1.3, 1.0)
     c.escada('maquinas', 'tulhas', 6.1, 3.2, 's', 1.6, material='madeira')
-    c.guardas.append(('madeira', [[(-6.96, y1, -1.06), (5.2, y1, -1.06)]]))
+    for u0, u1 in ((-6.96, -1.98), (-1.22, 5.2)): c.guardas.append(('madeira', [[(u0, y1, -1.06), (u1, y1, -1.06)]]))
     c.telhado(-7, 7, -5, 5, 6.4, 3.1, 'x', 'taubilha', 0.7, tesouras=3.4)
     p = o.corpo('ponte_tulha', -24, 0, 0, fora='tabua_natural', te=0.3, alto=True, moderno=True)
-    p.sala('ponte', -0.85, 0.85, 6.02, 7.98, y1, ceu=True, piso='tabuao', laje=0.22)
-    for s in (-1, 1): p.guardas.append(('madeira', [[(s * 0.8, y1, 6.35), (s * 0.8, y1, 7.95)]]))
+    p.sala('ponte', -1.12, 1.12, 6.02, 7.98, y1, ceu=True, piso='tabuao', laje=0.22)
+    for x in (-1.0, 1.0): p.solido(x - 0.1, x + 0.1, 6.6, 6.8, -0.4, y1 - 0.2, 'WoodDark')
+    for s in (-1, 1): p.guardas.append(('madeira', [[(s * 1.05, y1, 6.35), (s * 1.05, y1, 7.95)]]))
 
     def bica(b):
         b.k.viga((-1.6, 3.35, -1.4), (-1.6, 3.2, 0.9), 0.5, 0.1, 'PlankDark', 0)
         for s in (-1, 1): b.k.viga((-1.6 + s * 0.25, 3.45, -1.4), (-1.6 + s * 0.25, 3.3, 0.9), 0.06, 0.26, 'WoodDark', 0)
-        for x in (-5.2, -1.6, 2.0):
-            for zz in (-4.94, -2.6): b.k.tijolo(x - 1.4, y1 + 0.02, zz, x + 1.4, y1 + 1.15, zz + 0.09, 'PlankDark') if x < 0 else None
-        for x in (-6.65, -3.85, -2.95, -0.2):
-            b.k.tijolo(x - 0.045, y1 + 0.02, -4.85, x + 0.045, y1 + 1.13, -2.62, 'WoodDark')
-            b.solido(x - 0.05, y1, -4.94, x + 0.05, y1 + 1.15, -2.5)
-        for x in (-5.2, -1.6):
-            b.solido(x - 1.4, y1, -2.6, x + 1.4, y1 + 1.15, -2.5)
-            b.k.tijolo(x - 1.33, y1 + 0.02, -4.83, x + 1.33, y1 + 0.75, -2.62, ('Berry', 'BarkDark')[x > -3], sem='b')
-            b.solido(x - 1.38, y1, -4.94, x + 1.38, y1 + 0.75, -2.6)
+        for x in (-6.93, -4.12, -1.31): b.k.tijolo(x - 0.05, y1, -4.98, x + 0.05, y1 + 1.18, -2.5, 'WoodDark')
+        for x, monte in ((-5.525, 'Berry'), (-2.715, 'BarkDark')):
+            for h in range(4):
+                for zz in (-4.98, -2.6): b.k.tijolo(x - 1.355, y1 + 0.02 + h * 0.28, zz, x + 1.355, y1 + 0.28 + h * 0.28, zz + 0.08, ('PlankDark', 'WoodLight', 'PlankDark')[h % 3])
+            grao = lambda u, v: (x - 1.355 + 2.71 * u / 6, y1 + 0.62 + 0.3 * math.sin(math.pi * u / 6) * math.sin(math.pi * v / 5) + 0.05 * math.sin(u * 2.1 + v * 1.7), -4.9 + 2.3 * v / 5)
+            for u in range(6):
+                for v in range(5): b.k.quad(grao(u, v), grao(u, v + 1), grao(u + 1, v + 1), grao(u + 1, v), monte)
+        b.solido(-6.98, y1, -4.98, -1.26, y1 + 1.15, -2.5)
     depois(c, bica)
     maq.poe('ic_beneficiadora', -1.4, 1.4, 0)
     maq.encosta('ic_sacas_cafe', 'o', -2.2)
@@ -238,7 +248,7 @@ def tulha(o):
     maq.caixa_saque('ferramentas', 's', 4.6)
     maq.saque(2.4, 2.2, 'Farm')
     maq.posto(2.2, 0.4, 0, 'convidado')
-    mez.luz(-2.0, 2.6, -2.4, 'TorchGlow', 9, 1.6)
+    mez.luz(-0.4, 2.6, -2.4, 'TorchGlow', 9, 1.6)
     mez.caixa_saque('mercado', 's', 2.4)
     mez.saque(3.4, -2.4, 'Farm')
     letreiro(c, 'CAFÉ DO MORRO', 0, 4.02, 5.4, 0, 4.6, 0.5, 'TimberRed', 'PlasterCream', 'TORRADO NA HORA', moldura='PlasterCream')
@@ -254,10 +264,13 @@ def terreiro(o):
     def leiras(b):
         rng = random.Random(8)
         for j in range(5):
-            z = -1.6 + j * 0.95
-            for i in range(9):
-                x0 = -6.0 + i * 1.35
-                b.d.pol([(x0, 0.19, z + 0.3 + rng.uniform(-0.05, 0.05)), (x0 + 1.33, 0.19, z + 0.3), (x0 + 1.33, 0.19, z - 0.3), (x0, 0.19, z - 0.3 + rng.uniform(-0.05, 0.05))], ('BarkDark', 'TimberRedDark', 'BarkDark')[(i + j) % 3])
+            z, n = -1.6 + j * 0.95, 20
+            aneis = []
+            for i in range(n + 1):
+                x, q = -6.0 + 12.1 * i / n, 0.35 if i in (0, n) else rng.uniform(0.85, 1.1)
+                aneis.append([(x, 0.15 + h * q, z + v * q) for h, v in ((0, 0.34), (0.11, 0.2), (0.17, 0.0), (0.11, -0.2), (0, -0.34))])
+            for i, (a, d) in enumerate(zip(aneis, aneis[1:])):
+                for k in range(4): b.d.quad(a[k], d[k], d[k + 1], a[k + 1], ('BarkDark', 'TimberRedDark', 'Berry', 'BarkDark')[(i * 3 + j + k) % 4])
     depois(c, leiras)
     s.poe('ic_carrinho' if 'ic_carrinho' in acervo else 'carrinho_carga', 6.9, 1.2, 40)
 
@@ -269,8 +282,9 @@ def terreiro(o):
     depois(c, rodos)
     s.saque(0.6, 5.2, 'Farm')
     o.posto(14, 26, 180, 'bicho', y=0.18)
-    estradinha(o, [(-3, 45), (-3, 36), (-3, 27), (-3, 18), (-3, 13)], 5.0, semente=21)
-    chao_batido(o, [(-15, 26), (-5.4, 27), (-5, 12), (-1.2, 11.4), (-15, 9.6), (-32, 19.4), (-31, 23)], semente=22)
+    estradinha(o, [(-3, 45), (-3, 36), (-3, 27), (-3, 18), (-3, 10.4)], 5.0, semente=21, solta=(1,))
+    chao_batido(o, [(-15, 26), (-5.4, 27), (-5, 12), (-1.2, 10.4), (-15, 8.6), (-19, 18.9), (-32, 18.9), (-31, 23)], semente=22)
+    estradinha(o, [(-3, 12.6), (4, 13.2), (26, 13.2), (30.6, 12.8), (32, 10.8)], 1.8, semente=23, sulcos=False, solta=(1,), curva=3)
     porteira(o, -3, 43.5, 0, 6.0, 'rustica', 'FAZENDA DO MORRO', 'PlasterWhite', 'ClothNavy')
     cerca_linha(o, [(0.6, 43.5), (12, 42), (22, 37.5), (31, 31)], 'rustica')
     cerca_linha(o, [(-6.6, 43.5), (-16, 41), (-26, 35.6)], 'rustica')
@@ -279,19 +293,19 @@ def terreiro(o):
     lavoura(o, 'cafe', -17.4, -14.2, 19, 8.6, 0, y2)
     lavoura(o, 'cafe', 22.6, -15.6, 14, 10, 0, y2)
     lavoura(o, 'abobora', 15.6, -30, 9, 12, 0, y3)
-    planta_fora(o, [('ic_arvore', 29, 12.6, 0, 0), ('ic_arvore', -11.5, 33.5, 0, 2), ('ic_bananeira', 30, 22), ('ic_bananeira', 32, 25.5), ('ic_arvore', -37, 9, 0, 1), ('ic_arvore', 33.5, 33 - 14.4, 0, 1)])
+    planta_fora(o, [('ic_arvore', 29.4, 17.4, 0, 0), ('ic_arvore', -11.5, 33.5, 0, 2), ('ic_bananeira', 30, 22), ('ic_bananeira', 32, 25.5), ('ic_arvore', -37, 9, 0, 1), ('ic_arvore', 33.5, 33 - 14.4, 0, 1)])
     for x, z, i in ((-21.4, -32.0, 0), (22, -24.6, 2)): o.poe('ic_arvore', x, z, 30, y=y3, semente=i)
     for x, z in ((-17.6, -35.4), (-17.8, -27.4)): o.poe('ic_bananeira', x, z, 0, y=y3)
     o.poe('ic_horta', 11.0, -24.6, 0, y=y3)
     o.poe('varal_roupa', 11.6, 3.4, 0, y=y1)
-    for x, z, y, g in ((-6.4, 30, 0, 0), (0.8, 13.4, 0, 180), (-5.8, 4.4, y1, 0), (1.6, -9.6, y2, 180), (1.8, -23.2, y3, 0), (28.2, 4.6, y1, 180)): o.poe('lanterna_poste', x, z, g, y=y)
+    for x, z, y, g in ((-6.4, 30, 0, 0), (0.8, 13.4, 0, 180), (-5.8, 4.4, y1, 0), (1.0, -9.6, y2, 180), (1.8, -23.2, y3, 0), (28.2, 4.6, y1, 180)): o.poe('lanterna_poste', x, z, g, y=y)
     for x, z in ((-28.5, 21.5), (-27.2, 21.8)): o.poe(barril_, x, z)
-    o.poe('ic_rolo_feno', 29.5, 9.0 + 7.2, 20)
+    o.poe('ic_rolo_feno', 27.4, 22.4, 20)
     veiculo(o, 'trator', -13, 24.6, 100)
     veiculo(o, 'colheitadeira', -8.6, 38.4, 240)
     veiculo(o, 'carro', 2.8, 34.5, 200)
     o.posto(-8, 22, 0, 'bicho')
-    o.posto(8.8, 0.2, 90, 'bicho', y=y1)
+    o.posto(9.6, 0.2, 90, 'bicho', y=y1)
     o.posto(-8, -19.4, 0, 'bicho', y=y2)
     o.posto(9, -26, 0, 'convidado', y=y3)
     o.ponto(None, 'saque', 'Outdoor', -6.8, y2, -17.4, 0, 0.6, 0)
@@ -324,7 +338,7 @@ def fazenda_morro():
     sitio(o, 'nivelado', 46, 14)
     portao(o, -3, 45, 0, 6)
     ronda(o, (-3, 0, 40), (-3, 0, 31), (-3, 0, 22), (-3, 0, 14), (-12, 0, 21), (-3, 0.2, 27), (4, 0.2, 22), (14, 0.2, 21))
-    o.vistas += [('chegada', (-1, 1.8, 48), (0, 6, -10)), ('aerea', (10, 34, 52), (0, 3, -6), 24), ('longe', (-34, 5, 60), (0, 5, -6), 28), ('cascata', (0.4, 1.8, 17), (6, 4, 0)), ('terraco', (-9.0, y2 + 1.7, -9.4), (-24, y1, 0)), ('fundos', (30, 6, -54), (0, 8, -28))]
+    o.vistas += [('chegada', (-1, 1.8, 48), (0, 6, -10)), ('aerea', (10, 34, 52), (0, 3, -6), 24), ('longe', (-34, 5, 60), (0, 5, -6), 28), ('cascata', (0.4, 1.8, 17), (6, 4, 0)), ('corrego', (1.6, y2 + 2.6, -8.8), (7, y2 + 0.8, -20)), ('monjolo', (6.9, y2 + 1.7, -13.4), (11, y2 + 1.0, -18)), ('tulhas', (-19.2, y1 + 1.7, 11.6), (-25, y1 + 0.6, 9.6), 15), ('terraco', (-9.0, y2 + 1.7, -9.4), (-24, y1, 0)), ('fundos', (30, 6, -54), (0, 8, -28))]
     o.termina()
 
 

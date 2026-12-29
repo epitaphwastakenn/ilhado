@@ -19,7 +19,7 @@ def torre(o):
         c.guardas.append(('madeira', [[(-m + 0.05, yy, -zf), (-m + 0.05, yy, zf), (m - 0.05, yy, zf), (m - 0.05, yy, -zf), (-m + 0.05, yy, -zf)]]))
     c.guardas.append(('madeira', [[(-6.24, y, -6.24), (-6.24, y, 6.24), (6.24, y, 6.24), (6.24, y, -6.24), (-6.24, y, -6.24)]]))
     c.porta('cabana', 'var_n', 'n', -2.4, 1.3, 2.4)
-    c.porta('cabana', 'var_o', 'o', -3.0, 1.3, 2.4)
+    c.porta('cabana', 'var_o', 'o', -2.2, 1.3, 2.4)
     c.janela('cabana', 'n', 1.4, 3.6, 1.4, 1.0)
     c.janela('cabana', 'l', 0.0, 3.4, 1.4, 1.0)
     c.janela('cabana', 'o', 1.4, 3.6, 1.4, 1.0)
@@ -56,19 +56,33 @@ def torre(o):
             for (ax, az), (bx, bz) in (((-1, 1), (1, 1)), ((1, 1), (1, -1)), ((1, -1), (-1, -1)), ((-1, -1), (-1, 1))):
                 p, q, r, s = pt(ax, az, h0), pt(bx, bz, h0), pt(ax, az, h1), pt(bx, bz, h1)
                 b.k.viga(r, s, 0.2, 0.24, 'WoodDark', 0)
+                if h0 < 1 and az == bz == 1:
+                    for q0, q1 in ((ax, r), (bx, s)): b.k.viga(pt(q0, 1, h1 - 1.7), (q1[0] - q0 * 1.6, h1, q1[2]), 0.16, 0.18, 'WoodDark', 0)
+                    continue
                 b.k.viga(p, s, 0.09, 0.09, 'SteelGrayDark', 0)
                 b.k.viga(q, r, 0.09, 0.09, 'SteelGrayDark', 0)
                 m_ = [(a + d) / 2 for a, d in zip(p, s)]
-                b.d.tijolo(m_[0] - 0.16, m_[1] - 0.16, m_[2] - 0.16, m_[0] + 0.16, m_[1] + 0.16, m_[2] + 0.16, 'SteelGrayDark')
+                fino = (0.15, 0.15, 0.055) if az == bz else (0.055, 0.15, 0.15)
+                b.d.tijolo(*[v - t for v, t in zip(m_, fino)], *[v + t for v, t in zip(m_, fino)], 'SteelGrayDark')
+                for v in (p, q, r, s): b.d.tijolo(*[w - t * 1.1 - (w - k) * 0.03 for w, k, t in zip(v, m_, fino)], *[w + t * 1.1 - (w - k) * 0.03 for w, k, t in zip(v, m_, fino)], 'SteelGrayDark')
         for h in andares[1:-1]:
             for sx in (-1, 1):
                 for sz in (-1, 1):
                     p = pt(sx, sz, h - 0.3)
                     b.k.viga((sx * 2.8, h - 0.3, sz * 3.4), p, 0.16, 0.2, 'WoodDark', 0)
-        for sx in (-1, 1):
-            for zz in (-4.4, 0, 4.4): b.k.viga((sx * 4.3, y - 1.9, zz), (sx * 6.2, y - 0.38, zz), 0.16, 0.18, 'WoodDark', 0)
+        cinta = y - 2.2
+        for (ax, az), (bx, bz) in (((-1, 1), (1, 1)), ((1, 1), (1, -1)), ((1, -1), (-1, -1)), ((-1, -1), (-1, 1))): b.k.viga(pt(ax, az, cinta), pt(bx, bz, cinta), 0.22, 0.24, 'WoodDark', 0)
+        m_ = pt(1, 1, cinta)[0]
         for sz in (-1, 1):
-            for xx in (-3.9, 0, 3.9): b.k.viga((xx, y - 1.9, sz * 4.3), (xx, y - 0.38, sz * 6.2), 0.16, 0.18, 'WoodDark', 0)
+            b.k.tijolo(-6.25, y - 0.66, sz * 6.05 - 0.1, 6.25, y - 0.24, sz * 6.05 + 0.1, 'WoodDark')
+            b.k.tijolo(-6.25, y - 0.62, sz * 4.4 - 0.12, 6.25, y - 0.34, sz * 4.4 + 0.12, 'WoodDark')
+        for sx in (-1, 1): b.k.tijolo(sx * 6.05 - 0.1, y - 0.66, -5.95, sx * 6.05 + 0.1, y - 0.24, 5.95, 'WoodDark')
+        for u in (-4.4, 0.0, 4.4):
+            for s in (-1, 1):
+                b.k.tijolo(min(s * 4.3, s * 6.0), y - 0.46, u - 0.09, max(s * 4.3, s * 6.0), y - 0.23, u + 0.09, 'WoodDark')
+                b.k.viga((s * m_, cinta, u), (s * 5.97, y - 0.56, u), 0.16, 0.18, 'WoodDark', 0)
+                b.k.tijolo(u - 0.09, y - 0.46, min(s * 4.3, s * 6.0), u + 0.09, y - 0.23, max(s * 4.3, s * 6.0), 'WoodDark')
+                b.k.viga((u, cinta, s * m_), (u, y - 0.56, s * 5.97), 0.16, 0.18, 'WoodDark', 0)
     depois(c, estrutura)
     cab.poe('ic_alidade', 3.55, 3.5, 180)
     cab.poe('cama_solteiro_cidade', -3.72, 1.5, 0, semente=1)
@@ -78,8 +92,8 @@ def torre(o):
     cab.teto('com_pendente', 3.1, -1.6, cor='PlasterCream', alcance=8, forca=1.4)
     cab.caixa_saque('militar', 'l', -1.6 - 0.8)
     cab.saque(2.8, 0.4, 'Hunting')
-    c.salas['var_n'].poe('ic_luneta', 5.6, 5.6, 45)
-    c.salas['var_s'].poe('com_cadeira_bar', -5.7, -5.7, -135)
+    c.salas['var_n'].poe('ic_luneta', 1.9, 5.5, 0)
+    cab.poe('com_cadeira_bar', 2.2, 3.5, -90)
     c.salas['var_l'].saque(5.0, 1.0, 'Hunting')
     c.salas['andar2'].saque(-2.2, 2.4, 'Tools')
     for i in (0, 1, 2, 3): o.luzes.append((c, -2.3, andares[i] + 2.3, 2.9, 'TorchGlow', 8, 1.2))
@@ -88,7 +102,7 @@ def torre(o):
         for i in (0, 1, 2, 3): desenha(b, 'lampiao', -2.5, andares[i] + 0.0, -3.1, 0)
     depois(c, lampioes)
     c.salas['var_n'].posto(-0.2, 5.4, 0, 'guarda')
-    o.vistas += [('vista', (0, y + 1.7, 2.6), (6, y - 8, 60), 17), ('subida', (8, 1.8, 10), (0, 11, -3), 17), ('meio', (2.2, andares[2] + 1.7, -0.1), (-12, 6, 14), 17)]
+    o.vistas += [('vista', (0, y + 1.7, 2.6), (6, y - 8, 60), 17), ('subida', (8, 1.8, 10), (0, 11, -3), 17), ('embaixo', (9.5, 14.0, -12.5), (0, 19, -3), 17), ('meio', (2.2, andares[2] + 1.7, -0.1), (-12, 6, 14), 17)]
 
 
 def cabaninha(o):
@@ -104,34 +118,32 @@ def cabaninha(o):
     telheiro(c, -3.5, 3.5, 2.52, 4.3, 'n', 3.0, 2.64, (-3.3, 0.0, 3.3), 0.2, 'taubilha', 0.3, 'WoodDark', 0.09)
     pinta_portas(c, 'TimberRed', 'TimberRed')
     s.encosta('escrivaninha', 's', -1.8)
+    s.poe('cadeira_simples', -1.8, -1.2, 180)
     s.encosta('estante_aco', 'l', -0.6)
     lustra(s, ((0, 0),), 'com_pendente')
     s.caixa_saque('ferramentas', 'o', 1.5)
     s.encosta('banqueta', 's', 2.7)
     s.poe('com_tapete', 0.0, -0.2, 0, semente=0)
     s.saque(0.2, 0.2, 'Tools')
-    letreiro(c, 'GUARDA FLORESTAL', 0, 2.86, 4.66, 0, 3.4, 0.36, 'PaintGreen', 'PlasterCream', moldura='WoodDark', luz=False)
+    letreiro(c, 'GUARDA FLORESTAL', 0, 2.44, 4.24, 0, 3.4, 0.36, 'PaintGreen', 'PlasterCream', moldura='WoodDark', luz=False)
     v.poe('banco', -2.0, 2.95, 0)
     arandela(c, 0.4, 2.1, 2.52, 0, 7, 1.0)
 
 
 def campo(o):
     x, z, r = 9.6, 9.2, 5.6
-    chao_batido(o, [(x + math.cos(math.tau * i / 14) * r, z + math.sin(math.tau * i / 14) * r) for i in range(14)], semente=41)
-    estradinha(o, [(0, 20), (0, 13), (0, 7), (0, 3)], 3.4, semente=42, sulcos=False)
-    estradinha(o, [(0, 11), (-4, 8.4), (-8, 6.4)], 2.2, semente=43, sulcos=False)
+    chao = chao_de(o)
+    estradinha(o, [(0, 20), (0, 13), (0, 7), (0, 0.4)], 3.6, semente=42, solta=(1,))
+    estradinha(o, [(0, 12), (-4, 8.8), (-7.7, 6.3)], 2.0, semente=43, sulcos=False, curva=4, solta=(1,))
+    chao.praca((x, z, r), 'concreto', radial=0)
+    for pts in ([(-1.02, -1.7), (-1.02, 1.7)], [(1.02, -1.7), (1.02, 1.7)], [(-1.02, 0), (1.02, 0)]): chao.risca([(x + u, z + v) for u, v in pts], 0.55)
+    chao.risca([(x + math.cos(math.tau * i / 40) * 3.5, z + math.sin(math.tau * i / 40) * 3.5) for i in range(41)], 0.4)
 
     def marcas():
         b = bloco('heliponto')
-        for u0, v0, u1, v1 in ((-1.3, -1.7, -0.75, 1.7), (0.75, -1.7, 1.3, 1.7), (-0.75, -0.3, 0.75, 0.3)): b.d.quad((x + u0, 0.055, z + v0), (x + u0, 0.055, z + v1), (x + u1, 0.055, z + v1), (x + u1, 0.055, z + v0), 'EyeWhite')
-        n = 28
-        for i in range(n):
-            if i % 7 == 6: continue
-            a, d = math.tau * i / n, math.tau * (i + 1) / n
-            b.d.quad((x + math.cos(a) * 3.3, 0.055, z + math.sin(a) * 3.3), (x + math.cos(d) * 3.3, 0.055, z + math.sin(d) * 3.3), (x + math.cos(d) * 3.7, 0.055, z + math.sin(d) * 3.7), (x + math.cos(a) * 3.7, 0.055, z + math.sin(a) * 3.7), 'EyeWhite')
         for i in range(10):
             a = math.tau * (i + 0.5) / 10
-            b.d.blob((x + math.cos(a) * 5.9, 0.08, z + math.sin(a) * 5.9), (0.26, 0.2, 0.24), 'EyeWhite' if i % 2 else 'AirlinerOrange', 0, 0.15, i)
+            b.d.blob((x + math.cos(a) * 5.95, 0.08, z + math.sin(a) * 5.9), (0.26, 0.2, 0.24), 'EyeWhite' if i % 2 else 'AirlinerOrange', 0, 0.15, i)
     o.depois.append(marcas)
     o.poe('ic_biruta', 16.2, 4.2, 0)
     o.poe('ic_lenha', -8.4, -4.6, 30)
@@ -152,7 +164,7 @@ def torre_vigia_ilha():
     campo(o)
     mato(o, 19.5, 90, 5)
     sitio(o, 'nivelado', 20, 10)
-    portao(o, 0, 19.5, 0, 4)
+    portao(o, 0, 20, 0, 4)
     ronda(o, (0, 0, 17), (0, 0, 10), (-5, 0, 8), (4, 0, 7))
     o.vistas += [('chegada', (3, 1.8, 26), (0, 12, -3), 17), ('longe', (30, 6, 44), (0, 10, 0), 24), ('heliponto', (2, 9, 20), (9, 0, 8))]
     o.termina()

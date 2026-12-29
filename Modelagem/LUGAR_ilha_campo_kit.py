@@ -2,6 +2,9 @@ from LUGAR_porto_comercio_kit import *
 import OFICINA_acervo_ilha_campo, OFICINA_acervo_cidade_civico
 import OFICINA_acervo_forma as jardim
 from OFICINA_acervo_cidade_civico import leve
+import OFICINA_acervo_forma as verde
+from OFICINA_chao import Chao
+from OFICINA_corrego import corrego
 
 for modulo_ in (OFICINA_acervo_ilha_campo, OFICINA_acervo_cidade_civico):
     if modulo_ not in OFICINA.modulos: OFICINA.modulos.append(modulo_)
@@ -36,53 +39,42 @@ borda_piso.update(tijoleira='TimberRed', terra_batida='Dirt', grama='MeadowGrass
 def limpos(o): return o.__dict__.setdefault('sem_mato', [])
 
 
-def chao_batido(o, pts, cor='Dirt', y=0.035, semente=1, tons=('Clay', 'Soil')):
-    limpos(o).append(('area', horario(pts), 1.0))
-
-    def faz():
-        rng, k = random.Random(semente), bloco('patio_%d' % semente)
-        q = horario(pts)
-        beira = []
-        for (x0, z0), (x1, z1) in zip(q, q[1:] + q[:1]):
-            n = max(1, round(math.hypot(x1 - x0, z1 - z0) / 2.2))
-            for i in range(n):
-                t = i / n
-                beira.append((x0 + (x1 - x0) * t + rng.uniform(-0.45, 0.45), z0 + (z1 - z0) * t + rng.uniform(-0.45, 0.45)))
-        cx, cz = sum(p[0] for p in beira) / len(beira), sum(p[1] for p in beira) / len(beira)
-        fora = [(cx + (x - cx) * (1 + 0.7 / max(1, math.hypot(x - cx, z - cz))), cz + (z - cz) * (1 + 0.7 / max(1, math.hypot(x - cx, z - cz)))) for x, z in beira]
-        k.k.pol([(x, y, z) for x, z in beira], cor)
-        for i in range(len(beira)):
-            j = (i + 1) % len(beira)
-            k.k.quad((beira[i][0], y, beira[i][1]), (fora[i][0], -0.12, fora[i][1]), (fora[j][0], -0.12, fora[j][1]), (beira[j][0], y, beira[j][1]), cor)
-    o.depois.append(faz)
+def chao_de(o):
+    if 'chao_unico' not in o.__dict__: o.chao_unico = Chao(o)
+    return o.chao_unico
 
 
-def estradinha(o, pts, w=4.0, cor='Dirt', y=0.03, semente=1, sulcos=True):
-    limpos(o).append(('linha', pts, w / 2 + 0.7))
-    y += semente % 3 * 0.02
+portao_do_mapa = portao
 
-    def faz():
-        rng, b = random.Random(semente), bloco('caminho_%d' % semente)
-        ps = [Vector((x, 0, z)) for x, z in pts]
-        linha = []
-        for a, c in zip(ps, ps[1:]):
-            n = max(1, round((c - a).length / 2.5))
-            linha += [a.lerp(c, i / n) for i in range(n)]
-        linha.append(ps[-1])
-        for _ in range(2): linha = [linha[0]] + [(linha[i - 1] + linha[i] * 2 + linha[i + 1]) / 4 for i in range(1, len(linha) - 1)] + [linha[-1]]
-        lados = []
-        for i, p in enumerate(linha):
-            d = (linha[min(i + 1, len(linha) - 1)] - linha[max(i - 1, 0)]).normalized()
-            l = Vector((d.z, 0, -d.x))
-            lados.append((l, w / 2 + rng.uniform(-0.3, 0.3), w / 2 + rng.uniform(-0.3, 0.3)))
-        pt = lambda i, u, h: (linha[i].x + lados[i][0].x * u, h, linha[i].z + lados[i][0].z * u)
-        for i in range(len(linha) - 1):
-            j = i + 1
-            for (u0, h0, v0), (u1, h1, v1) in zip(((-lados[i][1] - 0.6, -0.12, -lados[j][1] - 0.6), (-lados[i][1], y, -lados[j][1]), (lados[i][2], y, lados[j][2])), ((-lados[i][1], y, -lados[j][1]), (lados[i][2], y, lados[j][2]), (lados[i][2] + 0.6, -0.12, lados[j][2] + 0.6))):
-                b.k.quad(pt(i, u0, h0), pt(j, v0, h0), pt(j, v1, h1), pt(i, u1, h1), cor)
-            if sulcos and w > 3:
-                for s in (-1, 1): b.d.quad(pt(i, s * 0.85 - 0.22, y + 0.012), pt(j, s * 0.85 - 0.22, y + 0.012), pt(j, s * 0.85 + 0.22, y + 0.012), pt(i, s * 0.85 + 0.22, y + 0.012), 'Clay')
-    o.depois.append(faz)
+
+def portao(o, x, z, yaw, w=6.0, nome='principal'):
+    if 'chao_unico' in o.__dict__: o.chao_unico.portao(x, z, yaw, w, nome)
+    else: portao_do_mapa(o, x, z, yaw, w, nome)
+
+
+def pisado(o, x, z, r=0.0):
+    if 'chao_unico' not in o.__dict__: return False
+    return any(abs(o.terreno(x + a * r, z + c * r) - o.solo_nu(x + a * r, z + c * r)) > 0.01 for a, c in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)))
+
+
+def redondo(pts, raio=3.2, n=5):
+    saida = []
+    for i, p in enumerate(pts):
+        a, p, c = Vector((*pts[i - 1], 0)), Vector((*p, 0)), Vector((*pts[(i + 1) % len(pts)], 0))
+        m = min(raio, (p - a).length * 0.42, (c - p).length * 0.42)
+        u, v = p + (a - p).normalized() * m, p + (c - p).normalized() * m
+        saida += [tuple(u.lerp(p, k / n).lerp(p.lerp(v, k / n), k / n)[:2]) for k in range(n + 1)]
+    return saida
+
+
+def chao_batido(o, pts, cor='Dirt', semente=1, piso='terra', raio=3.0, **muda): return chao_de(o).praca(redondo(pts), piso, raio=raio, nome='patio_%d' % semente, **(dict(tons=(cor,), ordem=2.5) if cor != 'Dirt' else {}), **muda)
+
+
+def estradinha(o, pts, w=4.0, semente=1, sulcos=True, solta=(), curva=8.0): return chao_de(o).rua(pts, w, 'estrada_terra' if sulcos else 'terra', curva=curva, raio=3.0, solta=solta, nome='estradinha_%d' % semente)
+
+
+def liga_portas(o, corpo, portas, piso='laje_rasa', **op):
+    for sala, lado, u in portas: chao_de(o).liga(corpo, sala, lado, u, piso=piso, **op)
 
 
 def cerca_linha(o, pts, tipo='branca', y=0.0, nome='cerca'):
@@ -120,13 +112,17 @@ def porteira(o, x, z, yaw, w=5.0, tipo='branca', nome=None, cor='PlasterWhite', 
                 b.k.tijolo(a - 0.31, -0.3, -0.31, a + 0.31, 0.5, 0.31, 'StoneBlock')
                 b.solido(a - 0.28, -0.4, -0.28, a + 0.28, 4.0, 0.28)
                 for h in (0.3, 0.65, 1.0, 1.35): b.k.tijolo(a - s * 0.3 - 0.04, h - 0.06, 0.2, a - s * 0.3 + 0.04, h + 0.06, 0.2 + w * 0.46, 'PlankLight' if tipo != 'branca' else 'PlasterWhite')
-                b.k.tijolo(a - s * 0.3 - 0.05, 0.2, 0.2 + w * 0.46, a - s * 0.3 + 0.05, 1.45, 0.3 + w * 0.46, 'WoodDark')
+                for v in (0.2, 0.2 + w * 0.46): b.k.tijolo(a - s * 0.3 - 0.05, 0.12, v, a - s * 0.3 + 0.05, 1.5, v + 0.1, 'WoodDark')
+                b.k.viga((a - s * 0.36, 0.3, 0.3), (a - s * 0.36, 1.35, 0.2 + w * 0.46), 0.09, 0.05, 'WoodDark', 0)
+                for h in (0.4, 1.25):
+                    b.k.tijolo(min(a - s * 0.2, a - s * 0.36), h - 0.04, 0.17, max(a - s * 0.2, a - s * 0.36), h + 0.04, 0.33, 'MetalDark')
+                    b.d.tube((a - s * 0.3, h - 0.09, 0.19), (a - s * 0.3, h + 0.09, 0.19), 0.03, sides=8, color='MetalDark')
                 b.solido(a - s * 0.3 - 0.05, 0.1, 0.25, a - s * 0.3 + 0.05, 1.4, 0.3 + w * 0.46)
             if nome:
                 b.k.tijolo(-w / 2 - 0.6, 4.14, -0.12, w / 2 + 0.6, 4.4, 0.12, 'WoodDark')
-                b.k.tijolo(-w * 0.42, 3.35, -0.06, w * 0.42, 4.1, 0.06, tinta)
+                b.k.tijolo(-w * 0.42, 3.35, -0.06, w * 0.42, 4.16, 0.06, tinta)
                 for g in (0, 180):
-                    with b.frame(0, 0, 0, g): escrita(b, nome, 0, 3.72, 0.075, 0, 0.36, 'PlasterCream', 'k', w * 0.78)
+                    with b.frame(0, 0, 0, g): escrita(b, nome, 0, 3.75, 0.075, 0, 0.36, 'ClothBlack' if tinta == 'MechaYellow' else 'PlasterCream', placa=(w * 0.84, 0.78))
                 b.solido(-w / 2 - 0.6, 3.35, -0.12, w / 2 + 0.6, 4.4, 0.12)
                 for s in (-1, 1): desenha(b, 'com_arandela', s * w * 0.3, 4.12, 0.12, 0)
                 b.marca('luz', 'TorchGlow', 0, 4.3, 2.2, 0, 10, 1.5, 1.5)
@@ -310,6 +306,7 @@ def cata_vento(o, x, z, alto=9.0, raio=1.7, yaw=20, cor='ClothRed', nome='catave
         b.k.tijolo(x - 0.5, alto - 0.08, z - 0.5, x + 0.5, alto + 0.02, z + 0.5, 'PlankDark')
         eixo = alto + 0.45
         with b.frame(x, eixo, z, yaw):
+            b.k.tube((0, -0.5, -0.05), (0, 0, -0.05), 0.09, sides=8, color='SteelGrayDark')
             b.k.torneia([(0.12, -0.5), (0.17, -0.4), (0.17, 0.3), (0.1, 0.36)], 'SteelGrayDark', 10, (0, 0, 0), 'z')
             b.k.tube((0, 0, -0.4), (0, 0.05, -2.0), 0.035, sides=5, color='SteelGrayDark')
             with b.frame(0, 0, 0, 90): b.k.chapa([(1.5, -0.08), (2.5, -0.55), (2.32, 0.03), (2.5, 0.62), (1.5, 0.16)], -0.012, 0.012, cor)
@@ -348,12 +345,12 @@ def perto_da_linha(pts, x, z):
     return menor
 
 
-def mato(o, raio_, n=260, semente=1, flores=('BlossomYellow', 'EyeWhite', 'BlossomPink'), menos=(), alto=1.0):
+def mato(o, raio_, n=260, semente=1, flores=('margarida', 'geranio', 'margarida', 'agapanto', 'lavanda'), menos=(), alto=1.0):
     def livre_(x, z, r):
         for tipo, pts, folga in limpos(o):
             if tipo == 'area' and dentro_de(pts, x, z): return False
             if perto_da_linha(pts + pts[:1] if tipo == 'area' else pts, x, z) < (r if tipo == 'area' else folga + r): return False
-        if any(x0 < x < x1 and z0 < z < z1 for x0, x1, z0, z1 in menos) or o.terreno(x, z) < -0.35: return False
+        if pisado(o, x, z, r + 0.2) or any(x0 < x < x1 and z0 < z < z1 for x0, x1, z0, z1 in menos) or o.terreno(x, z) < -0.35: return False
         for c in o.corpos:
             v = c.volta @ Vector((x, 0, z))
             for s in c.salas.values():
@@ -380,13 +377,19 @@ def mato(o, raio_, n=260, semente=1, flores=('BlossomYellow', 'EyeWhite', 'Bloss
                 g, h = q * 1.2566 + rng.uniform(0.1, 0.9), rng.uniform(0.25, 0.55) * alto
                 u, v = math.cos(g), math.sin(g)
                 b.d.face([(x + v * 0.05, y, z - u * 0.05), (x - v * 0.05, y, z + u * 0.05), (x + u * h * 0.55, y + h, z + v * h * 0.55)], ('JungleGrass', 'MeadowGrass', 'GrassMid', 'CropGreen')[(q + feitos) % 4], both=True)
-            if feitos % 4 == 1:
-                cor = {'BlossomYellow': 2, 'EyeWhite': 0, 'BlossomPink': 1}.get(flores[(feitos // 4) % len(flores)], 0)
-                jardim.florDe(b, x, y + 0.04, z, 'margarida' if feitos % 3 else 'geranio', cor, rng.uniform(0.85, 1.05), feitos, rng.uniform(0, 360), 'd', 2)
+            if feitos % 4 == 1: verde.florDe(b, x, y + 0.02, z, flores[feitos // 4 % len(flores)], feitos, rng.uniform(0.85, 1.15), feitos + semente, rng.uniform(0, 360))
     o.depois.append(faz)
 
 
 def trepadeira(c, pontos, cores=('LeafDark', 'BushGreen', 'LeafMid'), flor='BlossomPink', semente=1):
     def faz(b):
-        for i, (x, topo, z, yaw, w, h) in enumerate(pontos): jardim.cascata(b, x, topo, z, yaw, w, h, cores, flor, semente * 10 + i)
+        rng = random.Random(semente)
+        for x, topo, z, yaw, w, h in pontos:
+            with b.frame(x, topo, z, yaw):
+                n = max(2, round(w / 0.62))
+                for i in range(n):
+                    u = -w / 2 + w * (i + 0.5) / n
+                    cai = h * rng.uniform(0.55, 1.0) * (1 - 0.45 * (2 * u / w) ** 2)
+                    pts = [(u - 0.1, -0.12, -0.3), (u - 0.05, 0.05, -0.2), (u, 0.04, 0.0)] + [(u + rng.uniform(-0.16, 0.16), -cai * q / 4, -0.01) for q in range(1, 5)]
+                    verde.trepadeira(b, pts, (0, 0, 1), 0.62, cores, flor if i % 3 else None, semente * 40 + i + round(x * 3), 30)
     depois(c, faz)

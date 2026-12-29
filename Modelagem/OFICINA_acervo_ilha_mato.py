@@ -875,6 +875,7 @@ def matoTrator(p, rng, i):
     p.bloco(-0.3, 0.75, 1.4, 0.3, 1.28, 1.46, 'MetalDark')
     for q in range(5): p.bloco(-0.27, 0.8 + q * 0.09, 1.46, 0.27, 0.84 + q * 0.09, 1.475, 'Rust')
     p.bloco(-0.24, 0.5, -0.9, 0.24, 0.95, 1.3, 'Rust')
+    p.bloco(-0.14, 0.93, -0.78, 0.14, 1.03, -0.46, 'MetalDark')
     for s in (-1, 1):
         with p.frame(s * 0.78, 0.76, -0.62):
             p.torno([(0.42, -0.18), (0.7, -0.18), (0.76, -0.1), (0.76, 0.1), (0.7, 0.18), (0.42, 0.18), (0.4, 0)], 'Rubber', 16, eixo='x', tampas=(False, False))

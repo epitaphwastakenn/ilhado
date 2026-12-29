@@ -5,7 +5,7 @@ from OFICINA_retrato import paleta
 
 encosto = 0.02
 verde = ('Leaf', 'Grass', 'Meadow', 'Moss', 'Bark', 'Palm', 'Fern', 'Flower', 'Petal', 'Mushroom', 'Lume', 'Veil', 'Crystal', 'Blossom', 'Bush', 'Jungle', 'Crop', 'Fruit', 'Vine', 'Kelp', 'Coral')
-pontas_livres = ('trampolim', 'luneta', 'telescopio', 'nav_lancha', 'covo', 'banheira', 'torneira', 'pia', 'chuveiro', 'ducha', 'sinuca', 'escultura', 'estatua', 'mangueira', 'chafariz', 'bote', 'canoa', 'remo', 'empilhadeira', 'gerador', 'lenha', 'pilha', 'tora', 'varinha', 'vara_pesca', 'antena', 'bandeira', 'mastro', 'galho', 'toalha', 'coqueiro', 'planta', 'vaso', 'arvore', 'samambaia', 'flor', 'baleia', 'mostrador', 'mesa_cirurgia')
+pontas_livres = ('trampolim', 'luneta', 'telescopio', 'nav_lancha', 'covo', 'banheira', 'torneira', 'pia', 'chuveiro', 'ducha', 'sinuca', 'escultura', 'estatua', 'mangueira', 'chafariz', 'bote', 'canoa', 'remo', 'empilhadeira', 'gerador', 'lenha', 'pilha', 'tora', 'varinha', 'vara_pesca', 'antena', 'bandeira', 'mastro', 'picadeiro', 'galho', 'toalha', 'coqueiro', 'planta', 'vaso', 'arvore', 'samambaia', 'flor', 'baleia', 'mostrador', 'mesa_cirurgia')
 
 
 def solo(info, X, Z):

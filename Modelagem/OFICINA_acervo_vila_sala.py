@@ -615,6 +615,7 @@ def beliche(b):
         fofo(k, 0, y + 0.1, 0.27, 0.9, 0.18, 1.32, 'PineDark' if y < 1 else 'CastleRoof', 0.25)
         fofo(k, 0, y + 0.23, -0.72, 0.7, 0.12, 0.34, 'PlasterWhite', 0.42)
         cx(k, 0, y + 0.42, -1.0, 0.86, 0.1, 0.035, 'PlankDark')
+    k.quina(0.448, 1.3, -0.15, 0.492, 1.69, -0.1, 'WoodDark')
     for z in (0.1, 0.5): k.quina(0.475, 0, z - 0.025, 0.52, 1.7, z + 0.025, 'PlankDark')
     for y in (0.35, 0.65, 0.95, 1.25, 1.53): k.quina(0.48, y, 0.12, 0.515, y + 0.045, 0.48, 'PlankLight')
 

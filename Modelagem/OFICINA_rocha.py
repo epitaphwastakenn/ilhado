@@ -123,7 +123,11 @@ class Pele:
                     q = [vert(por(*w)) for w in ((U[i], V[j]), (U[i + 1], V[j]), (U[i + 1], V[j + 1]), (U[i], V[j + 1]))]
                     self.quatro(k, q, self.dentro(sum(q, Vector()) / 4, rumo), rng, (i + j) % 2)
 
-    def dentro(self, p, rumo): return rumo
+    def dentro(self, p, rumo):
+        if self.sinal < 0: return rumo
+        r, alto = min(self.raio[0], (self.x1 - self.x0) * 0.45, (self.z1 - self.z0) * 0.45), self.y1 - self.raio[1]
+        nucleo = Vector((min(max(p.x, self.x0 + r), self.x1 - r), min(p.y, alto), min(max(p.z, self.z0 + r), self.z1 - r)))
+        return (nucleo - p).normalized() if p.y > alto and (nucleo - p).length > 0.1 else rumo
 
     def quatro(self, k, q, rumo, rng, vira):
         for t in (((0, 1, 2), (0, 2, 3)) if vira else ((1, 2, 3), (1, 3, 0))):

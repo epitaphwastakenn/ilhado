@@ -73,7 +73,7 @@ def galpao(o):
             x = x0 + w * i
             if x > 7: continue
             b.k.tijolo(x - 0.14, topo_parede - 0.55, -9, x + 0.14, topo_parede, 9, 'WoodDark')
-            for z in (-9 + 0.2, 9 - 0.2): b.k.viga((x, topo_parede - 1.7, z), (x, topo_parede - 0.3, z * 0.82), 0.18, 0.18, 'WoodDark', 0)
+            for z in (-9.04, 9.04): b.k.viga((x, topo_parede - 1.75, z), (x, topo_parede - 0.42, z * 0.85), 0.18, 0.18, 'WoodDark', 0)
         for z in (-3.0, 3.0):
             b.k.tijolo(-15, topo_parede - 0.3, z - 0.1, 7.9, topo_parede - 0.02, z + 0.1, 'WoodDark')
     depois(c, serrilhado)
@@ -83,7 +83,7 @@ def galpao(o):
     zs = 1.4
     for x in (-11.4, -8.4, -5.4): g.poe('ic_trilho_serra', x, zs - 1.62, 90)
     g.poe('ic_serra_fita', -1.6, zs, 90)
-    g.poe('ic_carrinho_tora', -7.6, zs - 1.62, 90, livre=True)
+    g.poe('ic_carrinho_tora', -7.6, zs - 1.62, 90, livre='carrinho em cima do trilho da serra')
     for i, x in enumerate((1.9, 4.95 - 0.02)): g.poe('ic_esteira', x, zs - 1.3, 90, semente=1 - i) if i == 0 else None
     g.poe('ic_tabuas_pilha', 4.3, -4.2, 0)
     g.poe('ic_tabuas_pilha', 2.2, -4.4, 0, semente=1)
@@ -97,8 +97,8 @@ def galpao(o):
     def lampadas_altas(b):
         for x, z in ((-11.4, 3.0), (-3.8, 3.0), (3.4, 3.0), (-11.4, -3.0), (-3.8, -3.0), (3.4, -3.0)):
             b.d.tube((x, topo_parede - 0.3, z), (x, 5.7, z), 0.015, sides=4, color='MetalDark')
-            b.d.torneia([(0.06, 0.34), (0.1, 0.24), (0.36, 0.02), (0.38, 0.0)], 'PaintGreen', 12, (x, 5.4, z), tampas=(True, False))
-            b.g.torneia([(0.02, -0.08), (0.12, -0.02), (0.13, 0.06)], 'Flash', 10, (x, 5.4, z))
+            b.d.torneia([(0.02, 0.36), (0.06, 0.34), (0.1, 0.24), (0.36, 0.02), (0.38, 0.0), (0.35, 0.01), (0.09, 0.21), (0.02, 0.22)], 'PaintGreen', 16, (x, 5.4, z), tampas=(True, True))
+            b.g.torneia([(0.02, -0.03), (0.09, 0.0), (0.11, 0.07), (0.06, 0.15), (0.04, 0.24)], 'Flash', 12, (x, 5.4, z))
     depois(c, lampadas_altas)
     for x, z in ((-11.4, 3.0), (-3.8, 3.0), (3.4, 3.0), (-11.4, -3.0), (1.6, -3.0)): g.luz(x, 4.9, z, 'TorchGlow', 12, 2.0)
     mez.luz(6.9, 2.6, -4.0, 'TorchGlow', 8, 1.4)
@@ -161,12 +161,12 @@ def estufa(o):
     f = c.sala('fornalha', 1.8, 5.4, -4.2, 4.2, 0.2, 3.6, piso='cimento', parede='campo_tijolo', teto='ConcreteDark', cobre=0.4)
     c.soco(-5.4, 5.4, -4.2, 4.2, y1=0.18, sai=0.06)
     c.abre('camara', 'fora', 'n', -2.0, 4.4, 3.0, 'portao')
-    c.porta('camara', 'fornalha', 'l', -2.6, 1.3, 2.5)
+    c.porta('camara', 'fornalha', 'l', -3.3, 1.3, 2.5)
     c.porta('fornalha', 'fora', 'n', 3.6, 1.4, 2.5)
     c.janela('fornalha', 'l', 0.6, 1.4, 1.2, 1.3)
     c.janela('camara', 'o', 0.0, 1.6, 0.9, 2.2)
     c.telhado(-5.4, 5.4, -4.2, 4.2, 4.2, 1.5, 'x', 'zinco', 0.6)
-    for x in (-3.55, -0.45): a.poe('ic_vagoneta', x, -1.2, 0)
+    for x in (-3.55, -0.45): a.poe('ic_vagoneta', x, -0.85, 0)
     f.poe('ic_tacho', 4.4, -3.2, -90)
     f.poe('ic_lenha', 2.2, 0.6, 90)
     f.poe('ic_lenha', 4.7, 1.6 + 0.6, 90, semente=1)
@@ -205,6 +205,8 @@ def ciclone(o):
                 with b.frame(x, 0, z, g * 90):
                     b.d.tube((-w, y, w), (w, y, w), 0.045, sides=4, color='SteelGrayDark')
                     b.d.tube((-w - 0.03, y - 2.0, w + 0.03), (w, y, w), 0.03, sides=4, color='SteelGrayDark')
+        for sx in (-1, 1):
+            for sz in (-1, 1): b.k.tube((x + sx * 1.24, 6.36, z + sz * 1.24), (x + sx * 0.98, 6.36, z + sz * 0.98), 0.08, sides=8, color='SteelGrayDark')
         b.k.torneia([(0.28, 3.2), (0.3, 3.6), (1.5, 6.2), (1.5, 8.2), (0.5, 8.5), (0.5, 9.3), (0.8, 9.35), (0.05, 9.8)], 'MetalPlate', 16, (x, 0, z), liso=False)
         for y in (6.2, 7.2, 8.15): b.d.torneia([(1.5, y), (1.56, y + 0.03), (1.56, y + 0.1), (1.5, y + 0.13)], 'SteelGrayDark', 16, (x, 0, z), liso=False)
         b.k.path([(x + 1.0, 7.6, z + 1.2), (x + 1.4, 7.6, z + 3.4), (x + 1.4, 7.4, z + 4.5), (x + 1.4, 6.2, z + 4.8), (x + 1.4, 6.0, z + 5.0)], [0.34] * 5, 10, 'MetalPlate', (True, True), False)
@@ -215,21 +217,21 @@ def ciclone(o):
 
 
 def patio(o):
-    estradinha(o, [(0, 33), (0, 24), (-1, 14), (-2, 6)], 5.4, semente=31)
-    chao_batido(o, [(-30, 17), (-12, 22), (10, 20), (14, 14), (14, 1), (-9, 0.5), (-9, -20), (-24, -20), (-31, -6)], semente=32)
-    porteira(o, 0, 31.5, 0, 6.6, 'rustica', None, 'WoodDark', 'MechaYellow')
+    estradinha(o, [(0, 33), (0, 24), (-1, 14), (-2, 5)], 5.4, semente=31)
+    chao_batido(o, [(-30, 17), (-12, 22), (10, 20), (15.9, 16.4), (15.9, 4), (21.4, 3.4), (21.4, -0.7), (-8.3, -0.7), (-8.3, -19.3), (6, -19.3), (6, -28), (-9, -27), (-24, -20), (-31, -6)], semente=32)
+    porteira(o, 0, 31.5, 0, 6.6, 'rustica', 'SERRARIA', 'WoodDark', 'MechaYellow')
     cerca_linha(o, [(3.8, 31.5), (13, 29.8), (22, 24)], 'rustica')
     cerca_linha(o, [(-3.8, 31.5), (-13, 29.8), (-22, 24)], 'rustica')
     fila = [(-14.5, 15.0, 90, 0), (-20.6, 14.6, 90, 1), (-26.6, 10.2, 0, 2), (-21.6, 8.0, 0, 0), (-16.4, 8.8, 0, 1), (-26.8, 2.2, 0, 1), (-21.4, 0.6, 0, 2), (-15.4, 1.0, 90, 0), (-26.4, -6.2, 0, 0), (-20.2, -7.4, 90, 1), (-21.2, -14.4, 0, 2)]
-    for x, z, g, i in fila: o.poe(pilha_, x, z, g, semente=i)
-    for x, z, g, i in ((-10.4, 10.6, 90, 0), (-15.2, -14.2, 90, 1), (-29.6, 6.2 - 11.4, 0, 1)): o.poe(baixas_, x, z, g, semente=i) if x > -29 else None
+    for x, z, g, i in fila: o.poe(pilha_, x, z, g, y=0.0, semente=i)
+    for x, z, g, i in ((-10.4, 10.6, 90, 0), (-15.2, -14.2, 90, 1), (-29.6, 6.2 - 11.4, 0, 1)): o.poe(baixas_, x, z, g, y=0.0, semente=i) if x > -29 else None
     o.poe('ic_guincho', -13.4, -5.8, 60)
     o.poe('ic_caminhao_toras', 5.6, 13.6, -70)
     o.poe('serra_tronco', -6.2, 17.8, 20)
     o.poe('ic_serragem', -7.6, 14.6, 0)
     for x, z, g, i in ((25.5, -8, 0, 0), (28, -4.4, 0, 1)): o.poe('ic_tabuas_pilha', x, z, g, semente=i)
     o.poe('ic_tabuas_pilha', 11.4, 3.4, 90, semente=2)
-    for x, z, g in ((4.4, 21, 180), (-10.8, 5.6, 0), (-24, -11, 0), (12, 16.8, 90)): o.poe('lanterna_poste', x, z, g)
+    for x, z, g in ((4.4, 21, 180), (-10.8, 5.6, 0), (-24, -11, 0), (12, 16.8, 90)): o.poe('lanterna_poste', x, z, g, y=0.0)
     planta_fora(o, [('ic_arvore', 25, 23 - 1.4, 0, 1), ('ic_arvore', -28, 17.6, 0, 1), ('ic_arvore', -13, -27, 0, 0), ('ic_arvore', 14, -27.6, 0, 1), ('ic_arvore', 28.4, -15.4, 0, 2)])
 
     def tocos():

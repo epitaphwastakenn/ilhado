@@ -44,7 +44,7 @@ def piaPedra(b):
     k.torneia([(0.12, 0.012), (0.125, 0.024)], 'PlasterCream', 12, (0.365, 0.86, 0.005))
 
 
-@peca('mesa_cozinha', 1.6, 0.8, 0.94, tampos=[(0.88, -0.75, 0.05, -0.34, 0.34)])
+@peca('mesa_cozinha', 1.6, 0.8, 0.94, tampos=[(0.842, -0.75, 0.05, -0.34, 0.34)])
 def mesaCozinha(b):
     k = b.m
     tabuas(k, -0.8, 0.77, -0.4, 0.8, 0.84, 0.4, 3, 'z', claras, 1)
@@ -508,9 +508,10 @@ def poco(b):
     k.torneia([(0.585, 0.739), (0.84, 0.74), (0.86, 0.77), (0.86, 0.84), (0.83, 0.87), (0.59, 0.87), (0.58, 0.745)], 'CastleStoneLight', 16, tampas=(False, False), liso=False)
     k.torneia([(0.6, 0.3), (0.6, 0.45)], 'DeepBlue', 14, tampas=(False, True), liso=False)
     for x in (-0.72, 0.72):
-        cx(k, x, 0.8, 0, 0.12, 1.5, 0.12, 'WoodDark')
-        k.viga((x, 1.95, 0), (x, 2.28, 0.32), 0.06, 0.06, 'WoodDark')
-        k.viga((x, 1.95, 0), (x, 2.28, -0.32), 0.06, 0.06, 'WoodDark')
+        cx(k, x, 0.8, 0, 0.12, 1.8, 0.12, 'WoodDark')
+        for s in (-1, 1):
+            k.viga((x, 1.95, 0), (x, 2.33, s * 0.42), 0.06, 0.06, 'WoodDark')
+            k.viga((x, 2.61, s * 0.06), (x, 2.17, s * 0.7), 0.07, 0.07, 'WoodDark')
     k.quina(-0.92, 2.56, -0.05, 0.92, 2.66, 0.05, 'WoodDark')
     for l in (-1, 1):
         for i in range(4):

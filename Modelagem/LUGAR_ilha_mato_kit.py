@@ -4,6 +4,8 @@ from OFICINA_natureza import *
 from OFICINA_rocha import *
 from OFICINA_natureza import rocha, pedregulho
 from OFICINA_acervo_cidade_civico import leve
+import OFICINA_acervo_forma as verde
+from LUGAR_ilha_campo_kit import chao_de, portao, pisado, liga_portas
 from LUGAR_porto_comercio_kit import cama, volta, posta, letreiro, toldo, lustra, grade_ferro, telheiro, depois, maos
 
 pintura('m_cal', 'PlasterWhite', 'PlasterCream', 'WoodDark')
@@ -44,7 +46,9 @@ def achado(o, tag, x, z, y=None): o.ponto(None, 'saque', tag, x, o.terreno(x, z)
 
 def mato(o, *lugares, cores=mata, alto=0.42):
     def faz():
-        for i, (x, z, r) in enumerate(lugares): capim(bloco('mato_%d_%d' % (round(x / 14), round(z / 14))), x, o.terreno(x, z), z, r, max(4, round(r * 9)), 7 + i, alto, cores)
+        for i, (x, z, r) in enumerate(lugares):
+            while r > 0.3 and pisado(o, x, z, r): r -= 0.15
+            if r > 0.3: capim(bloco('mato_%d_%d' % (round(x / 14), round(z / 14))), x, o.terreno(x, z), z, r, max(4, round(r * 9)), 7 + i, alto, cores)
     o.depois.append(faz)
 
 
@@ -60,6 +64,16 @@ def mancha(o, x, z, rx, rz, cor='Dirt', semente=1, y=0.03, n=22, nome='chao'):
             k.tri(pt(i, 0.86), pt(i + 1, 0.86), (x, y, z), cor)
             k.quad(pt(i, 1, -y - 0.05), pt(i + 1, 1, -y - 0.05), pt(i + 1, 0.86), pt(i, 0.86), cor)
     o.depois.append(faz)
+
+
+def clareira(o, x, z, rx, rz, cor='Dirt', semente=1, n=22):
+    rng = random.Random(semente)
+    pts = [(x + math.sin(math.tau * i / n) * rx * q, z + math.cos(math.tau * i / n) * rz * q) for i, q in ((i, rng.uniform(0.9, 1.06)) for i in range(n))]
+    areia = cor.startswith('Sand')
+    return chao_de(o).praca(pts, 'areia' if areia else 'terra', raio=1.5, nome='clareira', **({} if cor in ('Dirt', 'BeachSand') else dict(tons=(cor,), ordem=2.5)))
+
+
+def caminho(o, pts, w=1.6, piso='laje_rasa', solta=(), **op): return chao_de(o).calcada(pts, w, piso, curva=3.0, solta=solta, nome='caminho', **op)
 
 
 def tomba(o, nome, x, z, yaw=0, pitch=0, roll=0, y=0.0, s=1.0, semente=0, bloco_='tralha'):
@@ -175,7 +189,7 @@ def coloca(o, *itens):
 
 
 def poste(o, x, z, yaw=0, moderno=True, forca=2.2):
-    o.poe('p_poste_praca' if moderno else 'lanterna_poste', x, z, yaw, **(dict(alcance=12, forca=forca * 1.4) if moderno else {}))
+    o.poe('p_poste_praca' if moderno else 'lanterna_poste', x, z, yaw, **(dict(alcance=12, forca=forca * 1.4) if moderno else dict(y=0.0)))
 
 
 def franja_palha(c, x0, x1, y, z, yaw=0, h=0.34, semente=1):

@@ -326,6 +326,7 @@ def alvoPalha(k):
     for l in (-1, 1): k.viga((l * 0.48, 0.02, 0.18), (l * 0.12, 1.72, -0.06), 0.075, 0.075, 'WoodDark')
     k.viga((0, 0.02, -0.36), (0, 1.62, -0.08), 0.07, 0.07, 'WoodDark')
     cx(k, 0, 0.44, 0.15, 0.86, 0.07, 0.07, 'WoodDark')
+    k.quina(-0.32, 1.02, 0.02, 0.32, 1.1, 0.145, 'WoodDark')
     with k.frame(0, 1.06, 0.12, 0, -8):
         k.torneia([(0.5, 0), (0.52, 0.03), (0.52, 0.11), (0.5, 0.14)], 'HayDark', 20, eixo='z')
         for i, (r, cor) in enumerate(((0.46, 'ClothWhite'), (0.36, 'CastleBanner'), (0.26, 'ClothWhite'), (0.16, 'CastleBanner'), (0.07, 'Gold'))): k.torneia([(r, 0.138 + i * 0.006), (r - 0.004, 0.144 + i * 0.006)], cor, 20, eixo='z', tampas=(False, True), liso=False)
