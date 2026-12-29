@@ -380,7 +380,7 @@ def geladeiraCidade(p, rng, i):
     p.bloco(-0.17, 1.63, 0.049, 0.03, 1.7, 0.0565, 'WoodDark')
 
 
-@refaz('microondas', 0.52, 0.44, 0.31, 'forno de micro-ondas de botão', onde='tampo')
+@refaz('microondas', 0.50, 0.44, 0.30, 'forno de micro-ondas de botão', onde='tampo')
 def microondas(p, rng, i):
     for x in (-0.2, 0.2):
         for z in (-0.14, 0.13): p.torno([(0.018, 0), (0.016, 0.022)], 'Rubber', 10, (x, 0, z))

@@ -62,7 +62,7 @@ def cadeiraSimples(p, rng, i):
     p.cano([(-0.196, 0.18, -0.193), (0.196, 0.18, -0.193)], 0.008, tubo, 8)
 
 
-@refaz('arquivo_aco', 0.46, 0.68, 1.32, 'arquivo de aço de quatro gavetas', tampos=[(1.32, -0.2, 0.2, -0.27, 0.25)], frente=0.7, variantes=4, familia='meridiano')
+@refaz('arquivo_aco', 0.48, 0.69, 1.32, 'arquivo de aço de quatro gavetas', tampos=[(1.32, -0.2, 0.2, -0.27, 0.25)], frente=0.7, variantes=4, familia='meridiano')
 def arquivoAco(p, rng, i):
     cor, lado = (('KhakiLight', 'KhakiDark'), ('SteelGrayLight', 'SteelGrayDark'), ('OliveLight', 'OliveDark'), ('WinterShade', 'SteelGrayLight'))[i]
     p.bloco(-0.215, 0, -0.29, 0.215, 0.05, 0.25, 'SteelGrayDark')
@@ -135,7 +135,7 @@ def quadroAvisos(p, rng, i):
                 p.torno([(0.011, 0.0), (0.009, 0.022)], ('HullRed', 'MechaYellow', 'ClothBlue')[q % 3], 8, (0, 0, -c * 0.45))
 
 
-@refaz('quadro_negro', 2.44, 0.14, 1.26, 'lousa com moldura, calha, giz, apagador e anotações', onde='parede', solido=None, familia='meridiano')
+@refaz('quadro_negro', 2.42, 0.13, 1.25, 'lousa com moldura, calha, giz, apagador e anotações', onde='parede', solido=None, familia='meridiano')
 def quadroNegro(p, rng, i):
     p.bloco(-1.17, 0.07, 0.006, 1.17, 1.22, 0.025, 'TrinitDark')
     for y0, y1 in ((0.04, 0.1), (1.19, 1.25)): p.bloco(-1.21, y0, 0, 1.21, y1, 0.042, 'WoodDark', 0.009)
@@ -149,7 +149,7 @@ def quadroNegro(p, rng, i):
     with p.frame(0.1, 0.046, 0.085, 4, 12):
         p.bloco(-0.07, 0, -0.024, 0.07, 0.018, 0.024, 'ClothGray')
         p.bloco(-0.07, 0.018, -0.024, 0.07, 0.04, 0.024, 'WoodLight', 0.007)
-    giz = lambda pts, cor='EyeWhite', r=0.0045: p.cano([(x, y, 0.0275) for x, y in pts], r, cor, 4, achata=0.5, em='d')
+    giz = lambda pts, cor='EyeWhite', r=0.0045: p.cano([(x, y, 0.0275 if cor == 'EyeWhite' else 0.0325) for x, y in pts], r, cor, 4, achata=0.5, em='d')
     p.texto('ESCALA DA NOITE', (-0.52, 1.07, 0.0275), 0.075, 'EyeWhite', em='d', largura=0.95)
     giz([(-0.98, 1.0), (-0.5, 1.004), (-0.06, 1.0)], 'MechaYellow')
     for q, (a, h) in enumerate((('FAROL', '18 H'), ('CAIS', '20 H'), ('RONDA', '23 H'), ('RÁDIO', '02 H'))):
@@ -305,19 +305,31 @@ def plantaVaso(p, rng, i):
             for q in range(n): fm.folhaViva(p, (x, y - 0.03 + 0.003 * q, z), q * 137.5, c * (1 - 0.012 * q), 0.05, ('JungleGrass', 'LeafMid')[q % 2], ('BossReserved04' if q % 3 == 0 else 'LeafLight'), sobe=0.7 + 0.09 * q, cai=1.1, n=4, cabo=0.6, vinco=0.6)
 
 
-@mer('cofre_pequeno', 0.60, 0.61, 0.72, frente=0.6, tampos=[(0.72, -0.25, 0.25, -0.24, 0.2)])
+@refaz('cofre_pequeno', 0.60, 0.64, 0.72, 'cofre com segredo, volante e dobradiças', frente=0.6, tampos=[(0.72, -0.25, 0.25, -0.24, 0.2)], familia='meridiano')
 def cofrePequeno(p, rng, i):
-    for sx in (-1, 1):
-        for z in (-0.2, 0.2): p.bloco(sx * 0.22 - 0.05, 0, z - 0.05, sx * 0.22 + 0.05, 0.06, z + 0.05, 'ClothBlack')
-    p.bloco(-0.3, 0.05, -0.29, 0.3, 0.72, 0.24, 'MechaGray', 0.022)
-    p.bloco(-0.245, 0.105, 0.225, 0.245, 0.665, 0.262, 'SteelGrayDark', 0.014)
-    p.bloco(-0.2, 0.15, 0.255, 0.2, 0.62, 0.27, 'MechaGray', 0.007)
-    p.torno([(0.062, 0.265), (0.058, 0.285), (0.034, 0.288), (0.03, 0.312)], 'Brass', 16, (0.06, 0.45, 0), 'z')
+    for s in (-1, 1):
+        for z in (-0.2, 0.2): p.torno([(0.045, 0), (0.05, 0.01), (0.05, 0.045), (0.035, 0.06)], 'Rubber', 14, (s * 0.21, 0, z))
+    chapaR(p, 0, 0.055, -0.03, 0.6, 0.665, 0.54, 0.035, 'MechaGray', 0.014, 3)
+    chapaR(p, 0, 0.388, 0.235, 0.53, 0.012, 0.59, 0.03, 'DeepBlack', 0.002, 2, eixo='z', liso=False)
+    chapaR(p, 0, 0.388, 0.24, 0.5, 0.035, 0.56, 0.028, 'SteelGrayDark', 0.01, 3, eixo='z')
+    chapaR(p, 0, 0.388, 0.273, 0.42, 0.008, 0.48, 0.02, 'MechaGray', 0.004, 2, eixo='z', liso=False)
+    chapaR(p, 0, 0.388, 0.278, 0.4, 0.0045, 0.46, 0.018, 'Brass', 0.001, 2, 'd', 'z', False)
+    chapaR(p, 0, 0.388, 0.28, 0.385, 0.007, 0.445, 0.016, 'MechaGray', 0.001, 2, eixo='z', liso=False)
+    c = (0.06, 0.47, 0.286)
+    p.torno([(0.066, 0), (0.066, 0.006), (0.056, 0.01), (0.054, 0.024), (0.034, 0.028), (0.03, 0.046), (0.024, 0.05)], 'Brass', 24, c, 'z')
+    for q in range(20):
+        a = math.tau * q / 20
+        p.barra((c[0] + math.cos(a) * 0.05, c[1] + math.sin(a) * 0.05, c[2] + 0.0245), (c[0] + math.cos(a) * (0.042 if q % 5 else 0.038), c[1] + math.sin(a) * (0.042 if q % 5 else 0.038), c[2] + 0.0265), 0.0025, 0.002, 'Rubber', em='d')
+    v = (-0.08, 0.3, 0.286)
+    p.torno([(0.04, 0), (0.04, 0.006), (0.018, 0.01), (0.018, 0.04), (0.024, 0.044), (0.02, 0.054)], 'SteelGrayLight', 16, v, 'z')
     for q in range(3):
-        a = math.tau * q / 3 + 0.4
-        p.cano([(-0.09, 0.32, 0.29), (-0.09 + math.cos(a) * 0.075, 0.32 + math.sin(a) * 0.075, 0.29)], 0.01, 'MetalLight', 6)
-    p.torno([(0.022, 0.26), (0.022, 0.305)], 'MetalLight', 10, (-0.09, 0.32, 0), 'z')
-    for y in (0.2, 0.57): p.cano([(0.256, y - 0.045, 0.25), (0.256, y + 0.045, 0.25)], 0.018, 'MetalDark', 8)
+        a = math.tau * q / 3 + 0.5
+        p.cano([(v[0], v[1], v[2] + 0.034), (v[0] + math.cos(a) * 0.078, v[1] + math.sin(a) * 0.078, v[2] + 0.034)], [0.009, 0.007], 'SteelGrayLight', 8)
+        p.bola((v[0] + math.cos(a) * 0.08, v[1] + math.sin(a) * 0.08, v[2] + 0.034), 0.013, 'Rubber', 1)
+    for y in (0.2, 0.58):
+        p.torno([(0.017, y - 0.05), (0.017, y - 0.018)], 'SteelGrayDark', 10, (0.258, 0, 0.262))
+        p.torno([(0.017, y - 0.016), (0.017, y + 0.05), (0.01, y + 0.058)], 'SteelGrayDark', 10, (0.258, 0, 0.262))
+    chapaR(p, -0.08, 0.545, 0.285, 0.13, 0.005, 0.04, 0.006, 'Brass', 0.001, 1, 'd', 'z', False)
 
 
 def armarioLab(p, w, d=0.74, h=0.9, cor='LabWhite', portas='LabTeal', topo='ClothBlack'):

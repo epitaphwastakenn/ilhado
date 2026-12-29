@@ -1,6 +1,6 @@
 from OFICINA_mer_base import *
 from OFICINA_acervo_forma_casa import *
-from OFICINA_acervo_ferragem import refaz, venezianas, dobradica, puxador, chapaR
+from OFICINA_acervo_ferragem import refaz, venezianas, dobradica, puxador, chapaR, inox
 
 
 @mer('beliche_aco', 2.07, 1.15, 1.77, frente=0.7, variantes=2)
@@ -68,8 +68,33 @@ def geladeira(p, rng, i):
             with p.frame(0, 0, 0, g): pagina(p, 0.13, 0.17, 4, c, seed=3)
 
 
-@mer('pia_inox', 2.00, 0.70, 1.19, tampos=[(0.9, -0.95, 0.1, -0.28, 0.3)], frente=0.7)
-def piaInox(p, rng, i): velha(p, rng, ZM_deserto_pecas.bancada_inox, coisas='nada', cuba=True)
+@refaz('pia_inox', 2.00, 0.72, 1.23, 'bancada de inox com cuba, torneira, prateleira e espelho', tampos=[(0.9, -0.95, 0.1, -0.28, 0.3)], frente=0.7, familia='meridiano')
+def piaInox(p, rng, i):
+    m, e = 'SteelGrayLight', 'SteelGrayDark'
+    for x in (-0.94, 0.0, 0.94):
+        for z in (-0.29, 0.29):
+            p.cano([(x, 0.04, z), (x, 0.87, z)], 0.019, m, 10)
+            p.torno([(0.03, 0), (0.03, 0.01), (0.014, 0.018), (0.014, 0.05)], 'Rubber', 12, (x, 0, z))
+    p.bloco(-0.96, 0.28, -0.31, 0.96, 0.3, 0.31, m)
+    for z in (-0.31, 0.31): p.bloco(-0.96, 0.262, z - 0.006, 0.96, 0.3, z + 0.006, m)
+    x0, x1, z0, z1 = 0.3, 0.8, -0.22, 0.24
+    for a, c, b, d in ((-1.0, x0, -0.35, 0.35), (x1, 1.0, -0.35, 0.35), (x0, x1, -0.35, z0), (x0, x1, z1, 0.35)): p.bloco(a, 0.868, b, c, 0.9, d, m)
+    p.bloco(-1.0, 0.85, 0.335, 1.0, 0.898, 0.356, m, 0.0)
+    q4 = lambda k, y: [(x, y, z) for x, z in ((x0 + k, z0 + k), (x1 - k, z0 + k), (x1 - k, z1 - k), (x0 + k, z1 - k))]
+    p.aneis([q4(0.19, 0.655), q4(0.036, 0.663), q4(-0.012, 0.862), q4(-0.012, 0.9045), q4(0.006, 0.9045), q4(0.016, 0.89), q4(0.045, 0.68), q4(0.18, 0.672)], m)
+    p.torno([(0.03, 0.674), (0.03, 0.679), (0.012, 0.677)], e, 14, (0.55, 0, 0.01))
+    p.cano([(0.55, 0.66, 0.01), (0.55, 0.5, 0.01), (0.55, 0.44, -0.08), (0.55, 0.5, -0.17), (0.55, 0.5, -0.33)], 0.024, 'EyeWhite', 10, 0.06)
+    p.bloco(-1.0, 0.89, -0.355, 1.0, 1.1, -0.335, m, 0.0)
+    p.bloco(-1.0, 1.09, -0.36, 1.0, 1.11, -0.32, m, 0.006)
+    p.torno([(0.03, 0.9), (0.03, 0.915), (0.018, 0.925), (0.016, 0.98)], m, 14, (0.55, 0, -0.27))
+    p.cano([(0.55, 0.96, -0.27), (0.55, 1.18, -0.27), (0.55, 1.22, -0.2), (0.55, 1.2, -0.1), (0.55, 1.12, -0.07)], 0.013, m, 10, 0.07)
+    for s in (-1, 1):
+        p.torno([(0.022, 0.9), (0.02, 0.94), (0.014, 0.95), (0.014, 0.965)], m, 12, (0.55 + s * 0.11, 0, -0.27))
+        for g in (0, 90): p.cano([(0.55 + s * 0.11 - 0.03 * math.cos(math.radians(g)), 0.963, -0.27 - 0.03 * math.sin(math.radians(g))), (0.55 + s * 0.11 + 0.03 * math.cos(math.radians(g)), 0.963, -0.27 + 0.03 * math.sin(math.radians(g)))], 0.0065, m, 6)
+        p.torno([(0.008, 0.963), (0.007, 0.972)], ('LightBlade', 'Red')[s > 0], 8, (0.55 + s * 0.11, 0, -0.27), em='d')
+    for x, r, h in ((-0.6, 0.15, 0.16), (-0.18, 0.12, 0.12)):
+        p.torno([(r * 0.92, 0.3), (r, 0.315), (r, 0.3 + h), (r * 1.05, 0.303 + h), (r * 0.96, 0.303 + h), (r * 0.94, 0.33)], m, 20, (x, 0, 0))
+        for s in (-1, 1): p.cano([(x + s * (r - 0.005), 0.27 + h, -0.03), (x + s * (r + 0.04), 0.27 + h, -0.03), (x + s * (r + 0.04), 0.27 + h, 0.03), (x + s * (r - 0.005), 0.27 + h, 0.03)], 0.007, e, 6, 0.012, em='d')
 
 
 @mer('chuveiro_box', 1.02, 1.02, 2.13, solido=[(-0.5, 0, -0.5, 0.5, 2.1, -0.44), (-0.5, 0, -0.5, -0.44, 2.1, 0.5), (0.44, 0, -0.5, 0.5, 2.1, 0.5), (-0.5, 0, -0.5, 0.5, 0.08, 0.5)], frente=0.6)

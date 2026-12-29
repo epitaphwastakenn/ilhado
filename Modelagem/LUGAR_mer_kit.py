@@ -252,7 +252,7 @@ def chaoHeliponto(b, i, r=8.2, y=0.24, n=32):
     b.casco(anel(r + 0.8, -0.3)[::2] + anel(r + 0.8, 0.0)[::2] + anel(r, y)[::2])
 
 
-@refaz('heliponto_mer', 18.0, 18.0, 0.36, 'heliponto redondo com balizas e pintura', fora=True, centra='', solido=None, familia='patio', depois=chaoHeliponto)
+@refaz('heliponto_mer', 17.92, 17.92, 0.36, 'heliponto redondo com balizas e pintura', fora=True, centra='', solido=None, familia='patio', depois=chaoHeliponto)
 def helipontoMer(p, rng, i):
     r, y, n = 8.2, 0.24, 32
     anel = lambda q, v: [(math.sin(math.tau * (k + 0.5) / n) * q, v, math.cos(math.tau * (k + 0.5) / n) * q) for k in range(n)]
@@ -276,7 +276,7 @@ def helipontoMer(p, rng, i):
                 argolaCano(p, (0, y + 0.012, r * 0.66), 0.055, 0.012, 'Rust', 'y', 10, 5, 'd')
 
 
-@refaz('tenda_lona', 3.80, 4.40, 2.98, 'barraca de lona com abas enroladas, estais e janela de tela; aberta em +z', fora=True, centra='', solido=[(-1.72, 0, -2.0, -1.62, 2.0, 2.0), (1.62, 0, -2.0, 1.72, 2.0, 2.0), (-1.7, 0, -2.05, 1.7, 2.6, -1.95)], frente=0.8, familia='acampamento', variantes=4)
+@refaz('tenda_lona', 3.76, 4.21, 2.92, 'barraca de lona com abas enroladas, estais e janela de tela; aberta em +z', fora=True, centra='', solido=[(-1.72, 0, -2.0, -1.62, 2.0, 2.0), (1.62, 0, -2.0, 1.72, 2.0, 2.0), (-1.7, 0, -2.05, 1.7, 2.6, -1.95)], frente=0.8, familia='acampamento', variantes=4)
 def tendaLona(p, rng, i):
     cor, dentro = (('ClothKhaki', 'KhakiLight'), ('JumpOrange', 'PlasterPeach'), ('Tarp', 'BossReserved00'), ('ClothBrown', 'ClothKhaki'))[i]
     corda, pau = 'Rope', 'WoodLight'
@@ -285,11 +285,11 @@ def tendaLona(p, rng, i):
     perfil = [(0, 2.9, 0.4), (0.4, 2.67, 0.9), (0.85, 2.44, 1.0), (1.3, 2.22, 0.9), (1.69, 2.07, 0.4), (1.83, 1.99, 0.5)]
     for s in (-1, 1):
         linhas = [[(s * x, y - cede(z) * f, z) for x, y, f in perfil] + [(s * 1.838, 1.86 - 0.03 * abs(math.sin(z * 3.2)) - cede(z) * 0.5, z)] for z in zs]
-        p.folha(linhas if s < 0 else linhas[::-1], cor, 0.014, avesso=dentro)
+        p.folha(linhas if s > 0 else linhas[::-1], cor, 0.014, avesso=dentro)
         parede = [[(s * (1.665 + 0.018 * math.sin(z * 4.3 + y * 1.5) * (0.3 + 0.7 * math.sin(math.pi * min(1, y / 2.05)))), y, z * 0.97) for y in (0.0, 0.35, 0.9, 1.5, 2.06)] for z in zs]
-        p.folha(parede if s > 0 else parede[::-1], cor, 0.014, avesso=dentro)
+        p.folha(parede if s < 0 else parede[::-1], cor, 0.014, avesso=dentro)
         p.folha([[(s * (1.67 + a), y, z * 0.97) for a, y in ((0.0, 0.1), (0.025, 0.03), (0.12, 0.012))] for z in zs][::s], dentro, 0.01, em='d')
-        for z in (-1.9, 0.0, 1.9): p.cano([(s * 1.61, 0, z), (s * 1.61, 2.04, z)], 0.028, pau, 8)
+        for z in (-1.9, 0.0, 1.9): p.cano([(s * 1.61, 0, z), (s * 1.61, 2.09, z)], 0.026, pau, 8)
         p.cano([(s * 1.61, 2.015, -1.96), (s * 1.61, 2.015, 1.96)], 0.024, pau, 8)
         for z in (-1.9, 1.9): p.cano([(s * 1.61, 2.0, z), (0, 2.765, z)], 0.026, pau, 8)
         for z in (-1.9, -0.65, 0.65, 1.9):

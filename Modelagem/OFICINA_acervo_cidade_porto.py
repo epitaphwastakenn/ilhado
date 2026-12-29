@@ -68,7 +68,7 @@ def canteiroArvore(b):
             fm.forracao(p, math.cos(a) * d, 0.17, math.sin(a) * d, 0.23, ('JungleGrass', 'BushGreen', 'LeafMid'), 'BlossomPink' if q % 5 == 0 else 'White' if q % 5 == 2 else None, q, n=6)
 
 
-@refaz('p_poste_rua', 0.60, 4.24, 7.62, 'poste de concreto com luminária, cruzetas, isoladores e, na segunda variante, transformador', fora=True, centra='', solido=[(-0.14, 0, -0.14, 0.14, 7.4, 0.14)], pegada=(-0.22, 0, -0.22, 0.22, 7.6, 0.22), variantes=2, familia='rua')
+@refaz('p_poste_rua', 0.57, 4.22, 7.45, 'poste de concreto com luminária, cruzetas, isoladores e, na segunda variante, transformador', fora=True, centra='', solido=[(-0.14, 0, -0.14, 0.14, 7.4, 0.14)], pegada=(-0.22, 0, -0.22, 0.22, 7.6, 0.22), variantes=2, familia='rua')
 def posteRua(p, rng, i, luz=True):
     raio = lambda y: 0.17 - 0.0085 * y
     p.torno([(0.2, 0), (0.2, 0.09), (0.185, 0.12), (raio(0.12), 0.13), (raio(3), 3), (raio(7.42), 7.42), (raio(7.42) - 0.02, 7.45)], 'Concrete', 12, tampas=(False, True))
@@ -119,7 +119,7 @@ def posteRua(p, rng, i, luz=True):
             chapaR(p, 0, y + 0.45, z + 0.222, 0.12, 0.012, 0.08, 0.01, 'Hazard', 0.002, 1, 'd', 'z', False)
 
 
-@refaz('p_poste_praca', 0.56, 0.52, 4.12, 'poste de praça de ferro fundido com lanterna sextavada', fora=True, centra='', solido=[(-0.12, 0, -0.12, 0.12, 4.0, 0.12)], familia='rua')
+@refaz('p_poste_praca', 0.56, 0.47, 4.12, 'poste de praça de ferro fundido com lanterna sextavada', fora=True, centra='', solido=[(-0.12, 0, -0.12, 0.12, 4.0, 0.12)], familia='rua')
 def postePraca(p, rng, i):
     cor, escuro_ = 'TrinitMid', 'TrinitDark'
     oito = lambda r, y: [(math.cos(math.tau * (q + 0.5) / 8) * r, y, math.sin(math.tau * (q + 0.5) / 8) * r) for q in range(8)]
@@ -141,7 +141,7 @@ def postePraca(p, rng, i):
     p.bloco(-0.055, 0.2, 0.15, 0.055, 0.4, 0.186, escuro_, 0.008, em='d')
 
 
-@refaz('p_banco_praca', 1.92, 0.76, 0.90, 'banco de praça de ripas com pés de ferro fundido', solido=[(-0.95, 0, -0.3, 0.95, 0.46, 0.3), (-0.95, 0.46, -0.34, 0.95, 0.86, -0.16)], centra='', frente=0.4, familia='rua', variantes=2)
+@refaz('p_banco_praca', 1.90, 0.76, 0.90, 'banco de praça de ripas com pés de ferro fundido', solido=[(-0.95, 0, -0.3, 0.95, 0.46, 0.3), (-0.95, 0.46, -0.34, 0.95, 0.86, -0.16)], centra='', frente=0.4, familia='rua', variantes=2)
 def bancoPraca(p, rng, i):
     ferro_ = ('TrinitDark', 'MetalDark')[i]
     curva = [(0.27, 0.4), (0.2, 0.425), (0.08, 0.415), (-0.04, 0.4), (-0.15, 0.4), (-0.215, 0.44), (-0.245, 0.53), (-0.275, 0.66), (-0.315, 0.8), (-0.35, 0.88)]
@@ -161,7 +161,7 @@ def bancoPraca(p, rng, i):
             with p.frame(x, y, z, 0, -g): paraf(p, 0, 0.026, 0, 0.01, 'Brass', 'y')
 
 
-@refaz('p_banco_concreto', 1.8, 0.5, 0.46, 'banco de concreto com pés perfilados', centra='', frente=0.3, familia='rua', variantes=2)
+@refaz('p_banco_concreto', 1.80, 0.52, 0.46, 'banco de concreto com pés perfilados', centra='', frente=0.3, familia='rua', variantes=2)
 def bancoConcreto(p, rng, i):
     for s in (-1, 1):
         p.prisma([(-0.19, 0), (0.19, 0), (0.19, 0.05), (0.14, 0.1), (0.12, 0.22), (0.15, 0.31), (0.2, 0.345), (0.2, 0.365), (-0.2, 0.365), (-0.2, 0.345), (-0.15, 0.31), (-0.12, 0.22), (-0.14, 0.1), (-0.19, 0.05)], 'x', s * 0.6 - 0.1, s * 0.6 + 0.1, 'Concrete', encolhe=0.012)
@@ -184,7 +184,7 @@ def jardineira(b, i):
         for q in range(7): fm.florDe(p, -0.84 + q * 0.28, 0.44, (0.17 if q % 2 else -0.17), baixa, (q + 1) % 3, 0.8, 20 + q, q * 50, 'k', 2)
 
 
-@refaz('p_orelhao', 0.88, 0.90, 2.26, 'orelhão de fibra com telefone público', solido=[(-0.1, 0, -0.32, 0.1, 1.1, -0.12), (-0.4, 1.1, -0.38, 0.4, 2.2, 0.0)], centra='', frente=0.5, variantes=2, familia='rua')
+@refaz('p_orelhao', 0.88, 0.87, 2.24, 'orelhão de fibra com telefone público', solido=[(-0.1, 0, -0.32, 0.1, 1.1, -0.12), (-0.4, 1.1, -0.38, 0.4, 2.2, 0.0)], centra='', frente=0.5, variantes=2, familia='rua')
 def orelhao(p, rng, i):
     cor, borda = (('AirlinerOrange', 'JumpOrange'), ('LabTeal', 'AirlinerTeal'))[i]
     p.torno([(0.15, 0), (0.15, 0.025), (0.07, 0.05), (0.055, 0.09), (0.05, 1.2)], 'SteelGrayDark', 14, (0, 0, -0.24))
@@ -222,7 +222,7 @@ def orelhao(p, rng, i):
     p.torno([(0.04, 2.098), (0.085, 2.106), (0.09, 2.12)], 'Flash', 14, (0, 0, 0.1), em='g')
 
 
-@refaz('p_ponto_onibus', 4.0, 1.74, 2.78, 'abrigo de ônibus com banco, vidro, mapa e letreiro', fora=True, centra='', solido=[(-1.95, 0, -0.75, 1.95, 2.6, -0.6), (-1.6, 0, -0.6, 1.6, 0.46, -0.15), (-2.0, 2.5, -0.85, 2.0, 2.75, 0.85)], frente=0.6, familia='rua')
+@refaz('p_ponto_onibus', 4.00, 1.76, 2.78, 'abrigo de ônibus com banco, vidro, mapa e letreiro', fora=True, centra='', solido=[(-1.95, 0, -0.75, 1.95, 2.6, -0.6), (-1.6, 0, -0.6, 1.6, 0.46, -0.15), (-2.0, 2.5, -0.85, 2.0, 2.75, 0.85)], frente=0.6, familia='rua')
 def pontoOnibus(p, rng, i):
     cor, escuro_ = 'LabTeal', 'VerdigrisDark'
     for x in (-1.86, 0, 1.86):
@@ -265,7 +265,7 @@ def pontoOnibus(p, rng, i):
     p.bloco(-1.01, 2.63, 0.867, -0.91, 2.665, 0.87, 'BossReserved02', em='d')
 
 
-@refaz('p_lixeira_rua', 0.46, 0.54, 1.0, 'papeleira de rua no poste, com tampa e boca', centra='', familia='rua', variantes=3)
+@refaz('p_lixeira_rua', 0.45, 0.52, 0.99, 'papeleira de rua no poste, com tampa e boca', centra='', familia='rua', variantes=3)
 def lixeiraRua(p, rng, i):
     cor, escuro_ = (('AirlinerOrange', 'JumpOrange'), ('TrinitMid', 'TrinitDark'), ('BossReserved07', 'BossReserved02'))[i]
     p.torno([(0.1, 0), (0.1, 0.018), (0.036, 0.03), (0.03, 0.04), (0.03, 0.96), (0.018, 0.985)], 'SteelGrayDark', 12, (0, 0, -0.16))
@@ -300,7 +300,7 @@ def sacoAmarrado(p, x, z, r, h, cor, semente, giro=0, tomba=0):
         p.aneis([topo(0.96, 0.09), topo(1.04, 0.16), topo(1.12, 0.24), topo(1.07, 0.12)], cor, liso=False)
 
 
-@refaz('p_saco_lixo', 0.98, 0.78, 0.58, 'sacos de lixo amarrados', familia='rua', centra='xz', variantes=3)
+@refaz('p_saco_lixo', 0.94, 0.71, 0.58, 'sacos de lixo amarrados', familia='rua', centra='xz', variantes=3)
 def sacoLixo(p, rng, i):
     cores = ('Black', 'EyeBlack', 'BossReserved05', 'Black')
     for q, (x, z, r, h) in enumerate(((-0.2, 0.04, 0.27, 0.48), (0.24, -0.08, 0.23, 0.42), (0.12, 0.24, 0.16, 0.28))[:3 if i else 2]): sacoAmarrado(p, x, z, r, h, cores[(q + i) % 4], q * 3 + i, 40 * q)
@@ -308,7 +308,7 @@ def sacoLixo(p, rng, i):
         with p.frame(0.34, 0, 0.27, 24): p.bloco(-0.09, 0, -0.07, 0.09, 0.15, 0.07, 'LogLight', 0.006)
 
 
-@refaz('p_cacamba', 3.36, 1.82, 1.42, 'caçamba de entulho com alças de içar e carga', familia='rua', centra='', variantes=2, solido=[(-1.6, 0, -0.85, 1.6, 1.1, 0.85)])
+@refaz('p_cacamba', 3.36, 1.77, 1.35, 'caçamba de entulho com alças de içar e carga', familia='rua', centra='', variantes=2, solido=[(-1.6, 0, -0.85, 1.6, 1.1, 0.85)])
 def cacamba(p, rng, i):
     cor, escura = (('MechaYellow', 'DrillPaint'), ('BossReserved07', 'BossReserved02'))[i]
     for x in (-0.6, 0.6): p.bloco(x - 0.06, 0, -0.74, x + 0.06, 0.1, 0.74, 'SteelGrayDark', 0.01)
@@ -334,8 +334,8 @@ def cacamba(p, rng, i):
     for q in range(9):
         x, z = rng.uniform(-1.3, 1.3), rng.uniform(-0.55, 0.55)
         p.caixa((x, monte(x, z) + 0.03, z), (0.22, 0.075, 0.105), rng.choice(('Brick', 'Brick', 'RoofTile')), 0.008, (rng.uniform(0, 180), rng.uniform(-25, 25), rng.uniform(-20, 20)))
-    for a, c in (((-1.2, 1.08, -0.4), (0.3, 1.4, 0.25)), ((-0.9, 1.1, 0.5), (0.5, 1.33, -0.3)), ((0.2, 1.12, 0.3), (1.5, 1.24, 0.5))): p.barra(a, c, 0.13, 0.026, rng.choice(('PlankLight', 'PlankDark', 'WoodLight')), 0.0)
-    p.cano([(0.9, 1.05, -0.5), (1.1, 1.32, -0.35), (1.42, 1.36, -0.1)], 0.012, 'Rust', 5, 0.08, em='d')
+    for a, c in (((-1.2, 1.08, -0.4), (0.1, 1.31, 0.12)), ((-0.9, 1.1, 0.5), (0.45, 1.3, -0.3)), ((0.2, 1.12, 0.3), (1.5, 1.24, 0.5))): p.barra(a, c, 0.13, 0.026, rng.choice(('PlankLight', 'PlankDark', 'WoodLight')), 0.0)
+    p.cano([(0.9, 1.05, -0.5), (1.05, 1.2, -0.35), (1.12, 1.19, -0.2)], 0.012, 'Rust', 5, 0.08, em='d')
 
 
 @refaz('p_hidrante', 0.44, 0.42, 0.82, 'hidrante de coluna com bocas, porcas e correntes', centra='', familia='rua', variantes=2)
@@ -361,7 +361,7 @@ def hidrante(p, rng, i):
     p.torno([(0.026, 0.196), (0.024, 0.21)], boca, 5, c, 'z', liso=False)
 
 
-@refaz('p_placa_rua', 0.88, 0.16, 2.76, 'placa de esquina com nome da rua dos dois lados', fora=True, centra='', solido=[(-0.05, 0, -0.05, 0.05, 2.7, 0.05)], familia='rua')
+@refaz('p_placa_rua', 0.88, 0.15, 2.76, 'placa de esquina com nome da rua dos dois lados', fora=True, centra='', solido=[(-0.05, 0, -0.05, 0.05, 2.7, 0.05)], familia='rua')
 def placaRua(p, rng, i, rua='AVENIDA CENTRAL', outra=''):
     p.torno([(0.075, 0), (0.075, 0.03), (0.048, 0.05), (0.043, 0.06), (0.038, 2.68), (0.05, 2.69), (0.05, 2.71), (0.03, 2.735), (0.012, 2.76)], 'SteelGrayLight', 12)
     for y, t in ((2.53, rua), (2.25, outra)):
@@ -376,7 +376,7 @@ def placaRua(p, rng, i, rua='AVENIDA CENTRAL', outra=''):
         for v in (-0.135, 0.125): p.torno([(0.048, y + v), (0.05, y + v + 0.005), (0.048, y + v + 0.012)], 'SteelGrayDark', 12)
 
 
-@refaz('p_placa_pare', 0.66, 0.14, 2.52, 'placa de trânsito: PARE, 40 ou estacionamento', fora=True, centra='', solido=[(-0.05, 0, -0.05, 0.05, 2.5, 0.05)], variantes=3, familia='rua')
+@refaz('p_placa_pare', 0.66, 0.13, 2.51, 'placa de trânsito: PARE, 40 ou estacionamento', fora=True, centra='', solido=[(-0.05, 0, -0.05, 0.05, 2.5, 0.05)], variantes=3, familia='rua')
 def placaPare(p, rng, i):
     p.torno([(0.066, 0), (0.066, 0.03), (0.04, 0.045), (0.036, 0.05), (0.034, 2.38), (0.02, 2.395)], 'SteelGrayLight', 12)
     n = (8, 24, 24)[i]
@@ -410,7 +410,7 @@ def caixaSinal(p, aceso=1):
         p.folha([arco(0.1, 0.119), arco(0.24, 0.121)], 'Rubber', 0.008)
 
 
-@refaz('p_semaforo', 0.90, 5.66, 5.56, 'semáforo de braço com dois focos de viseira', fora=True, centra='', solido=[(-0.1, 0, -0.1, 0.1, 5.2, 0.1)], pegada=(-0.22, 0, -0.22, 0.22, 5.4, 0.22), familia='rua')
+@refaz('p_semaforo', 0.88, 5.64, 5.49, 'semáforo de braço com dois focos de viseira', fora=True, centra='', solido=[(-0.1, 0, -0.1, 0.1, 5.2, 0.1)], pegada=(-0.22, 0, -0.22, 0.22, 5.4, 0.22), familia='rua')
 def semaforo(p, rng, i):
     cor = 'MechaYellow'
     p.torno([(0.21, 0), (0.21, 0.025), (0.12, 0.03), (0.11, 0.1), (0.09, 0.14), (0.085, 1.2)], cor, 14)
@@ -500,6 +500,12 @@ def conteinerCorpo(b, cor, marca, aberto=False):
     despeja(b, p)
 
 
+def conteinerCorpo(b, cor, marca, aberto=False):
+    p = Fina()
+    conteinerCaixa(p, {'ClothOrange': 'JumpOrange'}.get(cor, cor), marca, aberto)
+    despeja(b, p)
+
+
 def folhaConteiner(p, d, cor, escura):
     p.bloco(*ordena(d * 0.01, d * 1.1)[:1], 0.15, -0.028, ordena(d * 0.01, d * 1.1)[1], 2.43, 0.018, cor, 0.006)
     p.bloco(*ordena(d * 0.0, d * 1.115)[:1], 0.14, -0.034, ordena(d * 0.0, d * 1.115)[1], 2.44, -0.022, 'Rubber')
@@ -559,15 +565,15 @@ def conteinerCaixa(p, cor, marca, aberto=False, numero=0):
         p.bloco(L - 0.03, 1.36, 0.42, L - 0.008, 1.5, 0.66, 'Paper', em='d')
 
 
-@refaz('p_conteiner', 6.14, 2.5, 2.6, 'contêiner de 20 pés fechado, porta em +x', fora=True, centra='', familia='cais', variantes=6)
+@refaz('p_conteiner', 6.15, 2.46, 2.59, 'contêiner de 20 pés fechado, porta em +x', fora=True, centra='', familia='cais', variantes=6)
 def conteiner(p, rng, i): conteinerCaixa(p, cargas[i], marcas[i], numero=i)
 
 
-@refaz('p_conteiner_aberto', 6.14, 2.82, 2.6, 'contêiner aberto em +x, folhas viradas contra os lados', fora=True, centra='', familia='cais', variantes=3, solido=[(-3.03, 0, -1.22, 3.0, 0.16, 1.22), (-3.03, 0, -1.22, 3.03, 2.59, -1.08), (-3.03, 0, 1.08, 3.03, 2.59, 1.22), (-3.03, 0, -1.22, -2.93, 2.59, 1.22), (-3.03, 2.5, -1.22, 3.03, 2.59, 1.22), (1.85, 0.1, -1.39, 3.0, 2.45, -1.2), (1.85, 0.1, 1.2, 3.0, 2.45, 1.39)])
+@refaz('p_conteiner_aberto', 6.08, 2.72, 2.59, 'contêiner aberto em +x, folhas viradas contra os lados', fora=True, centra='', familia='cais', variantes=3, solido=[(-3.03, 0, -1.22, 3.0, 0.16, 1.22), (-3.03, 0, -1.22, 3.03, 2.59, -1.08), (-3.03, 0, 1.08, 3.03, 2.59, 1.22), (-3.03, 0, -1.22, -2.93, 2.59, 1.22), (-3.03, 2.5, -1.22, 3.03, 2.59, 1.22), (1.85, 0.1, -1.39, 3.0, 2.45, -1.2), (1.85, 0.1, 1.2, 3.0, 2.45, 1.39)])
 def conteinerAberto(p, rng, i): conteinerCaixa(p, cargas[(i + 3) % 6], marcas[(i + 3) % 6], True, i + 6)
 
 
-@refaz('p_refletor_cais', 1.72, 0.92, 8.86, 'mastro de cais com dois refletores, base aparafusada e escada', fora=True, centra='', solido=[(-0.16, 0, -0.16, 0.16, 8.5, 0.16)], pegada=(-0.35, 0, -0.35, 0.35, 8.8, 0.35), familia='cais')
+@refaz('p_refletor_cais', 1.60, 0.70, 8.82, 'mastro de cais com dois refletores, base aparafusada e escada', fora=True, centra='', solido=[(-0.16, 0, -0.16, 0.16, 8.5, 0.16)], pegada=(-0.35, 0, -0.35, 0.35, 8.8, 0.35), familia='cais')
 def refletorCais(p, rng, i):
     p.bloco(-0.35, 0, -0.35, 0.35, 0.28, 0.35, 'Concrete', 0.04)
     p.bloco(-0.22, 0.27, -0.22, 0.22, 0.305, 0.22, 'SteelGrayDark', 0.008)
@@ -613,7 +619,7 @@ def guardaSolLona(p, y, r, cores, n=8, queda=0.42, aba=0.13, haste='SteelGrayLig
     p.torno([(0.045, y - 0.56), (0.045, y - 0.5)], haste, 10)
 
 
-@refaz('p_mesa_guarda_sol', 2.64, 2.64, 2.52, 'mesa redonda de bar com guarda-sol', familia='rua', variantes=3, centra='', solido=[(-0.45, 0, -0.45, 0.45, 0.74, 0.45)], tampos=((0.74, -0.42, 0.42, -0.42, 0.42),))
+@refaz('p_mesa_guarda_sol', 2.63, 2.63, 2.52, 'mesa redonda de bar com guarda-sol', familia='rua', variantes=3, centra='', solido=[(-0.45, 0, -0.45, 0.45, 0.74, 0.45)], tampos=((0.74, -0.42, 0.42, -0.42, 0.42),))
 def mesaGuardaSol(p, rng, i):
     p.torno([(0.26, 0), (0.28, 0.02), (0.28, 0.07), (0.24, 0.1), (0.06, 0.12), (0.045, 0.2)], 'Concrete', 18)
     p.torno([(0.42, 0.7), (0.5, 0.705), (0.505, 0.722), (0.495, 0.738), (0.47, 0.74), (0.05, 0.74)], 'EyeWhite', 24)
@@ -628,7 +634,7 @@ def mesaGuardaSol(p, rng, i):
     guardaSolLona(p, 2.44, 1.31, (('Red', 'EyeWhite'), ('RoofBlue', 'EyeWhite'), ('ClothYellow', 'EyeWhite'))[i])
 
 
-@refaz('p_cadeira_plastico', 0.60, 0.60, 0.86, 'cadeira de plástico de bar, monobloco', familia='rua', variantes=3, frente=0.0)
+@refaz('p_cadeira_plastico', 0.56, 0.61, 0.87, 'cadeira de plástico de bar, monobloco', familia='rua', variantes=3, frente=0.0)
 def cadeiraPlastico(p, rng, i):
     cor = ('EyeWhite', 'MechaYellow', 'Red')[i]
     zs, xs = (0.24, 0.215, 0.12, 0.0, -0.12, -0.2), (-1, -0.6, 0, 0.6, 1)
@@ -648,7 +654,7 @@ def cadeiraPlastico(p, rng, i):
         p.folha([[(s * (0.243 + w), y, z) for w in (-0.032, 0.0, 0.03)] for z, y in ((0.25, 0.585), (0.225, 0.618), (0.1, 0.628), (-0.06, 0.632), (-0.18, 0.64), (-0.245, 0.655))], cor, 0.014)
 
 
-@refaz('p_banca_jornal', 3.24, 2.22, 2.86, 'banca de jornal com revistas, letreiro e toldo', fora=True, centra='', familia='rua', solido=[(-1.5, 0, -1.05, 1.5, 2.5, 0.35), (-1.6, 2.35, 0.35, 1.6, 2.6, 1.05)], frente=0.3)
+@refaz('p_banca_jornal', 3.13, 2.20, 2.80, 'banca de jornal com revistas, letreiro e toldo', fora=True, centra='', familia='rua', solido=[(-1.5, 0, -1.05, 1.5, 2.5, 0.35), (-1.6, 2.35, 0.35, 1.6, 2.6, 1.05)], frente=0.3)
 def bancaJornal(p, rng, i):
     cor, escura = 'TrinitMid', 'TrinitDark'
     p.bloco(-1.48, 0, -1.04, 1.48, 0.1, 0.33, 'ConcreteDark', 0.012)
@@ -704,7 +710,7 @@ def bancaJornal(p, rng, i):
     for x in (-0.8, 0.8): p.bloco(x - 0.03, 2.44, 0.22, x + 0.03, 2.6, 0.32, 'SteelGrayDark')
 
 
-@refaz('p_carrinho_coco', 1.90, 1.12, 2.34, 'carrinho de coco com toldo, rodas de raio, isopor e cocos', familia='rua', centra='', solido=[(-0.75, 0, -0.4, 0.75, 1.0, 0.4)], frente=0.4, variantes=2)
+@refaz('p_carrinho_coco', 1.91, 1.10, 2.32, 'carrinho de coco com toldo, rodas de raio, isopor e cocos', familia='rua', centra='', solido=[(-0.75, 0, -0.4, 0.75, 1.0, 0.4)], frente=0.4, variantes=2)
 def carrinhoCoco(p, rng, i):
     cor, pano = (('TrinitLight', 'ClothGreen'), ('BossReserved03', 'ClothBlue'))[i]
     chapaR(p, 0, 0.36, 0, 1.42, 0.58, 0.76, 0.05, cor, 0.012, 3)
@@ -752,7 +758,7 @@ def carrinhoCoco(p, rng, i):
     p.texto('COCO GELADO', (0, 0.7, 0.397), 0.13, 'TrinitDark', largura=1.0, em='d')
 
 
-@refaz('p_caixa_agua', 1.56, 1.56, 1.27, 'caixa de água de fibra com tampa, nervuras e registro', fora=True, centra='', familia='telhado')
+@refaz('p_caixa_agua', 1.55, 1.52, 1.23, 'caixa de água de fibra com tampa, nervuras e registro', fora=True, centra='', familia='telhado')
 def caixaAgua(p, rng, i):
     cor, escura, n = 'BossReserved07', 'BossReserved02', 32
     for z in (-0.4, 0.0, 0.4): p.bloco(-0.62, 0, z - 0.05, 0.62, 0.06, z + 0.05, 'WoodDark', 0.008)
@@ -785,7 +791,7 @@ def antenaEspinha(p, y, z0, z1, n, w0, w1, cor, em='k'):
             p.bloco(-0.018, y - 0.004, z - 0.014, 0.018, y + 0.026, z + 0.014, 'SteelGrayDark', em='d')
 
 
-@refaz('p_antena_tv', 0.98, 1.24, 2.34, 'antena de TV de telhado', fora=True, centra='', familia='telhado', solido=None)
+@refaz('p_antena_tv', 0.92, 1.20, 2.32, 'antena de TV de telhado', fora=True, centra='', familia='telhado', solido=None)
 def antenaTvPorto(p, rng, i):
     p.bloco(-0.09, 0, -0.09, 0.09, 0.012, 0.09, 'SteelGrayDark')
     p.torno([(0.032, 0.01), (0.032, 0.12), (0.02, 0.125), (0.019, 2.28), (0.012, 2.32)], 'SteelGrayLight', 8)

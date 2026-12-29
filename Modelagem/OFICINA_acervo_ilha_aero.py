@@ -43,7 +43,7 @@ def pneu(p, x, y, z, r, w, calota='SteelGrayLight', em='k'):
             paraf(p, x + s * w * 0.165, y + math.cos(a) * r * 0.38, z + math.sin(a) * r * 0.38, r * 0.045, 'SteelGrayDark', 'x', s)
 
 
-@refaz('aero_checkin', 2.34, 1.26, 2.66, 'balcão de check-in com balança, monitor e placa; passageiro em +z', frente=0.8, variantes=4, tampos=[(1.08, -1.0, 0.0, 0.0, 0.3)], luz=(0, 2.1, 0.5), brilho=('LabWhite', 5.0, 0.9), solido=[(-1.15, 0, -0.35, 0.3, 1.1, 0.4), (0.3, 0, -0.5, 1.15, 0.4, 0.6)])
+@refaz('aero_checkin', 2.31, 1.22, 2.64, 'balcão de check-in com balança, monitor e placa; passageiro em +z', frente=0.8, variantes=4, tampos=[(1.08, -1.0, 0.0, 0.0, 0.3)], luz=(0, 2.1, 0.5), brilho=('LabWhite', 5.0, 0.9), solido=[(-1.15, 0, -0.35, 0.3, 1.1, 0.4), (0.3, 0, -0.5, 1.15, 0.4, 0.6)])
 def checkin(p, rng, i):
     p.bloco(-1.1, 0, -0.27, 0.26, 0.09, 0.31, 'SteelGrayDark')
     for x in (-1.095, 0.245): p.bloco(x - 0.02, 0, -0.36, x + 0.02, 0.98, 0.35, 'EyeWhite', 0.006)
@@ -108,7 +108,7 @@ def esteira(p, rng, i):
     if i % 2: malaEm(p, rng.uniform(0.35, 0.55), 0.363, rng.uniform(-0.1, 0.1), 0.5, 0.36, 0.2, coresMala[(i * 5 + 2) % 8], rng.uniform(50, 110))
 
 
-@refaz('aero_esteira_curva', 1.18, 1.18, 0.44, 'canto de esteira com lâminas em leque: entra por -x, sai por -z', centra='')
+@refaz('aero_esteira_curva', 1.19, 1.19, 0.43, 'canto de esteira com lâminas em leque: entra por -x, sai por -z', centra='')
 def esteiraCurva(p, rng, i):
     c, n = (-0.58, -0.58), 12
     pt = lambda g, r, y: (c[0] + math.sin(math.radians(g)) * r, y, c[1] + math.cos(math.radians(g)) * r)
@@ -127,7 +127,7 @@ def esteiraCurva(p, rng, i):
         p.torno([(0.05, 0), (0.05, 0.012), (0.018, 0.022), (0.018, 0.04)], 'Rubber', 12, (x, 0, z))
 
 
-@refaz('aero_carrossel', 5.24, 2.64, 1.10, 'carrossel de bagagem oval com lâminas, painel e malas', centra='', solido=[(-2.6, 0, -0.8, 2.6, 0.45, 0.8), (-1.8, 0, -1.3, 1.8, 0.45, 1.3)])
+@refaz('aero_carrossel', 5.22, 2.62, 1.08, 'carrossel de bagagem oval com lâminas, painel e malas', centra='', solido=[(-2.6, 0, -0.8, 2.6, 0.45, 0.8), (-1.8, 0, -1.3, 1.8, 0.45, 1.3)])
 def carrossel(p, rng, i):
     def volta_(r, y, n=12): return [(s * 1.3 + math.sin(math.radians(a)) * r, y, math.cos(math.radians(a)) * r) for s, g in ((1, 0), (-1, 180)) for a in [g + 180 * q / n for q in range(n + 1)]]
     p.aneis([volta_(1.2, 0), volta_(1.2, 0.1)], 'MetalDark', (False, False))
@@ -192,7 +192,7 @@ def folhaCurva(p, x, w, perfil, cor, esp=0.02, concha=0.02, borda=0.0, n=6, em='
     p.folha(linhas, cor, esp, em=em)
 
 
-@refaz('aero_longarina', 2.62, 0.72, 0.92, 'quatro cadeiras de saguão de concha presas numa barra', frente=0.6, variantes=4, familia='assento')
+@refaz('aero_longarina', 2.53, 0.72, 0.91, 'quatro cadeiras de saguão de concha presas numa barra', frente=0.6, variantes=4, familia='assento')
 def longarina(p, rng, i):
     cor = (laranja, teal, 'DrillPaint', 'HullRed')[i]
     chapaR(p, 0, 0.3, -0.02, 2.5, 0.055, 0.09, 0.012, 'SteelGrayDark', 0.006, 2)
@@ -236,7 +236,7 @@ def bracoAviao(p, x, larg=0.05):
     p.torno([(0.012, x - larg * 0.34), (0.012, x + larg * 0.34)], 'Hazard', 8, (0, 0.54, 0.16), 'x', em='d')
 
 
-@refaz('aero_poltronas', 1.66, 0.84, 1.20, 'três poltronas de avião com braços, bandejas e encosto de cabeça; frente em +z', centra='', solido=[(-0.8, 0, -0.3, 0.8, 0.46, 0.3), (-0.8, 0.46, -0.36, 0.8, 1.14, -0.14)], variantes=4, familia='assento')
+@refaz('aero_poltronas', 1.63, 0.83, 1.18, 'três poltronas de avião com braços, bandejas e encosto de cabeça; frente em +z', centra='', solido=[(-0.8, 0, -0.3, 0.8, 0.46, 0.3), (-0.8, 0.46, -0.36, 0.8, 1.14, -0.14)], variantes=4, familia='assento')
 def poltronas(p, rng, i):
     cor, pano = (('ClothNavy', 'AirlinerTeal'), ('AirlinerTeal', 'ClothNavy'))[i % 2]
     for x in (-0.55, 0.55):
@@ -253,7 +253,7 @@ def poltronas(p, rng, i):
     if i == 3: p.folha([[(x + 0.012 * math.sin(y * 20), y + 0.006 * math.sin(x * 30), z) for x in (-0.74, -0.62, -0.5, -0.38, -0.3)] for y, z in ((0.62, -0.14), (0.482, -0.04), (0.486, 0.1), (0.48, 0.24), (0.42, 0.32), (0.26, 0.335))], 'PlasterOchre', 0.012)
 
 
-@refaz('aero_portico', 1.36, 0.56, 2.40, 'pórtico detector de metais; passa-se por dentro em z', centra='', solido=[(-0.67, 0, -0.25, -0.5, 2.3, 0.25), (0.5, 0, -0.25, 0.67, 2.3, 0.25)])
+@refaz('aero_portico', 1.34, 0.54, 2.38, 'pórtico detector de metais; passa-se por dentro em z', centra='', solido=[(-0.67, 0, -0.25, -0.5, 2.3, 0.25), (0.5, 0, -0.25, 0.67, 2.3, 0.25)])
 def portico(p, rng, i):
     for s in (-1, 1):
         x = s * 0.585
@@ -275,7 +275,7 @@ def portico(p, rng, i):
     p.bloco(-0.5, 0, -0.24, 0.5, 0.008, 0.24, 'Rubber')
 
 
-@refaz('aero_raiox', 1.18, 3.26, 1.56, 'máquina de raio X de bagagem com cortina de tiras e monitor; comprida em z', centra='', solido=[(-0.55, 0, -1.6, 0.55, 0.82, 1.6), (-0.55, 0.8, -0.62, 0.55, 1.5, 0.62)])
+@refaz('aero_raiox', 1.16, 3.24, 1.52, 'máquina de raio X de bagagem com cortina de tiras e monitor; comprida em z', centra='', solido=[(-0.55, 0, -1.6, 0.55, 0.82, 1.6), (-0.55, 0.8, -0.62, 0.55, 1.5, 0.62)])
 def raioX(p, rng, i):
     creme_ = 'Bone'
     for z in (-1.38, 0, 1.38):
@@ -315,7 +315,7 @@ def raioX(p, rng, i):
     malaEm(p, -0.05, 0.7, -1.15, 0.3, 0.36, 0.5, coresMala[0], 4)
 
 
-@refaz('aero_carrinho', 0.62, 1.06, 1.06, 'carrinho de bagagem de passageiro', variantes=4)
+@refaz('aero_carrinho', 0.57, 1.02, 0.95, 'carrinho de bagagem de passageiro', variantes=4)
 def carrinho(p, rng, i):
     metal = 'SteelGrayLight'
     for x, z in ((-0.23, 0.42), (0.23, 0.42), (0, -0.38)):
@@ -379,7 +379,7 @@ def carretaMalas(p, rng, i):
         if q < 3: malaEm(p, (-0.28, 0.3)[q % 2], 0.745, -0.7 + (q // 2) * 0.85 + 0.15 * (q % 2), 0.5, 0.24, 0.55, coresMala[(q * 5 + i + 3) % 8], -9 + q * 7, True)
 
 
-@refaz('aero_console', 2.24, 1.02, 1.36, 'mesa de controle da torre com radar, botões, telefone e microfone; operador em -z', centra='', variantes=3, luz=(0, 1.3, -0.4), brilho=('LumeTeal', 3.5, 0.7), solido=[(-1.1, 0, -0.35, 1.1, 1.0, 0.5)])
+@refaz('aero_console', 2.20, 0.98, 1.30, 'mesa de controle da torre com radar, botões, telefone e microfone; operador em -z', centra='', variantes=3, luz=(0, 1.3, -0.4), brilho=('LumeTeal', 3.5, 0.7), solido=[(-1.1, 0, -0.35, 1.1, 1.0, 0.5)])
 def consoleTorre(p, rng, i):
     cor, escura = 'DeepSkin', 'DeepSkinDark'
     p.bloco(-1.06, 0, -0.2, 1.06, 0.08, 0.46, 'MetalDark')
@@ -430,7 +430,7 @@ def consoleTorre(p, rng, i):
     for q in range(6): p.bloco(-0.98 + q * 0.082, 1.0, 0.325, -0.91 + q * 0.082, 1.16 - 0.02 * (q % 3), 0.352, coresMala[q], em='d')
 
 
-@refaz('aero_telescopio', 0.46, 0.76, 1.56, 'luneta de moeda do terraço com visor e punhos; olha para +z', fora=True, variantes=2, centra='x')
+@refaz('aero_telescopio', 0.44, 0.79, 1.49, 'luneta de moeda do terraço com visor e punhos; olha para +z', fora=True, variantes=2, centra='x')
 def telescopio(p, rng, i):
     cor, escura = ((teal, 'DeepBlue'), (laranja, 'JumpOrange'))[i]
     p.torno([(0.21, 0), (0.22, 0.015), (0.21, 0.04), (0.15, 0.06), (0.09, 0.11), (0.07, 0.17), (0.06, 0.9), (0.08, 0.94), (0.1, 0.98), (0.1, 1.02), (0.06, 1.05), (0.055, 1.1)], cor, 20)
@@ -453,7 +453,7 @@ def telescopio(p, rng, i):
         p.texto('MOEDA', (0, -0.03, 0.1195), 0.022, 'HullRed', em='d', largura=0.075)
 
 
-@refaz('aero_galley', 2.14, 0.82, 2.06, 'copa de avião com fornos, gavetas de carrinho, cafeteira e pia', frente=0.6, variantes=2)
+@refaz('aero_galley', 2.12, 0.74, 2.04, 'copa de avião com fornos, gavetas de carrinho, cafeteira e pia', frente=0.6, variantes=2)
 def galley(p, rng, i):
     creme_, azul = 'Bone', teal
     p.bloco(-1.03, 0, -0.33, 1.03, 0.08, 0.27, 'SteelGrayDark')
@@ -498,14 +498,34 @@ def galley(p, rng, i):
     for s in (-1, 1): p.torno([(0.022, 0.952), (0.022, 0.975), (0.03, 0.98), (0.026, 1.0)], ('LightBlade', 'Red')[s > 0], 10, (0.7 + s * 0.08, 0, -0.2), em='d')
 
 
-@cid('aero_carrinho_servico', 0.42, 0.90, 1.18, 'carrinho de serviço de bordo', variantes=2)
+@refaz('aero_carrinho_servico', 0.43, 0.93, 1.22, 'carrinho de serviço de bordo com garrafas, copos e gelo', variantes=2)
 def carrinhoServico(p, rng, i):
     for x in (-0.15, 0.15):
-        for z in (-0.34, 0.34): rodinha(p, x, z, 0.05)
-    p.bloco(-0.2, 0.1, -0.41, 0.2, 0.96, 0.41, 'SteelGrayLight', 0.015)
-    p.bloco(-0.21, 0.96, -0.43, 0.21, 1.0, 0.43, teal)
-    for s in (-1, 1): folhaPorta(p, -0.18, 0.14, 0.18, 0.92, 0.41 if s > 0 else -0.43, 'PlasterCream', puxa=(0, 0.8, 0.16, False) if s > 0 else None)
-    for q in range(3): p.torno([(0.032, 0), (0.032, 0.05 + 0.1 * (q % 2)), (0.015, 0.06 + 0.12 * (q % 2))], ('PaintGreen', 'Brass', 'EyeWhite')[q], 8, (-0.1 + q * 0.1, 1.0, -0.15 + q * 0.14))
+        for z in (-0.33, 0.33):
+            p.torno([(0.04, -0.013), (0.048, -0.008), (0.048, 0.008), (0.04, 0.013)], 'Rubber', 14, (x, 0.048, z), 'x')
+            for s in (-1, 1): p.bloco(x + s * 0.019 - 0.003, 0.04, z - 0.014, x + s * 0.019 + 0.003, 0.11, z + 0.014, 'SteelGrayDark')
+    p.bloco(-0.205, 0.1, -0.42, 0.205, 0.145, 0.42, 'SteelGrayDark', 0.008)
+    chapaR(p, 0, 0.14, 0, 0.39, 0.82, 0.8, 0.015, 'SteelGrayLight', 0.006, 2)
+    chapaR(p, 0, 0.955, 0, 0.43, 0.04, 0.88, 0.03, (teal, laranja)[i], 0.01, 3)
+    for s in (-1, 1):
+        with p.frame(0, 0, 0, 0 if s > 0 else 180):
+            chapaR(p, 0, 0.55, 0.397, 0.36, 0.018, 0.76, 0.015, 'Bone', 0.005, 2, eixo='z')
+            p.bloco(-0.15, 0.78, 0.412, 0.15, 0.85, 0.417, (teal, laranja)[i])
+            p.texto('COQUEIRO', (0, 0.815, 0.419), 0.034, 'EyeWhite', em='d', largura=0.22)
+            puxador(p, 0, 0.68, 0.415, 0.2, 'SteelGrayDark', sai=0.03)
+            p.bloco(-0.05, 0.16, 0.41, 0.05, 0.185, 0.45, 'Red' if s > 0 else 'TrinitMid', 0.006)
+            p.cano([(-0.17, 0.98, 0.42), (-0.17, 1.03, 0.45), (0.17, 1.03, 0.45), (0.17, 0.98, 0.42)], 0.011, 'SteelGrayDark', 8, 0.02)
+    y = 0.994
+    p.bloco(-0.19, y, -0.36, 0.19, y + 0.008, -0.02, 'SteelGrayLight')
+    for x, z, cor, h in ((-0.12, -0.28, 'LeafDark', 0.22), (-0.03, -0.26, 'ScorpionDark', 0.2), (0.07, -0.28, 'LeafDark', 0.22), (-0.1, -0.15, 'EyeWhite', 0.18)):
+        p.torno([(0.032, 0), (0.036, 0.008), (0.036, h * 0.55), (0.028, h * 0.68), (0.013, h * 0.78), (0.013, h * 0.95), (0.015, h * 0.96), (0.013, h)], cor, 12, (x, y + 0.006, z))
+        p.torno([(0.0365, h * 0.18), (0.037, h * 0.2), (0.037, h * 0.45), (0.0365, h * 0.47)], 'Paper', 12, (x, y + 0.006, z), tampas=(False, False), em='d')
+    p.torno([(0.05, 0), (0.07, 0.02), (0.08, 0.11), (0.085, 0.112), (0.076, 0.112), (0.074, 0.09)], 'SteelGrayLight', 16, (0.08, y + 0.006, -0.13))
+    for q in range(5): p.caixa((0.08 + math.cos(q * 1.3) * 0.035, y + 0.1, -0.13 + math.sin(q * 1.3) * 0.035), (0.035, 0.035, 0.035), 'Ice', 0.0, (q * 40, 20, 10 * q), em='d')
+    for q in range(3):
+        for k in range(3 - q % 2): p.torno([(0.024, 0), (0.032, 0.075), (0.034, 0.078), (0.03, 0.078)], 'EyeWhite', 12, (-0.11 + q * 0.1, y + k * 0.02, 0.1), em='d')
+    p.bloco(-0.13, y, 0.2, 0.05, y + 0.05, 0.32, 'EyeWhite', 0.006)
+    p.bloco(0.09, y, 0.2, 0.17, y + 0.012, 0.32, 'Paper')
 
 
 def manche(p, x):
@@ -530,7 +550,7 @@ def painelCabine(p, rng, i):
     for x in (-0.95, 0.95): manche(p, x)
 
 
-@refaz('aero_poltrona_piloto', 0.68, 0.80, 1.26, 'poltrona de piloto com cintos, trilho e braços; frente em +z', familia='assento')
+@refaz('aero_poltrona_piloto', 0.68, 0.77, 1.20, 'poltrona de piloto com cintos, trilho e braços; frente em +z', familia='assento')
 def poltronaPiloto(p, rng, i):
     for x in (-0.16, 0.16):
         p.bloco(x - 0.03, 0, -0.32, x + 0.03, 0.03, 0.34, 'SteelGrayLight', 0.006)
@@ -596,7 +616,7 @@ def helice(p, x, y, z, r, pas=4, cor='SteelGrayDark', giro=0.3, em='k', bico=lar
             p.aneis([seg(r * 0.9, 0.0805, 0.36, 0.0105), seg(r * 0.97, 0.06, 0.32, 0.008), seg(r, 0.025, 0.3, 0.004)], 'Hazard', liso=True, em=em)
 
 
-@refaz('aero_helices', 2.60, 1.04, 1.40, 'duas hélices penduradas no cavalete da oficina', fora=False)
+@refaz('aero_helices', 2.56, 1.02, 1.31, 'duas hélices penduradas no cavalete da oficina', fora=False)
 def helices(p, rng, i):
     for x in (-1.12, 1.12):
         for s in (-1, 1): p.barra((x, 0.0, s * 0.38), (x, 1.06, s * 0.03), 0.075, 0.055, 'WoodLight', 0.007)
@@ -612,7 +632,7 @@ def helices(p, rng, i):
     p.bloco(-0.12, 0.345, -0.3, 0.12, 0.36, -0.2, 'ClothRed')
 
 
-@refaz('aero_tanque', 7.44, 3.20, 3.86, 'tanque deitado de querosene com escada, passarela, berços e válvulas; comprido em x', fora=True, variantes=2, solido=[(-3.6, 0.5, -1.35, 3.6, 3.4, 1.35)], centra='')
+@refaz('aero_tanque', 7.36, 3.05, 3.86, 'tanque deitado de querosene com escada, passarela, berços e válvulas; comprido em x', fora=True, variantes=2, solido=[(-3.6, 0.5, -1.35, 3.6, 3.4, 1.35)], centra='')
 def tanqueGrande(p, rng, i):
     cor, faixa = 'EyeWhite', (laranja, teal)[i]
     cap = [(0.0, 0.02), (0.45, 0.06), (0.85, 0.16), (1.15, 0.32), (1.33, 0.5), (1.4, 0.72)]
@@ -656,7 +676,7 @@ def tanqueGrande(p, rng, i):
     p.bloco(2.8, 0, 1.1, 3.0, 0.28, 1.26, 'Concrete', 0.012)
 
 
-@refaz('aero_bomba', 0.94, 0.72, 1.78, 'bomba de combustível de pista com relógio, mangueira em carretel e bico', fora=True, frente=0.0)
+@refaz('aero_bomba', 0.93, 0.72, 1.75, 'bomba de combustível de pista com relógio, mangueira em carretel e bico', fora=True, frente=0.0)
 def bombaPista(p, rng, i):
     p.bloco(-0.45, 0, -0.33, 0.45, 0.11, 0.33, 'Concrete', 0.015)
     chapaR(p, 0, 0.105, 0, 0.8, 1.35, 0.5, 0.06, laranja, 0.01, 3)
@@ -734,7 +754,7 @@ def persianaAco(p, x, z0, z1, y0, y1, s, cor='SteelGrayLight'):
     p.bloco(a(0, 0.04)[0], y0 + 0.01, z0 + 0.03, a(0, 0.04)[1], y0 + 0.045, z1 - 0.03, 'SteelGrayLight', 0.006)
 
 
-@refaz('aero_bombeiro', 2.90, 7.44, 3.24, 'caminhão de bombeiros de pista com canhão, escada, persianas e mangotes; frente em +z', fora=True, solido=[(-1.2, 0, -3.6, 1.2, 2.6, 3.6)], centra='')
+@refaz('aero_bombeiro', 2.92, 7.43, 3.17, 'caminhão de bombeiros de pista com canhão, escada, persianas e mangotes; frente em +z', fora=True, solido=[(-1.2, 0, -3.6, 1.2, 2.6, 3.6)], centra='')
 def bombeiro(p, rng, i):
     cor, escura = 'Red', 'HullRed'
     r = 0.56
@@ -753,7 +773,7 @@ def bombeiro(p, rng, i):
         for z in (-2.5, -1.2): arcoRoda(p, s * 1.176, r, z, r + 0.085, s, 'SteelGrayDark', 0.05)
         with p.frame(0, 0, 0, 90 * s): p.texto('BOMBEIROS', (-0.42 * s, 0.93, 1.1865), 0.24, 'EyeWhite', largura=1.35)
         p.bloco(ordena(s * 0.9, s * 1.2)[0], 0.42, -0.42, ordena(s * 0.9, s * 1.2)[1], 0.48, 1.5, 'SteelGrayDark', 0.008)
-        for z in (-0.3, 1.38): p.bloco(ordena(s * 0.95, s * 1.0)[0], 0.46, z - 0.03, ordena(s * 0.95, s * 1.0)[1], 0.64, z + 0.03, 'SteelGrayDark')
+        for z in (-0.3, 1.38): p.bloco(ordena(s * 0.94, s * 1.02)[0], 0.44, z - 0.04, ordena(s * 0.94, s * 1.02)[1], 0.75, z + 0.04, 'SteelGrayDark')
         for z in (-3.3, -1.0, 1.3): p.bloco(s * 0.62 - 0.03, 2.385, z - 0.03, s * 0.62 + 0.03, 2.56, z + 0.03, 'SteelGrayDark')
         p.bloco(s * 0.62 - 0.025, 2.54, -3.45, s * 0.62 + 0.025, 2.63, 1.42, 'SteelGrayLight', 0.006)
         p.cano([(s * 1.08, 2.39, -3.3), (s * 1.08, 2.56, -3.3), (s * 1.08, 2.56, 1.3), (s * 1.08, 2.39, 1.3)], 0.02, 'SteelGrayLight', 8, 0.06)
@@ -787,7 +807,7 @@ def bombeiro(p, rng, i):
     for z in (-2.5, -1.2, 2.6): p.torno([(0.07, -0.85), (0.07, 0.85)], 'MetalDark', 10, (0, r, z), 'x')
 
 
-@refaz('aero_tanqueiro', 2.82, 6.86, 2.78, 'caminhão-tanque de abastecer avião com passarela, carretel e escada; frente em +z', fora=True, solido=[(-1.2, 0, -3.2, 1.2, 2.6, 3.2)], centra='')
+@refaz('aero_tanqueiro', 2.80, 6.84, 2.72, 'caminhão-tanque de abastecer avião com passarela, carretel e escada; frente em +z', fora=True, solido=[(-1.2, 0, -3.2, 1.2, 2.6, 3.2)], centra='')
 def tanqueiro(p, rng, i):
     r = 0.5
     for x in (-0.42, 0.42): p.bloco(x - 0.055, 0.6, -3.1, x + 0.055, 0.78, 2.9, 'MetalDark')
@@ -836,7 +856,7 @@ def tanqueiro(p, rng, i):
     chapaR(p, 0, 0.57, -3.322, 0.46, 0.006, 0.11, 0.01, 'WinterShade', 0.001, 1, 'd', 'z', False)
 
 
-@refaz('aero_biruta', 1.02, 6.36, 5.60, 'biruta listrada em mastro com luz e aro; vento para +z', fora=True, centra='', solido=[(-0.12, 0, -0.12, 0.12, 5.2, 0.12)], pegada=(-0.5, 0, -0.5, 0.5, 5.3, 0.5))
+@refaz('aero_biruta', 0.99, 6.32, 5.48, 'biruta listrada em mastro com luz e aro; vento para +z', fora=True, centra='', solido=[(-0.12, 0, -0.12, 0.12, 5.2, 0.12)], pegada=(-0.5, 0, -0.5, 0.5, 5.3, 0.5))
 def biruta(p, rng, i):
     p.torno([(0.5, 0), (0.5, 0.06), (0.44, 0.1), (0.4, 0.2), (0.38, 0.22)], 'Concrete', 22)
     p.torno([(0.17, 0.215), (0.17, 0.24), (0.085, 0.25), (0.08, 0.4), (0.075, 1.4), (0.055, 5.2), (0.07, 5.21), (0.07, 5.26), (0.03, 5.29)], lambda a, q: 'EyeWhite', 14)
@@ -860,7 +880,7 @@ def biruta(p, rng, i):
     p.torno([(0.045, 5.335), (0.05, 5.4), (0.035, 5.46), (0.008, 5.48)], 'LightBladeRed', 12, em='g')
 
 
-@refaz('aero_placa_taxi', 1.74, 0.34, 0.98, 'placa de pista acesa em pés quebráveis', fora=True, solido=None, variantes=4)
+@refaz('aero_placa_taxi', 1.72, 0.33, 0.96, 'placa de pista acesa em pés quebráveis', fora=True, solido=None, variantes=4)
 def placaTaxi(p, rng, i):
     amarela = i < 2
     for x in (-0.55, 0.55):
@@ -881,7 +901,7 @@ def placaTaxi(p, rng, i):
     p.cano([(0.55, 0.05, -0.09), (0.62, 0.04, -0.13), (0.8, 0.012, -0.15)], 0.012, 'Rubber', 6, em='d')
 
 
-@refaz('aero_localizador', 9.40, 1.30, 2.44, 'fileira de antenas de pouso no fim da pista', fora=True, centra='', solido=[(-4.4, 0, -0.1, 4.4, 1.6, 0.1)])
+@refaz('aero_localizador', 9.36, 1.20, 2.39, 'fileira de antenas de pouso no fim da pista', fora=True, centra='', solido=[(-4.4, 0, -0.1, 4.4, 1.6, 0.1)])
 def localizador(p, rng, i):
     for q in range(7):
         x = -4.2 + q * 1.4
@@ -925,7 +945,7 @@ def cerca(p, rng, i):
                 parafs(p, quatro(0, 1.46, 0.028, 0.37, 0.19), 0.011, 'SteelGrayDark')
 
 
-@refaz('aero_calcos', 0.90, 0.52, 0.22, 'calços de roda com faixas, alça e corda', fora=True, solido=None)
+@refaz('aero_calcos', 0.86, 0.44, 0.22, 'calços de roda com faixas, alça e corda', fora=True, solido=None)
 def calcos(p, rng, i):
     for x in (-0.3, 0.3):
         perfil = [(-0.22, 0), (0.22, 0), (0.22, 0.03), (0.04, 0.178), (-0.04, 0.178), (-0.22, 0.03)]
@@ -951,7 +971,7 @@ def fardaBombeiro(p, rng, i):
         for s in (-1, 1): p.bloco(x + s * 0.1 - 0.06, 0.08, -0.1, x + s * 0.1 + 0.06, 0.4, 0.14, 'ClothBlack', 0.02)
 
 
-@refaz('aero_mangueira', 0.72, 0.76, 0.14, 'mangueira de incêndio enrolada com esguicho', variantes=2, solido=None)
+@refaz('aero_mangueira', 0.67, 0.75, 0.12, 'mangueira de incêndio enrolada com esguicho', variantes=2, solido=None)
 def mangueiraRolo(p, rng, i):
     cor = ('Red', 'Canvas')[i]
     pts, voltas_ = [], 4.6
@@ -980,18 +1000,27 @@ def mangueiraRolo(p, rng, i):
     p.torno([(0.05, 0.02), (0.05, 0.085), (0.036, 0.09), (0.036, 0.1)], 'Brass', 14, (0.06, 0, 0.0))
 
 
-@cid('aero_globo', 0.84, 0.80, 1.48, 'globo terrestre grande de saguão', frente=0.0)
+@refaz('aero_globo', 0.87, 0.77, 1.40, 'globo terrestre de saguão em arco de latão e base torneada', frente=0.0)
 def globo(p, rng, i):
-    p.torno([(0.32, 0), (0.3, 0.06), (0.06, 0.12), (0.05, 0.55), (0.12, 0.6)], 'WoodDark', 14)
-    with p.frame(0, 1.05, 0, 30, 23):
-        p.bola((0, 0, 0), 0.4, 'PlasterSky', 2)
-        for a, e, r in ((10, 20, 0.2), (60, -15, 0.16), (130, 30, 0.24), (200, -20, 0.15), (260, 10, 0.22), (320, -35, 0.13)):
-            d = Vector((math.cos(math.radians(e)) * math.sin(math.radians(a)), math.sin(math.radians(e)), math.cos(math.radians(e)) * math.cos(math.radians(a))))
-            p.bola(tuple(d * 0.27), (r * 0.9, r * 0.8, r * 0.9), ('PaintGreen', 'PlasterOchre')[a % 20 == 0], 1)
-        p.cano([(math.sin(math.tau * s / 20) * 0.44, math.cos(math.tau * s / 20) * 0.44, 0) for s in range(20)], 0.016, 'Brass', 5, fechado=True)
+    with p.frame(0, 0, 0, 0, 0, 0, 0.92):
+        p.torno([(0.32, 0), (0.33, 0.015), (0.33, 0.045), (0.28, 0.06), (0.24, 0.1), (0.1, 0.14), (0.065, 0.19), (0.05, 0.27), (0.075, 0.31), (0.075, 0.34), (0.05, 0.37), (0.055, 0.47), (0.1, 0.52), (0.1, 0.55), (0.05, 0.575)], 'WoodDark', 24)
+        argolaCano(p, (0, 1.05, 0), 0.455, 0.014, 'Brass', 'z', 36, 8)
+        p.bloco(-0.03, 0.56, -0.02, 0.03, 0.61, 0.02, 'Brass')
+        with p.frame(0, 1.05, 0, 0, 0, 23):
+            p.torno([(0.02, -0.46), (0.02, 0.46)], 'Brass', 10)
+            for s in (-1, 1): p.torno([(0.032, s * 0.43), (0.032, s * 0.47), (0.014, s * 0.485)], 'Brass', 12)
+            n, m, R = 48, 28, 0.41
+            ilhas_ = [(rng.uniform(0, math.tau), rng.uniform(-0.9, 1.0), rng.uniform(0.25, 0.6)) for _ in range(9)]
+            def terra(a, e):
+                v = max(r - math.hypot((((a - a0 + math.pi) % math.tau) - math.pi) * math.cos(e), e - e0) * (1 + 0.25 * math.sin(a * 5 + e * 7)) for a0, e0, r in ilhas_)
+                if abs(e) > 1.32: return 'EyeWhite'
+                return ('GrassDark' if v > 0.13 else 'GrassMid') if v > 0 else 'BossReserved03'
+            linhas = [[(math.cos(math.tau * q / n) * R * math.cos(e), R * math.sin(e), math.sin(math.tau * q / n) * R * math.cos(e)) for q in range(n)] for e in [-math.pi / 2 + 0.02 + (math.pi - 0.04) * k / m for k in range(m + 1)]]
+            p.aneis(linhas, lambda a, q: terra(math.tau * (q + 0.5) / n, -math.pi / 2 + math.pi * (a + 0.5) / m), liso=True)
+            argolaCano(p, (0, 0, 0), R + 0.002, 0.003, 'Brass', 'y', 36, 4, 'd')
 
 
-@refaz('aero_maquete', 2.24, 1.24, 1.47, 'maquete do aeroporto na redoma, com pista, hangares, torre e aviões', frente=0.6)
+@refaz('aero_maquete', 2.22, 1.22, 1.46, 'maquete do aeroporto na redoma, com pista, hangares, torre e aviões', frente=0.6)
 def maquete(p, rng, i):
     p.bloco(-1.0, 0, -0.5, 1.0, 0.09, 0.5, 'RoofShingleDark')
     p.bloco(-1.05, 0.08, -0.55, 1.05, 0.76, 0.55, 'WoodDark', 0.012)
@@ -1043,7 +1072,7 @@ def maquete(p, rng, i):
     for z in (-0.573, 0.573): p.bloco(-1.073, 1.442, z - 0.009, 1.073, 1.458, z + 0.009, 'Brass')
 
 
-@refaz('aero_cinzeiro', 0.34, 0.34, 0.72, 'cinzeiro de pé de saguão, com areia e pontas', solido=None)
+@refaz('aero_cinzeiro', 0.33, 0.34, 0.72, 'cinzeiro de pé de saguão, com areia e pontas', solido=None)
 def cinzeiro(p, rng, i):
     p.torno([(0.15, 0), (0.155, 0.012), (0.15, 0.028), (0.1, 0.045), (0.05, 0.06), (0.03, 0.09), (0.026, 0.3), (0.04, 0.32), (0.04, 0.34), (0.026, 0.36), (0.024, 0.52), (0.045, 0.56), (0.12, 0.6), (0.155, 0.64), (0.165, 0.69), (0.16, 0.705), (0.145, 0.705), (0.14, 0.675)], 'Brass', 20)
     p.torno([(0.143, 0.665), (0.141, 0.678), (0.06, 0.684), (0.01, 0.68)], 'Sand', 18)
@@ -1055,7 +1084,7 @@ def cinzeiro(p, rng, i):
         with p.frame(0, 0, 0, g): p.bloco(-0.014, 0.69, 0.138, 0.014, 0.713, 0.168, 'BrassDark', 0.006)
 
 
-@refaz('aero_pendente', 1.50, 1.50, 4.30, 'pendente de discos dos anos 60 para sala alta', onde='teto', solido=None, centra='', luz=(0, -4.4, 0), brilho=('TorchGlow', 16.0, 3.0))
+@refaz('aero_pendente', 1.44, 1.44, 4.25, 'pendente de discos dos anos 60 para sala alta', onde='teto', solido=None, centra='', luz=(0, -4.4, 0), brilho=('TorchGlow', 16.0, 3.0))
 def pendente(p, rng, i):
     p.torno([(0.09, 0), (0.09, -0.02), (0.05, -0.05), (0.016, -0.07)], 'Brass', 16)
     p.cano([(0, -0.05, 0), (0, -3.6, 0)], 0.01, 'SteelGrayDark', 6)
@@ -1070,7 +1099,7 @@ def pendente(p, rng, i):
     p.torno([(0.05, -3.975), (0.12, -4.02), (0.155, -4.09), (0.14, -4.17), (0.08, -4.23), (0.01, -4.25)], 'TorchGlow', 18, em='g')
 
 
-@refaz('aero_aviso', 1.84, 0.14, 0.46, 'placa pendurada de sinalização com seta', onde='teto', solido=None, centra='', variantes=8)
+@refaz('aero_aviso', 1.82, 0.12, 0.45, 'placa pendurada de sinalização com seta', onde='teto', solido=None, centra='', variantes=8)
 def aviso(p, rng, i):
     texto = ('EMBARQUE', 'DESEMBARQUE', 'ALFÂNDEGA', 'LANCHONETE', 'TERRAÇO', 'PORTÃO 1', 'PORTÃO 2', 'SANITÁRIOS')[i]
     cor = 'BossReserved02' if i not in (3, 4) else teal

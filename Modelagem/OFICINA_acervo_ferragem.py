@@ -225,3 +225,95 @@ def cabecaRefletor(p, x, y, z, incl=30, w=0.46, h=0.36):
         for q in range(6): p.bloco(-w * 0.27 + q * w * 0.108 - 0.005, -h * 0.28, -0.215, -w * 0.27 + q * w * 0.108 + 0.005, h * 0.28, -0.12, 'LeadGray', em='d')
         p.prisma([(0.085, h / 2 - 0.004), (0.22, h / 2 - 0.03), (0.22, h / 2 - 0.018), (0.085, h / 2 + 0.01)], 'x', -w / 2, w / 2, 'SteelGrayDark')
         for s in (-1, 1): p.torno([(0.035, s * (w / 2 - 0.04)), (0.035, s * (w / 2 + 0.03)), (0.022, s * (w / 2 + 0.045))], 'SteelGrayLight', 10, (0, 0, 0), 'x', em='d')
+
+
+def folhaConteiner(p, d, cor, escura):
+    p.bloco(*ordena(d * 0.01, d * 1.1)[:1], 0.15, -0.028, ordena(d * 0.01, d * 1.1)[1], 2.43, 0.018, cor, 0.006)
+    p.bloco(*ordena(d * 0.0, d * 1.115)[:1], 0.14, -0.034, ordena(d * 0.0, d * 1.115)[1], 2.44, -0.022, 'Rubber')
+    p.bloco(*ordena(d * 0.03, d * 1.08)[:1], 0.17, -0.044, ordena(d * 0.03, d * 1.08)[1], 2.41, -0.03, escura, 0.006)
+    for y in (0.34, 0.78, 1.22, 1.66, 2.1): chapaR(p, d * 0.555, y + 0.08, 0.015, 0.98, 0.014, 0.24, 0.03, cor, 0.008, 1, eixo='z', liso=False)
+    for x in (0.3, 0.8):
+        p.cano([(d * x, 0.1, 0.055), (d * x, 2.49, 0.055)], 0.017, 'SteelGrayLight', 8)
+        for y in (0.2, 0.92, 1.75, 2.36): p.bloco(d * x - 0.045, y, 0.012, d * x + 0.045, y + 0.055, 0.078, escura, 0.006)
+        for y in (0.1, 2.46): p.bloco(d * x - 0.03, y - 0.025, 0.02, d * x + 0.03, y + 0.035, 0.08, 'SteelGrayDark', 0.006)
+        p.barra((d * x, 1.12 + 0.12 * (x > 0.5), 0.075), (d * (x + (0.24 if x < 0.5 else -0.24)), 1.1 + 0.12 * (x > 0.5), 0.08), 0.014, 0.04, 'SteelGrayLight', em='d')
+    for y in (0.35, 0.95, 1.65, 2.25): p.bloco(*ordena(d * 1.02, d * 1.138)[:1], y, -0.018, ordena(d * 1.02, d * 1.138)[1], y + 0.09, 0.034, escura, 0.006)
+
+
+def conteinerCaixa(p, cor, marca, aberto=False, numero=0):
+    L, W, h = 3.03, 1.22, 2.59
+    escura = {'HullRed': 'BossReserved04', 'BossReserved07': 'BossReserved02', 'TrinitMid': 'TrinitDark', 'JumpOrange': 'HullRed', 'LabTeal': 'VerdigrisDark', 'Rust': 'CharLeatherDark'}.get(cor, 'SteelGrayDark')
+    for x in (-1, 1):
+        for z in (-1, 1):
+            a, c = ordena(x * L, x * (L - 0.15)), ordena(z * W, z * (W - 0.12))
+            p.bloco(a[0], 0.11, c[0], a[1], h - 0.11, c[1], cor, 0.01)
+            for y in (0, h - 0.12):
+                p.bloco(ordena(x * (L + 0.004), x * (L - 0.18))[0], y, ordena(z * (W + 0.004), z * (W - 0.16))[0], ordena(x * (L + 0.004), x * (L - 0.18))[1], y + 0.12, ordena(z * (W + 0.004), z * (W - 0.16))[1], escura, 0.012)
+                for eixo, q in (('z', (x * (L - 0.09), y + 0.06, z * (W + 0.0035))), ('x', (x * (L + 0.0035), y + 0.06, z * (W - 0.08)))): p.torno([(0.034, 0), (0.03, 0.002 * (z if eixo == 'z' else x))], 'CharLens', 8, q, eixo, (False, True), em='d')
+    for z in (-1, 1):
+        c = ordena(z * W, z * (W - 0.09))
+        p.bloco(-L + 0.17, 0.01, c[0], L - 0.17, 0.172, c[1], cor, 0.008)
+        p.bloco(-L + 0.17, h - 0.1, c[0], L - 0.17, h - 0.01, c[1], cor, 0.008)
+        for x in (-0.95, 0.95): p.bloco(x - 0.18, 0.025, ordena(z * (W + 0.002), z * (W - 0.02))[0], x + 0.18, 0.125, ordena(z * (W + 0.002), z * (W - 0.02))[1], 'CharLens', em='d')
+        n = 20
+        pts = onda(n, (2 * L - 0.28) / n, 0.045, -L + 0.14)
+        linhas = [[(x, y, z * (W - 0.012 - f)) for x, f in pts] for y in (0.167, h - 0.095)]
+        p.folha(linhas if z < 0 else linhas[::-1], cor, 0.012, avesso=escura if aberto else cor, liso=False)
+        with p.frame(0, 0, 0, 0 if z > 0 else 180):
+            chapaR(p, -0.35, 1.72, W - 0.055, 3.5, 0.052, 0.72, 0.03, cor, 0.006, 1, eixo='z', liso=False)
+            p.texto(marca, (-0.35, 1.72, W + 0.0005), 0.42, 'EyeWhite', largura=2.95)
+            chapaR(p, 2.28, 2.08, W - 0.055, 0.98, 0.052, 0.3, 0.02, cor, 0.006, 1, 'd', 'z', False)
+            p.texto('ILHU %d' % (204518 + numero * 7331), (2.28, 2.08, W + 0.0005), 0.1, 'EyeWhite', em='d', largura=0.8)
+    pts = onda(9, (2 * W - 0.22) / 9, 0.045, -W + 0.11)
+    p.folha([[(-L + 0.03 + f, y, x) for x, f in pts] for y in (0.1, h - 0.06)][::1], cor, 0.012, avesso=cor, liso=False)
+    p.bloco(-L, 0.01, -W + 0.15, -L + 0.1, 0.16, W - 0.15, cor, 0.008)
+    p.bloco(-L, h - 0.1, -W + 0.15, -L + 0.1, h - 0.01, W - 0.15, cor, 0.008)
+    pts = onda(16, (2 * L - 0.1) / 16, 0.018, -L + 0.05)
+    p.folha([[(x, h - 0.012 - f, z) for x, f in pts] for z in (W - 0.06, -W + 0.06)][::-1], cor, 0.012, avesso=escura if aberto else cor, liso=False)
+    p.bloco(-L + 0.05, 0.07, -W + 0.08, L - 0.05, 0.144, W - 0.08, 'PlankDark')
+    p.bloco(L - 0.1, 0.01, -W + 0.15, L, 0.13, W - 0.15, cor, 0.008)
+    p.bloco(L - 0.1, h - 0.14, -W + 0.15, L, h - 0.01, W - 0.15, cor, 0.008)
+    if aberto:
+        for q in range(9): p.bloco(-L + 0.06, 0.143, -W + 0.09 + q * 0.258, L - 0.06, 0.158, -W + 0.335 + q * 0.258, ('PlankDark', 'WoodDark', 'PlankDark')[q % 3])
+        for z in (-1, 1):
+            with p.frame(L - 0.05, 0, z * (W + 0.092), 180 if z > 0 else 0): folhaConteiner(p, 1 if z > 0 else -1, cor, escura)
+            for y in (0.35, 0.95, 1.65, 2.25): p.bloco(L - 0.075, y, ordena(z * (W - 0.02), z * (W + 0.1))[0], L - 0.035, y + 0.09, ordena(z * (W - 0.02), z * (W + 0.1))[1], escura)
+        for x in (-1.8, -0.4, 1.0):
+            for z in (-1, 1): argolaCano(p, (x, 1.3, z * (W - 0.062)), 0.045, 0.009, 'SteelGrayLight', 'z', 10, 5, 'd')
+    else:
+        for z in (-1, 1):
+            with p.frame(L - 0.045, 0, z * (W - 0.1), 90): folhaConteiner(p, z, cor, escura)
+        p.bloco(L - 0.03, 1.36, 0.42, L - 0.008, 1.5, 0.66, 'Paper', em='d')
+
+
+def panoPregas(p, pontos, y0, y1, cor, amp=0.03, pregas=9, esp=0.006, n=None, seed=1, em='k'):
+    rng = random.Random(seed)
+    n = n or pregas * 4
+    (x0, z0), (x1, z1) = pontos
+    comp = math.hypot(x1 - x0, z1 - z0)
+    ux, uz = (x1 - x0) / comp, (z1 - z0) / comp
+    f = rng.uniform(0, 6)
+    linhas = []
+    for y, a in ((y1, 0.45), (y1 - (y1 - y0) * 0.08, 0.8), (y0 + (y1 - y0) * 0.45, 1.0), (y0, 1.15)):
+        linha = []
+        for q in range(n + 1):
+            t = q / n
+            o = amp * a * (math.sin(t * math.tau * pregas + f) + 0.3 * math.sin(t * math.tau * pregas * 0.5 + f * 2)) * min(1, 6 * min(t, 1 - t) + 0.2)
+            linha.append((x0 + ux * comp * t - uz * o, y + (0.006 * math.sin(t * 40) if y == y0 else 0), z0 + uz * comp * t + ux * o))
+        linhas.append(linha)
+    p.folha(linhas, cor, esp, em=em)
+
+
+def tamborAco(p, x, y, z, giro, cor, simbolo=None):
+    with p.frame(x, y, z, giro):
+        r = 0.284
+        p.torno([(r - 0.012, 0.012), (r - 0.012, 0.0), (r + 0.006, 0.0), (r + 0.008, 0.01), (r, 0.022), (r, 0.27), (r + 0.007, 0.28), (r + 0.012, 0.295), (r + 0.007, 0.31), (r, 0.32), (r, 0.56), (r + 0.007, 0.57), (r + 0.012, 0.585), (r + 0.007, 0.6), (r, 0.61), (r, 0.858), (r + 0.008, 0.866), (r + 0.008, 0.878), (r - 0.004, 0.88), (r - 0.012, 0.872), (r - 0.014, 0.86)], cor, 20)
+        p.torno([(0.034, 0.858), (0.034, 0.872), (0.024, 0.876)], 'SteelGrayLight', 10, (0.17, 0, 0.05), em='d')
+        p.torno([(0.02, 0.858), (0.02, 0.87), (0.012, 0.873)], 'SteelGrayLight', 8, (-0.18, 0, -0.05), em='d')
+        curvo = lambda g, u, v, e: (math.sin(math.radians(g) + u / (r + e)) * (r + e), v, math.cos(math.radians(g) + u / (r + e)) * (r + e))
+        if simbolo == 'listra': p.torno([(r + 0.001, 0.4), (r + 0.004, 0.405), (r + 0.004, 0.475), (r + 0.001, 0.48)], 'Rubber', 20, tampas=(False, False))
+        elif simbolo:
+            p.folha([[curvo(0, u, v, 0.004) for u in (-0.095, -0.05, 0, 0.05, 0.095)] for v in (0.53, 0.35)], 'EyeWhite', 0.004)
+            forma = [(0, 0.512), (0.03, 0.47), (0.045, 0.43), (0.04, 0.395), (0.02, 0.372), (0, 0.366)] if simbolo == 'gota' else [(0.006, 0.514), (0.02, 0.47), (0.046, 0.455), (0.05, 0.41), (0.03, 0.375), (0, 0.366)]
+            pares = [([-forma[0][0], 0, forma[0][0]], forma[0][1])] + [([-u if simbolo == 'gota' else -u * 0.85, 0, u], v) for u, v in forma[1:]]
+            p.folha([[curvo(0, u, v, 0.0075) for u in us] for us, v in pares], 'BossReserved02' if simbolo == 'gota' else 'Red', 0.003, em='d')

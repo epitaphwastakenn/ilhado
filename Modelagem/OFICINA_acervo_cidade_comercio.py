@@ -2,7 +2,7 @@ from OFICINA_mer_base import *
 import OFICINA_mer_base as base
 import OFICINA_acervo_cidade_jukebox
 from OFICINA_acervo_forma_casa import *
-from OFICINA_acervo_ferragem import refaz, oval, antenaEspinha
+from OFICINA_acervo_ferragem import refaz, antenaEspinha
 from OFICINA_acervo_cidade_kit import Enxuta, sem_avesso
 import OFICINA_acervo_forma as fm
 
@@ -1301,7 +1301,7 @@ def arCondicionado(p, rng, i):
     for s in (-1, 1): p.barra((s * 0.25, 0.03, 0.36), (s * 0.25, 0.0, 0.0), 0.03, 0.03, 'MetalDark')
 
 
-@refaz('com_antena', 1.06, 1.46, 3.06, 'antena de TV alta com estais', centra='', solido=[(-0.05, 0, -0.05, 0.05, 3.0, 0.05)], familia='meridiano', variantes=2)
+@refaz('com_antena', 1.00, 1.40, 3.04, 'antena de TV alta com estais', centra='', solido=[(-0.05, 0, -0.05, 0.05, 3.0, 0.05)], familia='meridiano', variantes=2)
 def antenaTv(p, rng, i):
     p.torno([(0.1, 0), (0.1, 0.014), (0.034, 0.02), (0.034, 0.16), (0.022, 0.17), (0.022, 1.7), (0.027, 1.705), (0.027, 1.78), (0.018, 1.785), (0.017, 3.0), (0.008, 3.04)], 'SteelGrayLight', 8)
     antenaEspinha(p, 2.84, -0.7, 0.7, 8, 0.5, 0.2, 'SteelGrayLight')

@@ -1,5 +1,5 @@
 from OFICINA_acervo_cidade_kit import *
-from OFICINA_acervo_ferragem import refaz, ordena, paraf, parafs, quatro, etiqueta, manometro, argolaCano, chapaR
+from OFICINA_acervo_ferragem import refaz, ordena, paraf, parafs, quatro, etiqueta, oval, manometro, argolaCano, chapaR
 
 aco, acoEscuro, acoClaro = 'LeadGray', 'SteelGrayDark', 'SteelGrayLight'
 naval, navalClaro = 'MetalPlateDark', 'MetalPlate'
@@ -31,7 +31,7 @@ def torpedo(p, x, y, z0, z1, r=0.26, cor='PaintGreen', ogiva='HullRed', helice=F
     for a in range(4):
         with p.frame(x, y, 0, 0, 0, a * 90 + 45):
             p.aneis([[(e * k, r * h, z0 + 0.24 + (z - 0.24) * k + d) for e, z in ((-0.013, 0.3), (0, 0.24), (0.013, 0.3), (0.013, 0.62), (0, 0.72), (-0.013, 0.62))] for h, k, d in ((0.3, 1, 0), (1.04, 0.66, 0.06))], acoEscuro)
-    argolaCano(p, (x, y, z0 + 0.2), r * 0.9, 0.012, acoEscuro, 'z', 20, 6)
+    argolaCano(p, (x, y, z0 + 0.36), r * 0.92, 0.012, acoEscuro, 'z', 20, 6)
     for k, (z, s) in enumerate(((0.12, 1), (0.05, -1))):
         p.torno([(r * 0.19, z0 + z - 0.028), (r * 0.21, z0 + z - 0.015), (r * 0.21, z0 + z + 0.035)], 'Brass', 14, (x, y, 0), 'z')
         for a in range(4):
@@ -42,7 +42,7 @@ def torpedo(p, x, y, z0, z1, r=0.26, cor='PaintGreen', ogiva='HullRed', helice=F
     p.bloco(x - 0.05, y + r - 0.006, z0 + L * 0.5 - 0.07, x + 0.05, y + r + 0.012, z0 + L * 0.5 + 0.07, acoClaro, 0.006, em='d')
 
 
-@refaz('nav_torpedos', 1.56, 5.24, 1.68, 'estante com quatro torpedos em berços com cintas; compridos em z', fora=False)
+@refaz('nav_torpedos', 1.55, 5.20, 1.66, 'estante com quatro torpedos em berços com cintas; compridos em z', fora=False)
 def navTorpedos(p, rng, i):
     for z in (-1.7, 0.0, 1.7):
         for x in (-0.71, 0.71):
@@ -93,7 +93,7 @@ def navTubos(p, rng, i):
     for y in (1.0, 1.14, 1.28): mostrador(p, 0, y, -0.16, 0.055, ang=y * 200)
 
 
-@refaz('nav_periscopio', 1.02, 0.98, 2.60, 'periscópio de ataque com ocular, punhos, mostradores e anel de içar; vai do piso ao teto de 2,6 m', solido=[(-0.18, 0, -0.18, 0.18, 2.6, 0.18)], centra='')
+@refaz('nav_periscopio', 1.00, 0.92, 2.60, 'periscópio de ataque com ocular, punhos, mostradores e anel de içar; vai do piso ao teto de 2,6 m', solido=[(-0.18, 0, -0.18, 0.18, 2.6, 0.18)], centra='')
 def navPeriscopio(p, rng, i):
     p.torno([(0.46, 0), (0.46, 0.03), (0.42, 0.045), (0.34, 0.05), (0.33, 0.08), (0.2, 0.09)], acoEscuro, 28)
     for q in range(10): p.torno([(0.022, 0.035), (0.022, 0.065), (0.012, 0.07)], acoClaro, 6, (math.cos(math.tau * q / 10) * 0.38, 0, math.sin(math.tau * q / 10) * 0.38), em='d', liso=False)
@@ -169,7 +169,7 @@ def navLeme(p, rng, i):
         p.torno([(0.19, 0.44), (0.2, 0.47), (0.19, 0.52)], 'Leather', 14, (x, 0, 0.38))
 
 
-@refaz('nav_motor', 1.36, 3.96, 1.80, 'motor diesel de submarino em linha com escape, bicos, correias, volante e painel; comprido em z', fora=False)
+@refaz('nav_motor', 1.22, 3.76, 1.70, 'motor diesel de submarino em linha com escape, bicos, correias, volante e painel; comprido em z', fora=False)
 def navMotor(p, rng, i):
     cor, escura = 'TrinitMid', 'TrinitDark'
     for s in (-1, 1): p.bloco(s * 0.5 - 0.08, 0, -1.86, s * 0.5 + 0.08, 0.16, 1.7, acoEscuro, 0.012)
@@ -269,7 +269,7 @@ def navRadarMesa(p, rng, i):
     for s in (-1, 1): p.bloco(s * 1.2 - 0.03, 0, 0.12, s * 1.2 + 0.03, 0.76, 0.5, acoEscuro)
 
 
-@refaz('nav_obuses', 2.12, 0.66, 2.02, 'prateleira de obuses em pé com trava e placa; encostar', frente=0.6, variantes=2)
+@refaz('nav_obuses', 2.11, 0.64, 2.01, 'prateleira de obuses em pé com trava e placa; encostar', frente=0.6, variantes=2)
 def navObuses(p, rng, i):
     for x in (-1.0, 1.0):
         for z in (-0.27, 0.27):
@@ -300,7 +300,7 @@ def navObuses(p, rng, i):
     p.texto('EXPLOSIVO', (0, 1.93, 0.293), 0.075, 'Red', em='d', largura=0.48)
 
 
-@refaz('nav_mina', 1.26, 1.20, 1.44, 'mina naval de chifres no berço de madeira', fora=True)
+@refaz('nav_mina', 1.20, 1.13, 1.46, 'mina naval de chifres no berço de madeira', fora=True)
 def navMina(p, rng, i):
     for s in (-1, 1):
         p.bloco(-0.6, 0, s * 0.43 - 0.065, 0.6, 0.14, s * 0.43 + 0.065, 'WoodDark', 0.012)
@@ -326,7 +326,7 @@ def navMina(p, rng, i):
         p.cano([c + d * (R + 0.01), c + d * (R + 0.04), c + d * (R + 0.1), c + d * (R + 0.125), c + d * (R + 0.135)] if q < 6 else [c + d * (R + 0.01), c + d * (R + 0.03), c + d * (R + 0.06), c + d * (R + 0.075), c + d * (R + 0.08)], [0.042, 0.036, 0.034, 0.026, 0.01], 'Brass', 12)
 
 
-@refaz('nav_antiaereo', 2.40, 4.20, 2.30, 'canhão antiaéreo duplo com escudo, volantes, mira, assento e pentes; canos em +z', fora=True, solido=[(-1.05, 0, -1.05, 1.05, 0.3, 1.05), (-0.75, 0.3, -0.9, 0.75, 1.7, 0.7)], pegada=(-1.2, 0, -1.2, 1.2, 2.2, 2.1), centra='')
+@refaz('nav_antiaereo', 2.35, 4.17, 2.18, 'canhão antiaéreo duplo com escudo, volantes, mira, assento e pentes; canos em +z', fora=True, solido=[(-1.05, 0, -1.05, 1.05, 0.3, 1.05), (-0.75, 0.3, -0.9, 0.75, 1.7, 0.7)], pegada=(-1.2, 0, -1.2, 1.2, 2.2, 2.1), centra='')
 def navAntiaereo(p, rng, i):
     p.torno([(1.18, 0), (1.18, 0.12), (1.14, 0.16), (1.02, 0.2), (1.02, 0.28), (0.98, 0.3)], 'ConcreteDark', 32)
     p.torno([(0.86, 0.295), (0.86, 0.33), (0.72, 0.34), (0.7, 0.4), (0.42, 0.43), (0.36, 0.5), (0.34, 0.72), (0.4, 0.75), (0.4, 0.8)], aco, 28)
@@ -405,17 +405,29 @@ def navLancha(p, rng, i):
     p.torno([(0.36, -0.06), (0.36, 0.06)], 'JumpOrange', 14, (1.25, 2.1, -1.0), 'x')
 
 
-@cid('nav_holofote_teto', 1.06, 0.90, 1.89, 'holofote de vigia em pedestal; aponta para +z', fora=True, luz=(0, 1.35, 0.7), brilho=('Flash', 16.0, 3.0))
+@refaz('nav_holofote_teto', 1.12, 0.98, 1.90, 'holofote de vigia em pedestal com garfo, aletas, vidro e volante; aponta para +z', fora=True, luz=(0, 1.35, 0.7), brilho=('Flash', 16.0, 3.0))
 def navHolofoteTeto(p, rng, i):
-    p.torno([(0.4, 0), (0.4, 0.06), (0.12, 0.12), (0.12, 0.8)], acoEscuro, 14)
-    for s in (-1, 1): p.bloco(s * 0.5 - 0.03, 0.8, -0.08, s * 0.5 + 0.03, 1.4, 0.08, acoEscuro)
-    p.bloco(-0.53, 0.76, -0.1, 0.53, 0.84, 0.1, acoEscuro)
-    p.torno([(0.18, -0.42), (0.36, -0.3), (0.46, 0.0), (0.46, 0.42)], aco, 18, (0, 1.4, 0), 'z', (True, False))
-    p.torno([(0.46, 0.42), (0.49, 0.42), (0.49, 0.48), (0.43, 0.48)], acoEscuro, 18, (0, 1.4, 0), 'z', (False, False))
-    p.disco((0, 1.4, 0.43), 0.45, 'Flash', 18, 'g')
+    p.torno([(0.42, 0), (0.42, 0.04), (0.38, 0.06), (0.24, 0.08), (0.15, 0.13), (0.12, 0.2), (0.12, 0.62), (0.17, 0.66), (0.19, 0.7), (0.19, 0.76)], acoEscuro, 24)
+    for q in range(8): p.torno([(0.024, 0.04), (0.024, 0.07), (0.012, 0.085)], acoClaro, 6, (math.cos(math.tau * q / 8) * 0.34, 0, math.sin(math.tau * q / 8) * 0.34), em='d', liso=False)
+    for g in range(4):
+        with p.frame(0, 0, 0, g * 90 + 45): p.prisma([(0.1, 0.07), (0.3, 0.07), (0.1, 0.36)], 'x', -0.012, 0.012, acoEscuro)
+    p.cano([(-0.52, 1.42, 0), (-0.52, 0.8, 0), (0.52, 0.8, 0), (0.52, 1.42, 0)], 0.04, acoEscuro, 12, 0.16)
+    for s in (-1, 1):
+        p.torno([(0.075, s * 0.44), (0.075, s * 0.55), (0.05, s * 0.558)], acoEscuro, 16, (0, 1.4, 0), 'x')
+    c = (0, 1.4, 0)
+    p.torno([(0.1, -0.44), (0.24, -0.42), (0.36, -0.34), (0.44, -0.2), (0.46, -0.05), (0.46, 0.36)], aco, 28, c, 'z', (True, False))
+    p.torno([(0.455, 0.34), (0.49, 0.35), (0.49, 0.44), (0.47, 0.455), (0.435, 0.455), (0.43, 0.41)], acoEscuro, 28, c, 'z', (False, False))
+    p.torno([(0.436, 0.405), (0.3, 0.425), (0.12, 0.435)], 'Flash', 28, c, 'z', em='g')
+    for x in (-0.24, -0.08, 0.08, 0.24): p.bloco(x - 0.008, 1.4 - math.sqrt(0.44 ** 2 - x * x), 0.44, x + 0.008, 1.4 + math.sqrt(0.44 ** 2 - x * x), 0.458, acoEscuro)
+    for q in range(7): p.bloco(-0.2, 1.4 + 0.436, -0.02 + q * 0.045, 0.2, 1.4 + 0.5 - 0.004 * abs(q - 3), -0.012 + q * 0.045, acoEscuro, em='d')
+    p.cano([(-0.14, 1.36, -0.42), (-0.14, 1.36, -0.5), (0.14, 1.36, -0.5), (0.14, 1.36, -0.42)], 0.014, 'Rubber', 8, 0.03)
+    argolaCano(p, (0.16, 0.7, 0.24), 0.07, 0.01, 'HullRed', 'z', 14, 6)
+    p.cano([(0.13, 0.7, 0.05), (0.16, 0.7, 0.24)], 0.012, acoClaro, 8)
+    p.barra((0.09, 0.7, 0.24), (0.23, 0.7, 0.24), 0.01, 0.01, 'HullRed')
+    p.cano([(0.0, 1.2, -0.38), (0.03, 0.95, -0.34), (0.04, 0.72, -0.17)], 0.014, 'Rubber', 8, 0.08)
 
 
-@refaz('nav_calha', 1.28, 0.28, 0.17, 'calha de luz de teto com dois tubos, refletor e grade de arame', onde='teto', solido=None, luz=(0, -1.0, 0))
+@refaz('nav_calha', 1.30, 0.28, 0.17, 'calha de luz de teto com dois tubos, refletor e grade de arame', onde='teto', solido=None, luz=(0, -1.0, 0))
 def navCalha(p, rng, i):
     for x in (-0.42, 0.42): p.bloco(x - 0.05, -0.02, -0.075, x + 0.05, 0, 0.075, acoClaro, 0.006)
     p.prisma([(-0.062, -0.078), (-0.062, -0.032), (-0.046, -0.016), (0.046, -0.016), (0.062, -0.032), (0.062, -0.078)], 'x', -0.612, 0.612, aco)
@@ -429,14 +441,19 @@ def navCalha(p, rng, i):
     for z in (-0.085, 0.0, 0.085): p.cano([(-0.625, -0.108, z), (-0.6, -0.162, z), (0.6, -0.162, z), (0.625, -0.108, z)], 0.005, acoClaro, 4, em='d')
 
 
-@cid('nav_luz_vermelha', 0.22, 0.19, 0.29, 'tartaruga vermelha de combate; base a 2 m', onde='parede', solido=None, luz=(0, 0.14, 0.4), brilho=('NadirRed', 6.0, 1.7))
+@refaz('nav_luz_vermelha', 0.22, 0.18, 0.29, 'tartaruga vermelha de combate com aro e grade; base a 2 m', onde='parede', solido=None, luz=(0, 0.14, 0.4), brilho=('NadirRed', 6.0, 1.7))
 def navLuzVermelha(p, rng, i):
-    p.bloco(-0.11, 0, 0, 0.11, 0.29, 0.05, acoEscuro, 0.01)
-    p.torno([(0.085, 0.05), (0.08, 0.12), (0.04, 0.16)], 'NadirRed', 12, (0, 0.145, 0), 'z', em='g')
-    for u in (-0.05, 0.05): p.cano([(u, 0.03, 0.05), (u, 0.05, 0.18), (u, 0.24, 0.18), (u, 0.26, 0.05)], 0.01, acoEscuro, 4)
+    y = 0.145
+    forma = lambda w, h, z: [(a, y + c, z) for a, c, _ in oval(w, h, 0, 16)]
+    p.aneis([forma(0.21, 0.28, 0), forma(0.216, 0.286, 0.006), forma(0.216, 0.286, 0.026), forma(0.19, 0.258, 0.034), forma(0.176, 0.244, 0.056), forma(0.166, 0.234, 0.064), forma(0.146, 0.214, 0.062)], acoEscuro, liso=True)
+    p.aneis([forma(0.15, 0.218, 0.055), forma(0.146, 0.212, 0.1), forma(0.12, 0.18, 0.138), forma(0.06, 0.1, 0.158)], 'NadirRed', liso=True, em='g')
+    p.cano(forma(0.172, 0.24, 0.105), 0.005, acoClaro, 5, fechado=True)
+    for x in (-0.04, 0.04): p.cano([(x, y - 0.112, 0.06), (x, y - 0.11, 0.115), (x, y - 0.07, 0.168), (x, y + 0.07, 0.168), (x, y + 0.11, 0.115), (x, y + 0.112, 0.06)], 0.006, acoClaro, 5)
+    for v in (-0.045, 0.045): p.cano([(-0.082, y + v, 0.06), (-0.08, y + v, 0.115), (-0.045, y + v, 0.172), (0.045, y + v, 0.172), (0.08, y + v, 0.115), (0.082, y + v, 0.06)], 0.006, acoClaro, 5)
+    parafs(p, quatro(0, y, 0.028, 0.082, 0.112), 0.009, acoClaro)
 
 
-@refaz('nav_luz_parede', 0.34, 0.25, 0.26, 'refletor de parede com forquilha, aletas e vidro; base a 2,3 m', onde='parede', solido=None, luz=(0, 0.0, 0.6), brilho=('PlasterCream', 9.0, 1.9), fora=True)
+@refaz('nav_luz_parede', 0.35, 0.26, 0.24, 'refletor de parede com forquilha, aletas e vidro; base a 2,3 m', onde='parede', solido=None, luz=(0, 0.0, 0.6), brilho=('PlasterCream', 9.0, 1.9), fora=True)
 def navLuzParede(p, rng, i):
     chapaR(p, 0, 0.17, 0, 0.13, 0.014, 0.16, 0.015, acoEscuro, 0.004, 2, eixo='z')
     parafs(p, quatro(0, 0.17, 0.014, 0.05, 0.062), 0.009, 'MetalLight')
@@ -503,7 +520,7 @@ def navQuadroTurno(p, rng, i):
             if (x + y) % 3 == 0: p.torno([(0.012, 0.035), (0.012, 0.065)], 'Brass', 5, (-0.52 + x * 0.33, 0.16 + y * 0.17, 0), 'z')
 
 
-@refaz('nav_beliche', 2.04, 0.84, 2.08, 'beliche militar de três andares com colchão, manta, travesseiro, escada e guarda; comprido em x, encoste o lado -z', frente=0.6, variantes=2)
+@refaz('nav_beliche', 2.04, 0.81, 2.06, 'beliche militar de três andares com colchão, manta, travesseiro, escada e guarda; comprido em x, encoste o lado -z', frente=0.6, variantes=2)
 def navBeliche(p, rng, i):
     manta, dobra_ = (('ClothNavy', 'ClothGray'), ('OliveDark', 'ClothKhaki'))[i]
     for x in (-0.985, 0.985):
@@ -534,7 +551,7 @@ def navBeliche(p, rng, i):
     for q in range(6): p.cano([(0.46, 0.22 + q * 0.27, 0.39), (0.8, 0.22 + q * 0.27, 0.39)], 0.011, acoClaro, 8)
 
 
-@refaz('nav_alvo', 0.86, 0.60, 2.04, 'alvo de tiro em silhueta, furado, no cavalete com lastro; frente em +z', fora=True, variantes=3)
+@refaz('nav_alvo', 0.80, 0.57, 1.99, 'alvo de tiro em silhueta, furado, no cavalete com lastro; frente em +z', fora=True, variantes=3)
 def navAlvo(p, rng, i):
     for s in (-1, 1):
         p.barra((s * 0.36, 0.0, 0.24), (s * 0.36, 1.98, 0.0), 0.05, 0.065, 'WoodDark', 0.007)

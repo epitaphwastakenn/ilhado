@@ -1,7 +1,7 @@
 from OFICINA_mer_base import *
 import ZM_moveis, ZM_sala, ZM_tecnica, ZM_deserto_pecas
 from OFICINA_acervo_forma_casa import *
-from OFICINA_acervo_ferragem import refaz, ordena, paraf, parafs, dobradica, puxador, etiqueta, rodado, argolaCano, chapaR, lateralArcos, carroceria, arcoRoda, vidroLado, farol, retrovisor, lencolDobras, inox, redondo, coxim
+from OFICINA_acervo_ferragem import refaz, ordena, paraf, parafs, dobradica, puxador, etiqueta, rodado, argolaCano, chapaR, lateralArcos, carroceria, arcoRoda, vidroLado, farol, retrovisor, lencolDobras, panoPregas, inox, redondo, coxim
 import OFICINA_acervo_forma as fm
 
 
@@ -56,7 +56,7 @@ def leitoHospital(p, rng, i):
     p.bloco(-0.085, 0.575, 1.056, 0.085, 0.79, 1.062, 'Paper')
 
 
-@refaz('civ_estante', 1.24, 0.42, 2.04, 'estante de aço de arquivo morto com caixas e pastas', variantes=4, frente=0.5, familia='meridiano')
+@refaz('civ_estante', 1.25, 0.44, 2.04, 'estante de aço de arquivo morto com caixas e pastas', variantes=4, frente=0.5, familia='meridiano')
 def estanteCiv(p, rng, i):
     aco_ = ('SteelGrayDark', 'SteelGrayDark', 'BossReserved05', 'OliveDark')[i]
     for x in (-1, 1):
@@ -101,7 +101,7 @@ def estanteCiv(p, rng, i):
             if rng.random() < 0.2: x += rng.uniform(0.06, 0.16)
 
 
-@refaz('civ_cortina_leito', 0.24, 2.24, 2.22, 'cortina de leito de hospital em trilho com argolas', solido=None, variantes=2, familia='meridiano')
+@refaz('civ_cortina_leito', 0.17, 2.21, 2.20, 'cortina de leito de hospital em trilho com argolas', solido=None, variantes=2, familia='meridiano')
 def cortinaLeito(p, rng, i):
     metal = 'WinterShade'
     for z in (-1.02, 1.02):
@@ -119,25 +119,7 @@ def cortinaLeito(p, rng, i):
     if i: p.torno([(0.07, 1.05), (0.075, 1.07), (0.07, 1.09)], 'EyeWhite', 10, (0, 0, -0.6), em='d')
 
 
-def panoPregas(p, pontos, y0, y1, cor, amp=0.03, pregas=9, esp=0.006, n=None, seed=1, em='k'):
-    rng = random.Random(seed)
-    n = n or pregas * 4
-    (x0, z0), (x1, z1) = pontos
-    comp = math.hypot(x1 - x0, z1 - z0)
-    ux, uz = (x1 - x0) / comp, (z1 - z0) / comp
-    f = rng.uniform(0, 6)
-    linhas = []
-    for y, a in ((y1, 0.45), (y1 - (y1 - y0) * 0.08, 0.8), (y0 + (y1 - y0) * 0.45, 1.0), (y0, 1.15)):
-        linha = []
-        for q in range(n + 1):
-            t = q / n
-            o = amp * a * (math.sin(t * math.tau * pregas + f) + 0.3 * math.sin(t * math.tau * pregas * 0.5 + f * 2)) * min(1, 6 * min(t, 1 - t) + 0.2)
-            linha.append((x0 + ux * comp * t - uz * o, y + (0.006 * math.sin(t * 40) if y == y0 else 0), z0 + uz * comp * t + ux * o))
-        linhas.append(linha)
-    p.folha(linhas, cor, esp, em=em)
-
-
-@refaz('civ_biombo', 1.88, 0.62, 1.78, 'biombo de enfermaria de três folhas com pano pregueado e rodízios', variantes=2, familia='meridiano')
+@refaz('civ_biombo', 1.85, 0.62, 1.77, 'biombo de enfermaria de três folhas com pano pregueado e rodízios', variantes=2, familia='meridiano')
 def biomboCiv(p, rng, i):
     pts = [(-0.9, -0.15), (-0.32, 0.15), (0.32, -0.15), (0.9, 0.15)]
     metal = 'WinterShade'
@@ -201,20 +183,28 @@ def cartaz(p, rng, i):
     p.texto(rodape, (0, 0.03 + 0.068 * 0.82, z), 0.046, 'EyeWhite', largura=0.46, em='d')
 
 
-@civ('civ_berco_hospital', 0.48, 0.83, 1.05, solido='caixa', variantes=2)
+@refaz('civ_berco_hospital', 0.52, 0.86, 1.03, 'berço de maternidade em acrílico com manta, prateleira e rodízios', variantes=2, familia='meridiano')
 def bercoHospital(p, rng, i):
+    m = 'WinterShade'
     for s in (-1, 1):
-        for z in (-0.36, 0.36):
-            p.torno([(0.05, -0.012), (0.05, 0.012)], 'Rubber', 8, (s * 0.22, 0.05, z), 'x')
-            p.cano([(s * 0.22, 0.1, z), (s * 0.22, 0.72, z)], 0.013, 'MetalLight', 6)
-        p.cano([(s * 0.22, 0.72, -0.36), (s * 0.22, 0.72, 0.36)], 0.013, 'MetalLight', 6)
-    p.bloco(-0.22, 0.3, -0.36, 0.22, 0.32, 0.36, 'EyeWhite')
-    for z in (-0.36, 0.36): p.cano([(-0.22, 0.72, z), (0.22, 0.72, z)], 0.013, 'MetalLight', 6)
-    p.bloco(-0.24, 0.733, -0.41, 0.24, 0.76, 0.41, 'EyeWhite', 0.008)
-    for a in ((-0.24, 0.76, -0.41, -0.225, 1.02, 0.41), (0.225, 0.76, -0.41, 0.24, 1.02, 0.41), (-0.225, 0.76, -0.41, 0.225, 1.02, -0.395), (-0.225, 0.76, 0.395, 0.225, 1.02, 0.41)): p.bloco(*a, 'Glass', em='v')
-    p.bloco(-0.215, 0.76, -0.385, 0.215, 0.83, 0.385, 'EyeWhite', 0.02)
-    p.almofada((0, 0.86, 0.06), 0.34, 0.08, 0.5, ('BlossomPink', 'PlasterSky')[i], (6, 0, 0))
-    p.bloco(-0.08, 0.93, 0.411, 0.08, 1.05, 0.417, 'Paper')
+        for z in (-0.37, 0.37):
+            p.torno([(0.036, -0.012), (0.044, -0.007), (0.044, 0.007), (0.036, 0.012)], 'Rubber', 14, (s * 0.22, 0.044, z), 'x')
+            p.bloco(s * 0.22 - 0.02, 0.05, z - 0.012, s * 0.22 + 0.02, 0.1, z + 0.012, 'SteelGrayDark', em='d')
+            p.cano([(s * 0.22, 0.09, z), (s * 0.22, 0.73, z)], 0.013, m, 10)
+        for y in (0.3, 0.73): p.cano([(s * 0.22, y, -0.37), (s * 0.22, y, 0.37)], 0.012, m, 8)
+    for z in (-0.37, 0.37):
+        for y in (0.3, 0.73): p.cano([(-0.22, y, z), (0.22, y, z)], 0.012, m, 8)
+    chapaR(p, 0, 0.3, 0, 0.44, 0.016, 0.74, 0.02, 'EyeWhite', 0.004, 2)
+    for k in range(3): chapaR(p, 0.02, 0.316 + k * 0.035, -0.18, 0.3 - k * 0.01, 0.036, 0.26, 0.02, ('DeepPale', 'EyeWhite', 'BossReserved03')[k], 0.01, 2)
+    p.bloco(-0.13, 0.316, 0.1, 0.13, 0.43, 0.32, ('BossReserved03', 'ClothPink')[i], 0.02)
+    chapaR(p, 0, 0.738, 0, 0.5, 0.03, 0.84, 0.05, 'EyeWhite', 0.008, 3)
+    q4 = lambda e, y: [(a, y, c) for a, c in redondo(0.46 + e * 2, 0.8 + e * 2, 0.06, 3)]
+    p.aneis([q4(0, 0.766), q4(0.018, 1.01), q4(0.03, 1.018), q4(0.024, 1.024), q4(0.012, 1.012), q4(-0.006, 0.768)], 'Glass', (False, False), em='v')
+    chapaR(p, 0, 0.768, 0, 0.42, 0.06, 0.76, 0.05, 'EyeWhite', 0.02, 3)
+    pano = ('BlossomPink', 'BossReserved03')[i]
+    lencolDobras(p, -0.17, 0.17, -0.1, 0.33, 0.835, pano, 4 + i, 0.012, 0.012, 0.0, 8, 8)
+    p.almofada((0, 0.85, -0.24), 0.26, 0.055, 0.18, 'EyeWhite', nx=4, nz=4)
+    with p.frame(0, 0.96, 0.4185, 0, -4): chapaR(p, 0, 0, 0, 0.17, 0.006, 0.12, 0.012, 'Paper', 0.001, 2, eixo='z', liso=False), p.bloco(-0.06, 0.02, 0.005, 0.06, 0.035, 0.0095, pano, em='d')
 
 
 @civ('civ_monitor_sinais', 0.46, 0.47, 1.48, solido=None, variantes=2)
@@ -232,8 +222,27 @@ def monitorSinais(p, rng, i):
     for k in range(3): p.torno([(0.012, 0), (0.012, 0.012)], ('ClothRed', 'PlasterOchre', 'LabTeal')[k], 8, (0.145, 1.24 + k * 0.08, 0.119), 'z')
 
 
-@civ('civ_mala_viagem', 0.70, 0.64, 0.59, solido=None, variantes=2)
-def malaViagem(p, rng, i): velha(p, rng, ZM_sala.mala, cor=('ClothBrown', 'AirlinerTeal')[i], estado=('deitada', 'aberta')[i])
+@refaz('civ_mala_viagem', 0.70, 0.59, 0.61, 'mala de viagem fechada ou aberta com roupa', solido=None, pegada=(-0.35, 0, -0.29, 0.35, 0.6, 0.29), variantes=2, familia='meridiano')
+def malaViagem(p, rng, i):
+    cor = ('Leather', 'AirlinerTeal')[i]
+    correia = ('RootDark', 'Leather')[i]
+    if i == 0:
+        chapaR(p, 0, 0, 0, 0.68, 0.23, 0.46, 0.04, cor, 0.016, 3)
+        p.cano([(a, 0.12, c) for a, c in redondo(0.684, 0.464, 0.04, 3)], 0.005, 'Brass', 5, fechado=True)
+        for s in (-1, 1):
+            p.bloco(s * 0.2 - 0.022, 0.002, -0.238, s * 0.2 + 0.022, 0.238, 0.238, correia, 0.006)
+            p.bloco(s * 0.2 - 0.028, 0.13, 0.236, s * 0.2 + 0.028, 0.18, 0.246, 'Brass', em='d')
+        p.cano([(-0.075, 0.1, 0.226), (-0.06, 0.1, 0.27), (0.06, 0.1, 0.27), (0.075, 0.1, 0.226)], 0.012, correia, 8, 0.02)
+        p.bloco(-0.12, 0.228, -0.1, 0.03, 0.2325, 0.02, 'Paper', em='d')
+        return
+    q4 = lambda w, d, y: [(a, y, c) for a, c in redondo(w, d, 0.04, 3)]
+    p.aneis([q4(0.66, 0.42, 0), q4(0.68, 0.44, 0.012), q4(0.68, 0.44, 0.16), q4(0.66, 0.42, 0.16), q4(0.65, 0.41, 0.03)], lambda a, q: cor if a < 3 else 'PlasterPeach', liso=False)
+    for q, (x, z, w, d, c) in enumerate(((-0.17, 0.0, 0.28, 0.36, 'EyeWhite'), (0.15, -0.08, 0.3, 0.2, 'ClothRed'), (0.15, 0.12, 0.3, 0.16, 'Denim'))):
+        for k in range(2): chapaR(p, x, 0.024 + k * 0.06, z, w - k * 0.02, 0.062, d - k * 0.02, 0.03, c, 0.018, 2)
+    with p.frame(0, 0.16, -0.225, 0, -74):
+        with p.frame(0, 0, 0.22): p.aneis([q4(0.65, 0.41, 0.03), q4(0.66, 0.42, 0.0), q4(0.68, 0.44, 0.0), q4(0.68, 0.44, 0.08), q4(0.66, 0.42, 0.092)], lambda a, q: 'PlasterPeach' if a < 1 else cor, liso=False)
+    for x in (-0.22, 0.22): p.torno([(0.012, x - 0.03), (0.012, x + 0.03)], 'Brass', 8, (0, 0.16, -0.225), 'x')
+    p.cano([(-0.075, 0.09, 0.216), (-0.06, 0.09, 0.26), (0.06, 0.09, 0.26), (0.075, 0.09, 0.216)], 0.012, correia, 8, 0.02)
 
 
 @civ('civ_papeis_chao', 1.64, 1.77, 0.01, solido=None, variantes=2)
@@ -259,7 +268,7 @@ def mesaReuniao(p, rng, i):
     p.torno([(0.03, 0.748), (0.03, 0.7535), (0.022, 0.754)], 'Brass', 12, (0, 0, 0), em='d')
 
 
-@refaz('civ_catre_cela', 2.02, 0.92, 0.68, 'catre de cela: laje de concreto, colchão listrado, travesseiro e manta', variantes=2, familia='meridiano')
+@refaz('civ_catre_cela', 2.00, 0.87, 0.68, 'catre de cela: laje de concreto, colchão listrado, travesseiro e manta', variantes=2, familia='meridiano')
 def catreCela(p, rng, i):
     p.bloco(-1.0, 0.35, -0.43, 1.0, 0.44, 0.43, 'ConcreteDark', 0.018)
     for x in (-0.78, 0.78): p.prisma([(-0.42, 0), (0.3, 0), (0.4, 0.36), (-0.42, 0.36)], 'x', x - 0.1, x + 0.1, 'Concrete', encolhe=0.012)
@@ -318,7 +327,7 @@ def maquinaRelogio(p, rng, i):
     p.torno([(0.02, -0.025), (0.13, -0.012), (0.13, 0.012), (0.02, 0.025)], 'Brass', 18, (0.1, 0.24, 0.42), 'z')
 
 
-@refaz('civ_guiche', 2.04, 0.76, 2.34, 'guichê de madeira com vidro, grade de latão e placa', frente=0.6, tampos=[(1.08, -0.9, 0.9, 0.06, 0.32)], familia='meridiano')
+@refaz('civ_guiche', 2.02, 0.74, 2.32, 'guichê de madeira com vidro, grade de latão e placa', frente=0.6, tampos=[(1.08, -0.9, 0.9, 0.06, 0.32)], familia='meridiano')
 def guiche(p, rng, i):
     p.bloco(-1.0, 0, -0.23, 1.0, 0.09, 0.22, 'RoofShingleDark')
     p.bloco(-0.985, 0.08, -0.22, 0.985, 1.04, 0.22, 'WoodDark', 0.01)
@@ -378,7 +387,7 @@ def luzPolicia(p, rng, i):
     p.torno([(0.07, 0.365), (0.05, 0.4), (0.01, 0.42)], 'MetalDark', 12, (0, 0, 0.27))
 
 
-@refaz('civ_balcao', 2.68, 0.90, 1.20, 'balcão de atendimento; público em +z, atendente em -z', frente=0.6, tampos=[(0.78, -1.1, 0.4, -0.36, 0.0)], variantes=3, familia='meridiano')
+@refaz('civ_balcao', 2.66, 0.87, 1.20, 'balcão de atendimento; público em +z, atendente em -z', frente=0.6, tampos=[(0.78, -1.1, 0.4, -0.36, 0.0)], variantes=3, familia='meridiano')
 def balcaoCiv(p, rng, i):
     corpo_, faixa, tampo, ripa = (('EyeWhite', 'LabTeal', 'Marble', 'WinterShade'), ('WoodDark', 'BossReserved02', 'Marble', 'PlankDark'), ('WoodLight', 'WoodDark', 'Marble', 'PlankLight'))[i]
     p.bloco(-1.28, 0, 0.04, 1.28, 0.1, 0.31, 'SteelGrayDark')
@@ -443,7 +452,7 @@ def jardineira(p, rng, i):
     for q in range(12): fm.forracao(p, -1.05 + q * 0.19, 0.378, (0.08, -0.08)[q % 2], 0.12, ('LeafMid', 'BushGreen', 'LeafLight'), semente=q, em='k', n=5)
 
 
-@refaz('civ_luminaria', 1.30, 0.28, 0.14, 'luminária de escritório com aletas de alumínio e dois tubos', onde='teto', solido=None, luz=(0, -0.45, 0), familia='meridiano')
+@refaz('civ_luminaria', 1.32, 0.28, 0.14, 'luminária de escritório com aletas de alumínio e dois tubos', onde='teto', solido=None, luz=(0, -0.45, 0), familia='meridiano')
 def luminariaCiv(p, rng, i):
     p.prisma([(-0.08, 0), (0.08, 0), (0.138, -0.045), (0.138, -0.136), (0.13, -0.136), (0.126, -0.056), (0.06, -0.026), (-0.06, -0.026), (-0.126, -0.056), (-0.13, -0.136), (-0.138, -0.136), (-0.138, -0.045)], 'x', -0.638, 0.638, 'EyeWhite')
     for s in (-1, 1):
@@ -457,7 +466,7 @@ def luminariaCiv(p, rng, i):
         p.prisma([(-0.128, -0.1), (0.128, -0.1), (0.13, -0.133), (-0.13, -0.133)], 'x', x - 0.0025, x + 0.0025, inox, em='d')
 
 
-@refaz('civ_ambulancia', 2.50, 5.02, 2.52, 'ambulância; frente em +z', solido=[(-1.0, 0, -2.4, 1.0, 2.2, 1.35), (-1.0, 0, 1.35, 1.0, 1.25, 2.4)], centra='', familia='meridiano')
+@refaz('civ_ambulancia', 2.47, 5.00, 2.51, 'ambulância; frente em +z', solido=[(-1.0, 0, -2.4, 1.0, 2.2, 1.35), (-1.0, 0, 1.35, 1.0, 1.25, 2.4)], centra='', familia='meridiano')
 def ambulancia(p, rng, i):
     br, W = 'EyeWhite', 0.985
     rodas = ((-1.5, 0.38), (1.6, 0.38))

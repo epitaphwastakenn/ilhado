@@ -1,10 +1,10 @@
 from OFICINA_acervo_cidade_kit import *
 from OFICINA_acervo_forma_casa import *
-from OFICINA_acervo_ferragem import refaz, paraf, chapaR
+from OFICINA_acervo_ferragem import refaz, paraf, dobradica, chapaR, conteinerCaixa
 import OFICINA_acervo_forma as fm
 
 
-@refaz('poste_luz', 0.52, 3.24, 5.52, 'poste de rua aceso de ferro, braço em voluta para +z', solido=[(-0.13, 0, -0.13, 0.13, 5.4, 0.13)], pegada=(-0.25, 0, -0.25, 0.25, 5.4, 0.25), fora=True, luz=(0, 5.2, 1.35), variantes=2)
+@refaz('poste_luz', 0.52, 3.22, 5.52, 'poste de rua aceso de ferro, braço em voluta para +z', solido=[(-0.13, 0, -0.13, 0.13, 5.4, 0.13)], pegada=(-0.25, 0, -0.25, 0.25, 5.4, 0.25), fora=True, luz=(0, 5.2, 1.35), variantes=2)
 def posteLuz(p, rng, i):
     cor, escura = (('TrinitMid', 'TrinitDark'), ('SteelGrayDark', 'MetalDark'))[i]
     p.torno([(0.23, 0), (0.23, 0.05), (0.2, 0.075), (0.16, 0.1), (0.14, 0.48), (0.165, 0.52), (0.165, 0.58), (0.12, 0.63), (0.095, 0.7), (0.1, 0.74), (0.085, 0.78)], cor, 18)
@@ -180,8 +180,9 @@ def canteiroCoqueiro(p, rng, i):
 coresConteiner = ('BossReserved05', 'CopperWorn', 'Verdigris', 'DrillPaint')
 
 
-@cid('conteiner_fechado', 2.46, 6.11, 2.60, 'contêiner de 6 m; comprido em z, portas em +z', fora=True, variantes=4)
-def conteinerFechado(p, rng, i): ZM_patio.container.desenha(p, rng, cor=coresConteiner[i], portas=(0, 0), texto=('MARÉ SUL', 'ROTA 9', 'ATLÂNTIDA', 'CARGA LESTE')[i])
+@refaz('conteiner_fechado', 2.46, 6.15, 2.59, 'contêiner de 6 m; comprido em z, portas em +z', fora=True, variantes=4, centra='')
+def conteinerFechado(p, rng, i):
+    with p.frame(0, 0, 0, -90): conteinerCaixa(p, ('BossReserved07', 'HullRed', 'TrinitMid', 'JumpOrange')[i], ('MARÉ SUL', 'ROTA 9', 'ATLÂNTIDA', 'CARGA LESTE')[i], numero=i + 11)
 
 
 @cid('conteiner_aberto', 4.57, 6.53, 2.60, 'contêiner em que se entra; portas abertas em +z', centra='', fora=True, variantes=4, solido=[(-1.22, 0, -3.0, -1.1, 2.59, 3.0), (1.1, 0, -3.0, 1.22, 2.59, 3.0), (-1.22, 0, -3.0, 1.22, 2.59, -2.88), (-1.22, 2.47, -3.0, 1.22, 2.59, 3.0), (-1.2, 0, -3.0, 1.2, 0.165, 3.0), (-2.28, 0.17, 3.0, -1.2, 2.45, 3.24), (1.2, 0.17, 3.0, 2.28, 2.45, 3.24)])
@@ -204,18 +205,30 @@ def amarrador(p, rng, i):
 
 grupos = {'rua_a': ['poste_luz', 'semaforo', 'orelhao', 'banco_cidade', 'lixeira_rua', 'hidrante', 'amarrador'], 'rua_b': ['canteiro_coqueiro', 'conteiner_fechado', 'conteiner_aberto']}
 
-@cid('caixa_correio', 0.50, 0.44, 1.15, 'caixa de correio de calçada', fora=True, variantes=2)
+
+@refaz('caixa_correio', 0.50, 0.49, 1.15, 'caixa de correio de calçada com boca, porta e pés', fora=True, variantes=2)
 def caixaCorreio(p, rng, i):
-    cor = ('MechaYellow', 'ClothRed')[i]
-    for x in (-0.18, 0.18):
-        for z in (-0.13, 0.13): p.bloco(x - 0.03, 0, z - 0.03, x + 0.03, 0.2, z + 0.03, 'MetalDark', 0.006)
-    p.bloco(-0.25, 0.18, -0.2, 0.25, 0.95, 0.2, cor, 0.012)
-    p.prisma([(-0.2, 0.94)] + [(-math.cos(math.pi * q / 8) * 0.2, 0.95 + math.sin(math.pi * q / 8) * 0.2) for q in range(9)] + [(0.2, 0.94)], 'x', -0.25, 0.25, cor)
-    p.bloco(-0.16, 0.86, 0.198, 0.16, 0.9, 0.214, 'ClothBlack', em='d')
-    p.bloco(-0.18, 0.905, 0.196, 0.18, 0.935, 0.232, 'MetalDark', 0.007, em='d')
-    p.bloco(-0.2, 0.25, 0.198, 0.2, 0.62, 0.208, cor, em='d')
-    p.torno([(0.012, 0.206), (0.01, 0.22)], 'Brass', 8, (-0.15, 0.44, 0), 'z', em='d')
-    p.texto('CARTAS', (0, 0.73, 0.2045), 0.09, 'ClothNavy', em='d', largura=0.38)
+    with p.frame(0, 0, 0, 0, 0, 0, 0.86):
+        cor, escura = (('MechaYellow', 'BossReserved02'), ('BossReserved07', 'BossReserved02'))[i]
+        for s in (-1, 1):
+            for z in (-0.16, 0.16):
+                p.bloco(s * 0.2 - 0.03, 0.0, z - 0.03, s * 0.2 + 0.03, 0.2, z + 0.03, 'SteelGrayDark', 0.006)
+                p.bloco(s * 0.2 - 0.05, 0, z - 0.05, s * 0.2 + 0.05, 0.015, z + 0.05, 'SteelGrayDark')
+        n = 12
+        arco = lambda x, e: [(x, 0.19 + e, 0.24 - e), (x, 1.05, 0.24 - e)] + [(x, 1.05 + math.sin(math.pi * q / n) * (0.27 - e), math.cos(math.pi * q / n) * (0.24 - e)) for q in range(1, n)] + [(x, 1.05, -0.24 + e), (x, 0.19 + e, -0.24 + e)]
+        p.aneis([arco(-0.29, 0.02), arco(-0.27, 0), arco(0.27, 0), arco(0.29, 0.02)], cor)
+        for s in (-1, 1): p.aneis([arco(s * 0.262, -0.008), arco(s * 0.282, -0.008)], 'DrillPaint')
+        p.bloco(-0.215, 1.0, 0.232, 0.215, 1.1, 0.246, 'DeepBlack')
+        p.prisma([(0.236, 1.1), (0.31, 1.06), (0.316, 1.07), (0.246, 1.122), (0.236, 1.122)], 'x', -0.225, 0.225, escura)
+        for s in (-1, 1): p.prisma([(0.236, 1.0), (0.25, 1.0), (0.312, 1.062), (0.24, 1.11)], 'x', s * 0.22 - 0.006, s * 0.22 + 0.006, escura)
+        p.bloco(-0.225, 0.975, 0.236, 0.225, 1.0, 0.262, escura, 0.0)
+        chapaR(p, 0, 0.84, 0.236, 0.42, 0.012, 0.16, 0.02, escura, 0.003, 2, eixo='z', liso=False)
+        p.texto('CARTAS', (0, 0.84, 0.25), 0.075, 'EyeWhite', largura=0.31)
+        chapaR(p, 0, 0.48, 0.236, 0.42, 0.016, 0.48, 0.02, cor, 0.005, 2, eixo='z')
+        chapaR(p, 0, 0.6, 0.25, 0.22, 0.006, 0.12, 0.01, 'EyeWhite', 0.001, 1, 'd', 'z', False)
+        for q in range(3): p.bloco(-0.085, 0.575 + q * 0.025, 0.2555, 0.085 - q * 0.02, 0.583 + q * 0.025, 0.2585, 'StoneDust', em='d')
+        p.torno([(0.018, 0), (0.018, 0.008), (0.012, 0.01)], 'Brass', 12, (-0.17, 0.48, 0.25), 'z')
+        for y in (0.32, 0.64): dobradica(p, 0.212, y, 0.244, 'SteelGrayDark', 0.07, 0.01)
 
 
 @cid('ponto_onibus', 3.40, 1.61, 2.52, 'abrigo de ônibus com banco e cartaz', solido=[(-1.6, 0, -0.65, 1.6, 2.3, -0.55), (-1.6, 0, -0.55, -1.5, 2.3, 0.4), (-1.0, 0, -0.5, 0.9, 0.48, -0.1)], centra='', fora=True, frente=0.8, variantes=2)

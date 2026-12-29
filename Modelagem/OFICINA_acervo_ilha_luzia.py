@@ -292,7 +292,7 @@ def confessionario(p, rng, i):
     p.bloco(-0.33, 0.14, -0.46, 0.34, 0.56, 0.1, 'WoodLight', 0.01)
 
 
-@refaz('lz_lampiao', 0.40, 0.88, 1.02, 'lampião de parede em braço de ferro; base a 2,3 m', onde='parede', solido=None, luz=(0, 0.42, 0.66), brilho=('TorchGlow', 10.0, 2.0), fora=True)
+@refaz('lz_lampiao', 0.36, 0.84, 0.96, 'lampião de parede em braço de ferro; base a 2,3 m', onde='parede', solido=None, luz=(0, 0.42, 0.66), brilho=('TorchGlow', 10.0, 2.0), fora=True)
 def lampiao(p, rng, i):
     p.prisma([(-0.05, 0.12), (0, 0.06), (0.05, 0.12), (0.05, 0.96), (0, 1.02), (-0.05, 0.96)], 'z', 0, 0.024, 'MetalDark')
     for y in (0.16, 0.92): p.torno([(0.016, 0.02), (0.012, 0.034)], 'SteelGrayDark', 8, (0, y, 0), 'z', em='d')
@@ -319,7 +319,7 @@ def lanterna(p, x, y, z, s=1.0):
         p.torno([(0.02, 0.675), (0.026, 0.695), (0.008, 0.715)], 'MetalDark', 8)
 
 
-@refaz('lz_poste', 0.60, 0.52, 3.80, 'poste de lampião em pedestal de pedra', fora=True, solido=[(-0.18, 0, -0.18, 0.18, 3.0, 0.18)], luz=(0, 3.3, 0), brilho=('TorchGlow', 13.0, 2.6))
+@refaz('lz_poste', 0.60, 0.50, 3.77, 'poste de lampião em pedestal de pedra', fora=True, solido=[(-0.18, 0, -0.18, 0.18, 3.0, 0.18)], luz=(0, 3.3, 0), brilho=('TorchGlow', 13.0, 2.6))
 def posteLampiao(p, rng, i):
     q4 = lambda r, h: [(a, h, c) for a, c in redondo(r * 2, r * 2, 0.02, 2)]
     p.aneis([q4(0.25, 0), q4(0.25, 0.08), q4(0.225, 0.11), q4(0.205, 0.14), q4(0.195, 0.3), q4(0.22, 0.32), q4(0.225, 0.36), q4(0.2, 0.385)], 'CastleStoneLight')
