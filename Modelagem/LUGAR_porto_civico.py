@@ -1,7 +1,7 @@
 from OFICINA import *
 from OFICINA_mapas import *
 import OFICINA_acervo_cidade_comercio
-from OFICINA_acervo_cidade_civico import leve, placaSala
+from OFICINA_acervo_cidade_civico import placaSala
 from OFICINA_mer_base import chamas
 from OFICINA_acervo_cidade import letreiro, neon, toldo
 from LUGAR_mer_kit import condensador, exaustor, lampadaFora, respiro, tubulacao
@@ -19,14 +19,15 @@ estilos['meia_azulejo'] = dict(estilos['civ_creme'], meia=(1.3, 'civ_azulejo'))
 estilos['meia_alta'] = dict(estilos['civ_menta'], meia=(2.1, 'civ_azulejo'))
 estilos['meia_lambri'] = dict(estilos['civ_menta'], meia=(1.1, 'civ_lambri'))
 estilos['meia_sobria'] = dict(estilos['civ_creme'], meia=(1.1, 'civ_lambri'))
-leves = {'maca': 0.38, 'bancada_pia': 0.38, 'carrinho_lab': 0.38, 'beliche_aco': 0.36, 'cadeira_escritorio': 0.5, 'quadro_avisos': 0.32, 'armario_vestiario': 0.7, 'cadeiras_espera': 0.6, 'suporte_soro': 0.38, 'armario_remedios': 0.18, 'cadeira_rodas': 0.22, 'console_controle': 0.4, 'capela_exaustao': 0.55, 'registrador': 0.6, 'rack_servidor': 0.5, 'civ_maquina_lanche': 0.28, 'chuveiro_box': 0.5, 'cilindros_gas': 0.5, 'estante_livros': 0.5, 'cadeira_alta': 0.4, 'lustre_nobre': 0.45, 'lustre_ferro': 0.5, 'planta_vaso': 0.55, 'lampada_gaiola': 0.5, 'bebedouro': 0.4, 'caixote': 0.6, 'mesa_policial': 0.5, 'maquina_escrever': 0.5, 'folhas_soltas': 0.4, 'civ_maquina_relogio': 0.7, 'civ_mostrador_torre': 0.8, 'sofa': 0.7, 'arara_fuzis': 0.5, 'bancada_oficina': 0.5, 'raio_x': 0.6, 'mesa_cirurgia': 0.5, 'cofre_grande': 0.4, 'armario_armas': 0.5, 'quadro_investigacao': 0.5, 'poltrona': 0.7, 'globo': 0.6, 'fogao_industrial': 0.6, 'canteiro': 0.5, 'com_caixa_dagua': 0.5, 'antena': 0.6, 'civ_ambulancia': 0.8, 'civ_leito_hospital': 0.5, 'civ_estante': 0.5, 'civ_jardineira': 0.3, 'civ_berco_hospital': 0.6, 'civ_cortina_leito': 0.62, 'hidrante_parede': 0.4, 'lixeira': 0.4, 'ventilador_pe': 0.5}
-inteiros = ('cone', 'toldo', 'pasta', 'prancheta', 'balcao_triagem', 'radio_mesa', 'civ_placa', 'letreiro', 'neon', 'civ_cartaz', 'retrato', 'quadro_c', 'civ_mapa', 'civ_brasao', 'negatoscopio', 'civ_luminaria', 'telefone', 'tapete', 'mesa_', 'banco_capela', 'arquivo_aco', 'cadeira_simples', 'civ_guiche', 'civ_balcao')
+
+
+leves = {}
 
 
 def aligeira(o): return o
 
 
-def barras(c, nomes, cor='PaintGreen', h=1.3, pe='SteelGrayDark', guarda=()):
+def barras(c, nomes, cor='PaintGreen', h=1.3, pe='SteelGrayDark', guarda=(), minimo=0.12):
     def faz():
         with c.quadro():
             for n in nomes:
@@ -35,14 +36,14 @@ def barras(c, nomes, cor='PaintGreen', h=1.3, pe='SteelGrayDark', guarda=()):
                 b.pilha.append(c.b.mat)
                 for a, e, sai, tinta in [(h - 0.045, h + 0.045, 0.03, cor), (0.0, 0.15, 0.026, pe)][:1 if n.startswith(('esc', 'torre')) else 2] + ([(0.86, 1.0, 0.08, 'WoodLight')] if n in guarda else []):
                     for x, z, yaw, u0, u1 in c.tira(s, s.y + a, s.y + e, sai):
-                        if u1 - u0 < (0.45 if n.startswith('esc') else 0.12): continue
+                        if u1 - u0 < (0.45 if n.startswith('esc') else minimo): continue
                         with b.frame(x, 0, z, yaw): b.d.tijolo(u0, s.y + a, 0, u1, s.y + e, sai, tinta, sem='t')
                 b.pilha.pop()
     c.obra.depois.append(faz)
 
 
 def placas(c, sala, *lista, cor='PaintGreen', y=2.86):
-    for lado, u, texto in lista: c.salas[sala].encosta(placaSala(texto, cor), lado, u, y=y, livre=True)
+    for lado, u, texto in lista: c.salas[sala].encosta(placaSala(texto, cor), lado, u, y=y, livre='placa acima da verga da porta')
 
 
 def arandela(b, x, y, z, yaw=0, alcance=13, forca=0.9): lampadaFora(b, x, y, z, yaw, alcance, forca)
@@ -51,7 +52,7 @@ def arandela(b, x, y, z, yaw=0, alcance=13, forca=0.9): lampadaFora(b, x, y, z, 
 
 def fora_em(c, nome, lado, u, y, borda, **op):
     eixo, _ = lados_ret[lado]
-    return c.obra.item(None, nome, u if eixo else borda, y, borda if eixo else u, giros[lado], corpo=c, livre=True, **op)
+    return c.obra.item(None, nome, u if eixo else borda, y, borda if eixo else u, giros[lado], corpo=c, livre='preso na fachada, acima da porta e da janela', **op)
 
 
 def pilastras(c, lado, borda, us, y0, y1, w=0.5, sai=0.14, cor='PlasterWhite'):
@@ -229,7 +230,6 @@ def hospital():
     c.solido(18.3, 18.75, 6.4, 9.9, 3, 17.2, 'PlasterMint', fora=True)
     mobilia_hospital(o, c)
     fachada_hospital(o, c)
-    aligeira(o)
     o.termina()
 
 
@@ -280,7 +280,7 @@ def mobilia_hospital(o, c):
     q.encosta('geladeira_lab', 'l', 8.2)
     m = q.encosta('bancada_lab', 'l', 3.2)
     o.sobre(m, 'prancheta', 0.5, 0)
-    q.poe('caixote_aberto', -13.4, 7.4, 20)
+    q.poe('caixote', -13.4, 7.4, 20)
     q.caixa_saque('farmacia', 's', -14.2)
     q.caixa_saque('farmacia', 'o', 5.4)
     saque_sala(q, 'Pharmacy', 4)
@@ -289,7 +289,7 @@ def mobilia_hospital(o, c):
     q.poe('civ_leito_hospital', 7.0, 3.4, 0, semente=2)
     q.poe('civ_leito_hospital', 5.0, 7.7, 180, semente=1)
     q.poe('suporte_soro', 5.9, 8.4, 0, semente=1)
-    q.poe('civ_cortina_leito', 6.4, 7.6, 0, semente=1, livre=True)
+    q.poe('civ_cortina_leito', 6.4, 7.6, 0, semente=1, livre='cortina de trilho entre o leito e a janela')
     q.poe('suporte_soro', 7.9, 2.6, 0)
     q.poe('civ_monitor_sinais', 6.1, 2.5, 0)
     q.encosta('armario_remedios', 'l', 2.7)
@@ -297,7 +297,7 @@ def mobilia_hospital(o, c):
     o.sobre(m, 'potes', -0.6, 0)
     q.poe('carrinho_lab', 10.4, 4.6, 70)
     q.poe('maca', 11.0, 6.4, 75)
-    q.poe('civ_biombo', 12.6, 8.1, 180, livre=True)
+    q.poe('civ_biombo', 12.4, 7.9, 180)
     q.caixa_saque('farmacia', 's', 8.9)
     q.saque(9.4, 6.6, 'Pharmacy')
 
@@ -332,7 +332,7 @@ def mobilia_hospital(o, c):
         q.encosta('quadro_avisos', 'l' if k > 0 else 'o', -2.6, y=1.1)
         q.saque(x0 + k * 3.4, -3.2, 'Pharmacy')
     s['pediatria'].poe('tapete_redondo', 2.9, -8.2)
-    s['pediatria'].poe('caixote_aberto', 1.4, -6.6, 10)
+    s['pediatria'].poe('brinquedos', 2.6, -7.6, 20)
     s['consultorio'].poe('civ_papeis_chao', -2.4, -5.6)
 
     q = s['refeitorio']
@@ -366,12 +366,12 @@ def mobilia_hospital(o, c):
     q = s['enfermaria']
     for i, x in enumerate((-16.9, -13.9, -10.5, -7.1, -3.7)):
         q.poe('civ_leito_hospital', x, 7.85, 180, semente=i)
-        q.poe('civ_cortina_leito', x + 1.35, 7.6, 0, semente=i % 3 // 2, livre=True)
-        q.encosta('criado_mudo', 'n', x + 0.85, livre=True)
+        q.poe('civ_cortina_leito', x + 1.35, 7.6, 0, semente=i % 3 // 2, livre='cortina de trilho entre os leitos, diante da janela')
+        q.encosta('criado_mudo', 'n', x + 0.85, livre='criado-mudo debaixo do peitoril')
     for i, x in enumerate((-11.6, -8.6, -5.6, -2.6)):
         q.poe('civ_leito_hospital', x, 3.15, 0, semente=i + 1)
         if i % 2: q.poe('suporte_soro', x + 0.85, 2.5, 0, semente=i)
-        else: q.poe('civ_cortina_leito', x + 1.4, 3.3, 0, semente=0, livre=True)
+        else: q.poe('civ_cortina_leito', x + 1.4, 3.3, 0, semente=0, livre='cortina de trilho entre os leitos')
     m = q.poe('mesa_escritorio', -0.4, 6.4, 90)
     o.sobre(m, 'prancheta', -0.4, 0)
     o.sobre(m, 'luminaria_mesa', 0.5, -0.1)
@@ -390,7 +390,7 @@ def mobilia_hospital(o, c):
     q.encosta('cilindros_gas', 'l', 7.6)
     m = q.encosta('bancada_pia', 'l', 4.6)
     q.encosta('armario_remedios', 's', 4.2)
-    q.poe('civ_cortina_leito', 8.4, 7.6, 0, livre=True)
+    q.poe('civ_cortina_leito', 8.4, 7.6, 0, livre='cortina de trilho entre os leitos, diante da janela')
     q.poe('carrinho_lab', 7.4, 4.2, 20)
     q.encosta('registrador', 's', 6.4)
     q.saque(11.4, 6.0, 'Pharmacy')
@@ -532,7 +532,7 @@ def fachada_hospital(o, c):
     o.poe('cone', 5.4, 13.2, 0)
     o.ponto(None, 'saque', 'Pharmacy', 7.6, 0, 12.4, 0, 0.8)
     q = c.salas['cobertura']
-    for x in (-11.8, -9.9): q.poe('com_caixa_dagua', x, 0.4, 0)
+    for x in (-9.2, -7.3): q.poe('com_caixa_dagua', x, 0.5, 0)
 
     def faz():
         with c.quadro():
@@ -578,9 +578,9 @@ def delegacia():
     c.friso(-10.5, 10.5, 2, 7.9, 4.0, 0.22, 0.12, 'PlasterWhite')
     c.friso(-10.5, 10.5, 2, 7.9, 8.9, 0.3, 0.16, 'PlasterWhite')
     c.friso(-10.5, -2.8, -9.5, 1.65, 4.0, 0.22, 0.12, 'PlasterWhite')
-    c.telhados.append(lambda: piramide(c.b, -10.95, 10.95, 1.55, 8.35, 8.92, 2.8, 'telha', 0.65, 14.5, 7, False))
+    c.telhados.append(lambda: piramide(c.b, -10.95, 10.95, 1.55, 8.35, 8.75, 2.95, 'telha', 0.65, 14.5, 7, False))
     c.friso(-1.9, 10.5, -9.5, 1.65, 8.0, 0.3, 0.16, 'PlasterWhite')
-    c.escada('escada0', 'escada1', 1.62, 0.02, 's', 1.5, 'U', escada_cor('PlasterSky', 'Concrete'), 'e', 'ferro')
+    c.escada('escada0', 'escada1', 1.61, 0.02, 's', 1.5, 'U', escada_cor('PlasterSky', 'Concrete'), 'e', 'ferro')
     c.porta('recepcao', 'fora', 'n', -3.2, 2.2, 2.6)
     c.abre('recepcao', 'corredor', 's', -0.7, 1.9, 2.7)
     c.abre('recepcao', 'escada0', 's', 2.5, 2.4, 2.7)
@@ -598,7 +598,7 @@ def delegacia():
     c.porta('policiais', 'delegado', 'l', 3.6, 1.4)
     c.porta('policiais', 'sacada', 'n', 0.2, 1.8, 2.6)
     c.porta('delegado', 'sacada', 'n', 7.5, 1.8, 2.6)
-    c.porta('escada1', 'radio', 'l', 0.85, 1.3)
+    c.porta('radio', 'escada1', 'o', 0.85, 1.3)
     c.porta('radio', 'alojamento', 's', 9.2, 1.3)
     c.porta('alojamento', 'provas', 'o', -7.6, 1.3)
     c.porta('corredor1', 'provas', 's', -0.9, 1.4)
@@ -619,7 +619,6 @@ def delegacia():
     mobilia_delegacia(o, c)
     fachada_delegacia(o, c)
     pinta_folhas(c, 'ClothNavy')
-    aligeira(o)
     o.termina()
 
 
@@ -696,7 +695,7 @@ def mobilia_delegacia(o, c):
     q = s['carceragem']
     for z0 in (-9.48, -5.78, -2.08):
         q.poe('grade_cela', -7.1, z0 + 1.0, 90)
-        q.poe('porta_cela_aberta', -7.1, z0 + 2.73, 90, livre=True)
+        q.poe('porta_cela_aberta', -7.1, z0 + 2.73, 90, livre='porta da cela emendada na grade')
     for i, (z, u) in enumerate(((-8.3, -6.4), (-4.7, -2.75), (-1.0, 1.2))):
         q.encosta('civ_catre_cela', 'o', z, semente=i)
         q.encosta('vaso_sanitario', 'o', u)
@@ -776,16 +775,16 @@ def mobilia_delegacia(o, c):
     q.poe('varal', -7.0, -7.4, 0)
     q.poe('caixote', -10.0, 0.6, 10)
     q.saque(-5.2, -5.0, 'General')
-    o.poe('antena', 1.2, -7.2, 0, 8.0, livre=True)
-    o.poe('com_caixa_dagua', 8.6, -7.6, 0, 8.0, livre=True)
+    o.poe('antena', 1.2, -7.2, 0, 8.0, livre='em cima da laje da cobertura')
+    o.poe('com_caixa_dagua', 8.6, -7.6, 0, 8.0, livre='em cima da laje da cobertura')
     c.guardas.append(('ferro', [[(-3.1, 4.1, 8.4), (-3.1, 4.1, 9.65), (9.8, 4.1, 9.65), (9.8, 4.1, 8.4)]]))
     for x in (-2.8, 3.3, 9.5): c.solido(x - 0.1, x + 0.1, 8.35, 9.2, 3.3, 3.75, 'PlasterWhite', fora=True)
     for lado, u in (('n', -4.9), ('n', -1.5)):
-        q = o.item(s['recepcao'], 'civ_luz_policia', u, 2.6, 8.36, 0, corpo=c, livre=True, cor='Electric', alcance=11, forca=0.3)
+        q = o.item(s['recepcao'], 'civ_luz_policia', u, 2.6, 8.36, 0, corpo=c, livre='luz de fora, ao lado da porta', cor='Electric', alcance=11, forca=0.3)
 
 
 def fachada_delegacia(o, c):
-    fora_em(c, neon('DELEGACIA DE POLÍCIA', 7.4, 0.85, 'Flash', 'Electric', 'ClothNavy'), 'n', 0.6, 4.15, 9.77, cor='Electric', alcance=6, forca=0.8)
+    fora_em(c, neon('DELEGACIA DE POLÍCIA', 7.4, 0.85, 'Flash', 'Electric', 'ClothNavy'), 'n', 0.6, 4.15, 9.68, cor='Electric', alcance=6, forca=0.8)
     fora_em(c, letreiro('PORTO COQUEIRO', 3.0, 0.42, 'ClothNavy', 'EyeWhite', 'PlasterWhite'), 'n', 7.5, 3.22, 8.36)
     for u in (-8.8, -6.2): fora_em(c, toldo(2.1, 0.9, 'ClothNavy'), 'n', u, 3.0, 8.36)
     fora_em(c, 'civ_brasao_porto', 'n', 4.75, 5.4, 8.36)
@@ -842,11 +841,11 @@ def prefeitura():
     ante = c.sala('antessala', -9.8, -5.6, 0, 6.6, d, 4.2, piso='tabua', **sob)
     secr = c.sala('secretaria', -15.4, -5.6, -11.2, -0.35, d, 4.2, piso='tabua', **sob)
     torre = [c.sala('torre%d' % i, -15.4, -10.2, 0, 6.6, y, h, piso=p, cobre=0.5, **sob) for i, (y, h, p) in enumerate(((a, 4.2, 'tabua'), (d, 4.2, 'tabua'), (t, 3.9, 'tabua'), (15.0, 4.1, 'tabua'), (19.6, 3.4, 'lajota')))]
-    portico = c.sala('portico', -5.65, 5.65, 7.05, 9.8, a, ceu=True, piso='nobre')
+    portico = c.sala('portico', -5.65, 5.65, 7.05, 9.8, a, ceu=True, piso='nobre', fundo=1.5)
     sacada = c.sala('sacada', -5.65, 5.65, 7.05, 9.8, d, ceu=True, piso='lajota', laje=0.55)
     telo = c.sala('terraco_o', -15.85, -5.65, -11.65, -0.45, t, ceu=True, piso='lajota')
     telp = c.sala('terraco_p', -9.75, -5.65, -0.45, 7.05, t, ceu=True, piso='lajota')
-    pat = c.sala('patamar', -1.1, 1.5, -13.3, -11.65, a, ceu=True, piso='laje')
+    pat = c.sala('patamar', -1.1, 1.5, -13.3, -11.65, a, ceu=True, piso='laje', fundo=1.5)
     for s in (telo, telp): c.parapeito(s, 1.0, 0.3, cor='PlasterWhite')
     c.guardas.append(('pedra', [[(-5.48, 5.9, 7.2), (-5.48, 5.9, 9.63), (5.48, 5.9, 9.63), (5.48, 5.9, 7.2)]]))
     c.parapeito(portico, 1.0, 0.24, cor='PlasterWhite', abre=[('n', 0, 6.9)])
@@ -856,11 +855,11 @@ def prefeitura():
     for x0, x1, z0, z1, y, h in ((-15.4, 15.4, -11.2, 6.6, 5.75, 0.3), (-15.4, 15.4, -11.2, 6.6, 10.5, 0.4), (-15.4, -10.2, 0, 6.6, 15.0, 0.35), (-15.4, -10.2, 0, 6.6, 19.6, 0.4), (-15.4, -10.2, 0, 6.6, 23.5, 0.4)): c.friso(x0, x1, z0, z1, y, h, 0.16, 'PlasterWhite')
     c.telhado(-5.2, 5.2, -11.2, 6.6, 13.1, 3.0, 'z', 'telha', 0.6)
     c.telhados.append(lambda: piramide(c.b, 5.98, 15.52, -11.32, 6.72, 10.62, 2.3, 'telha', 0.0, 9.0, 5, False))
-    c.telhados.append(lambda: piramide(c.b, -16.2, -9.4, -0.8, 7.4, 23.5, 4.4, 'telha', 0.3, 0.0, 7, True))
+    c.telhados.append(lambda: piramide(c.b, -16.2, -9.4, -0.8, 7.4, 23.2, 4.7, 'telha', 0.3, 0.0, 7, True))
     c.escada('fora', 'portico', 0, 11.45, 's', 7.0, material='pedra', guarda='pedra')
     c.escada('fora', 'patamar', -2.75, -12.35, 'l', 1.4, material='pedra', guarda='ferro')
-    c.escada('saguao', 'galeria', -2.5, -1.3, 's', 1.7, 'U', 'pedra', 'd', 'pedra')
-    c.escada('saguao', 'galeria', 2.5, -1.3, 's', 1.7, 'U', 'pedra', 'e', 'pedra')
+    c.escada('saguao', 'galeria', -2.4, -1.3, 's', 1.7, 'U', 'pedra', 'd', 'pedra')
+    c.escada('saguao', 'galeria', 2.4, -1.3, 's', 1.7, 'U', 'pedra', 'e', 'pedra')
     for i in range(4): c.escada('torre%d' % i, 'torre%d' % (i + 1), -14.63, 1.3, 'n', 1.5, 'U', 'madeira', 'd', 'madeira')
     c.porta('saguao', 'fora', 'n', 0, 2.6, 3.2)
     for u in (-3.3, 3.3): c.porta('saguao', 'fora', 'n', u, 1.6, 3.0)
@@ -908,14 +907,13 @@ def prefeitura():
 
     def fora():
         with c.quadro():
-            for x in (-5.2, -4.1, -1.9, 1.9, 4.1, 5.2): coluna(bloco('colunas'), x, 1.2, 5.35, 9.5 if abs(x) > 3.6 else 9.35)
+            for x in (-5.2, -4.1, -1.9, 1.9, 4.1, 5.2): coluna(bloco('colunas'), x, 1.2, 5.35, 9.5 if abs(x) > 3.6 else 8.0)
     o.depois.append(fora)
     mobilia_prefeitura(o, c)
-    barras(c, [n for n in c.salas if not c.salas[n].ceu and c.salas[n].op['parede'] == 'meia_azulejo'], 'ClothNavy')
+    barras(c, [n for n in c.salas if not c.salas[n].ceu and c.salas[n].op['parede'] == 'meia_azulejo'], 'ClothNavy', minimo=0.7)
     barras(c, [n for n in c.salas if not c.salas[n].ceu and c.salas[n].op['parede'] in ('meia_lambri', 'meia_sobria')], 'WoodLight', 1.1, 'WoodDark')
     fachada_prefeitura(o, c)
     pinta_folhas(c, 'PaintGreen')
-    aligeira(o)
     o.termina()
 
 
@@ -982,7 +980,7 @@ def mobilia_prefeitura(o, c):
     q.poe('mesa_redonda', -7.7, 5.0)
 
     q = s['tributos']
-    for z in (-2.2, -4.2, -6.2, -8.2):
+    for z in (-2.2, -4.25, -6.3, -8.35):
         q.poe('civ_guiche', -10.9, z, 90)
         q.poe('cadeira_escritorio', -11.8, z, 90)
     for z in (-3.2, -6.6): q.poe('mesa_escritorio', -13.6, z, 90)
@@ -1062,7 +1060,7 @@ def mobilia_prefeitura(o, c):
     s['torre2'].poe('caixote', -10.8, 1.0, 12)
     s['torre2'].poe('caixote', -10.8, 2.2, -6)
     q = s['torre3']
-    q.poe('civ_maquina_relogio', -11.1, 3.4, -90)
+    q.poe('civ_maquina_relogio', -10.74, 3.2, -90)
     s['torre4'].poe('caixote', -10.8, 3.3, 5)
     s['torre4'].saque(-11.2, 5.4, 'Hunting')
     s['torre3'].saque(-10.9, 0.9, 'Tools')
@@ -1076,16 +1074,15 @@ def mobilia_prefeitura(o, c):
     for x in (-4.9, 4.9): q.poe('planta_vaso', x, 9.0, 0, semente=0)
     y = 15.0 + 2.45
     for lado, x, z in (('n', -12.8, 7.05), ('s', -12.8, -0.45), ('l', -9.75, 3.3), ('o', -15.85, 3.3)):
-        o.item(None, 'civ_mostrador_torre', x, y - 1.35, z, giros[lado], corpo=c, livre=True)
+        o.item(None, 'civ_mostrador_torre', x, y - 1.35, z, giros[lado], corpo=c, livre='mostrador na parede cega da torre')
 
     def eixos():
         with c.quadro():
             k = c.b.d
-            k.tube((-11.1, 17.0, 3.3), (-11.1, y, 3.3), 0.03, sides=6, color='SteelGrayLight')
-            for a in ((-12.8, y, 6.6), (-12.8, y, 0.0), (-15.4, y, 3.3)): k.tube((-12.8, y, 3.3), a, 0.025, sides=6, color='SteelGrayLight')
-            k.tube((-12.8, y, 3.3), (-10.2, y, 3.3), 0.025, sides=6, color='SteelGrayLight')
-            k.box((-12.8, y, 3.3), (0.22, 0.22, 0.22), 'Brass', bevel=0.02)
-            k.box((-11.1, y, 3.3), (0.16, 0.16, 0.16), 'Brass', bevel=0.02)
+            k.tube((-10.94, 16.9, 3.3), (-10.94, y, 3.3), 0.03, sides=6, color='SteelGrayLight')
+            k.tube((-11.06, y, 3.3), (-10.18, y, 3.3), 0.025, sides=10, color='SteelGrayLight')
+            k.tube((-10.26, y, 3.3), (-10.19, y, 3.3), 0.16, sides=18, color='BrassDark')
+            k.box((-10.94, y, 3.3), (0.16, 0.16, 0.16), 'Brass', bevel=0.02)
     o.depois.append(eixos)
 
 

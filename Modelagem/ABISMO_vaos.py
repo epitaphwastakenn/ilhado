@@ -269,7 +269,7 @@ def janela_navio(b, f, t, ef, ed, solido, r=0.2, n=2):
                 pts = [(sx * w, p[1] + s * r, lado * (m - 0.004)), (*v, lado * (m - 0.004)), (*u, lado * (m - 0.004))]
                 b.k.pol(pts if (sx * s > 0) == (lado > 0) else pts[::-1], base)
                 f_ = [(*u, -m), (*v, -m), (*v, m), (*u, m)]
-                if lado > 0: b.k.pol(f_ if sx * s < 0 else f_[::-1], 'SteelGrayDark')
+                if lado > 0: b.k.pol(f_ if sx * s > 0 else f_[::-1], 'SteelGrayDark')
         k = len(dentro)
         for i in range(k):
             a, d, g, h = dentro[i], dentro[(i + 1) % k], fora[(i + 1) % k], fora[i]

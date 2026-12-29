@@ -21,7 +21,9 @@ def baleeira(b, x, y, z, yaw=0, pitch=0, roll=0, lona='JumpOrange'):
                 f = [(s * p, 1.04 + sobe(a), a * 3.05), (0, 1.42 + sobe(a) * 0.6, a * 3.0), (0, 1.42 + sobe(c) * 0.6, c * 3.0), (s * q, 1.04 + sobe(c), c * 3.05)]
                 vira(b.k, f, lona, (s, 1.6, 0))
         for t in (-0.62, 0.62): b.d.tube((0, 1.2, t * 3.05), (0, 1.75, t * 3.05), 0.05, None, 6, 'MetalDark')
+        ganchos = [b.pilha[-1] @ Vector((0, 1.72, t * 3.05)) for t in (-0.62, 0.62)]
         b.casco([(s * u, v, w) for s in (-1, 1) for u, v in ((0.2, 0.05), (1.05, 0.7), (1.05, 1.1)) for w in (-2.3, 2.3)] + [(0, 1.42, -2.3), (0, 1.42, 2.3), (0, 0.7, -3.1), (0, 0.7, 3.1)])
+    return ganchos
 
 
 def turco(b, x, y, z, lado, alcance=1.35):
@@ -35,11 +37,11 @@ def turco(b, x, y, z, lado, alcance=1.35):
 def par_de_turcos(b, x, y, lado, caida=False):
     a, c = turco(b, x - 1.95, y, lado * 8.62, lado), turco(b, x + 1.95, y, lado * 8.62, lado)
     if not caida:
-        baleeira(b, x, y + 0.42, lado * 9.97, 90)
-        for p in (a, c): b.d.tube(p, (p.x, y + 2.12, p.z), 0.035, None, 5, 'MetalDark')
+        ganchos = baleeira(b, x, y + 0.42, lado * 9.97, 90)
+        for p in (a, c): b.d.tube(p, min(ganchos, key=lambda g: (g - p).length), 0.035, None, 5, 'MetalDark')
         return
-    baleeira(b, x - 0.5, y - 2.6, lado * 10.1, 90, 0, 0) if caida == 'baixa' else baleeira(b, x + 0.2, y - 1.6, lado * 10.2, 90, 42, 6)
-    b.d.tube(c, (c.x - 0.45, y + 0.35, c.z + lado * 0.2), 0.035, None, 5, 'MetalDark')
+    ganchos = baleeira(b, x + 0.2, y - 1.6, lado * 10.2, 90, 42, 6)
+    b.d.tube(c, max(ganchos, key=lambda g: g.y), 0.035, None, 5, 'MetalDark')
     cabo(b, a, (a.x + 0.3, y - 3.4, a.z + lado * 0.1), 0.0)
 
 
@@ -180,14 +182,16 @@ def molinete(b, x, y, z):
 
 
 def corrente_ferro(b, a, c, folga=0.05, passo=0.24):
-    a, c = Vector(a), Vector(c)
+    a, c, r = Vector(a), Vector(c), 0.032
     n = max(2, round((c - a).length / passo))
     pts = [a.lerp(c, i / n) - Vector((0, folga * 4 * (i / n) * (1 - i / n), 0)) for i in range(n + 1)]
     for i, (p, q) in enumerate(zip(pts, pts[1:])):
         d = (q - p).normalized()
-        u = Vector((0, 1, 0)).cross(d).normalized() if i % 2 else Vector((0, 1, 0))
-        m, L = (p + q) / 2, (q - p).length * 0.62
-        for s in (-1, 1): b.d.tube(m + u * s * 0.055 - d * L, m + u * s * 0.055 + d * L, 0.028, None, 4, 'MetalDark', (False, False), False)
+        lado = Vector((0, 1, 0)).cross(d).normalized()
+        u = lado if i % 2 else d.cross(lado).normalized()
+        m, reta, volta = (p + q) / 2, (q - p).length / 2 + r - 0.075, 0.075
+        elo = [m + d * (s * reta + s * math.sin(g) * volta) + u * (s * math.cos(g) * volta) for s in (1, -1) for g in (0, math.pi / 4, math.pi / 2, math.pi * 3 / 4, math.pi)]
+        for e, f in zip(elo, elo[1:] + elo[:1]): b.d.tube(e, f, r, None, 6, 'MetalDark', (True, True), True)
 
 
 def suspiro(b, x, y, z, yaw=0, h=1.9, r=0.26, cor='Airliner'):
@@ -195,9 +199,15 @@ def suspiro(b, x, y, z, yaw=0, h=1.9, r=0.26, cor='Airliner'):
         b.k.tube((0, 0, 0), (0, 0.12, 0), r * 1.35, None, 10, 'SteelGrayDark')
         pts = [Vector(q) for q in ((0, 0.1, 0), (0, h - 0.5, 0), (0, h - 0.18, 0.06), (0, h + 0.05, 0.28), (0, h + 0.1, 0.55))]
         b.k.path(pts, [r, r, r * 1.08, r * 1.35, r * 1.75], 12, cor, (False, False), True)
-        b.k.path([p - (Vector((0, 0, 0.01)) if i == 4 else Vector()) for i, p in enumerate(pts)][2:], [r * 0.98, r * 1.25, r * 1.66], 12, cor, (False, False), True)
-        c = Vector((0, h + 0.07, 0.36))
-        b.k.tube(c, c + Vector((0, 0.008, 0.05)), r * 1.4, None, 12, 'HullRed')
+        eixo = (pts[4] - pts[3]).normalized()
+        alto = Vector((1, 0, 0)).cross(eixo).normalized()
+        roda = lambda c, raio: [c + (Vector((1, 0, 0)) * math.cos(math.tau * i / 24) + alto * math.sin(math.tau * i / 24)) * raio for i in range(24)]
+        fora_, boca, fundo = roda(pts[4], r * 1.8), roda(pts[4] + eixo * 0.012, r * 1.62), roda(pts[4] - eixo * 0.24, r * 1.12)
+        for i in range(24):
+            j = (i + 1) % 24
+            vira(b.k, (fora_[i], fora_[j], boca[j], boca[i]), cor, eixo)
+            vira(b.k, (boca[i], boca[j], fundo[j], fundo[i]), 'HullRed', pts[4] - (boca[i] + boca[j]) / 2)
+        vira(b.k, fundo, 'HullRed', eixo)
         b.solido(-r, 0, -r, r, h, r)
 
 
@@ -219,7 +229,7 @@ def exterior(o, c, h):
     ponte_de_acesso(o)
     aparelho(d, h)
     mastros(d)
-    destrocos(b)
+    destrocos(b, o)
     luzes_de_festa(d)
 
 
@@ -252,7 +262,7 @@ def pele(b, c, h, p):
             if (i + lado) % 3 == 0: continue
             p.ferrugem(b, x, 3.86, 0.75, 1.0 + 0.6 * (i % 4), lado, 80 + i, 0.03)
         p.ferrugem(b, -36.9, 4.85, 1.7, 4.2, lado, 121 + lado, 0.06)
-        p.risco(b, -31.5, -23.6, 1.0, 1.5, 0.09, lado, 'SteelGrayLight', 0.07)
+        p.risco(b, -31.5, -23.6, 1.0, 1.5, 0.09, lado, 'SteelGrayLight', 0.035)
         for x, y in ((-26.4, 3.2), (-29.6, 3.5), (-32.8, 3.8), (35.4, 3.6), (38.0, 3.7), (-31.0, 7.9), (-33.4, 8.1), (-35.8, 8.3)):
             z = h.planta(x, y)
             g = Vector((h.planta(x + 0.1, y) - h.planta(x - 0.1, y), h.planta(x, y + 0.1) - h.planta(x, y - 0.1), 0))
@@ -283,14 +293,9 @@ def nome_popa(b, h):
             v = -u - g / 2
             u += g + alto * 0.12
             if q == ' ': continue
-            ang = v / 6.4
-            alvo = lambda a, yy: next((Vector((x, yy, z)) for x, z in ((33 + r * math.cos(a), -r * math.sin(a)) for r in [k * 0.02 for k in range(120, 520)]) if x > h.popa(yy) or abs(z) > h.planta(x, yy)), Vector((h.popa(yy), yy, 0)))
-            m, e, f, cima, baixo = alvo(ang, y), alvo(ang - 0.03, y), alvo(ang + 0.03, y), alvo(ang, y + alto / 2), alvo(ang, y - alto / 2)
-            t = f - e
-            n = Vector((-t.z, 0, t.x)).normalized()
-            if n.x < 0: n = -n
-            incl = math.degrees(math.atan2((cima - baixo).dot(n), alto))
-            with b.frame(m.x, y, m.z, math.degrees(math.atan2(n.x, n.z))): escrita(b, q, 0, 0, 0.06, 0, alto, 'Airliner' if y < 4.8 else 'ClothNavy', 'd', pitch=incl)
+            ang = v / 7.6
+            leva = lambda s, t, ang=ang, y=y: (lambda c: (Vector((33, y + t, 0)) + c * 20, -c))(Vector((math.cos(ang - s / 7.6), 0, -math.sin(ang - s / 7.6))))
+            pinta_letra(b, q, alto, 'Airliner' if y < 4.8 else 'ClothNavy', leva)
 
 
 def rasgao(b):
@@ -304,6 +309,8 @@ def rasgao(b):
         for s, cor in ((1, 'Rust'), (-1, 'AquaDeep')):
             n = (e - a).cross(q - a).normalized() * s
             vira(k, [v + n * 0.02 for v in (a, e, q)], cor if n.z > 0 else 'Rust', n)
+            if s > 0:
+                for g, h in ((a, e), (e, q), (q, a)): vira(k, [g + n * 0.02, h + n * 0.02, h - n * 0.02, g - n * 0.02], 'Rust', (g + h) / 2 - (a + e + q) / 3)
         b.d.tube(a.lerp(e, 0.5), a.lerp(e, 0.5).lerp(q, 0.75), 0.05, 0.03, 5, 'Rust')
     for x, y in ((-22.1, 4.0), (-17.9, 3.9)): b.d.tube((x, y, 8.8), (x + 0.6 * (1 if x < -20 else -1), y - 0.5, 9.2), 0.07, 0.04, 6, 'Rust')
 
@@ -339,18 +346,20 @@ def ponte_de_acesso(o):
 
 
 def aparelho(b, h):
-    mastro_carga(b, -12.4, 6.4, [(-2.6, (-20.6, 15.2, -4.4), 11.2), (2.6, (-19.6, 14.6, 5.6), 9.4), (2.6, (-4.6, 15.6, 2.0), 3.4), (-2.6, (-3.7, 8.35, -6.9), 0)])
+    mastro_carga(b, -12.4, 6.4, [(-2.6, (-20.6, 15.2, -4.4), 11.2), (2.6, (-19.6, 14.6, 5.6), 9.4), (2.6, (-4.6, 15.6, 2.0), 3.4), (-2.6, (-4.4, 15.0, -5.4), 9.8)])
     for x, z, y in ((-12.4, 0.95, 0), (-12.4, -0.95, 0)): guincho_conves(b, x, 6.4, z * 0 + (6.0 if z > 0 else -6.0), 0 if z > 0 else 180)
     molinete(b, -35.4, 9.4, 0)
     for s in (-1, 1):
-        corrente_ferro(b, (-35.9, 10.2, s * 0.78), (-38.0, 9.75, s * 1.3))
+        corrente_ferro(b, (-35.92, 10.2, s * 0.78), (-38.02, 9.62, s * 1.3))
+        b.k.tube((-38.1, 9.36, s * 1.32), (-37.98, 9.62, s * 1.29), 0.24, 0.2, 14, 'SteelGrayDark', (True, False))
+        b.k.tube((-37.98, 9.61, s * 1.29), (-37.976, 9.62, s * 1.289), 0.2, None, 14, 'DeepBlack')
         cabeco(b, -31.6, 9.4, s * 6.2, 90 + s * 14)
         cabeco(b, 38.6, 6.4, s * 5.4, 90 - s * 40)
         cabeco(b, -26.6, 6.4, s * 7.7, 0)
         cabeco(b, 30.6, 6.4, s * 8.3, 0) if s < 0 else None
         suspiro(b, -22.9, 6.4, s * 6.4, -90, 2.0)
-        suspiro(b, -2.4, 6.4, s * 7.4, -90, 1.8)
-        suspiro(b, 22.0, 11.2, s * 7.6, -90, 1.9)
+        suspiro(b, -4.0, 6.4, s * 8.2, -90, 1.8)
+        suspiro(b, 22.8, 11.2, s * 8.3, -90, 1.9)
     rolo_cabo(b, -32.9, 9.4, -3.6)
     rolo_cabo(b, 36.6, 6.4, -3.0, 0.6)
     b.d.tube((-40.2, 9.4, 0), (-40.6, 13.4, 0), 0.07, 0.04, 6, 'Airliner')
@@ -364,7 +373,7 @@ def aparelho(b, h):
             b.k.tube((x, 10.55, s * 8.55), (x, 10.9, s * 8.55), 0.1, 0.24, 8, 'Airliner')
             b.solido(x - 0.1, 6.4, s * 8.55 - 0.1, x + 0.1, 10.9, s * 8.55 + 0.1)
     for s in (-1, 1):
-        for x in (0.4, 5.6): b.k.tube((x, 13.2, s * 6.5), (x, 14.55, s * 8.5), 0.09, None, 6, 'Airliner')
+        for x in (2.4, 4.68): b.k.tube((x, 13.2, s * 6.46), (x, 14.55, s * 8.5), 0.09, None, 6, 'Airliner')
     n = 9
     for y, s in ((18.4, 0),):
         b.k.tijolo(-1.9, 18.18, -6.9, 13.4, 18.46, 6.9, 'Airliner', topo='SteelGrayDark')
@@ -395,18 +404,14 @@ def mastros(b):
     k.tube((17.2, 14.82, 0), (17.2, 21.9, 0), 0.62, None, 16, 'SteelGrayDark', (False, False))
     k.tube((17.2, 21.9, 0), (17.2, 22.25, 0), 0.62, 0.95, 16, 'Soot', (False, True))
     k.tube((17.2, 22.25, 0), (17.2, 22.27, 0), 0.72, None, 16, 'DeepBlack')
+    k.tube((17.2, 22.2, 0), (17.2, 24.4, 0), 0.05, 0.04, 8, 'SteelGrayLight')
     b.solido(16.75, 14.8, -0.45, 17.65, 22.2, 0.45)
     b.solido(16.58, 14.8, -0.24, 17.82, 22.2, 0.24)
     b.solido(16.96, 14.8, -0.62, 17.44, 22.2, 0.62)
-    for y in (18.72, 16.14):
-        n = 24
-        for i in range(n):
-            p, q = [(17.2 + math.cos(math.tau * j / n) * 3.0, 0, math.sin(math.tau * j / n) * 3.0) for j in (i, i + 1)]
-
 
 
 def luzes_de_festa(b):
-    pontos = [Vector(q) for q in ((-40.6, 13.3, 0), (-12.4, 18.35, 0), (5.4, 23.05, 0), (17.2, 22.4, 0), (33.0, 14.2, 0), (42.55, 10.5, 0))]
+    pontos = [Vector(q) for q in ((-40.6, 13.3, 0), (-12.4, 18.35, 0), (5.4, 23.05, 0), (17.2, 24.35, 0), (33.0, 14.2, 0), (42.55, 10.5, 0))]
     b.k.tube((32.9, 11.2, 0), (32.9, 14.3, 0), 0.05, 0.035, 6, 'Airliner')
     for a, c in zip(pontos, pontos[1:]):
         folga = (c - a).length * 0.035
@@ -421,11 +426,11 @@ def luzes_de_festa(b):
     for z in (-6.0, 6.0): luz(b, 17.2, 17.0, z, 'PlasterCream', 10, 2.6)
     luz(b, -12.4, 14.5, 0, 'LureGlow', 20, 3.4)
     luz(b, 2.0, 9.6, 14.0, 'LureGlow', 14, 2.6)
-    b.k.tijolo(-12.6, 14.45, -0.2, -12.2, 14.75, 0.2, 'SteelGrayDark')
-    b.g.tijolo(-12.55, 14.4, -0.15, -12.25, 14.45, 0.15, 'LureGlow')
+    b.k.tijolo(-12.6, 12.74, -0.2, -12.2, 13.02, 0.2, 'SteelGrayDark')
+    b.g.tijolo(-12.55, 12.69, -0.15, -12.25, 12.74, 0.15, 'LureGlow')
 
 
-def laje_quebrada(b, x, y, z, w, h, d, yaw, pitch, roll, seed):
+def laje_quebrada(b, o, x, y, z, w, h, d, yaw, pitch, roll, seed):
     rng = random.Random(seed)
     pts = [(-w / 2, -d / 2 + rng.uniform(0, 0.3)), (w * rng.uniform(-0.2, 0.2), -d / 2 - 0.1), (w / 2, -d / 2 + rng.uniform(0, 0.3)), (w / 2 - rng.uniform(0, 0.25), d / 2), (-w / 2 + rng.uniform(0, 0.3), d / 2)]
     with b.frame(x, y, z, yaw, pitch, roll):
@@ -436,13 +441,15 @@ def laje_quebrada(b, x, y, z, w, h, d, yaw, pitch, roll, seed):
         for i in range(4):
             u = -w * 0.38 + w * 0.25 * i
             fim = rng.uniform(0.3, 0.75)
-            b.k.path([(u, h * 0.5, -d / 2 + 0.25), (u + 0.03, h * 0.55, -d / 2 - fim * 0.5), (u + rng.uniform(-0.2, 0.2), h * 0.5 + fim * rng.uniform(0.1, 0.6), -d / 2 - fim)], 0.025, 4, 'Rust')
+            ponta = (u + rng.uniform(-0.2, 0.2), h * 0.5 + fim * rng.uniform(0.1, 0.6), -d / 2 - fim)
+            b.k.path([(u, h * 0.5, -d / 2 + 0.25), (u + 0.03, h * 0.55, -d / 2 - fim * 0.5), ponta], 0.025, 6, 'Rust')
+            o.ponta_livre(*(b.pilha[-1] @ Vector(ponta)))
 
 
-def destrocos(b):
+def destrocos(b, o):
     rng = random.Random(31)
     borda = lambda x: 13.1 + 0.1763 * x
-    for i, (x, dz, w, d, g, p, r, y) in enumerate(((-31.7, 0.6, 2.1, 1.7, 33, -16, 6, -0.05), (-29.0, 0.75, 2.4, 1.9, -8, -24, -5, 0.0), (-26.8, 0.9, 2.2, 1.8, 6, -19, 8, 0.0), (-24.9, 0.8, 1.8, 1.5, -14, -13, -9, 0.0), (-28.0, 2.5, 1.9, 1.5, 24, 9, 4, -0.02), (-30.4, 2.2, 1.6, 1.4, -18, 7, -6, -0.02), (-25.6, 2.5, 1.5, 1.3, 38, 6, 7, -0.02))): laje_quebrada(b, x, y, borda(x) + dz, w, 0.34, d, g - 10, p, r, i)
+    for i, (x, dz, w, d, g, p, r, y) in enumerate(((-31.7, 0.6, 2.1, 1.7, 33, -16, 6, -0.05), (-29.0, 0.75, 2.4, 1.9, -8, -24, -5, 0.0), (-26.8, 0.9, 2.2, 1.8, 6, -19, 8, 0.0), (-24.9, 0.8, 1.8, 1.5, -14, -13, -9, 0.0), (-28.0, 2.5, 1.9, 1.5, 24, 9, 4, -0.02), (-30.4, 2.2, 1.6, 1.4, -18, 7, -6, -0.02), (-25.6, 2.5, 1.5, 1.3, 38, 6, 7, -0.02))): laje_quebrada(b, o, x, y, borda(x) + dz, w, 0.34, d, g - 10, p, r, i)
     for i in range(22):
         x = rng.uniform(-32.5, -23.4)
         r = rng.uniform(0.12, 0.42)
@@ -571,6 +578,7 @@ def vao_estanque(b, w, hi, m):
             fora_ = [Vector((u * (1 + 0.2 / w) if abs(u) > 1e-3 else u, v + (0.1 if v > hi - r - 0.01 else 0.0), 0)) for u, v in (p, q)]
             f = [Vector((*p, lado * (m + 0.05))), Vector((*q, lado * (m + 0.05))), fora_[1] + Vector((0, 0, lado * (m + 0.05))), fora_[0] + Vector((0, 0, lado * (m + 0.05)))]
             vira(b.d, f, 'SteelGrayLight', (0, 0, lado))
+            vira(b.d, [f[0], f[1], Vector((*q, lado * m)), Vector((*p, lado * m))], 'SteelGrayLight', meio - Vector(((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, 0)))
             g = [f[3], f[2], Vector((f[2].x, f[2].y, lado * m)), Vector((f[3].x, f[3].y, lado * m))]
             vira(b.d, g, 'SteelGrayLight', sum(g, Vector()) / 4 - meio - Vector((0, 0, lado * m)))
 

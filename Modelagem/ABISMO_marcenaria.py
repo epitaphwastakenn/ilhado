@@ -169,7 +169,7 @@ def cabe_escritas(kits):
         def cabe(s, dy, margem=0.08):
             a, b = w * s * (0.5 + margem), h * s * (0.5 + margem * 1.5)
             if (s, dy) != (1, 0) and any(abs(x) < (w * s + c) / 2 and abs(y - dy) < (h * s + d) * 0.52 for x, y, c, d in outras): return False
-            return all(arvore.ray_cast(m @ Vector((a * u, b * v + dy, 0.004)), fundo, 0.08)[0] is not None for v in (-1, -0.5, 0, 0.5, 1) for u in (-1, -0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75, 1))
+            return all(arvore.ray_cast(m @ Vector((a * u + 0.0013, b * v + dy + 0.0017, 0.004)), fundo, 0.08)[0] is not None for v in (-1, -0.5, 0, 0.5, 1) for u in (-1, -0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75, 1))
         if cabe(1, 0, 0.0): continue
         achou = next(((s, dy) for s in (1, 0.94, 0.88, 0.82, 0.76, 0.7, 0.64, 0.58, 0.52, 0.46, 0.4) for dy in sorted((q * h * 0.12 for q in range(-10, 11)), key=abs) if cabe(s, dy)), None)
         if achou is None:

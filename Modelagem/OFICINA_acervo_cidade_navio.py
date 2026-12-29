@@ -234,6 +234,7 @@ def lustreSalao(p, rng, i):
         p.cano([(math.cos(a) * 0.05, -0.62, math.sin(a) * 0.05), (math.cos(a) * 0.5, -0.78, math.sin(a) * 0.5), (math.cos(a) * 0.86, -0.98, math.sin(a) * 0.86)], 0.012, 'Brass', 6)
     p.torno([(0.002, -1.48), (0.1, -1.3), (0.2, -1.1), (0.24, -0.96)], 'GlacierBlue', 12, em='c', liso=False)
     p.torno([(0.002, -1.2), (0.09, -1.1), (0.002, -1.0)], 'LureGlow', 10, em='g')
+    p.cano([(0, -0.76, 0), (0, -1.02, 0)], 0.012, 'Brass', 6)
 
 
 @cid('espreguicadeira', 0.68, 1.78, 0.95, 'espreguiçadeira de convés de madeira com lona e almofada; pés em +z', variantes=3)
@@ -740,6 +741,7 @@ def carroAmarrado(b, i=0, modelo='carro'):
         f.normal_update()
         if b.m.slots[f.material_index] == 'ClothBlack' and abs(f.normal.y) > 0.9 and f.calc_area() > 0.02: b.m.bm.faces.remove(f)
     k = b.m
+    k.quad((-0.78, 0.262, -2.1), (-0.78, 0.262, 2.1), (0.78, 0.262, 2.1), (0.78, 0.262, -2.1), 'Black')
     k.tijolo(-1.1, 0, -2.3, 1.1, 0.05, 2.3, 'PlankDark')
     for z in (-1.75, 1.75):
         for s in (-1, 1):

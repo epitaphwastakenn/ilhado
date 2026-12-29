@@ -24,12 +24,12 @@ def alerta(sala, *lugares, y=2.6, alcance=7.0, forca=2.4):
 def porao(o, s):
     p = s['porao']
     p.poe('conteiner_azul', -6.6, -1.25, 0)
-    p.poe('conteiner_ocre', -7.1, -1.25, 5, 2.64, livre=True)
+    p.poe('conteiner_ocre', -7.1, -1.25, 5, 2.615, livre='contêiner empilhado torto em cima do azul: a carga correu no acidente')
     p.poe('conteiner_vazio', -22.03, -5.0, -90)
     for i, (x, z) in enumerate(((-15.4, -5.9), (-12.2, 5.6))): p.poe(('carro_lona', 'carro_amarrado')[i], x, z, (0, 180)[i], semente=i)
     p.poe('empilhadeira', -15.9, 0.6, 62)
     p.encosta('caixa_carga', 'n', -6.4)
-    p.encosta('caixa_carga', 'n', -5.5)
+    p.encosta('caixa_carga', 'n', -5.4)
     p.poe('carro_lona', -18.4, -5.9, 4, semente=1)
     p.poe('tambores_tres', -12.7, 1.4)
     p.poe('caixa_carga', -10.6, 1.9, 24)
@@ -38,6 +38,7 @@ def porao(o, s):
     p.encosta('bobina_cabo', 's', -8.4)
     lampadas(p, (-16.2, 0.0), (-2.2, 1.0), nome='lampada_porao', alcance=15, forca=4.2)
     lampadas(p, (-20.4, 2.0), nome='lampada_porao', alcance=14, forca=3.6)
+    lampadas(p, (-9.0, -5.2), (-9.0, 5.2), nome='lampada_porao', alcance=13, forca=3.0)
     alerta(p, ('o', -1.0), ('l', 1.2), ('s', -11.0), y=3.0 - 0.3)
     p.caixa_saque('ferramentas', 's', -10.6)
     p.saque(-14.6, 3.2, 'Tools', 0.8)
@@ -58,7 +59,7 @@ def porao(o, s):
             for lado in (-1, 1):
                 for y0, y1 in (((-1.5, 2.24), (2.5, 5.9)) if not (lado > 0 and x < -14.1) else ((-1.5, 5.9),)):
                     if lado > 0 and -23 < x < -17: continue
-                    b.k.tijolo(x - 0.07, y0, min(lado * 8.5, lado * 8.4), x + 0.07, y1, max(lado * 8.5, lado * 8.4), 'Rust', 'bct') if not (lado > 0 and -17 < x < -14.1) else None
+                    b.k.tijolo(x - 0.07, y0, min(lado * 8.5, lado * 8.4), x + 0.07, y1, max(lado * 8.5, lado * 8.4), 'Rust', 'bct' if lado < 0 else 'bcf') if not (lado > 0 and -17 < x < -14.1) else None
         for x in range(-21, -1, 3):
             if -11.5 < x < -3.5: continue
             b.k.tijolo(x - 0.1, 5.6, -8.5, x + 0.1, 5.9, 8.5, 'SteelGrayDark', 'c')
@@ -92,9 +93,10 @@ def maquinas(o, s):
     def canos():
         b = bloco(m.bloco)
         for z, y, r, cor in ((-8.28, 1.5, 0.11, 'CopperWorn'), (-8.26, 1.86, 0.08, 'HullRed'), (8.26, 1.42, 0.12, 'CopperWorn'), (8.28, 1.8, 0.07, 'PaintGreen')):
-            b.k.tube((-0.55, y, z), (13.35, y, z), r, None, 10, cor, (False, False), True)
+            b.k.tube((-0.62, y, z), (13.42, y, z), r, None, 12, cor, (False, False), True)
             for x in (0.6, 3.6, 6.6, 9.6, 12.4):
-                b.d.tube((x - 0.06, y, z), (x + 0.06, y, z), r * 1.35, None, 10, 'SteelGrayDark')
+                b.d.tube((x - 0.06, y, z), (x + 0.06, y, z), r * 1.35, None, 12, 'SteelGrayDark')
+                b.d.tijolo(x - 0.04, y - 0.05, min(z, math.copysign(8.5, z)), x + 0.04, y + 0.05, max(z, math.copysign(8.5, z)), 'SteelGrayDark')
         b.k.path([(7.65, 2.55, -1.0), (7.65, 4.9, -1.0), (8.3, 5.4, -1.0), (13.38, 5.4, -1.0)], 0.24, 12, 'Rust', (False, False), True)
         for x, z in ((12.2, -7.35), (9.9, -7.35)): b.k.tube((x, 0.95, z), (x, 2.26, z), 0.2, None, 12, 'SteelGrayDark', (False, False), True)
         for x, z in ((8.8, -6.2), (8.8, 6.3), (1.2, 6.3)):
@@ -128,7 +130,7 @@ def popaBaixo(o, s):
     d.encosta('geladeira', 'o', -4.6)
     d.encosta('sacos_pilha', 'o', -1.6)
     d.encosta('caixa_carga', 's', 25.2)
-    d.encosta('caixa_carga', 's', 26.1)
+    d.encosta('caixa_carga', 's', 26.2)
     lampadas(d, (26.4, 4.0), (26.4, -3.0))
     d.saque(27.2, 5.6, 'Kitchen', 0.7)
     d.saque(26.8, -4.0, 'Market', 0.7)
@@ -180,19 +182,19 @@ def cabines(o, s):
     q.encosta('roupas_gancho', 'l', k * 7.75, y=0.95)
     q.poe('caixa_ferramentas', x - 1.35, k * 7.6, 30)
     o.sobre(m, 'caneca_mer', 0.0, 0.1)
-    q.encosta('cartaz_navio', 's', 14.45, y=1.3)
+    q.encosta('cartaz_navio', 's', 14.45, y=1.92)
     q.saque(x + 0.1, k * 5.7, 'Tools', 0.5)
     q, x, k, m = cabine(o, s, 'n', 1, 'musicos')
     q.poe('mala_aberta', x + 0.2, k * 4.5, 160, semente=1)
     q.poe('microfone', x - 1.7, k * 7.7, 0)
-    q.encosta('cartaz_navio', 's', 19.05, y=1.3, semente=2)
+    q.encosta('cartaz_navio', 's', 19.58, y=1.3, semente=2)
     q.encosta('roupas_gancho', 'o', k * 7.75, y=0.95, semente=1)
     q, x, k, m = cabine(o, s, 'n', 2, 'familia')
     q.poe('malas', x + 1.4, k * 7.9, 20)
-    q.encosta('cartaz_navio', 's', 23.85, y=1.3, semente=1)
+    q.encosta('cartaz_navio', 's', 24.0, y=1.92, semente=1)
     q.saque(x, k * 4.6, 'Clothing', 0.5)
     q, x, k, m = cabine(o, s, 's', 0, 'cozinheiro')
-    q.encosta('cartaz_navio', 'n', 14.45, y=1.3, semente=1)
+    q.encosta('cartaz_navio', 'n', 14.45, y=1.92, semente=1)
     q.encosta('roupas_gancho', 'o', k * 7.75, y=0.95, semente=1)
     o.sobre(m, 'marmita', 0.0, 0.0)
     q.saque(x, k * 4.6, 'Bedroom', 0.5)
@@ -247,7 +249,7 @@ def salao(o, s):
             vira(b.k, [(7.99 - d0, 6.82, z0), (7.99 - d1, 6.82, z1), (7.99 - d1, 9.5, z1), (7.99 - d0, 9.5, z0)], 'Velvet', (-1, 0, 0))
         b.k.tijolo(7.82, 9.45, -4.6, 8.0, 9.56, 0.9, 'Brass')
         cores = ('ClothRed', 'ClothYellow', 'ClothBlue', 'PlasterMint', 'JumpOrange', 'EyeWhite')
-        for k_, (a, c) in enumerate((((-0.55, 10.4, -5.9), (2.6, 10.55, -0.9)), ((2.6, 10.55, 0.9), (-0.55, 10.4, 5.9)), ((2.7, 10.55, -0.9), (7.9, 10.4, -5.9)), ((2.7, 10.55, 0.9), (7.9, 10.4, 5.9)))):
+        for k_, (a, c) in enumerate((((-0.59, 10.4, -5.99), (2.5, 10.79, -0.9)), ((2.5, 10.79, 0.9), (-0.59, 10.4, 5.99)), ((2.7, 10.79, -0.9), (7.99, 10.4, -5.99)), ((2.7, 10.79, 0.9), (7.99, 10.4, 5.99)))):
             a, c = Vector(a), Vector(c)
             pts = [a.lerp(c, i / 18) - Vector((0, 1.5 * (i / 18) * (1 - i / 18), 0)) for i in range(19)]
             b.d.path(pts, 0.008, 4, 'Rope', (False, False), False)
@@ -275,7 +277,7 @@ def refeitorio(o, s):
     coisas = ('prato', 'caneca', 'marmita', 'garrafas', 'jarro')
     for i, (x, z) in enumerate(((17.3, -4.4), (17.3, -1.6), (17.3, 1.2), (17.3, 4.4), (19.9, -1.0), (19.9, 1.2))):
         r.poe('mesa_bordo', x, z, 0, semente=i)
-        for j, u in enumerate((-0.5, 0.45)): r.item_em = o.item(r, coisas[(i + j * 2) % 5], x + u, r.y + 0.765, z + (0.12 if j % 2 else -0.1), 30 * j, livre=True)
+        for j, u in enumerate((-0.5, 0.45)): r.item_em = o.item(r, coisas[(i + j * 2) % 5], x + u, r.y + 0.765, z + (0.12 if j % 2 else -0.1), 30 * j, livre='louça em cima da mesa do rancho')
     lampadas(r, (16.4, -2.6), (19.6, -2.6), (17.8, 2.8))
     r.encosta('extintor', 'l', 0.0, y=0.9)
     r.encosta('geladeira', 'l', -5.4 + 0.2)
@@ -344,7 +346,7 @@ def andar3(o, s):
     h.encosta('cartaz_navio', 'l', 5.2, y=1.25)
     h.poe('malas', 12.4, 5.2, 15)
     h.poe('mala_aberta', 9.2, 5.0, 150)
-    h.encosta('corrimao_navio', 'o', -4.8, y=0.93)
+    h.encosta('corrimao_navio', 'o', -3.9, y=0.93)
     alerta(h, ('o', -3.6), alcance=6, forca=1.4)
     h.encosta('boia_navio', 'o', 3.0, y=1.3)
     lampadas(h, (10.9, 3.0), (9.1, -3.4))

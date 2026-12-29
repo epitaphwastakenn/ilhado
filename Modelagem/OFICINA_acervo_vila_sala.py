@@ -17,14 +17,29 @@ def mesaTaverna(b): mesa(b.m, 2.0, 0.9, 0.78, 4, (-0.68, 0.68))
 def mesaLonga(b): mesa(b.m, 4.0, 1.0, 0.78, 4, (-1.6, 0, 1.6), escuras, 'BarkDark', 2)
 
 
-@peca('mesa_redonda', 1.24, 1.24, 0.77, tampos=[(0.77, -0.42, 0.42, -0.42, 0.42)])
-def mesaRedonda(b):
-    k = b.m
-    k.torneia([(0.55, 0.69), (0.62, 0.705), (0.62, 0.745), (0.6, 0.77)], 'PlankDark', 16)
-    k.torneia([(0.47, 0.769), (0.46, 0.777)], 'PlankLight', 16, tampas=(False, True))
-    k.torneia([(0.1, 0.12), (0.12, 0.2), (0.07, 0.28), (0.1, 0.45), (0.06, 0.58), (0.14, 0.695)], 'WoodDark', 10)
-    for i in range(4):
-        with k.frame(0, 0, 0, i * 90 + 45): k.rings([[(-0.045, 0.24, 0.04), (0.045, 0.24, 0.04), (0.045, 0.12, 0.04), (-0.045, 0.12, 0.04)], [(-0.04, 0.12, 0.3), (0.04, 0.12, 0.3), (0.04, 0.03, 0.3), (-0.04, 0.03, 0.3)], [(-0.045, 0.07, 0.42), (0.045, 0.07, 0.42), (0.045, 0, 0.42), (-0.045, 0, 0.42)]], 'WoodDark')
+@fino('mesa_redonda', 1.24, 1.24, 0.77, 'mesa redonda de tábuas com aro, coluna torneada e quatro pés curvos', tampos=[(0.77, -0.42, 0.42, -0.42, 0.42)], familia='vila', variantes=2)
+def mesaRedonda(p, rng, i):
+    claro, escuro, pe = (('PlankLight', 'LogLight', 'WoodDark'), ('PlankDark', 'WoodDark', 'RootDark'))[i]
+    n, r, larg = 7, 0.545, 1.09 / 7
+    for k in range(n):
+        a, c = -r + k * larg + 0.0015, -r + (k + 1) * larg - 0.0015
+        lado = lambda z, s: s * math.sqrt(max(0.0, r * r - z * z))
+        borda = [(lado(a + (c - a) * q / 4, -1), a + (c - a) * q / 4) for q in range(5)] + [(lado(c + (a - c) * q / 4, 1), c + (a - c) * q / 4) for q in range(5)]
+        borda = [q for j, q in enumerate(borda) if math.dist(q, borda[j - 1]) > 0.004]
+        laminaFina(p, borda, 0.032, escuro if k in (1, 4) else claro, lambda u, v, t: (u, 0.736 + t, v), 0.003)
+    aro = [(0.543, 0.7), (0.606, 0.7), (0.617, 0.71), (0.617, 0.752), (0.606, 0.766), (0.555, 0.77), (0.543, 0.765)]
+    p.aneis([[(math.cos(math.tau * k / 40) * q, y, math.sin(math.tau * k / 40) * q) for k in range(40)] for q, y in aro], pe, (False, False))
+    p.torno([(0.55, 0.722), (0.55, 0.737)], pe, 32)
+    for g in (0, 90):
+        c, s = math.cos(math.radians(g)), math.sin(math.radians(g))
+        p.barra((-0.5 * c, 0.705, -0.5 * s), (0.5 * c, 0.705, 0.5 * s), 0.07, 0.04, pe)
+    p.torno([(0.05, 0.1), (0.085, 0.12), (0.095, 0.17), (0.09, 0.22), (0.062, 0.25), (0.052, 0.28), (0.07, 0.31), (0.098, 0.37), (0.1, 0.42), (0.075, 0.5), (0.05, 0.56), (0.048, 0.6), (0.07, 0.625), (0.075, 0.645), (0.12, 0.68), (0.12, 0.692)], pe, 22)
+    for k in range(4):
+        a = math.radians(k * 90 + 45)
+        c, s = math.cos(a), math.sin(a)
+        curva = suaveFina([(0.04 * c, 0.2, 0.04 * s), (0.16 * c, 0.2, 0.16 * s), (0.28 * c, 0.13, 0.28 * s), (0.38 * c, 0.05, 0.38 * s), (0.47 * c, 0.028, 0.47 * s)], 4)
+        varreFina(p, curva, 0.055, 0.055, pe, (-s, 0, c), r=0.012)
+        p.torno([(0.032, 0), (0.036, 0.01), (0.03, 0.03)], 'Brass', 12, (0.455 * c, 0, 0.455 * s))
 
 
 @fino('mesa_pequena', 0.7, 0.7, 0.74, tampos=[(0.74, -0.3, 0.3, -0.3, 0.3)], familia='vila', variantes=3)

@@ -87,7 +87,7 @@ def escadas(c):
     c.escada('porao', 'gal_l', -9.5, -5.3, 'l', 1.7, **ferro)
     c.escada('gal_s', 'conves_proa', -22.4, -6.4, 'n', 1.7, **ferro)
     c.escada('maquinas', 'maq_l', 2.3, -7.6, 'l', 1.7, **ferro)
-    for de, para, mat in (('maq_l', 'hall', 'ferro'), ('hall', 'hall3', 'madeira'), ('hall3', 'hall4', 'madeira')): c.escada(de, para, 12.55, -0.7, 's', 1.7, 'U', mat, 'd', 'ferro' if mat == 'ferro' else 'madeira', degraus=26)
+    for de, para, mat in (('maq_l', 'hall', 'ferro'), ('hall', 'hall3', 'madeira'), ('hall3', 'hall4', 'madeira')): c.escada(de, para, 12.6, -0.7, 's', 1.6, 'U', mat, 'd', 'ferro' if mat == 'ferro' else 'madeira', degraus=26)
     for de, para in (('despensa', 'hall_b1'), ('hall_b1', 'hall_b2'), ('hall_b2', 'lido')): c.escada(de, para, 31.7, -0.8, 's', 1.6, 'U', 'ferro', 'd', 'ferro', degraus=26)
     for z in (-5.2, 5.2): c.escada('conves_bico', 'castelo', -24.5, z, 'o', 1.5, material='ferro', guarda='navio')
     c.escada('lido', 'teto_e', 25.9, 5.6, 'o', 1.6, material='ferro', guarda='navio')
@@ -201,7 +201,7 @@ def chamine(o):
     m = t.disco('mirante', 3.0, 5.4, ceu=True, piso='chapa_piso')
     t.parapeito(m, 1.1, 0.14, cor='Soot')
     t.porta('fuste', 'fora', 0, w=1.22, h=2.45, folha='ferro', cor='SteelGrayLight', cor_dentro='SteelGrayDark')
-    t.curva('fuste', 'mirante', 50, 1, 1.4, 'ferro', 'ferro')
+    t.curva('fuste', 'mirante', 50, 1, 1.25, 'ferro', 'ferro')
     return t
 
 
@@ -227,6 +227,8 @@ def acessos(o):
     for lado in (-1, 1):
         d = o.corpo('doca_n' if lado > 0 else 'doca_s', 18.7, lado * 10.35, 0, 0, fora='chapa', te=0.3, alto=True)
         d.solido(-2.6, 2.6, -1.35, 1.35, -2.6, -1.5, 'MetalPlateDark')
+        for x in (-5.1, -2.2, 1.8, 4.7):
+            for z in (-1.15, 0.75): d.solido(x, x + 0.4, z, z + 0.4, -9.4, -2.6 if abs(x) < 2.5 else -3.6, 'SteelGrayDark')
         for i in range(1, 11):
             for s in (-1, 1): d.solido(*sorted((s * (2.6 + (i - 1) * 0.3), s * (2.6 + i * 0.3))), -1.35, 1.35, -3.9, -1.5 - i * 0.19, 'MetalPlateDark' if i % 2 else 'SteelGrayDark')
 

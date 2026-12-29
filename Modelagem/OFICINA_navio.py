@@ -1,5 +1,7 @@
 from OFICINA import *
-from ABISMO_marcenaria import escrita, medida_texto
+from mathutils.bvhtree import BVHTree
+from mathutils.geometry import tessellate_polygon
+from ABISMO_marcenaria import escrita, letras, medida_texto
 
 liso_ = dict(raros=('Airliner',), fiada=1.2, pedra=(1.2, 2.4), tinta=0.0, relevo=0.0, alto=0.02)
 estilos.update({
@@ -117,12 +119,13 @@ class Casco:
                     a, c = y0 + (y1 - y0) * i / n, y0 + (y1 - y0) * (i + 1) / n
                     vira(k, [self.ponto(1, -1, 1, a), self.ponto(-1, -1, 1, a), self.ponto(-1, -1, 1, c), self.ponto(1, -1, 1, c)], 'HullRed' if y1 <= self.vermelho else 'AquaDeep' if y1 <= self.branco else 'Airliner', (-1, 0, 0))
             self.miolo(b, ponta, ts)
-        niveis = [-4.0, -6.0, -8.0, self.fundo]
+        niveis = [-3.0, -4.0, -6.0, -8.0, self.fundo]
         for lado in (1, -1):
             for y0, y1 in zip(niveis, niveis[1:]):
                 f = [Vector((x, y, lado * self.planta(0, y))) for x, y in ((self.xa, y0), (self.xb, y0), (self.xb, y1), (self.xa, y1))]
                 vira(k, f, 'HullRed', (0, -0.5, lado))
         b.solido(self.xa, self.fundo, -8.0, self.xb, -4.0, 8.0)
+        for lado in (1, -1): b.solido(self.xa, -4.0, min(lado * 8.4, lado * 9.0), self.xb, -2.9, max(lado * 8.4, lado * 9.0))
 
     def amurada(self, b, ponta, lado, ts):
         k, esp = b.k, 0.2
@@ -234,7 +237,7 @@ class Pele:
                 while s < L:
                     p = a + d * s
                     s += passo
-                    if x0 <= p.x <= x1 and self.cheio(p.x, y, lado, 0.1): self.rebite(b.d, p, d, n, r, cor)
+                    if x0 <= p.x <= x1 and self.cheio(p.x, y, lado, 0.1) and not (lado > 0 and any((p - Vector(q[0])).length < q[1] for q in self.h.amassos + self.h.rugas)): self.rebite(b.d, p, d, n, r, cor)
                 resto = s - L
 
     def rebite(self, k, p, d, n, r, cor):
@@ -362,13 +365,34 @@ class Pele:
             meio = x - (u + g / 2) * lado
             u += g + h * 0.09
             if letra == ' ': continue
-            p, q = [Vector((meio + s, y, lado * self.h.planta(meio + s, y))) for s in (-0.12, 0.12)]
-            alto, baixo = [self.h.planta(meio, y + s) for s in (h / 2, -h / 2)]
-            yaw = math.degrees(math.atan2(-(q.z - p.z), q.x - p.x)) + (180 if lado < 0 else 0)
-            m = (p + q) / 2
-            pitch = math.degrees(math.atan2(alto - baixo, h))
-            with b.frame(m.x, y, m.z, yaw): escrita(b, letra, 0, 0, 0.09, 0, h, cor, 'd', pitch=pitch)
+            pinta_letra(b, letra, h, cor, lambda u, v: (Vector((meio - u * lado, y + v, lado * 14.0)), Vector((0, 0, -lado))))
         return w
+
+
+def pinta_letra(b, letra, h, cor, raio, sai=0.035, parte=0.16):
+    if not hasattr(b, 'arvore_casco'):
+        b.k.bm.normal_update()
+        b.arvore_casco = BVHTree.FromBMesh(b.k.bm)
+    verts, faces, w, _ = letras(letra, 0.012)
+    s = h / 0.70
+
+    def pousa(u, v):
+        origem, rumo = raio(u, v)
+        p, n, _, _ = b.arvore_casco.ray_cast(origem, rumo, 40)
+        if p is None: return None
+        return p + (n if n.dot(rumo) < 0 else -n) * sai
+    for f in faces:
+        pol = [Vector(((verts[i][0] - w / 2) * s, (verts[i][1] - 0.35) * s, 0)) for i in f]
+        fila = [tuple(pol[i] for i in t) for t in tessellate_polygon([pol])]
+        while fila:
+            t = fila.pop()
+            i = max(range(3), key=lambda j: (t[j] - t[(j + 1) % 3]).length)
+            a, c, e = t[i], t[(i + 1) % 3], t[(i + 2) % 3]
+            if (a - c).length > parte:
+                fila += [(a, (a + c) / 2, e), ((a + c) / 2, c, e)]
+                continue
+            pts = [pousa(q.x, q.y) for q in t]
+            if None not in pts and (pts[1] - pts[0]).cross(pts[2] - pts[0]).length > 1e-7: vira(b.d, pts, cor, -raio(a.x, a.y)[1])
 
 
 def vigia_solta(b, p, n, r=0.27, cor='SteelGrayLight', aceso=False, noite=None):
@@ -392,18 +416,21 @@ def hasattr_noite(b): return b is not None and 'gn' in Bloco.nomes
 def placa_solta(b, p, larg, alto, dobra, gira, lado, cor='AquaDeep', n=5, em_pe=True):
     p, k = Vector(p), b.k
     linhas = []
-    y, z, a = 0.0, 0.07, 0.0
+    y, z, a = 0.0, 0.02, 0.0
     for i in range(n + 1):
         linhas.append((y, z))
         a += math.radians(dobra) / n
         y -= alto / n * math.cos(a)
         z += alto / n * math.sin(a)
     with b.frame(p.x, p.y, p.z, 0 if lado > 0 else 180, 0, gira):
-        for (y0, z0), (y1, z1) in zip(linhas, linhas[1:]):
-            d = Vector((0, z0 - z1, y0 - y1)).normalized() * 0.025
-            f = [Vector(q) for q in ((-larg / 2, y0, z0), (larg / 2, y0, z0), (larg / 2, y1, z1), (-larg / 2, y1, z1))]
-            for s, c in ((1, cor), (-1, 'Rust')): vira(k, [q + d * s for q in f], c, d * s)
-        for u in (-larg / 2 + 0.08, 0, larg / 2 - 0.08): b.d.tijolo(u - 0.03, -0.1, 0.05, u + 0.03, -0.04, 0.08, 'SteelGrayLight', 'b')
+        normais = [Vector((0, a[1] - c[1], a[0] - c[0])).normalized() for a, c in zip(linhas, linhas[1:])]
+        nos = [(normais[max(i - 1, 0)] + normais[min(i, n - 1)]).normalized() * 0.03 for i in range(n + 1)]
+        ponto = lambda i, u, s: Vector((u * larg / 2, linhas[i][0], linhas[i][1])) + nos[i] * s
+        for i in range(n):
+            for s, c in ((1, cor), (-1, 'Rust')): vira(k, [ponto(i, -1, s), ponto(i, 1, s), ponto(i + 1, 1, s), ponto(i + 1, -1, s)], c, normais[i] * s)
+            for u in (-1, 1): vira(k, [ponto(i, u, 1), ponto(i, u, -1), ponto(i + 1, u, -1), ponto(i + 1, u, 1)], 'Rust', (u, 0, 0))
+        for i, s in ((0, 1), (n, -1)): vira(k, [ponto(i, -1, 1), ponto(i, 1, 1), ponto(i, 1, -1), ponto(i, -1, -1)], 'Rust', (Vector((0, linhas[0][0], linhas[0][1])) - Vector((0, linhas[1][0], linhas[1][1]))) if s > 0 else Vector((0, linhas[n][0], linhas[n][1])) - Vector((0, linhas[n - 1][0], linhas[n - 1][1])))
+        for u in (-larg / 2 + 0.08, 0, larg / 2 - 0.08): b.d.tijolo(u - 0.03, -0.1, 0.03, u + 0.03, -0.04, 0.065, 'SteelGrayLight', 'b')
 
 
 def placa_rasgada(k, pts, n, grosso, cor, dentro='SteelGrayDark'):

@@ -462,8 +462,43 @@ def capelaExaustao(p, rng, i):
     frasco(p, 0.52, y0, -0.12, 0.05, 0.22)
 
 
-@mer('maca', 2.18, 0.68, 0.93, frente=0.6)
-def maca(p, rng, i): velha(p, rng, ZM_moveis.maca, yaw=90, tipo='rodas', cor='PlasterMint')
+@fino('maca', 2.18, 0.72, 0.98, 'maca de ambulância com pernas em X, rodízios, colchonete, cintos e grades baixadas', frente=0.6, familia='meridiano', variantes=3)
+def maca(p, rng, i):
+    aco, claro = 'SteelGrayDark', 'SteelGrayLight'
+    pano, cinto = (('PlasterMint', 'ClothBlack'), ('AirlinerTeal', 'ClothRed'), ('PlasterSky', 'ClothNavy'))[i]
+    for z in (-0.27, 0.27):
+        p.cano([(-0.98, 0.7, z), (0.98, 0.7, z)], 0.017, claro, 8)
+        p.cano([(-0.8, 0.16, z * 0.92), (0.8, 0.16, z * 0.92)], 0.015, claro, 8)
+        for s in (-1, 1): p.cano([(s * 0.68, 0.17, z * (0.92 if s > 0 else 0.82)), (-s * 0.6, 0.69, z * (0.92 if s > 0 else 0.82))], 0.015, claro, 8)
+        p.torno([(0.024, -0.03), (0.024, 0.03)], aco, 14, (0.03, 0.435, z * 0.87), 'z')
+    for x in (-0.68, 0.68):
+        p.cano([(x, 0.16, -0.25), (x, 0.16, 0.25)], 0.014, claro, 8)
+        p.cano([(-x * 0.882, 0.69, -0.27), (-x * 0.882, 0.69, 0.27)], 0.014, claro, 8)
+    for s in (-1, 1): p.cano([(s * 0.98, 0.7, -0.27), (s * 1.05, 0.71, -0.24), (s * 1.074, 0.715, -0.16), (s * 1.074, 0.715, 0.16), (s * 1.05, 0.71, 0.24), (s * 0.98, 0.7, 0.27)], 0.016, claro, 8)
+    for s in (-1, 1): p.cano([(s * 1.074, 0.715, -0.12), (s * 1.074, 0.715, 0.12)], 0.022, 'ClothBlack', 12)
+    for x in (-0.76, 0.76):
+        for z in (-0.248, 0.248):
+            p.torno([(0.018, 0.17), (0.018, 0.115), (0.026, 0.11), (0.026, 0.1)], aco, 12, (x, 0, z))
+            for q in (-0.021, 0.021): p.bloco(x - 0.018, 0.045, z + q - 0.003, x + 0.024, 0.105, z + q + 0.003, aco)
+            p.torno([(0.02, -0.016), (0.052, -0.014), (0.057, -0.008), (0.057, 0.008), (0.052, 0.014), (0.02, 0.016)], 'Rubber', 12, (x + 0.004, 0.057, z), 'z')
+            p.torno([(0.024, -0.0175), (0.024, 0.0175)], claro, 8, (x + 0.004, 0.057, z), 'z')
+    p.bloco(-0.96, 0.712, -0.265, 0.96, 0.73, 0.265, aco, 0.005)
+    for x in (-0.9, 0.24): almofadao(p, [(x + (1.08 if x < 0 else 0.68) / 2 + u, v) for u, v in cantosFina(1.1 if x < 0 else 0.68, 0.53, 0.06, 3)], 0.73, 0.085, pano, claro, gordo=0.35)
+    almofadao(p, [(0.72 + u, v) for u, v in cantosFina(0.3, 0.42, 0.09, 3)], 0.808, 0.09, 'EyeWhite', claro, gordo=0.5)
+    for x in (-0.55, 0.0):
+        faixa = suaveFina([(x, 0.7, -0.292), (x, 0.79, -0.284), (x, 0.822, -0.24), (x, 0.828, 0.0), (x, 0.822, 0.24), (x, 0.79, 0.284), (x, 0.7, 0.292)], 2)
+        varreFina(p, faixa, 0.055, 0.006, cinto, (1, 0, 0))
+        p.bloco(x - 0.036, 0.826, -0.045, x + 0.036, 0.84, 0.03, claro, 0.004)
+        p.bloco(x - 0.018, 0.839, -0.022, x + 0.018, 0.845, 0.008, 'ClothRed', 0.002, em='d')
+    for s in (-1, 1):
+        g = lambda x, y: (x, y, s * 0.312)
+        p.cano([g(-0.42, 0.62), g(-0.38, 0.57), g(0.38, 0.57), g(0.42, 0.62), g(0.42, 0.7), g(0.38, 0.745), g(-0.38, 0.745), g(-0.42, 0.7), g(-0.42, 0.62)], 0.011, claro, 6)
+        for x in (-0.2, 0.0, 0.2): p.cano([g(x, 0.57), g(x, 0.745)], 0.008, claro, 8)
+        for x in (-0.3, 0.3): p.bloco(x - 0.025, 0.685, min(s * 0.262, s * 0.322), x + 0.025, 0.715, max(s * 0.262, s * 0.322), aco, 0.004)
+    p.bloco(-0.5, 0.176, -0.2, 0.18, 0.19, 0.2, aco, 0.003)
+    for z in (-0.16, 0.16): p.cano([(-0.66, 0.183, z), (0.66, 0.183, z)], 0.009, claro, 8)
+    if i != 1: almofadao(p, [(-0.2 + u, v) for u, v in cantosFina(0.42, 0.3, 0.05, 4)], 0.19, 0.09, 'EyeWhite', pano, gordo=0.4)
+    else: p.torno([(0.02, -0.26), (0.062, -0.23), (0.066, -0.2), (0.066, 0.16), (0.05, 0.2), (0.02, 0.215), (0.02, 0.25)], 'PaintGreen', 18, (-0.12, 0.256, 0), 'x')
 
 
 @mer('tanque_amostra', 0.87, 0.89, 2.15, frente=0.5, luz=(0, 1.0, 0.0))
