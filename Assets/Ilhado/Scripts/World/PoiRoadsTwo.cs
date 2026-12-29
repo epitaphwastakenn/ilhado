@@ -23,6 +23,7 @@ namespace Ilhado
         const float joinCost = 36f;
         const float jointGap = 26f;
         const float wideClimb = 5f;
+        const float laneCost = 26f;
 
         public readonly RoadNetwork network = new RoadNetwork();
         public int spareLinks { get; private set; }
@@ -47,6 +48,7 @@ namespace Ilhado
         bool spare;
         bool forced;
         float launchSlack = 1f;
+        bool jointTight;
 
         static bool Hub(PoiKind kind) => kind == PoiKind.Town || kind == PoiKind.Village || kind == PoiKind.Military || kind == PoiKind.Trader || kind == PoiKind.Castle;
 
@@ -103,6 +105,7 @@ namespace Ilhado
                 PlanStreets(sites[i]);
                 Orient(sites[i]);
             }
+            MarkLanes();
             PlanRoadsTwo();
             for (int i = 0; i < sites.Count; i++) AddTerrainPatches(sites[i]);
         }
@@ -255,7 +258,7 @@ namespace Ilhado
             for (int s = 0; s < sites.Count; s++)
             {
                 PoiInfo info = sites[s].info;
-                float keep = info.radius + 8.5f;
+                float keep = info.radius + (PieceCatalog.Themed(settings.biome, settings.generation) ? 5f : 8.5f);
                 float reach = info.radius + (Hub(info.kind) ? 24f : 14f);
                 int minI = Mathf.Max(0, Mathf.FloorToInt((info.position.x - reach - gridOrigin) / roadCell));
                 int maxI = Mathf.Min(gridSize - 1, Mathf.FloorToInt((info.position.x + reach - gridOrigin) / roadCell));
@@ -356,6 +359,7 @@ namespace Ilhado
                 if (!forced) return -1f;
                 cost += 20f + grade * 40f + steep * 20f;
             }
+            if ((cellBlock[to] & 8) != 0) cost += laneCost;
             if (cellShore[to] != 0) cost += highway ? 5f : 2f;
             if (cellNear[to] != 0) cost *= cellNear[to] == 2 ? 3f : 1.7f;
             if (cellHalo[to] != 0) cost *= highway && cellHalo[to] == 2 ? 4f : 1.6f;
@@ -909,8 +913,8 @@ namespace Ilhado
                 {
                     RoadJoint other = network.joints[road.joints[j]];
                     float gap = Mathf.Abs(other.along - s);
-                    if (other.side == side) clash = gap < jointGap;
-                    else if (gap < 18f && gap > 0.01f) clash = true;
+                    if (other.side == side) clash = gap < (jointTight ? jointGap * 0.6f : jointGap);
+                    else if (gap < (jointTight ? 9f : 18f) && gap > 0.01f) clash = true;
                 }
                 if (clash) continue;
                 float bend = Vector2.Angle(road.Direction(Mathf.Max(0f, s - 9f)), road.Direction(Mathf.Min(road.length, s + 9f)));
@@ -1407,7 +1411,7 @@ namespace Ilhado
             }
             for (int i = 0; i < sites.Count; i++)
             {
-                if ((sites[i].info.kind == PoiKind.Airfield || WideZone(sites[i].info.kind) || sites[i].piece.Length > 0) && !Reached(i)) Insist(i);
+                if ((sites[i].info.kind == PoiKind.Airfield || WideZone(sites[i].info.kind) || sites[i].piece.Length > 0 && !Roadless(sites[i])) && !Reached(i)) Insist(i);
             }
         }
 
@@ -1498,6 +1502,14 @@ namespace Ilhado
                 RoadLine line = Finish(best, Follow(best), type, BranchWidth(kind, type));
                 if (line == null) Reopen(best, tried);
                 else hubReady[site] = true;
+            }
+            if (sites[site].piece.Length > 0 && !Reached(site) && !jointTight)
+            {
+                jointTight = true;
+                Insist(site);
+                jointTight = false;
+                forced = false;
+                return;
             }
             if (sites[site].piece.Length > 0 && !Reached(site))
             {

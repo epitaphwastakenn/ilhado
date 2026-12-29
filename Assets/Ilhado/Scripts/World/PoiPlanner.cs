@@ -99,7 +99,7 @@ namespace Ilhado
                 all.AddRange(extra);
                 rules = all.ToArray();
             }
-            rules = PieceCatalog.Refit(settings.biome, settings.generation, rules);
+            rules = PieceCatalog.Refit(settings.biome, settings.generation, settings.seed, rules);
             islandRadius = terrain.islandRadius;
             sea = terrain.seaLevel;
             dry = sea + terrain.beachHeight * 0.7f + 0.3f;
@@ -108,8 +108,14 @@ namespace Ilhado
             ShuffleShapes();
             if (settings.biome == Biome.Cavern) PlaceCaverns();
             Survey("vazio", false);
+            bool themed = PieceCatalog.Themed(settings.biome, settings.generation);
+            if (themed)
+            {
+                PlaceIsland(rules);
+                return;
+            }
             var slots = new List<PoiSlot>();
-            for (int r = 0; r < rules.Length; r++)
+            for (int r = 0; r < rules.Length && !themed; r++)
             {
                 PoiRule rule = rules[r];
                 if (rule == null) continue;

@@ -620,7 +620,7 @@ namespace Ilhado
                         }
                         weight *= Mathf.Max(TerrainShape.SmoothStep01(1f - (aside - patch.quayHalf) / 8f), TerrainShape.SmoothStep01((patch.quay - 6f - ahead) / 14f));
                     }
-                    heights[index] = Mathf.Lerp(heights[index], patch.height, weight);
+                    heights[index] = Mathf.Lerp(heights[index], patch.height + patch.rise.x * dx + patch.rise.y * dz, weight);
                 }
             }
         }

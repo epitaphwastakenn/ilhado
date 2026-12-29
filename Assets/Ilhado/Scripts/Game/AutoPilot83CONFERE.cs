@@ -1,0 +1,183 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace Ilhado
+{
+    public static class AutoPilot83CONFERE
+    {
+        const float skyHeight = 1180f;
+
+        internal static void Register()
+        {
+            Share();
+            AutoPilot.RegisterMode("ilhaConfere", (pilot, player, t) => { if (t > 2f && pilot.Once("ilhaConfere")) pilot.StartCoroutine(Run(pilot, player)); });
+        }
+
+        static void Share()
+        {
+            AutoPilot.RegisterMode("ilhaRede", (pilot, player, t) => { if (t > 6f && pilot.Once("ilhaRede")) pilot.StartCoroutine(Compare(pilot, player)); });
+            AutoPilot.ShareMode("ilhaRede");
+        }
+
+        static IEnumerator Compare(AutoPilot pilot, PlayerAgent player)
+        {
+            pilot.Once("timeout");
+            yield return new WaitForSeconds(4f);
+            pilot.Note($"{(Game.isServer ? "DONO" : "CONVIDADO")} geracao {Game.terrain.worldGeneration} semente {Game.terrain.seed} peças {Game.pois.siteList.Count(one => one.piece.Length > 0)} {AutoPilot5Gold.Describe()}");
+            if (!Game.isServer)
+            {
+                yield return new WaitForSeconds(20f);
+                pilot.Note($"CONVIDADO vê {Object.FindObjectsByType<LootCrate>(FindObjectsSortMode.None).Length} caixas e {Object.FindObjectsByType<Vehicle>(FindObjectsSortMode.None).Length} veículos");
+                pilot.Leave();
+                yield break;
+            }
+            bool again = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-loadWorld") >= 0;
+            if (!again)
+            {
+                PoiSite site = Game.pois.siteList.First(one => one.piece.Length > 0);
+                player.vitals.godMode = true;
+                player.ServerTeleport(site.info.position + Vector3.up * 1.2f, 30f);
+                yield return new WaitForSeconds(3f);
+            }
+            pilot.Note($"DONO caixas {Game.pois.CaptureCrates().Count} em {player.transform.position:0.0} mundo {Game.save.currentWorldName} chão {GroundLoot.instance.serverSpots.Count}");
+            yield return new WaitForSeconds(28f);
+            pilot.Note("salvou " + Game.save.SaveSilently());
+            yield return new WaitForSeconds(2f);
+            pilot.Leave();
+        }
+
+        static string Option(string flag, string fallback)
+        {
+            string[] args = System.Environment.GetCommandLineArgs();
+            int at = System.Array.IndexOf(args, flag);
+            return at >= 0 && at + 1 < args.Length && !args[at + 1].StartsWith("-") ? args[at + 1] : fallback;
+        }
+
+        static IEnumerator Run(AutoPilot pilot, PlayerAgent player)
+        {
+            pilot.Once("timeout");
+            player.vitals.godMode = true;
+            bool fast = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-soPlano") >= 0;
+            int bad = 0;
+            foreach (string word in Option("-ilhaConfere", "7").Split(','))
+            {
+                int seed = int.Parse(word);
+                int generation = pilot.worldGeneration > 0 ? pilot.worldGeneration : PieceCatalog.NewestFor(pilot.mapNumber);
+                if (Game.terrain.seed != seed || Game.terrain.worldGeneration != generation) Game.terrain.GenerateWorld(Game.terrain.map, seed, generation);
+                yield return null;
+                Physics.SyncTransforms();
+                bad += Judge(pilot, fast);
+                if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) continue;
+                yield return new WaitForSeconds(0.6f);
+                pilot.DroneShot("aerea_" + seed, new Vector3(0f, skyHeight, -1f), Vector3.zero, 58f, 3000f);
+            }
+            pilot.Note(bad == 0 ? "ILHA TUDO CERTO" : $"ILHA {bad} problemas");
+            pilot.Leave();
+        }
+
+        static int Judge(AutoPilot pilot, bool fast)
+        {
+            PoiGenerator pois = Game.pois;
+            TerrainGenerator terrain = Game.terrain;
+            IReadOnlyList<PoiSite> sites = pois.siteList;
+            var faults = new List<string>();
+            foreach (string warning in pois.planWarnings) if (!warning.Contains("estrada")) faults.Add(warning);
+            int gates = 0;
+            int joined = 0;
+            float tightest = float.MaxValue;
+            for (int i = 0; i < sites.Count; i++)
+            {
+                PoiSite site = sites[i];
+                for (int j = i + 1; j < sites.Count; j++)
+                {
+                    float gap = Vector2.Distance(site.center, sites[j].center) - site.info.radius - sites[j].info.radius;
+                    tightest = Mathf.Min(tightest, gap);
+                    if (gap < 4f) faults.Add($"{site.info.name} e {sites[j].info.name} encostados ({gap:0} m)");
+                }
+                if (site.piece.Length == 0) continue;
+                bool path = PoiPlanner.Spec(site.info.kind, terrain.biome).road > 0;
+                if (!path)
+                {
+                    Ground(site, terrain, faults);
+                    continue;
+                }
+                gates += site.set.gates.Length;
+                joined += Mathf.Min(site.gates.Count, site.set.gates.Length);
+                if (site.gates.Count < site.set.gates.Length) faults.Add($"{site.info.name}: {site.gates.Count} de {site.set.gates.Length} portões com estrada");
+                Ground(site, terrain, faults);
+            }
+            foreach (RoadLine line in pois.roadNetwork.lines)
+            {
+                if (line.site >= 0) continue;
+                for (int k = 0; k < line.points.Length; k++)
+                {
+                    for (int i = 0; i < sites.Count; i++)
+                    {
+                        if (i == line.startSite || i == line.endSite || Vector2.Distance(sites[i].center, line.points[k]) > sites[i].info.radius - 2f) continue;
+                        string text = $"estrada por cima de {sites[i].info.name}";
+                        if (!faults.Contains(text)) faults.Add(text);
+                    }
+                }
+            }
+            int posts = 0;
+            int lost = 0;
+            var spots = new List<LootSpot>();
+            if (!fast)
+            {
+                foreach (AbismoPost post in AbismoPlaces.posts)
+                {
+                    posts++;
+                    bool stands = Physics.Raycast(post.position + Vector3.up * 1.2f, Vector3.down, out RaycastHit hit, 3f, Layers.groundMask, QueryTriggerInteraction.Ignore) && !Physics.CheckCapsule(hit.point + Vector3.up * 0.5f, hit.point + Vector3.up * 1.5f, 0.3f, Layers.groundMask, QueryTriggerInteraction.Ignore);
+                    if (stands && Game.enemies.PrefabFor(post.enemyId) != null) continue;
+                    lost++;
+                    faults.Add($"posto sem chão ou inimigo {post.enemyId} em {sites[post.poi].info.name} {AbismoLocal(sites[post.poi], post.position):0.0}");
+                }
+                PoiLootSpots.Collect(pois, terrain, terrain.seed, spots);
+            }
+            pilot.Note($"SEMENTE {terrain.seed} geracao {terrain.worldGeneration}: {sites.Count} lugares ({sites.Count(one => one.piece.Length > 0)} peças), portões {joined}/{gates}, postos {posts - lost}/{posts}, menor folga {tightest:0} m, estradas {pois.roadNetwork.lines.Count(one => one.site < 0)}, planejado em {pois.planMilliseconds} ms, mundo em {terrain.lastGenerationMilliseconds} ms, problemas {faults.Count}");
+            pilot.Note("  onde " + string.Join(" | ", sites.Select(one => $"{(one.piece.Length > 0 ? one.piece : one.info.name)} {one.info.position.x:0},{one.info.position.z:0} h{one.level:0}")));
+            if (!fast)
+            {
+                pilot.Note($"  SAQUE chão {spots.Count}: " + string.Join(" ", spots.GroupBy(one => one.tag).OrderByDescending(one => one.Count()).Select(one => $"{one.Key}={one.Count()}")));
+                pilot.Note($"  SAQUE caixas {pois.crateSpots.Count}: " + string.Join(" ", pois.crateSpots.GroupBy(one => pois.CrateTableId(one)).OrderByDescending(one => one.Count()).Select(one => $"{one.Key}={one.Count()}")));
+                pilot.Note("  por lugar " + string.Join(" | ", sites.Where(one => one.piece.Length > 0).Select(one => $"{one.piece} {spots.Count(spot => spot.poiIndex == one.info.index)}+{pois.crateSpots.Count(crate => crate.poiIndex == one.info.index)}")));
+            }
+            foreach (string fault in faults) pilot.Note("  PROBLEMA " + fault);
+            return faults.Count;
+        }
+
+        static Vector3 AbismoLocal(PoiSite site, Vector3 point) => Quaternion.Euler(0f, -site.yaw, 0f) * (point - site.info.position);
+
+        static void Ground(PoiSite site, TerrainGenerator terrain, List<string> faults)
+        {
+            AbismoSet set = site.set;
+            int wet = 0;
+            int cave = 0;
+            float worst = 0f;
+            for (int ring = 1; ring <= 4; ring++)
+            {
+                for (int k = 0; k < 20; k++)
+                {
+                    var local = new Vector2(Mathf.Sin(k * Mathf.PI / 10f), Mathf.Cos(k * Mathf.PI / 10f)) * (site.info.radius * 0.19f * ring);
+                    Vector2 forward = site.forward;
+                    Vector2 point = site.center + new Vector2(forward.y, -forward.x) * local.x + forward * local.y;
+                    if (terrain.IsCaveFootprint(point.x, point.y)) cave++;
+                    if (set.shores.Length > 0) continue;
+                    float height = terrain.GetHeight(point.x, point.y);
+                    if (height < terrain.seaLevel + 0.4f && set.ReliefAt(local.x, local.y) > -0.5f) wet++;
+                    if (!set.follows || set.sloped) worst = Mathf.Max(worst, Mathf.Abs(height - site.level - set.StageAt(local.x, local.y)));
+                }
+            }
+            if (cave > 0) faults.Add($"{site.info.name} em cima de caverna");
+            if (wet > 0) faults.Add($"{site.info.name} com chão na água");
+            if (worst > 0.9f && set.pieces.Length == 0) faults.Add($"{site.info.name}: chão {worst:0.0} m fora do desenho");
+            if (set.shores.Length == 0) return;
+            Vector2 beyond = site.center + site.water * (set.shores[0].size.x + 8f);
+            if (terrain.GetHeight(beyond.x, beyond.y) > terrain.seaLevel - 1.4f) faults.Add($"{site.info.name}: mar raso no cais ({terrain.GetHeight(beyond.x, beyond.y) - terrain.seaLevel:0.0} m)");
+        }
+    }
+}

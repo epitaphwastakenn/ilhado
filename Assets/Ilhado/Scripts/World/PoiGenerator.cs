@@ -81,6 +81,8 @@ namespace Ilhado
         public MapDefinition plannedMap => map;
         public IReadOnlyList<PoiRecord> buildRecords => records;
         public RoadNetwork roadNetwork => planner.network;
+        public IReadOnlyList<string> planWarnings => planner.warnings;
+        public long planMilliseconds => planner.islandMilliseconds;
 
         public Vector2 traderCenter => hasTraderSpot ? new Vector2(traderSpot.x, traderSpot.z) : Vector2.zero;
 

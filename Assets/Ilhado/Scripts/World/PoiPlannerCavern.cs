@@ -165,6 +165,7 @@ namespace Ilhado
             {
                 PoiSite site = sites[i];
                 bool built = site.piece.Length > 0;
+                if (Roadless(site)) continue;
                 if (!built && (site.gateYaws == null || site.gates.Count >= site.gateYaws.Length) || built && site.gates.Count >= Gates(site)) continue;
                 ports.Clear();
                 if (built) OpenPiece(i);
@@ -173,15 +174,27 @@ namespace Ilhado
                 {
                     Port port = ports[p];
                     if (site.gates.Exists(gate => (gate - port.point).sqrMagnitude < 4f)) continue;
-                    forced = true;
-                    System.Array.Clear(cellPort, 0, cellPort.Length);
-                    ResetField();
-                    for (int l = 0; l < network.lines.Count; l++) SeedLine(l);
-                    Spread(false);
-                    forced = false;
-                    if (field[port.cell] == float.MaxValue || Finish(port, Follow(port), RoadClass.Street, 6.5f) == null) warnings.Add("Portão sem estrada em " + site.info.name);
+                    bool joined = Join(port);
+                    if (!joined && built)
+                    {
+                        jointTight = true;
+                        joined = Join(port);
+                        jointTight = false;
+                    }
+                    if (!joined) warnings.Add("Portão sem estrada em " + site.info.name);
                 }
             }
+        }
+
+        bool Join(Port port)
+        {
+            forced = true;
+            System.Array.Clear(cellPort, 0, cellPort.Length);
+            ResetField();
+            for (int l = 0; l < network.lines.Count; l++) SeedLine(l);
+            Spread(false);
+            forced = false;
+            return field[port.cell] < float.MaxValue && Finish(port, Follow(port), RoadClass.Street, 6.5f) != null;
         }
     }
 }

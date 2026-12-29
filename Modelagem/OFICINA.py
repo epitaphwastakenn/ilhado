@@ -78,7 +78,9 @@ class Obra:
         spot('cova', x, fundo, z, yaw, (hx, borda, hz), '')
 
     def terreno(self, x, z):
-        y = self.chao(x, z)
+        base = self.chao(x, z)
+        soma = getattr(self, 'inclinado', False)
+        y = 0.0 if soma else base
         for cx, cz, hx, hz, fundo, borda, yaw in self.covas:
             a = math.radians(yaw)
             u, v = (x - cx) * math.cos(a) - (z - cz) * math.sin(a), (x - cx) * math.sin(a) + (z - cz) * math.cos(a)
@@ -86,7 +88,7 @@ class Obra:
             k = max(0.0, 1 - d / max(borda, 0.01))
             f = fundo * k * k * (3 - 2 * k)
             if abs(f) > abs(y): y = f
-        return y
+        return base + y if soma else y
 
     def relevo(self, meio=None, passo=0.5):
         if self.chao is self.liso: return None

@@ -47,21 +47,25 @@ namespace Ilhado
             int at = System.Array.IndexOf(args, "-abismoPrevia");
             if (at < 0 || at + 1 >= args.Length) return;
             var owner = Object.FindAnyObjectByType<PoiGenerator>(FindObjectsInactive.Include);
-            if (owner == null || !Directory.Exists(args[at + 1]))
+            string[] folders = args[at + 1].Split(',');
+            if (owner == null || !System.Array.TrueForAll(folders, Directory.Exists))
             {
                 report.Add("FALHA prévia: pasta ou gerador ausente");
                 return;
             }
             int only = System.Array.IndexOf(args, "-abismoSo");
             string[] wanted = only >= 0 && only + 1 < args.Length ? args[only + 1].Split(',') : null;
-            town = !args[at + 1].TrimEnd('/', '\\').EndsWith("ABISMO");
+            town = !folders[0].TrimEnd('/', '\\').EndsWith("ABISMO");
             var shelf = new GameObject("Peças de prévia");
             shelf.SetActive(false);
             Object.DontDestroyOnLoad(shelf);
             var pieces = new List<GameObject>();
-            foreach (string file in Directory.GetFiles(args[at + 1], "*.bytes"))
+            var files = new Dictionary<string, string>();
+            foreach (string place in folders) foreach (string file in Directory.GetFiles(place, "*.bytes")) files[Path.GetFileNameWithoutExtension(file)] = file;
+            foreach (KeyValuePair<string, string> entry in files)
             {
-                string id = Path.GetFileNameWithoutExtension(file);
+                string id = entry.Key;
+                string file = entry.Value;
                 if (wanted != null && System.Array.IndexOf(wanted, id) < 0) continue;
                 float began = Time.realtimeSinceStartup;
                 List<Part> parts = Read(file);
@@ -255,7 +259,7 @@ namespace Ilhado
             set.shores = Take(spots, "mar");
             set.gates = Take(spots, "portao");
             set.beats = Take(spots, "ronda");
-            set.strips = Take(spots, "pista");
+            set.strips = AbismoSet.Both(Take(spots, "pista"), Take(spots, "farol"));
             set.pumps = Take(spots, "bomba");
             set.areas = System.Array.ConvertAll(Take(spots, "area"), spot => new AbismoSet.Area { name = spot.kind.TrimEnd('*'), position = spot.position, yaw = spot.yaw, size = spot.size, open = spot.kind.EndsWith("*") });
             return root;

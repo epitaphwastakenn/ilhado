@@ -39,6 +39,12 @@ namespace Ilhado
         static readonly int sourceExposureId = Shader.PropertyToID("_Exposure");
         static readonly int sourceAtmosphereId = Shader.PropertyToID("_AtmosphereThickness");
 
+        static readonly int roomsId = Shader.PropertyToID("_SeaRooms");
+        static readonly int turnsId = Shader.PropertyToID("_SeaRoomTurns");
+        static readonly int roomCountId = Shader.PropertyToID("_SeaRoomCount");
+        static readonly Vector4[] rooms = new Vector4[12];
+        static readonly Vector4[] turns = new Vector4[12];
+        int roomCheck;
         static readonly int dryId = Shader.PropertyToID("_SeaDry");
 
         static readonly Vector4[] shown = new Vector4[10];
@@ -154,6 +160,12 @@ namespace Ilhado
             DayNightCycle cycle = Game.dayNight;
             float night = cycle != null ? cycle.nightBlend : 0f;
             Shader.SetGlobalVectorArray(swellId, WaterSurface.swellVectors);
+            if (roomCheck++ % 90 == 0)
+            {
+                Shader.SetGlobalFloat(roomCountId, Game.terrain != null && Game.terrain.biome != Biome.Cavern ? AirPockets.Rooms(Game.terrain.seaLevel, rooms, turns) : 0);
+                Shader.SetGlobalVectorArray(roomsId, rooms);
+                Shader.SetGlobalVectorArray(turnsId, turns);
+            }
             Send(0, dryId, new Vector4(Deadzone.center.x, Deadzone.center.z, Deadzone.exists ? DeadzoneGround.dryReach : -1f, 0f));
             Shader.SetGlobalVector(surfId, WaterSurface.surfVector);
             Send(1, surfShapeId, new Vector4(WaterSurface.travelPerPeriod, Game.terrain != null ? Game.terrain.boundaryRadius + 60f : 5000f, 0f, 0f));

@@ -73,6 +73,7 @@ namespace Ilhado
         public float footprint;
         [NonSerialized] public bool fitted;
         [NonSerialized] public PoiRule spare;
+        [NonSerialized] public PieceCatalog.Place wish;
     }
 
     [Serializable]

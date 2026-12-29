@@ -81,7 +81,28 @@ namespace Ilhado
         public Spot[] pumps = new Spot[0];
         public string label = string.Empty;
 
+        public const string beam = "giro";
+
+        public static Spot[] Both(Spot[] first, Spot[] second)
+        {
+            var all = new Spot[first.Length + second.Length];
+            first.CopyTo(all, 0);
+            second.CopyTo(all, first.Length);
+            return all;
+        }
+
         public bool follows => seats.Length > 0 && seats[0].kind == "acompanha";
+
+        public bool sloped => follows && seats[0].size.z > 0.1f && seats[0].size.x > 1f;
+
+        public Vector2 slope => sloped ? new Vector2(Mathf.Sin(seats[0].yaw * Mathf.Deg2Rad), Mathf.Cos(seats[0].yaw * Mathf.Deg2Rad)) * (seats[0].size.z / (2f * seats[0].size.x)) : Vector2.zero;
+
+        public float StageAt(float x, float z)
+        {
+            if (!sloped) return ReliefAt(x, z);
+            float past = Mathf.Max(0f, new Vector2(x, z).magnitude - seats[0].size.x);
+            return ReliefAt(x, z) + Vector2.Dot(slope, new Vector2(x, z)) * Mathf.Clamp01(1f - past / 14f);
+        }
 
         public float ReliefAt(float x, float z)
         {

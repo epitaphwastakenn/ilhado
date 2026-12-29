@@ -415,7 +415,7 @@ namespace Ilhado
                 float level = water.Length > 0 ? Game.terrain.seaLevel - Number(water) : float.NaN;
                 Vector3 spot = Game.terrain.FindStage(flat, level, Game.pois);
                 if (water.Length > 0) spot.y = level;
-                Game.terrain.Stage(spot, flat, 18f, set.ReliefAt);
+                Game.terrain.Stage(spot, flat, 18f, set.StageAt);
                 Game.pois.ClearAround(spot, flat + 20f);
                 Game.pois.RaiseLoose("Palco " + id, prefab, spot);
                 stageKey = key;

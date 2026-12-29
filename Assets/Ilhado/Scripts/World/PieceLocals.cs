@@ -79,6 +79,11 @@ namespace Ilhado
             for (int i = 0; i < set.strips.Length; i++)
             {
                 AbismoSet.Spot strip = set.strips[i];
+                if (strip.kind == AbismoSet.beam)
+                {
+                    if (owner.beaconPrefab != null) b.Place(owner.beaconPrefab, strip.position, strip.yaw);
+                    continue;
+                }
                 Vector3 reach = Quaternion.Euler(0f, strip.yaw, 0f) * Vector3.forward * (strip.size.x * 0.5f);
                 AirStrip.Add(b.World(strip.position - reach), b.World(strip.position + reach), strip.size.z);
             }

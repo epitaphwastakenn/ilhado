@@ -44,7 +44,8 @@ namespace Ilhado
 
         public static IEnumerator<LoadPause> Prepare(Biome biome, int worldGeneration)
         {
-            if (biome != shelf)
+            bool wanted = biome == Biome.Cavern || PieceCatalog.Open(biome, worldGeneration);
+            if (biome != shelf || !wanted && cached != null)
             {
                 bool full = cached != null && cached.pieces.Length > 0;
                 shelf = biome;
@@ -55,7 +56,7 @@ namespace Ilhado
                 sets.Clear();
                 if (full && Application.isPlaying) yield return LoadPause.Wait(Resources.UnloadUnusedAssets());
             }
-            if (biome != Biome.Cavern && (worldGeneration < PieceCatalog.generation || !PieceCatalog.open)) yield break;
+            if (!wanted) yield break;
             if (!indexed && cached == null && !searched)
             {
                 yield return LoadPause.Run(LoadAssets.Urgent<AbismoLibrary>(PathFor(biome), loaded => cached = loaded));

@@ -13,6 +13,8 @@ namespace Ilhado
         const float pieceSlack = 1.7f;
         const float shutGate = 45f;
         const int harbourTries = 5000;
+        const float laneLength = 15f;
+        const float laneHalf = 9f;
 
         static Vector2 Heading(float yaw) => new Vector2(Mathf.Sin(yaw * Mathf.Deg2Rad), Mathf.Cos(yaw * Mathf.Deg2Rad));
 
@@ -34,7 +36,52 @@ namespace Ilhado
                 shape.Sample(center.x, center.y, out TerrainTraits traits);
                 if (traits.volcanic > 0.5f) return false;
             }
+            if (set.sloped) return EvaluateSlope(set, radius, center, pass, out probe);
             return EvaluateGround(set.follows, radius, center, reliefLimit, pass, out probe);
+        }
+
+        bool EvaluateSlope(AbismoSet set, float radius, Vector2 center, int pass, out Probe probe)
+        {
+            probe = new Probe();
+            const int rings = 5;
+            float sum = 0f;
+            float weight = 0f;
+            var lean = Vector2.zero;
+            float square = 0f;
+            for (int ring = 0; ring <= rings; ring++)
+            {
+                for (int k = 0; k < (ring == 0 ? 1 : ringAngles.Length); k++)
+                {
+                    var offset = new Vector2(Mathf.Cos(ringAngles[k]), Mathf.Sin(ringAngles[k])) * (radius * ring / rings);
+                    float height = terrain.GetHeight(center.x + offset.x, center.y + offset.y);
+                    if (height < dry) return false;
+                    float share = Mathf.Max(0.2f, ring);
+                    sum += height * share;
+                    weight += share;
+                    lean += offset * (height * share);
+                    square += offset.x * offset.x * share;
+                }
+            }
+            float level = sum / weight;
+            Vector2 natural = lean / Mathf.Max(1f, square);
+            float wanted = set.slope.magnitude;
+            if (natural.magnitude < wanted * (0.45f - pass * 0.1f)) return false;
+            Vector2 rise = natural.normalized * wanted;
+            float worst = 0f;
+            for (int ring = 1; ring <= rings; ring++)
+            {
+                for (int k = 0; k < ringAngles.Length; k++)
+                {
+                    var offset = new Vector2(Mathf.Cos(ringAngles[k]), Mathf.Sin(ringAngles[k])) * (radius * ring / rings);
+                    worst = Mathf.Max(worst, Mathf.Abs(terrain.GetHeight(center.x + offset.x, center.y + offset.y) - level - Vector2.Dot(rise, offset)));
+                }
+            }
+            if (worst > radius * 0.1f * (1f + pass * 0.4f) || level - wanted * radius < dry + 0.4f) return false;
+            probe.level = level;
+            probe.relief = worst;
+            probe.water = natural.normalized;
+            probe.score = worst * 1.6f;
+            return true;
         }
 
         bool EvaluateGround(bool follows, float radius, Vector2 center, float reliefLimit, int pass, out Probe probe)
@@ -87,12 +134,13 @@ namespace Ilhado
                 float low = float.MaxValue;
                 float high = float.MinValue;
                 bool fine = true;
+                int drowned = 0;
                 for (int u = -3; u <= 3 && fine; u++)
                 {
                     float across = half * u / 3f;
                     float edge = Shoreline(center, seaward, across, quay);
                     float gap = Mathf.Abs(edge - quay);
-                    fine = gap < (11f + Mathf.Abs(u) * 3f) * slack && Wet(center + Into(seaward, across, quay + shipRoom));
+                    fine = gap < Mathf.Min(38f, 11f * slack + radius * 0.12f) && (u == 0 || pass > 1 || Wet(center + Into(seaward, across, quay + shipRoom)));
                     cost += gap * 0.35f;
                 }
                 for (int ring = 1; ring <= 5 && fine; ring++)
@@ -102,7 +150,13 @@ namespace Ilhado
                         var offset = new Vector2(Mathf.Cos(ringAngles[a]), Mathf.Sin(ringAngles[a])) * (radius * ring / 5f);
                         if (Vector2.Dot(offset, seaward) > quay - quayDry - landMargin) continue;
                         float height = terrain.GetHeight(center.x + offset.x, center.y + offset.y);
-                        if (height < sea + 0.5f && Mathf.Abs(Vector2.Dot(offset, Into(seaward, 1f, 0f))) < radius * (0.8f - pass * 0.1f)) fine = false;
+                        if (height < sea + 0.5f && Mathf.Abs(Vector2.Dot(offset, Into(seaward, 1f, 0f))) < radius * (0.8f - pass * 0.1f))
+                        {
+                            drowned++;
+                            cost += 1.2f;
+                            fine = drowned <= pass * 3;
+                            continue;
+                        }
                         low = Mathf.Min(low, height);
                         high = Mathf.Max(high, height);
                     }
@@ -134,7 +188,7 @@ namespace Ilhado
                 {
                     Vector2 step = gate + outward * d;
                     float gap = Mathf.Abs(terrain.GetHeight(step.x, step.y) - level);
-                    fine = gap <= (1.4f + d * 0.2f) * Mathf.Min(slack, pieceSlack);
+                    fine = gap <= (1.4f + d * 0.2f) * (slack > 2.6f ? slack : Mathf.Min(slack, pieceSlack));
                     cost += gap * 0.25f;
                 }
                 bool free = false;
@@ -164,13 +218,41 @@ namespace Ilhado
 
         float Shoreline(Vector2 center, Vector2 seaward, float across, float quay)
         {
-            for (float d = quay - 24f; d <= quay + 24f; d += 2f) if (Wet(center + Into(seaward, across, d))) return d;
+            for (float d = quay - 38f; d <= quay + 38f; d += 3f) if (Wet(center + Into(seaward, across, d))) return d;
             return quay + 60f;
+        }
+
+        static bool FixedYaw(PoiSite site) => site.set.shores.Length > 0 || site.set.sloped;
+
+        bool Stuck(List<PoiSite> layout, PoiSite site, bool every)
+        {
+            if (site.piece.Length == 0 || !FixedYaw(site) || Roadless(site)) return false;
+            for (int g = 0; g < Gates(site); g++)
+            {
+                Vector2 gate = GateOf(site, g, out _, out Vector2 outward);
+                if ((g == 0 || every) && (gate.magnitude > islandRadius * 0.96f || terrain.GetHeight(gate.x, gate.y) < dry + 0.2f)) return true;
+                if (g == 0 || every)
+                {
+                    bool free = false;
+                    for (float d = 6f; d <= 24f && !free; d += 6f)
+                    {
+                        int cell = CellOf(gate + outward * d);
+                        free = cell >= 0 && (cellBlock[cell] & 7) == 0 && cellZone[cell] == mainZone;
+                    }
+                    if (!free) return true;
+                }
+                for (int i = 0; i < layout.Count; i++)
+                {
+                    float along = Mathf.Clamp(Vector2.Dot(layout[i].center - gate, outward), 0f, gateLane);
+                    if (Vector2.Distance(gate + outward * along, layout[i].center) < layout[i].info.radius + 14f) return true;
+                }
+            }
+            return false;
         }
 
         bool Shuts(PoiSite site, Vector2 point, float radius)
         {
-            if (site.piece.Length == 0 || site.set.shores.Length == 0) return false;
+            if (site.piece.Length == 0 || site.set.shores.Length == 0 && !site.set.sloped) return false;
             for (int g = 0; g < Gates(site); g++)
             {
                 Vector2 gate = GateOf(site, g, out _, out Vector2 outward);
@@ -185,6 +267,7 @@ namespace Ilhado
             site.set = set;
             site.piece = set.label;
             if (set.shores.Length > 0) site.yaw = Mathf.Atan2(site.water.x, site.water.y) * Mathf.Rad2Deg - set.shores[0].yaw;
+            else if (set.sloped) site.yaw = Mathf.Atan2(site.water.x, site.water.y) * Mathf.Rad2Deg - set.seats[0].yaw;
         }
 
         Vector2 GateOf(PoiSite site, int gate, out Vector2 foot, out Vector2 outward)
@@ -195,9 +278,34 @@ namespace Ilhado
 
         static int Gates(PoiSite site) => Mathf.Max(1, site.set.gates.Length);
 
+        bool Roadless(PoiSite site) => site.piece.Length > 0 && Spec(site.info.kind, settings.biome).road == 0;
+
+        void MarkLanes()
+        {
+            for (int i = 0; i < sites.Count; i++)
+            {
+                PoiSite site = sites[i];
+                if (site.piece.Length == 0 || Roadless(site)) continue;
+                for (int g = 0; g < Gates(site); g++)
+                {
+                    Vector2 gate = GateOf(site, g, out _, out Vector2 outward);
+                    if (!GateValid(site, gate)) continue;
+                    var aside = new Vector2(outward.y, -outward.x);
+                    for (float d = 0f; d <= laneLength; d += 3f)
+                    {
+                        for (float u = -laneHalf; u <= laneHalf; u += 3f)
+                        {
+                            int cell = CellOf(gate + outward * d + aside * u);
+                            if (cell >= 0) cellBlock[cell] |= 8;
+                        }
+                    }
+                }
+            }
+        }
+
         void FacePiece(PoiSite site)
         {
-            if (site.set.shores.Length > 0) return;
+            if (FixedYaw(site)) return;
             float before = site.yaw;
             float best = float.MinValue;
             float pick = before;
@@ -210,8 +318,11 @@ namespace Ilhado
                     Vector2 gate = GateOf(site, g, out _, out Vector2 outward);
                     if (!GateValid(site, gate)) continue;
                     float gap = Mathf.Abs(terrain.GetHeight(gate.x, gate.y) - site.level);
-                    score += (g == 0 ? 6f : 2f) - Mathf.Min(gap, 6f) * 0.5f;
-                    if (Launch(gate, outward, LevelAt(site, gate), out float free) >= 0) score += free * 0.08f;
+                    launchSlack = pieceSlack;
+                    bool leaves = Launch(gate, outward, LevelAt(site, gate), out float free) >= 0;
+                    launchSlack = 1f;
+                    score -= Mathf.Min(gap, 6f) * 0.5f;
+                    if (leaves) score += (g == 0 ? 9f : 4f) + free * 0.12f;
                 }
                 if (score <= best) continue;
                 best = score;
@@ -220,18 +331,30 @@ namespace Ilhado
             site.yaw = pick;
         }
 
+        float LevelAt(PoiSite site, Vector2 gate, int index)
+        {
+            if (!site.set.sloped) return LevelAt(site, gate);
+            Vector2 foot = site.set.gates.Length > 0 ? new Vector2(site.set.gates[index].position.x, site.set.gates[index].position.z) : Vector2.zero;
+            return site.level + Vector2.Dot(site.set.slope, foot);
+        }
+
         float LevelAt(PoiSite site, Vector2 gate) => site.set.follows ? terrain.GetHeight(gate.x, gate.y) : site.level;
 
         void OpenPiece(int index)
         {
             PoiSite site = sites[index];
-            launchSlack = pieceSlack;
+            launchSlack = site.set.sloped ? pieceSlack * 2.2f : pieceSlack;
             for (int g = 0; g < Gates(site); g++)
             {
                 Vector2 gate = GateOf(site, g, out _, out Vector2 outward);
+                if (!GateValid(site, gate)) continue;
                 int before = ports.Count;
-                if (GateValid(site, gate)) AddPort(index, gate, outward, g, g == 0, LevelAt(site, gate));
-                if (ports.Count == before) warnings.Add($"Portão {g} de {site.info.name} sem saída: terreno {terrain.GetHeight(gate.x, gate.y) - sea:0.0}, a 9 m {terrain.GetHeight(gate.x + outward.x * 9f, gate.y + outward.y * 9f) - sea:0.0}, a 21 m {terrain.GetHeight(gate.x + outward.x * 21f, gate.y + outward.y * 21f) - sea:0.0}");
+                AddPort(index, gate, outward, g, g == 0, LevelAt(site, gate, g));
+                if (ports.Count > before) continue;
+                float normal = launchSlack;
+                launchSlack = 6f;
+                AddPort(index, gate, outward, g, g == 0, LevelAt(site, gate, g));
+                launchSlack = normal;
             }
             launchSlack = 1f;
         }
@@ -255,11 +378,16 @@ namespace Ilhado
         void PiecePatches(PoiSite site)
         {
             AbismoSet set = site.set;
-            if (set.follows) return;
+            if (set.follows && !set.sloped) return;
             float radius = site.info.radius;
             float flat = set.seats.Length > 0 && set.seats[0].size.x > 1f ? set.seats[0].size.x : radius * 0.97f;
             float blend = set.seats.Length > 0 && set.seats[0].size.y > 0.5f ? set.seats[0].size.y : Mathf.Clamp(radius * 0.2f, 10f, 22f);
             var patch = new TerrainPatch { center = site.center, flatRadius = flat, blend = blend, height = site.level - TerrainGenerator.pieceSettle, flatten = true, style = GroundStyle.None };
+            if (set.sloped)
+            {
+                patch.rise = Into(site.forward, set.slope.x, set.slope.y);
+                patch.blend = Mathf.Max(blend, 20f);
+            }
             if (set.shores.Length > 0)
             {
                 AbismoSet.Spot shore = set.shores[0];

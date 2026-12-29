@@ -7,6 +7,10 @@ TEXTURE2D(_SeaRipple);
 
 float4 _SeaMapRect;
 float4 _SeaDry;
+#define SEA_ROOMS 12
+float4 _SeaRooms[SEA_ROOMS];
+float4 _SeaRoomTurns[SEA_ROOMS];
+float _SeaRoomCount;
 float4 _SeaSwell[4];
 float4 _SeaSurf;
 float4 _SeaSurfShape;
@@ -33,7 +37,15 @@ struct SeaPoint
 
 float SeaDryGap(float2 p)
 {
-    return distance(p, _SeaDry.xy) - _SeaDry.z;
+    float gap = distance(p, _SeaDry.xy) - _SeaDry.z;
+    for (int i = 0; i < (int)_SeaRoomCount; i++)
+    {
+        float2 d = p - _SeaRooms[i].xy;
+        float2 turn = _SeaRoomTurns[i].xy;
+        float2 side = abs(float2(d.x * turn.x - d.y * turn.y, d.x * turn.y + d.y * turn.x)) - _SeaRooms[i].zw;
+        gap = min(gap, max(side.x, side.y));
+    }
+    return gap;
 }
 
 float4 SeaMapAt(float2 p)

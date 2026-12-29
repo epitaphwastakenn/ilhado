@@ -194,7 +194,7 @@ namespace Ilhado.EditorTools
             set.shores = Take(spots, "mar");
             set.gates = Take(spots, "portao");
             set.beats = Take(spots, "ronda");
-            set.strips = Take(spots, "pista");
+            set.strips = AbismoSet.Both(Take(spots, "pista"), Take(spots, "farol"));
             set.pumps = Take(spots, "bomba");
             set.label = saved;
             set.areas = System.Array.ConvertAll(Take(spots, "area"), spot => new AbismoSet.Area { name = spot.kind.TrimEnd('*'), position = spot.position, yaw = spot.yaw, size = spot.size, open = spot.kind.EndsWith("*") });
