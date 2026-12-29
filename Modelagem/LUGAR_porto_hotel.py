@@ -7,6 +7,7 @@ raioSacada = 2.0
 sacada = 'PlasterCream'
 coral = 'ClothOrange'
 ferroMar, ferroRua, vaoFerro = (-9.6, -5.2, 3.4, 7.6), (-2.6, 5.6), 3.0
+estilos['escada_hotel'] = dict(estilos['porto_creme'], meia=(1.25, 'porto_menta'))
 
 
 def grade(b, x0, z0, x1, z1, y, cor='LabTeal'):
@@ -86,7 +87,7 @@ def estrutura(o):
     c.parapeito(s['terraco'], 0.85, 0.25, cor=borda, abre=[('o', -4.4, 3.0), ('n', -11.6, 3.0)])
     for k in range(5):
         y, h = altura(k), 4.0 if k == 0 else 3.2
-        for lado, z0, z1 in (('a', 3.8, 10.4), ('b', -12.4, -5.8)): s['escada_%s%d' % (lado, k)] = c.sala('escada_%s%d' % (lado, k), 4.6, 8.65, z0, z1, y, h, piso='cimento_liso', parede='porto_branco', teto='PlasterWhite')
+        for lado, z0, z1 in (('a', 3.8, 10.4), ('b', -12.4, -5.8)): s['escada_%s%d' % (lado, k)] = c.sala('escada_%s%d' % (lado, k), 4.6, 8.65, z0, z1, y, h, piso='cimento_liso', parede='escada_hotel', teto='PlasterWhite')
         if not k: continue
         parede = (None, 'porto_creme', 'porto_pessego', 'porto_menta', 'porto_ocre')[k]
         s['corredor%d' % k] = c.sala('corredor%d' % k, 1.75, 4.25, -12.4, 10.4, y, h, piso='granilite', parede='porto_creme', teto='PlasterWhite')
@@ -103,7 +104,7 @@ def estrutura(o):
         depois(c, lambda b, y=y: quarto_de_roda(b, -6.45, 10.85, raioSacada, -90, 0, y, 0.34, 1.0, 'Clay', sacada))
     s['solario'] = c.sala('solario', 9.1, 16.95, -12.85, 10.85, 4.7, ceu=True, piso='varanda')
     c.parapeito(s['solario'], 1.0, 0.25, cor=borda)
-    for lado, z0, z1 in (('a', 3.8, 10.4), ('b', -12.4, -5.8)): s['escada_%s5' % lado] = c.sala('escada_%s5' % lado, 4.6, 8.65, z0, z1, topo, 3.0, piso='cimento_liso', parede='porto_branco', teto='PlasterWhite')
+    for lado, z0, z1 in (('a', 3.8, 10.4), ('b', -12.4, -5.8)): s['escada_%s5' % lado] = c.sala('escada_%s5' % lado, 4.6, 8.65, z0, z1, topo, 3.0, piso='cimento_liso', parede='escada_hotel', teto='PlasterWhite')
     s['bar_alto'] = c.sala('bar_alto', 1.6, 8.65, -5.45, 3.45, topo, 3.0, piso='ladrilho', parede='porto_menta', teto='PlasterWhite')
     deque = topo + 1.1
     for nome, x0, x1, z0, z1 in (('cobertura', -6.45, 4.15, 6.0, 10.85), ('cobertura_n', -1.2, 4.15, 3.9, 6.0), ('cobertura_m', -1.2, 1.15, -5.9, 3.9), ('cobertura_s', -1.2, 4.15, -10, -5.9), ('cobertura_f', -6.45, 4.15, -12.85, -10)):
@@ -141,8 +142,8 @@ def aberturas(c):
     c.abre('restaurante', 'escada_b0', 'l', -6.62, 1.5, 2.8, 'vao')
     for k in range(5):
         a, b = ('escada_a%d' % k, 'escada_a%d' % (k + 1)), ('escada_b%d' % k, 'escada_b%d' % (k + 1))
-        c.escada(*a, 5.65, 5.3, 'n', 1.7, 'U', 'concreto', 'd', 'ferro')
-        c.escada(*b, 7.6, -7.3, 's', 1.7, 'U', 'concreto', 'd', 'ferro')
+        c.escada(*a, 5.65, 5.3, 'n', 1.7, 'U', escada_cor('PlasterCream'), 'd', 'ferro')
+        c.escada(*b, 7.6, -7.3, 's', 1.7, 'U', escada_cor('PlasterCream'), 'd', 'ferro')
         if not k: continue
         corredor, qs, qn, mar, rua = ('%s%d' % (n, k) for n in ('corredor', 'quarto_s', 'quarto_n', 'sacada_mar', 'sacada_rua'))
         c.abre(corredor, a[0], 'l', 4.62, 1.5, 2.6, 'vao')
@@ -336,9 +337,16 @@ def quartos(o, c, s):
             if k < 4: q.canto('com_box', 'nl' if lado == 's' else 'so', 'n' if lado == 's' else 's')
             else: q.encosta('com_banheira', 's' if lado == 'n' else 'n', -1.1 if lado == 'n' else -4.9)
             lustra(q, (((x0 + x1) / 2, -1.0),), alcance=5, forca=1.5)
+    for nome, z in (('quarto_s1', -5.8), ('quarto_n1', 3.3), ('quarto_n2', 3.4)):
+        q = s[nome]
+        mesa = q.poe('mesa_redonda', -2.5, z)
+        volta(q, mesa, 'ed', 'com_cadeira', semente=2)
+        posta(o, mesa, (('jarro', 0.0, 0.0),))
+    for k in range(1, 5):
+        if k != 3: cortinas(s['quarto_s%d' % k], 'o', -9.4, k % 4), cortinas(s['quarto_n%d' % k], 'o', 7.6, k % 4)
     q = s['quarto_s1']
     for z in (-8.0, -10.3): q.encosta('cama_solteiro_cidade', 'l', z, semente=1)
-    q.encosta('com_criado', 'l', -9.15, cor='TorchGlow', alcance=3.5, forca=0.7)
+    q.encosta('com_criado', 'l', -9.15, cor='TorchGlow', alcance=3.5, forca=0.35)
     q.encosta('com_quadro', 'l', -9.15, y=1.6, semente=0)
     q.poe('com_mala_aberta', -2.6, -9.2, 30)
     q.encosta('comoda_espelho', 'n', -0.9, semente=1)
@@ -443,7 +451,7 @@ def quartos(o, c, s):
     lustra(q, ((6.6, -3.4), (6.6, 0.6)))
     q.saque(6.6, -2.6, 'Kitchen')
     for k in range(6):
-        for lado, z in (('a', 4.5), ('b', -6.5)): lustra(s['escada_%s%d' % (lado, k)], ((6.6, z),), alcance=7, forca=1.6)
+        for lado, z in (('a', 4.5), ('b', -6.5)): lustra(s['escada_%s%d' % (lado, k)], ((6.6, z),), alcance=8, forca=0.95)
     for k in range(1, 5):
         mar, rua = s['sacada_mar%d' % k], s['sacada_rua%d' % k]
         mar.poe('com_espreguicadeira', -7.4, (-9.0, 7.0, -9.6, 7.4)[k - 1], 180 if k % 2 else 0, semente=k)

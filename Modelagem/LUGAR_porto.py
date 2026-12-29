@@ -121,6 +121,9 @@ def pontao(o):
         degraus(bloco('pier_1'), x1 + 0.95, -58.0, 180, 1.9, patamar=1.5)
         degraus(bloco('pier_1'), x0 - 0.95, -69.5, 0, 1.9, patamar=1.5)
         degraus(bloco('pier_4'), 49.95, -86.5, 0, 1.9, patamar=1.5)
+        for q, x, z in (('pier_1', x0 + 0.005, -69.5), ('pier_4', 48.72, -86.5)):
+            bloco(q).k.tijolo(x, fundoY, z, x + 0.27, caisY - 0.47, z + 8.3, 'ConcreteDark')
+            bloco(q).solido(x, fundoY, z, x + 0.27, caisY - 0.46, z + 8.3)
     o.depois.append(faz)
 
 
@@ -145,8 +148,10 @@ def luz_na_rua(o):
     for pts, yaw in linhas:
         for i, (x, z) in enumerate(pts): o.poe('p_poste_rua', x, z, yaw, semente=int(i % 3 == 1), alcance=17.0, forca=9.0)
         rede_eletrica(o, pts, yaw)
+    for x, z, yaw in ((-29.9, 3.0, 90), (29.9, 3.0, -90), (-80.9, 55.6, 90)): o.poe('p_poste_rua', x, z, yaw, alcance=17.0, forca=9.0)
+    o.ponto(None, 'luz', 'TorchGlow', 10.0, 3.6, 106.8, 0, 9, 3.0)
     for x, z in ((-20.6, -14), (-20.6, 6), (20.6, -14), (20.6, 6), (-6.3, -14.5), (6.3, -14.5), (-6.3, 11), (6.3, 11), (-6.3, 25.5), (6.3, 25.5), (-6.3, 0), (6.3, 0)): o.poe('p_poste_praca', x, z, alcance=11.0, forca=4.5)
-    for x, z, g in ((-88, -29.2, 180), (-46, -29.2, 180), (-3.4, -33, 180), (27, -30, 180), (47.8, -50.6, 0), (88, -31, 180), (36.8, -77.8, 180)): o.poe('p_refletor_cais', x, z, g, y=caisY, alcance=24.0, forca=14.0, livre=z < -70)
+    for x, z, g in ((-88, -29.2, 180), (-46, -29.2, 180), (-3.4, -33, 180), (27, -30, 180), (47.8, -50.6, 0), (88, -31, 180), (36.8, -77.8, 180), (-59.2, -45.0, 180)): o.poe('p_refletor_cais', x, z, g, y=caisY, alcance=24.0, forca=14.0, livre=z < -70)
 
 
 def praca_viva(o):
@@ -197,11 +202,11 @@ def ruas_vivas(o, r):
     for x, z, g, i in ((5.5, 107, 0, 1), (-98.4, 38.6, -90, 1), (98.4, 29.4, 90, 1), (-7.2, 77.8, 90, 0), (7.2, 85.2, -90, 0), (30.2, 27.9, 0, 0), (-30.2, -15.8, 180, 0)): o.poe('p_placa_pare', x, z, g, semente=i)
     for x, z, g in ((5.8, 38.6, 180), (-5.8, 29.4, 0)): o.poe('p_semaforo', x, z, g)
     for x, z in ((6.9, 58.6), (-6.9, 30 - 1.2), (-31, 39.8), (57.6, 28.6), (-88.9, -10), (88.9, 20)): o.poe('p_hidrante', x, z)
-    for i, (x, z, g) in enumerate(((3.6, 54, 3), (-3.7, 92, 184), (62, 36.6, 88), (-50, 31.4, -94), (-27.6, 4, 176), (27.7, -9, 8), (70, -24.6, 91), (-60, -19.4, -88), (95.6, 2, 181), (-24, 83, 80), (36, 79.8, -86), (-74.2, 55, 178), (-78, 44, 0))): o.poe('p_carcaca_carro', x, z, g, semente=i)
-    for tipo, x, z, g in (('carro', -78, 51, 0), ('carro', 23.6, 12, 180), ('viatura', 13.4, 70.4, 180), ('viatura', 18.4, 70.4, 180), ('carro', 44, 80.2, -90), ('picape', 34.5, -40, 20), ('carro', -40, -24.4, 90), ('jipe', 95.4, 22, 180)): o.ponto(None, 'veiculo', tipo, x, o.terreno(x, z) + 0.05, z, g)
+    for i, (x, z, g) in enumerate(((3.6, 54, 3), (-3.7, 92, 184), (62, 36.95, 88), (-50, 31.05, -94), (-27.95, 4, 178), (27.95, -9, 3), (70, -24.95, 91), (-60, -19.05, -88), (95.95, 2, 181), (-24, 83.4, 86), (36, 79.55, -88), (-74.2, 55, 178), (-78, 44, 0))): o.poe('p_carcaca_carro', x, z, g, semente=i)
+    for tipo, x, z, g in (('carro', -78, 51, 0), ('carro', 23.05, 12, 180), ('viatura', 13.4, 70.4, 180), ('viatura', 18.4, 70.4, 180), ('carro', 48.5, 79.6, -90), ('picape', 34.5, -40, 20), ('carro', -40, -24.95, 90), ('jipe', 95.9, 22, 180)): o.ponto(None, 'veiculo', tipo, x, o.terreno(x, z) + 0.05, z, g)
     for i, (x, z, g) in enumerate(((-31.2, 28.7, 0), (31, 40, 0), (8.6, 63.6, 0), (-30.4, 14, 0), (30.4, -14, 0), (-88.6, 1.6, 0), (88.7, 1.8, 0), (-42, 86.2, 0), (42, 86.2, 0), (-7.75, 60.2, 0), (68, -27, 0))): o.poe('p_saco_lixo', x, z, g + i * 40, semente=i)
     for x, z, g, i in ((-78, 27.0, 0, 0), (26.6, 74.6, 0, 1), (88.7, -14.6, 90, 1)): o.poe('p_cacamba', x, z, g, semente=i, livre=True)
-    for x, z, i in ((-8.7, 59.4, 0), (9.8, 90.6, 2), (-8.9, 105.6, 1), (27.6, 88.4, 2), (-27.6, 88.4, 0), (42, 90, 3), (-42, 90, 1), (-81.5, 1.4, 0), (81.5, 1.4, 3), (77, 55, 2), (-84, 56, 0), (38, 47, 1), (-68.8, 72, 2), (-28, 70, 0)): o.poe('p_arvore_rua', x, z, x * 7, semente=i, livre=True)
+    for x, z, i in ((-8.7, 59.4, 0), (9.8, 90.6, 2), (-8.9, 105.6, 1), (27.6, 88.4, 2), (-27.6, 88.4, 0), (-42, 91.4, 1), (41.2, 91.6, 3), (-59.6, 91.4, 0), (-24.5, 101.6, 2), (24.5, 102.2, 0), (41.5, 101.8, 2), (60.6, 90.4, 1), (-81.5, 1.4, 0), (81.5, 1.4, 3), (77, 55, 2), (-84, 56, 0), (38, 47, 1), (-68.8, 72, 2), (-28, 70, 0)): o.poe('p_arvore_rua', x, z, x * 7, semente=i, livre=True)
     for i, (x, z) in enumerate(((-97.8, 16), (-97.8, -4), (97.8, 16), (97.8, -4), (-58, -27.0), (-20, -27.0), (30, -27.0), (48, -27.0), (84, -27.0), (-76, -27.0), (-38, -27.0), (6, -27.0), (6.6, 108.4), (-6.6, 108.4))): o.poe('p_coqueiro', x, z, i * 61, semente=i)
     for x, z, g in ((6.7, 49, -90), (-6.7, 71.5, 90), (52, 28.9, 0), (-56, -27.2, 0), (14, -27.2, 0), (40, -27.2, 0), (70, 39.8, 180)): o.poe('p_banco_concreto', x, z, g)
     for x, z, i in ((6.8, 45.4, 0), (-6.8, 66.4, 1), (33, 28.8, 0), (-33.5, -16.4, 1), (60, 86.2, 0)): o.poe('p_lixeira_rua', x, z, semente=i)
@@ -234,11 +239,25 @@ def quintais(o):
             L, yaw = math.hypot(x1 - x0, z1 - z0), math.degrees(math.atan2(x1 - x0, z1 - z0))
             b = bloco('muros_%d_%d' % (round(x0 / 40), round(z0 / 40)))
             with b.frame(x0, 0, z0, yaw):
-                b.k.quina(-0.1, -0.4, 0, 0.1, h, L, cor, 'b', None, 0)
-                b.d.quina(-0.15, h, -0.04, 0.15, h + 0.08, L + 0.04, 'Concrete', '', None, 0)
+                b.k.quina(-0.1, -0.4, 0.3, 0.1, h, L - 0.3, cor, 'b', None, 0)
+                b.d.quina(-0.125, -0.1, 0.31, 0.125, 0.26, L - 0.31, 'ConcreteDark', 'b', None, 0)
+                b.d.quina(-0.15, h, 0.31, 0.15, h + 0.08, L - 0.31, 'Concrete', '', None, 0)
+                for v in (0.17, L - 0.17):
+                    b.k.quina(-0.17, -0.4, v - 0.17, 0.17, h + 0.24, v + 0.17, cor, 'b', None, 0)
+                    b.d.quina(-0.22, h + 0.24, v - 0.22, 0.22, h + 0.33, v + 0.22, 'PlasterWhite', '', None, 0)
                 b.solido(-0.12, -0.4, 0, 0.12, h + 0.08, L)
         o.depois.append(faz)
-    for x0, x1, cor in ((-43.8, -42.6, 'PlasterMint'), (-41.3, -40.2, 'PlasterMint'), (40.2, 41.4, 'PlasterPink'), (42.8, 43.8, 'PlasterPink'), (-27.8, -24.5, 'PlasterSky')): muro_baixo(x0, 87.5, x1, 87.5, cor=cor)
+
+    def portao_ferro(x, z, w, yaw):
+        def faz():
+            b = bloco('muros_%d_%d' % (round(x / 40), round(z / 40)))
+            with b.frame(x, 0, z, yaw):
+                for y in (0.16, 0.62, 1.12): b.d.tijolo(0, y, -0.018, w, y + 0.04, 0.018, 'MetalDark')
+                for i in range(8): b.d.tijolo(w * i / 7 - 0.012, 0.1, -0.012, w * i / 7 + 0.012, 1.24 + 0.1 * math.sin(math.pi * i / 7), 0.012, 'MetalDark')
+        o.depois.append(faz)
+    for x0, x1, cor in ((-44.1, -42.6, 'PlasterMint'), (-41.2, -39.6, 'PlasterMint'), (38.1, 41.4, 'PlasterPink'), (42.8, 44.2, 'PlasterPink'), (-27.8, -24.5, 'PlasterSky')): muro_baixo(x0, 87.5, x1, 87.5, cor=cor)
+    portao_ferro(-42.58, 87.62, 1.2, -78)
+    portao_ferro(41.42, 87.62, 1.2, -78)
     for s, cor in ((-1, 'PlasterMint'), (1, 'PlasterOchre')):
         muro_baixo(s * 87.1, -1.2, s * 87.1, 0.7, cor=cor)
         muro_baixo(s * 87.1, 2.2, s * 87.1, 3.8, cor=cor)
@@ -294,6 +313,64 @@ def casinha(o):
     o.poe('banco', 44.6, -87.0, 0, y=caisY, livre=True)
 
 
+def verde(o, r):
+    lotes = [(x, z, *((w, d) if yaw % 180 == 0 else (d, w))) for x, z, yaw, w, d, *_ in pecas.values()] + [(x, z, 12, 12) for _, x, z, _ in casas]
+    perto = lambda x, z, m: any(abs(x - a) < w / 2 + m and abs(z - c) < d / 2 + m for a, c, w, d in lotes)
+
+    def grama(x, z, m=0.0): return -103 < x < 103 and -17 < z < 107 and all(r.em(x + a, z + c) == 0 for a in (-m, m) for c in (-m, m))
+
+    def lugar(x, z): return bloco('verde_%d_%d' % (round(x / 28), round(z / 28)))
+
+    def moita(b, x, z, s, i, flor=None):
+        rng = random.Random(i)
+        cores = (('LeafMid', 'BushGreen', 'LeafDark'), ('JungleGrass', 'LeafMid', 'JungleGrassDark'), ('BushGreen', 'LeafDark', 'JungleGrassDark'))[i % 3]
+        for q in range(3):
+            a = q * 2.1 + i
+            y = s * rng.uniform(0.42, 0.6)
+            b.d.blob((x + math.sin(a) * s * 0.42, y * 0.62, z + math.cos(a) * s * 0.42), (s * 0.62, y, s * 0.62), lambda d, q=q: cores[q % 2] if d.y > -0.1 else cores[2], 1 if q == 0 else 0, 0.2, i * 7 + q)
+        for _ in range(9 if flor else 0):
+            a, e = rng.uniform(0, math.tau), rng.uniform(0.3, 1.2)
+            b.d.blob((x + math.sin(a) * math.cos(e) * s * 0.95, s * (0.35 + 0.62 * math.sin(e)), z + math.cos(a) * math.cos(e) * s * 0.95), 0.06, flor, 0, 0, q)
+
+    def tufo(b, x, z, rng, alto):
+        for _ in range(5):
+            a, h = rng.uniform(0, math.tau), alto * rng.uniform(0.6, 1.25)
+            ux, uz = math.cos(a), math.sin(a)
+            px, pz = x + ux * 0.07, z + uz * 0.07
+            pts = [(px - uz * 0.035, -0.02, pz + ux * 0.035), (px + uz * 0.035, -0.02, pz - ux * 0.035), (px + ux * h * 0.45, h, pz + uz * h * 0.45)]
+            cor = rng.choice(('GrassMid', 'JungleGrass', 'GrassMid', 'MeadowGrass'))
+            b.d.tri(*pts, cor)
+            b.d.tri(pts[1], pts[0], pts[2], cor)
+
+    def faz():
+        rng = random.Random(23)
+        itens = [(q.x, q.z, max(q.p.w, q.p.d) / 2) for q in o.itens if q.corpo is None and not q.nome.startswith('peca ')]
+        vago = lambda x, z, m: all(math.hypot(x - a, z - c) > m + s for a, c, s in itens)
+        postas = []
+        for i in range(5200):
+            x, z = rng.uniform(-103, 103), rng.uniform(-17, 107)
+            if not grama(x, z, 0.12) or perto(x, z, -0.35): continue
+            sorte = rng.random()
+            if sorte < 0.055 and grama(x, z, 0.6) and not perto(x, z, 0.5) and vago(x, z, 0.8) and all(math.hypot(x - a, z - c) > 4 for a, c in postas):
+                postas.append((x, z))
+                moita(lugar(x, z), x, z, rng.uniform(0.42, 0.62), i, rng.choice((None, 'BlossomPink', 'BlossomYellow', 'White')))
+            elif sorte < 0.11:
+                cor = rng.choice(('White', 'BlossomYellow', 'BlossomPink', 'ClothOrange'))
+                for _ in range(4):
+                    a, c = x + rng.uniform(-0.5, 0.5), z + rng.uniform(-0.5, 0.5)
+                    if not grama(a, c, 0.05): continue
+                    b, h = lugar(a, c), rng.uniform(0.16, 0.3)
+                    b.d.tijolo(a - 0.008, -0.02, c - 0.008, a + 0.008, h, c + 0.008, 'JungleGrass', sem='bt')
+                    b.d.blob((a, h, c), (0.055, 0.035, 0.055), cor, 0, 0, i)
+            else: tufo(lugar(x, z), x, z, rng, 0.3 if sorte < 0.8 else 0.46)
+        for x0, z0, x1, z1 in ((67.8, 41.4, 73.6, 41.4), (40.6, 41.4, 44.2, 41.4), (42.0, 75.9, 70.0, 75.9), (-73.9, -8.6, -73.9, 9.6), (-73.9, 15.2, -73.9, 21.4), (-66.6, 41.4, -61.0, 41.4), (-35.0, 41.4, -24.0, 41.4), (74.0, 10.0, 74.0, 15.6)):
+            L = math.hypot(x1 - x0, z1 - z0)
+            for i in range(max(2, round(L / 0.78))):
+                x, z = x0 + (x1 - x0) * i * 0.78 / L, z0 + (z1 - z0) * i * 0.78 / L
+                if grama(x, z, 0.3) and vago(x, z, 0.4): lugar(x, z).d.blob((x, 0.36, z), (0.5, 0.44 + 0.05 * (i % 3), 0.5), lambda d, i=i: ('BushGreen', 'LeafMid')[i % 2] if d.y > -0.2 else 'LeafDark', 1, 0.2, i)
+    o.depois.append(faz)
+
+
 def rondas(o, r):
     pontos = [(s * 6.6, z) for s in (-1, 1) for z in range(42, 108, 9) if not 76 < z < 87] + [(x, z) for z in (28.6, 39.6) for x in range(-86, 87, 10) if r.em(x, z) == 2] + [(x, -27.0) for x in range(-90, 91, 11)] + [(x, -16.8) for x in range(-86, 87, 10) if r.em(x, -16.8) == 2]
     pontos += [(s * x, z) for s in (-1, 1) for x in (20.6, 30.4, 88.8) for z in (-8, 1, 10, 19)] + [(x, 85.8) for x in range(-60, 61, 10) if r.em(x, 85.8) == 2]
@@ -315,6 +392,7 @@ def porto():
     ruas_vivas(o, r)
     boas_vindas(o)
     quintais(o)
+    verde(o, r)
     cais_vivo(o)
     rondas(o, r)
     o.depois.append(lambda: setattr(o, 'chao', altura(r)))

@@ -1,4 +1,6 @@
 from OFICINA_rua import *
+from OFICINA_escada_cor import escada_cor, pinta_folhas
+import OFICINA, OFICINA_acervo_cidade_comercio
 from OFICINA_mapas import *
 from OFICINA_acervo_cidade_porto import *
 from LUGAR_vila_kit import alpendre, em_volta, esteios, guarda, posta
@@ -11,7 +13,10 @@ seco = dict(piso='tabua', parede='p_creme', teto='PlasterWhite')
 molhado = dict(piso='xadrez', parede='azulejo', teto='PlasterWhite')
 
 
-def lampada(s, x=None, z=None, nome='luminaria_teto', yaw=0, forca=1.7): return s.teto(nome, x, z, yaw, cor='TorchGlow', alcance=8.0, forca=forca)
+if OFICINA_acervo_cidade_comercio not in OFICINA.modulos: OFICINA.modulos.append(OFICINA_acervo_cidade_comercio)
+
+
+def lampada(s, x=None, z=None, nome='com_globo', yaw=0, forca=1.35): return s.teto(nome, x, z, yaw, cor='PlasterCream', alcance=8.0, forca=forca)
 
 
 def espalha(s, tag, n=3):
@@ -75,7 +80,7 @@ def casa_a():
     sala.poe('rack_tv', -3.4, 2.55, 180)
     sala.encosta('estante_livros', 'l', -0.7)
     lampada(sala, nome='ventilador_teto')
-    sala.luz(-2.2, 2.4, 0.8, 'TorchGlow', 8, 1.8)
+    sala.luz(-2.2, 2.4, 0.8, 'PlasterCream', 8, 1.3)
     m = cozinha.poe('mesa_jantar', 3.1, 2.25)
     em_volta(cozinha, m, (('t', -0.3), ('t', 0.3)), 'cadeira_jantar')
     cozinha.encosta('pia_cozinha', 'l', 0.53)
@@ -90,16 +95,19 @@ def casa_a():
     banheiro.canto('chuveiro_box', 'sl')
     banheiro.encosta('pia_banheiro', 'l', -3.4, y=0.43)
     lampada(banheiro)
-    servico.canto('tambor', 'so')
+    servico.encosta('maquina_lavar', 'o', -4.9)
+    servico.encosta('tanque_roupa', 'o', -4.1)
+    servico.canto('tambor', 'nl', 'l')
     lampada(servico)
     varanda.poe('poltrona_sala', -4.6, 4.0, 30)
     varanda.poe('planta_vaso', -2.3, 3.95)
-    varanda.luz(0, 2.3, 1.2 + 3.4, 'TorchGlow', 8, 1.6)
+    varanda.luz(0, 2.3, 1.2 + 3.4, 'TorchGlow', 8, 0.9)
     espalha(sala, 'Living', 3)
     espalha(cozinha, 'Kitchen', 3)
     espalha(quarto, 'Bedroom', 3)
     espalha(banheiro, 'Bathroom', 1)
     ar_condicionado(o, c, -5.4, 2.55, -1.42, -90)
+    pinta_folhas(c, 'TimberRed')
     o.vistas += [('frente', (-6, 1.8, 14), (0, 2.2, 0)), ('fundos', (9, 1.8, -13), (0, 2.4, 0))]
     o.termina()
 
@@ -121,7 +129,7 @@ def casa_b():
     guarda(c, d, [(-4.5, 4.45), (-4.5, 5.5), (0.85, 5.5), (0.85, 4.45)], 'ferro')
     for x in (-4.3, 0.65): c.solido(x - 0.12, x + 0.12, 5.2, 5.44, -0.5, 3.8, 'PlasterWhite')
     c.telhado(-4.6, 4.6, -4.6, 4.0, 7.6, 2.0, 'x', 'telha_barro', 0.5)
-    c.escada('hall', 'hall_alto', 3.84, 0.0, 's', 1.5, 'U', 'concreto', 'd', 'ferro')
+    c.escada('hall', 'hall_alto', 3.84, 0.0, 's', 1.5, 'U', escada_cor('PlasterCream'), 'd', 'ferro')
     c.porta('hall', 'fora', 'n', 2.95, 1.4, 2.6)
     c.porta('sala', 'fora', 'n', -3.4, 1.3, 2.5)
     c.abre('sala', 'hall', 'l', 2.4, 1.8, 2.7, tipo='vao')
@@ -177,6 +185,7 @@ def casa_b():
     quarto.caixa_saque('roupas', 'n', -2.0)
     ar_condicionado(o, c, 5.0, 5.2, -3.4, 90)
     toldos(o, c, (-1.1, 3.0, 4.42, 0, 2.3, ('ClothBlue', 'EyeWhite')))
+    pinta_folhas(c, 'ClothNavy')
     o.vistas += [('frente', (-7, 1.8, 15), (0, 3.6, 0)), ('fundos', (9, 1.8, -13), (0, 3.6, 0))]
     o.termina()
 
@@ -194,7 +203,7 @@ def casa_c():
     c.friso(-5.6, 3.3, -4.8, 3.4, 3.95, 0.22, 0.08, 'PlasterWhite')
     c.parapeito(laje_, 1.0, 0.2, cor='PlasterMint')
     c.parapeito(patamar, 1.0, 0.2, cor='PlasterMint')
-    c.escada('fora', 'patamar', 4.5, 2.5, 's', 1.5, material='concreto', guarda='ferro')
+    c.escada('fora', 'patamar', 4.5, 2.5, 's', 1.5, material=escada_cor('PlasterMint'), guarda='ferro')
     c.porta('sala', 'fora', 'n', -1.0, 1.4, 2.6)
     c.porta('cozinha', 'fora', 'n', 1.6, 1.25, 2.5)
     c.abre('sala', 'cozinha', 'l', 0.6, 1.6, 2.6, tipo='vao')
@@ -238,6 +247,7 @@ def casa_c():
     laje_.saque(0.8, 1.6, 'Outdoor')
     o.caixa(laje_, 'ferramentas', 2.7, 0.6, -90)
     toldos(o, c, (-3.7, 2.95, 3.82, 0, 2.4, ('PaintGreen', 'EyeWhite')))
+    pinta_folhas(c, 'LabTeal')
     o.vistas += [('frente', (-6, 1.8, 14), (0, 2.6, 0)), ('laje', (2.6, 5.6, 3.4), (-4, 4.6, -3)), ('escada', (9, 2.4, 9), (3, 2.4, -2))]
     o.termina()
 
@@ -270,7 +280,7 @@ def casa_d():
     sala.encosta('geladeira', 's', -0.76)
     sala.encosta('rack_tv', 'l', -1.0)
     sala.poe('poltrona_sala', -0.9, -0.9, 90)
-    lampada(sala, -1.9, -0.6, forca=2.0)
+    lampada(sala, -1.9, -0.6, forca=1.6)
     quarto.encosta('cama_solteiro_cidade', 'l', -2.3, folga=0.06)
     quarto.encosta('guarda_roupa', 'o', -1.8)
     lampada(quarto)
@@ -281,12 +291,13 @@ def casa_d():
     varanda.poe('rede_pesca', -4.0, 3.2)
     varanda.poe('p_caixote_peixe', 2.4, 3.3)
     varanda.poe('p_corda_rolo', 0.9, 3.4)
-    varanda.luz(0, 2.2, 4.2, 'TorchGlow', 8, 1.5)
+    varanda.luz(0, 2.2, 4.2, 'TorchGlow', 8, 0.9)
     espalha(sala, 'Kitchen', 3)
     espalha(sala, 'Living', 3)
     espalha(quarto, 'Bedroom', 3)
     varanda.saque(-2.5, 4.2, 'Outdoor')
     quarto.caixa_saque('ferramentas', 'o', -0.2)
+    pinta_folhas(c, 'ClothYellow')
     o.vistas += [('frente', (-6, 1.8, 14), (0, 2.2, 0)), ('fundos', (8, 1.8, -13), (0, 2.4, 0))]
     o.termina()
 

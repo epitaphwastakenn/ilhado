@@ -1,27 +1,6 @@
 from OFICINA_acervo_cidade_kit import *
 
 
-@cid('leito_cortina', 2.38, 2.27, 2.16, 'leito com cortina no trilho, criado e campainha; cabeceira em -z', solido=[(-0.5, 0, -1.08, 0.5, 0.75, 1.08), (0.62, 0, -1.08, 1.04, 0.8, -0.66)], centra='', variantes=3)
-def leitoCortina(p, rng, i):
-    ZM_moveis.cama_hospital.desenha(p, rng, cor=claro, manta=('PlasterSky', 'PlasterMint', 'PlasterPeach')[i])
-    pano, topo = ('PlasterMint', 'PlasterSky', 'PlasterCream')[i], 2.12
-    trilho = [(-0.8, topo, -1.08), (-0.8, topo, 1.12), (1.15, topo, 1.12), (1.15, topo, -1.08)]
-    p.cano(trilho, 0.016, inox, 8, 0.25)
-    for x in (-0.8, 1.15): p.torno([(0.04, -1.1), (0.04, -1.08)], inox, 8, (x, topo, 0), 'z')
-    for x, z in ((-0.8, 1.0), (1.15, 1.0)): p.cano([(x, 0, z), (x, topo, z)], 0.016, inox, 8)
-    n = 14
-    p.folha([[(-0.8 + 0.035 * (1 if q % 2 else -1), y, -1.04 + q * (1.35 if y > 1 else 1.3) / n) for q in range(n + 1)] for y in (0.3, 1.2, topo - 0.03)], pano, 0.012, liso=False)
-    p.folha([[(-0.8 + 0.036 * (1 if q % 2 else -1), y, -1.04 + q * 1.3 / n) for q in range(n + 1)] for y in (0.34, 0.42)], claro, 0.02, liso=False)
-    p.bloco(0.64, 0.08, -1.06, 1.02, 0.74, -0.68, claro, 0.01)
-    p.bloco(0.62, 0.735, -1.08, 1.04, 0.77, -0.66, 'WoodLight', 0.008)
-    folhaPorta(p, 0.65, 0.52, 1.01, 0.72, -0.682, 'PlasterMint', puxa=(0.83, 0.62, 0.1, False))
-    folhaPorta(p, 0.65, 0.1, 1.01, 0.52, -0.682, 'PlasterMint', puxa=(0.72, 0.4, 0.1, True))
-    for x in (0.68, 0.98):
-        for z in (-1.02, -0.72): p.torno([(0.018, 0), (0.018, 0.085)], 'Rubber', 8, (x, 0, z))
-    p.torno([(0.028, 0.77), (0.034, 0.87), (0.03, 0.87), (0.024, 0.785)], 'Glass', 10, (0.76, 0, -0.9))
-    p.torno([(0.03, 0.77), (0.03, 0.83), (0.02, 0.84), (0.02, 0.86)], 'BrassDark', 10, (0.92, 0, -0.85))
-
-
 @cid('cadeiras_espera', 1.68, 0.59, 0.92, 'três cadeiras presas numa barra', frente=0.5, variantes=3)
 def cadeirasEspera(p, rng, i):
     cor = ('AirlinerTeal', 'JumpOrange', 'PlasterCream')[i]
@@ -60,7 +39,7 @@ def cadeiraRodas(p, rng, i):
     p.folha([[(u, y, z - 0.02 * (1 - (u / 0.21) ** 2)) for u in (-0.22, -0.1, 0.1, 0.22)] for y, z in ((0.52, -0.245), (0.7, -0.27), (0.88, -0.3))], 'ClothNavy', 0.02)
 
 
-grupos = {'saude_a': ['leito_cortina', 'cadeiras_espera', 'cadeira_rodas']}
+grupos = {'saude_a': ['cadeiras_espera', 'cadeira_rodas']}
 
 @cid('maca_rodas', 0.68, 2.18, 0.93, 'maca de corredor; comprida em z', frente=0.4, variantes=2)
 def macaRodas(p, rng, i): ZM_moveis.maca.desenha(p, rng, cor=('JumpOrange', 'PlasterMint')[i], manta=(None, 'PlasterSky')[i])

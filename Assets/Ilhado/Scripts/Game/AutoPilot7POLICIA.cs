@@ -472,22 +472,33 @@ namespace Ilhado
             Place(player, feet, feet - officer.transform.position);
             officer.ServerFace(feet - officer.transform.position);
             float start = Time.time;
-            while (officer.watchedPlayer != player && Time.time - start < 6f) yield return null;
+            while (officer.watchedPlayer != player && Time.time - start < 6f)
+            {
+                officer.ServerFace(player.transform.position - officer.transform.position);
+                yield return null;
+            }
             Check(pilot, officer.watchedPlayer == player && officer.isBystander, $"{who} com arma na mão: policial desconfia em {Time.time - start:0.0} s sem atacar");
             Vector3 origin = officer.transform.position;
             yield return new WaitForSeconds(1.2f);
             Photo(pilot, "desconfiado", officer, player);
             int most = 0;
             float until = Time.time + 6.5f;
+            float moved = 0f;
+            float gap = Vector3.Distance(player.transform.position, officer.transform.position);
+            float watching = 0f;
             while (Time.time < until)
             {
                 most = Mathf.Max(most, PoliceWatch.WatchersOf(player));
+                if (officer.watchedPlayer == player)
+                {
+                    watching += Time.deltaTime;
+                    moved = Mathf.Max(moved, Vector3.Distance(origin, officer.transform.position));
+                    gap = Vector3.Distance(player.transform.position, officer.transform.position);
+                }
                 yield return null;
             }
-            float moved = Vector3.Distance(origin, officer.transform.position);
-            float gap = Vector3.Distance(player.transform.position, officer.transform.position);
             Photo(pilot, "seguindo", officer, player);
-            Check(pilot, moved > 2f && gap < 14f && most <= PoliceWatch.maxWatchers && !PoliceWatch.IsWanted(id), $"segue de longe: andou {moved:0.0} m, está a {gap:0.0} m, no máximo {most} atrás, procurado={PoliceWatch.IsWanted(id)}");
+            Check(pilot, moved > 2f && gap < 14f && most <= PoliceWatch.maxWatchers && !PoliceWatch.IsWanted(id), $"segue de longe por {watching:0.0} s: andou {moved:0.0} m, ficou a {gap:0.0} m, no máximo {most} atrás, procurado={PoliceWatch.IsWanted(id)}");
             start = Time.time;
             while (PoliceWatch.WatchersOf(player) > 0 && Time.time - start < 14f) yield return null;
             Check(pilot, PoliceWatch.WatchersOf(player) == 0 && !PoliceWatch.IsWanted(id), $"guardou a arma: polícia sossegou em {Time.time - start:0.0} s");

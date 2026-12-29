@@ -3,6 +3,7 @@ from OFICINA import *
 from OFICINA_mapas import *
 from ABISMO_marcenaria import escrita
 from ABISMO_obra import agua, oitao
+from OFICINA_escada_cor import escada_cor
 import OFICINA_acervo_cidade, OFICINA_acervo_cidade_comercio
 
 for modulo_ in (OFICINA_acervo_cidade, OFICINA_acervo_cidade_comercio):
@@ -182,7 +183,7 @@ def cama(s, lado, u, casal=True, criados=(1,), semente=0, quadro=True):
     nome = 'cama_casal_cidade' if casal else 'cama_solteiro_cidade'
     q = s.encosta(nome, lado, u, semente=semente)
     for k in criados:
-        s.encosta('com_criado', lado, u + k * (acervo[nome].w / 2 + 0.3), semente=semente, cor='TorchGlow', alcance=3.5, forca=0.7)
+        s.encosta('com_criado', lado, u + k * (acervo[nome].w / 2 + 0.3), semente=semente, cor='TorchGlow', alcance=3.5, forca=0.35)
     if quadro: s.encosta('com_quadro', lado, u, y=1.6, semente=semente)
     return q
 

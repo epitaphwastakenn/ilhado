@@ -52,7 +52,7 @@ def aberturas(c):
     c.porta('escada2', 'laje', 'o', -12.62, 1.4, 2.5, folha=False, tipo='vao')
     c.escada('saguao', 'mez_o', -15.55, 11.8, 's', 1.8, material='concreto', guarda='ferro')
     c.escada('saguao', 'mez_l', 15.55, 11.8, 's', 1.8, material='concreto', guarda='ferro')
-    for k in (0, 1): c.escada('escada%d' % k, 'escada%d' % (k + 1), 11.4, -10.45, 'l', 1.6, 'U', 'concreto', 'd', 'ferro')
+    for k in (0, 1): c.escada('escada%d' % k, 'escada%d' % (k + 1), 11.4, -10.45, 'l', 1.6, 'U', escada_cor('LabWhite', 'LabTeal'), 'd', 'ferro')
     y = galeria
     c.guardas.append(('ferro', [[(-13.34, y, 5.46), (-13.34, y, -4.76), (13.34, y, -4.76), (13.34, y, 5.46)]]))
     c.guardas.append(('ferro', [[(-14.6, y, 5.46), (-13.34, y, 5.46)]]))

@@ -7,6 +7,7 @@ from OFICINA_acervo_cidade import letreiro, neon, toldo
 from LUGAR_mer_kit import condensador, exaustor, lampadaFora, respiro, tubulacao
 from ABISMO_marcenaria import escrita
 from ABISMO_obra import piramide
+from OFICINA_escada_cor import escada_cor, pinta_folhas
 
 fachada = dict(moldura='White', topo='ConcreteDark', descasca=False, relevo=0.0, tinta=0.0)
 for nome_, base_ in (('menta', 'PlasterMint'), ('branco', 'PlasterWhite'), ('celeste', 'PlasterSky'), ('ocre', 'PlasterOchre'), ('creme', 'PlasterCream'), ('claro', 'Flash')): estilos['civ_' + nome_] = dict(estilos['reboco_creme'], base=base_, tons=(base_,), raros=(base_,), vao=base_, **fachada)
@@ -25,8 +26,9 @@ inteiros = ('cone', 'toldo', 'pasta', 'prancheta', 'balcao_triagem', 'radio_mesa
 def aligeira(o):
     for q in o.itens:
         if q.nome in leves or q.nome in acervo and not q.nome.startswith(inteiros):
-            foco, q.nome = chama_de(q.nome), leve(q.nome, leves.get(q.nome, 0.6))
+            foco, luz_, q.nome = chama_de(q.nome), brilho_de(q.nome), leve(q.nome, leves.get(q.nome, 0.6))
             if foco: chamas[q.nome] = foco
+            if luz_: q.op = dict(zip(('cor', 'alcance', 'forca'), luz_), **q.op)
         if q.nome in acervo: q.p = acervo[q.nome]
 
 
@@ -39,6 +41,7 @@ def barras(c, nomes, cor='PaintGreen', h=1.3, pe='SteelGrayDark', guarda=()):
                 b.pilha.append(c.b.mat)
                 for a, e, sai, tinta in [(h - 0.045, h + 0.045, 0.03, cor), (0.0, 0.15, 0.026, pe)][:1 if n.startswith(('esc', 'torre')) else 2] + ([(0.86, 1.0, 0.08, 'WoodLight')] if n in guarda else []):
                     for x, z, yaw, u0, u1 in c.tira(s, s.y + a, s.y + e, sai):
+                        if u1 - u0 < (0.45 if n.startswith('esc') else 0.12): continue
                         with b.frame(x, 0, z, yaw): b.d.tijolo(u0, s.y + a, 0, u1, s.y + e, sai, tinta, sem='t')
                 b.pilha.pop()
     c.obra.depois.append(faz)
@@ -170,8 +173,8 @@ def hospital():
     c.soco(-18, 18, -10.4, 9)
     for y in (4.1, 8.0): c.friso(-18, 18, -10.4, 9, y, 0.4, 0.22, 'PlasterMint')
     for i in range(3):
-        c.escada('esc_o%d' % i, 'esc_o%d' % (i + 1), -14.87, -4.9, 's', 1.9, 'U', 'concreto', 'd', 'ferro')
-        c.escada('esc_l%d' % i, 'esc_l%d' % (i + 1), 14.87, 3.86, 'n', 1.9, 'U', 'concreto', 'd', 'ferro')
+        c.escada('esc_o%d' % i, 'esc_o%d' % (i + 1), -14.87, -4.9, 's', 1.9, 'U', escada_cor('PlasterMint', 'Concrete'), 'd', 'ferro')
+        c.escada('esc_l%d' % i, 'esc_l%d' % (i + 1), 14.87, 3.86, 'n', 1.9, 'U', escada_cor('PlasterMint', 'Concrete'), 'd', 'ferro')
         c.abre('corredor%d' % i, 'esc_o%d' % i, 's', -15.95, 2.6, 2.8, 'vao')
         c.abre('corredor%d' % i, 'esc_l%d' % i, 'n', 15.95, 2.6, 2.8, 'vao')
         c.janela('esc_o%d' % i, 's', -15.95, 2.6, 1.1, 2.2, 'janela_reta')
@@ -583,7 +586,7 @@ def delegacia():
     c.friso(-10.5, -2.8, -9.5, 1.65, 4.0, 0.22, 0.12, 'PlasterWhite')
     c.telhados.append(lambda: piramide(c.b, -10.95, 10.95, 1.55, 8.35, 8.92, 2.8, 'telha', 0.65, 14.5, 7, False))
     c.friso(-1.9, 10.5, -9.5, 1.65, 8.0, 0.3, 0.16, 'PlasterWhite')
-    c.escada('escada0', 'escada1', 1.62, 0.02, 's', 1.5, 'U', 'pedra', 'e', 'ferro')
+    c.escada('escada0', 'escada1', 1.62, 0.02, 's', 1.5, 'U', escada_cor('PlasterSky', 'Concrete'), 'e', 'ferro')
     c.porta('recepcao', 'fora', 'n', -3.2, 2.2, 2.6)
     c.abre('recepcao', 'corredor', 's', -0.7, 1.9, 2.7)
     c.abre('recepcao', 'escada0', 's', 2.5, 2.4, 2.7)
@@ -621,6 +624,7 @@ def delegacia():
     c.janela('provas', 's', 1.4, 2.0, 1.3, 1.1)
     mobilia_delegacia(o, c)
     fachada_delegacia(o, c)
+    pinta_folhas(c, 'ClothNavy')
     aligeira(o)
     o.termina()
 
@@ -662,7 +666,7 @@ def mobilia_delegacia(o, c):
     q.caixa_saque('ferramentas', 'l', 1.9)
     q.poe('cone', 10.0, 7.2)
     q.poe('cone', 5.0, 7.2)
-    o.ponto(q, 'sala', 'Garage', 7.5, q.y, 2.3, 0, 4.8, 2, 7.0)
+    o.ponto(q, 'sala', 'Garage', 7.0, q.y, 0.15, 0, 3.6, 2, 2.2)
 
     q = s['vestiario']
     for u in (8.2, 9.1, 10.0): q.encosta('armario_vestiario', 's', u, semente=0)
@@ -843,7 +847,7 @@ def prefeitura():
     reun = c.sala('reuniao', 5.6, 15.4, -11.2, -5.35, d, 4.2, piso='tabua', **sob)
     ante = c.sala('antessala', -9.8, -5.6, 0, 6.6, d, 4.2, piso='tabua', **sob)
     secr = c.sala('secretaria', -15.4, -5.6, -11.2, -0.35, d, 4.2, piso='tabua', **sob)
-    torre = [c.sala('torre%d' % i, -15.4, -10.2, 0, 6.6, y, h, piso=p, cobre=0.5, **sob) for i, (y, h, p) in enumerate(((a, 4.2, 'xadrez'), (d, 4.2, 'tabua'), (t, 3.9, 'tabua'), (15.0, 4.1, 'tabua'), (19.6, 3.4, 'lajota')))]
+    torre = [c.sala('torre%d' % i, -15.4, -10.2, 0, 6.6, y, h, piso=p, cobre=0.5, **sob) for i, (y, h, p) in enumerate(((a, 4.2, 'tabua'), (d, 4.2, 'tabua'), (t, 3.9, 'tabua'), (15.0, 4.1, 'tabua'), (19.6, 3.4, 'lajota')))]
     portico = c.sala('portico', -5.65, 5.65, 7.05, 9.8, a, ceu=True, piso='nobre')
     sacada = c.sala('sacada', -5.65, 5.65, 7.05, 9.8, d, ceu=True, piso='lajota', laje=0.55)
     telo = c.sala('terraco_o', -15.85, -5.65, -11.65, -0.45, t, ceu=True, piso='lajota')
@@ -916,6 +920,7 @@ def prefeitura():
     barras(c, [n for n in c.salas if not c.salas[n].ceu and c.salas[n].op['parede'] == 'meia_azulejo'], 'ClothNavy')
     barras(c, [n for n in c.salas if not c.salas[n].ceu and c.salas[n].op['parede'] in ('meia_lambri', 'meia_sobria')], 'WoodLight', 1.1, 'WoodDark')
     fachada_prefeitura(o, c)
+    pinta_folhas(c, 'PaintGreen')
     aligeira(o)
     o.termina()
 

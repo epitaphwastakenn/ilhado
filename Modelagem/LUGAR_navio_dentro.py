@@ -17,8 +17,8 @@ def lampadas(sala, *pontos, nome='calha_navio', yaw=0, **op):
     for x, z in pontos: sala.teto(nome, x, z, yaw, **op)
 
 
-def alerta(sala, *lugares, y=2.6, alcance=7.0, forca=2.6):
-    for lado, u in lugares: sala.encosta('luz_vermelha', lado, u, y=y, cor='NadirRed', alcance=alcance, forca=forca)
+def alerta(sala, *lugares, y=2.6, alcance=7.0, forca=2.4):
+    for lado, u in lugares: sala.encosta('luz_vermelha', lado, u, y=y, cor='NadirRed', alcance=alcance, forca=forca * 0.55)
 
 
 def porao(o, s):

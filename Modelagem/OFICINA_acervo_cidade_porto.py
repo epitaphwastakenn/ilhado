@@ -491,6 +491,14 @@ def rede_eletrica(o, postes, yaw):
             for y in (7.32, 6.72): fio(o, (x0 + lado.x * s, y, z0 + lado.z * s), (x1 + lado.x * s, y, z1 + lado.z * s), 0.45)
 
 
+def lencol(b, w, h, cor, rng):
+    n, fase, vento = 8, rng.uniform(0, math.tau), rng.uniform(-0.09, 0.09)
+    onda = lambda t, v: math.sin(fase + t * 11) * 0.055 * v + vento * v * v
+    p = lambda i, v, s: (-w / 2 + w * i / n * (1 - 0.04 * v), 0.015 - h * v - math.sin(fase + i * 1.7) * 0.018 * v, onda(i / n, v) + s * 0.012)
+    b.d.rings([[p(i, v, 1) for v in (1.0, 0.45, 0.0)] + [p(i, v, -1) for v in (0.0, 0.45, 1.0)] for i in range(n + 1)], cor, smooth=False)
+    for x in (-w * 0.42, 0, w * 0.42): b.d.tijolo(x - 0.012, -0.03, -0.018, x + 0.012, 0.05, 0.018, 'WoodLight')
+
+
 def varal_roupa(o, a, c, y=5.2, semente=1):
     def faz():
         rng, p, q = random.Random(semente), Vector((a[0], y, a[1])), Vector((c[0], y, c[1]))
@@ -503,10 +511,9 @@ def varal_roupa(o, a, c, y=5.2, semente=1):
             w, h, tipo = rng.uniform(0.45, 1.0), rng.uniform(0.5, 0.95), rng.randrange(3)
             c0, cor = ponto((u + w / 2) / L), rng.choice(('EyeWhite', 'ClothBlue', 'PlasterPink', 'ClothYellow', 'Red', 'PlasterMint', 'Denim', 'ClothOrange', 'PlasterSky'))
             with b.frame(c0.x, c0.y, c0.z, yaw):
-                if tipo == 0: pts = [(-w / 2, -h), (w / 2, -h), (w / 2, 0.02), (-w / 2, 0.02)]
-                elif tipo == 1: pts = [(-0.2, -0.62), (0.2, -0.62), (0.2, -0.2), (0.36, -0.28), (0.42, -0.12), (0.2, 0.02), (-0.2, 0.02), (-0.42, -0.12), (-0.36, -0.28), (-0.2, -0.2)]
+                if tipo == 1: pts = [(-0.2, -0.62), (0.2, -0.62), (0.2, -0.2), (0.36, -0.28), (0.42, -0.12), (0.2, 0.02), (-0.2, 0.02), (-0.42, -0.12), (-0.36, -0.28), (-0.2, -0.2)]
                 else: pts = [(-0.21, -0.85), (-0.03, -0.85), (0, -0.3), (0.03, -0.85), (0.21, -0.85), (0.19, 0.02), (-0.19, 0.02)]
-                b.d.chapa(pts, -0.012, 0.012, cor) if tipo == 0 else [b.d.face([(x, v, z) for x, v in (parte if z > 0 else parte[::-1])], cor) for z in (-0.012, 0.012) for parte in ((pts[:3] + pts[5:7] + [pts[9]], [pts[2], pts[3], pts[4], pts[5]], [pts[6], pts[7], pts[8], pts[9]]) if tipo == 1 else (pts[:3] + pts[6:], pts[2:6] + pts[6:][:0]))]
+                lencol(b, w, h, cor, rng) if tipo == 0 else [b.d.face([(x, v, z) for x, v in (parte if z > 0 else parte[::-1])], cor) for z in (-0.012, 0.012) for parte in ((pts[:3] + pts[5:7] + [pts[9]], [pts[2], pts[3], pts[4], pts[5]], [pts[6], pts[7], pts[8], pts[9]]) if tipo == 1 else (pts[:3] + pts[6:], pts[2:6] + pts[6:][:0]))]
             u += (0.9 if tipo == 1 else 0.5 if tipo == 2 else w) + rng.uniform(0.15, 0.5)
     o.depois.append(faz)
 

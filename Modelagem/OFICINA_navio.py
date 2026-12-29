@@ -17,10 +17,10 @@ estilos.update({
 pisos.update({
     'conves': dict(lado=(3.4, 0.36), tons=('PlankLight', 'WoodLight', 'PlankLight', 'DeadWood', 'PlankDark'), chance=1.0),
     'parquete': dict(lado=(1.2, 0.4), tons=('WoodLight', 'PlankLight', 'PlankDark'), chance=1.0),
-    'chapa_piso': dict(lado=(1.5, 1.5), tons=('MetalPlateDark', 'SteelGrayDark', 'MetalPlateDark'), chance=1.0),
-    'porao_piso': dict(lado=(2.4, 1.2), tons=('SteelGrayDark', 'MetalPlateDark', 'LeadGray', 'SteelGrayDark'), chance=1.0),
+    'chapa_piso': dict(lado=(2.0, 2.0), xadrez=('MetalPlateDark', 'SteelGrayDark')),
+    'porao_piso': dict(lado=(2.4, 2.4), xadrez=('SteelGrayDark', 'MetalPlateDark')),
     'damas': dict(lado=(0.6, 0.6), xadrez=('PlasterWhite', 'TimberRed'), falta=0.0),
-    'azulejo_piso': dict(lado=(0.8, 0.8), tons=('LabTeal', 'LabTeal', 'Verdigris'), chance=1.0),
+    'azulejo_piso': dict(lado=(0.8, 0.8), xadrez=('LabTeal', 'Verdigris')),
     'linoleo_verde': dict(lado=(2.0, 2.0), tons=('VerdigrisDark',), chance=0.0),
     'linoleo_azul': dict(lado=(2.0, 2.0), tons=('DeepBlue',), chance=0.0),
     'linoleo_claro': dict(lado=(2.0, 2.0), tons=('LeadGray',), chance=0.0),
