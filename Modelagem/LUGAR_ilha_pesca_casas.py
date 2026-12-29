@@ -406,7 +406,7 @@ def capela(o, x, z, yaw, y):
     for x_ in (-2.6, 2.6): s.poe('castical_alto', x_, -4.9, 0, y=0.18)
     for z_ in (-1.8, 0.0, 1.8):
         for x_ in (-2.35, 2.35): s.poe('banco_capela', x_, z_, 180)
-    s.poe('pesca_barco_votivo', 0, -0.05, 0, y=6.62, livre=True)
+    s.poe('pesca_barco_votivo', 0, -0.05, 0, y=6.67, livre=True)
     s.poe('tapete_corredor', 0, -0.6, 0)
     s.poe('tapete_corredor', 0, 2.6, 0)
     for z_ in (-2.6, 2.6): s.luz(0, 3.6, z_, 'TorchGlow', 9, 1.8)

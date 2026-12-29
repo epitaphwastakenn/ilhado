@@ -785,7 +785,7 @@ def amarra_barco(o, nome, x, y, z, yaw, lacos, agua=None, cai=0.22, pitch=0, rol
         for i, (qual, cabeco, *medidas) in enumerate(lacos):
             raio, altura = (medidas + [0.128, 0.41])[:2] if not medidas else (medidas + [0.41])[:2]
             fim = ponto_barco(nome, x, y, z, yaw, qual, pitch, roll)
-            amarra(bloco('cabos_%d_%d' % (round(fim[0] / 40), round(fim[2] / 40))), cabeco, fim, raio, altura, cai=cai, voltas=2, agua=agua, chicote=bool(medidas), **op)
+            amarra(bloco('cabos_%d_%d' % (round(fim[0] / 40), round(fim[2] / 40))), cabeco, fim, raio, altura, cai=cai, voltas=2, agua=agua, chicote=False, alca=nome != 'bote', **op)
     o.depois.append(faz)
 
 

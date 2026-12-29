@@ -23,7 +23,7 @@ def bote(p, rng, i):
     argola_proa(p, 0.5, c.z(1, 0.5) + 0.05)
 
 
-amarracao('bote', (0, 0.42, 1.74), (0.3, 0.55, -1.72))
+amarracao('bote', (0, 0.446, 1.729), (0.3, 0.55, -1.72))
 
 
 @cid('barco_pequeno', 1.44, 3.7, 0.86, solido=[(-0.66, 0, -1.7, 0.66, 0.4, 1.5)], centra='', familia='vila', inteiro=True)
@@ -75,7 +75,7 @@ def barcoPescaPorto(p, rng, i):
     traineira(p, rng, c, cor, faixa, fundo, 'EyeWhite', 1.3, (-2.85, -0.75, 0.94, 1.95), 0.35, 4.6, 1.0, 2.05, ('ESTRELA', 'DONA LUZ', 'VENTANIA')[i])
 
 
-amarracao('p_barco_pesca', (0.62, 2.05, 2.72), (-0.62, 2.05, 2.72), (1.32, 1.76, -3.35), (-1.32, 1.76, -3.35))
+amarracao('p_barco_pesca', (1.127, 1.9, 2.436), (-1.127, 1.9, 2.436), (1.326, 1.695, -3.306), (-1.326, 1.695, -3.306))
 
 
 @cid('barco_pesca', 3.40, 9.08, 6.30, 'traineira de 9 m; proa em +z; ponha a água em y 0,75; conves em 1,0', solido=[(-1.45, 0, -4.4, 1.45, 1.02, 2.2), (-0.9, 0.3, 2.2, 0.9, 1.02, 3.6), (-1.55, 0.9, -4.4, -1.35, 1.55, 2.0), (1.35, 0.9, -4.4, 1.55, 1.55, 2.0), (-1.4, 0.9, -4.5, 1.4, 1.6, -4.3), (-0.95, 1.0, 0.1, 0.95, 3.1, 2.1)], centra='', fora=True, variantes=3, inteiro=True)
@@ -85,7 +85,7 @@ def barcoPesca(p, rng, i):
     traineira(p, rng, c, cor, faixa, fundo, 'WoodLight', 1.0, (0.1, 2.05, 0.93, 2.0), -0.3, 6.25, -1.35, -2.75, ('ESTRELA', 'BOA MARÉ', 'ANDORINHA')[i])
 
 
-amarracao('barco_pesca', (0.62, 2.05, 2.75), (-0.62, 2.05, 2.75), (1.32, 1.7, -3.4), (-1.32, 1.7, -3.4))
+amarracao('barco_pesca', (1.127, 1.88, 2.464), (-1.127, 1.88, 2.464), (1.326, 1.643, -3.344), (-1.326, 1.643, -3.344))
 
 
 @cid('mato_caiaque', 1.00, 3.48, 1.37, 'dois caiaques no suporte; compridos em z', fora=True)
@@ -216,7 +216,7 @@ def lancha(p, rng, i):
         torneado(p, [(0.03, 0), (0.03, 0.05), (0.02, 0.065)], 'Flash', (-0.78, 1.93, zb - 0.36), 'y', 10, em='g')
 
 
-amarracao('bl_lancha', (0.92, 1.31, 2.35), (-0.92, 1.31, 2.35), (1.0, 1.16, -2.6), (-1.0, 1.16, -2.6))
+amarracao('bl_lancha', (0.777, 1.32, 2.461), (-0.777, 1.32, 2.461), (1.023, 1.157, -2.58), (-1.023, 1.157, -2.58))
 
 
 @cid('p_amarrador', 0.68, 0.68, 0.62, 'cabeço de ferro do cais com três voltas de cabo; a corda até o barco é a função amarra', familia='cais', fora=True, centra='')
@@ -356,7 +356,7 @@ def navLancha(p, rng, i):
         torneado(p, [(0.01, 0.06), (0.085, 0.06), (0.095, 0.0), (0.12, 0.0), (0.12, 0.12)], 'DrillIron', (s * 0.75, 1.05, c.z(0, 1.05) - 0.13), 'z', 12, (True, False))
 
 
-amarracao('nav_lancha', (1.72, 1.72, -5.35), (-1.72, 1.72, -5.35), (1.2, 1.98, 3.0), (-1.2, 1.98, 3.0))
+amarracao('nav_lancha', (1.619, 1.695, -5.418), (-1.619, 1.695, -5.418), (1.545, 1.875, 3.025), (-1.545, 1.875, 3.025))
 
 
 @cid('serra_tronco', 1.9, 0.86, 1.2, 'cavalete de serrar lenha com traçador', centra='')
