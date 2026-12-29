@@ -2,6 +2,8 @@ from OFICINA_corpo import *
 from OFICINA_olhar import hasteia, olha
 from ABISMO_foto import tochas_reais
 import ABISMO_vaos
+from OFICINA_agua import tampa_cascos
+from OFICINA_longe import poe_longe
 import importlib, json, time
 
 modulos = [importlib.import_module(m) for m in ('OFICINA_acervo_vila', 'OFICINA_acervo_mer', 'OFICINA_acervo_cidade') if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), m + '.py'))]
@@ -405,6 +407,8 @@ class Obra:
     def termina(self, fotos=True, exporta=True):
         self.monta()
         olha(self)
+        tampa_cascos(self)
+        if self.pasta not in ('ABISMO/', 'DEADZONE/') and '-inteiro' not in args(): poe_longe(self)
         for e in dict.fromkeys(self.erros): print('ERRO', e)
         print('%s: %d erros, %d corpos, %d itens, montado em %.1f s' % (self.nome, len(set(self.erros)), len(self.corpos), len(self.itens), time.time() - self.t))
         grava = os.path.join(root, 'Logs', 'oficina')

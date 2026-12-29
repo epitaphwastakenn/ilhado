@@ -223,6 +223,13 @@ namespace Ilhado.EditorTools
             return BuildKit.SavePrefab(host, folder + "/ParticulasMar.prefab");
         }
 
+        public static Material LidMaterial()
+        {
+            Shader shader = Shader.Find("Ilhado/WaterLid");
+            if (shader == null) throw new System.InvalidOperationException("[Builder] Shader \"Ilhado/WaterLid\" não encontrado.");
+            return BuildKit.SaveAsset(new Material(shader) { name = "TampaBarco" }, AssetPaths.materials + "/TampaBarco.mat");
+        }
+
         static GameObject BoatLid()
         {
             float[] along = { -1.55f, -0.9f, 0f, 0.9f, 1.55f, 1.95f };
@@ -234,11 +241,13 @@ namespace Ilhado.EditorTools
                 float b = Mathf.Max(0.005f, half[i + 1] - 0.05f);
                 kit.QuadFacing(new Vector3(-a, 0f, along[i]), new Vector3(a, 0f, along[i]), new Vector3(b, 0f, along[i + 1]), new Vector3(-b, 0f, along[i + 1]), Vector3.up, Swatch.White);
             }
-            Shader shader = Shader.Find("Ilhado/WaterLid");
-            if (shader == null) throw new System.InvalidOperationException("[Builder] Shader \"Ilhado/WaterLid\" não encontrado.");
-            Material material = BuildKit.SaveAsset(new Material(shader) { name = "TampaBarco" }, AssetPaths.materials + "/TampaBarco.mat");
+            Material material = LidMaterial();
             GameObject root = BuildKit.NewObject("TampaBarco", null, Layers.world);
-            BuildKit.AddMesh(root, BuildKit.SaveMesh(kit, WorldPropBuilder.meshFolder + "/TampaBarco.asset"), material, false);
+            Mesh mesh = BuildKit.SaveMesh(kit, WorldPropBuilder.meshFolder + "/TampaBarco.asset");
+            BuildKit.AddMesh(root, mesh, material, false);
+            var hull = root.AddComponent<WaterHull>();
+            hull.shape = mesh;
+            hull.lid = material;
             return BuildKit.SavePrefab(root, folder + "/TampaBarco.prefab");
         }
 

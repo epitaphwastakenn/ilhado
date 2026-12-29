@@ -51,6 +51,7 @@ Shader "Ilhado/Water"
             float4 WaterFragment(Varyings input, bool front : SV_IsFrontFace) : SV_Target
             {
                 clip(SeaDryGap(input.positionWS.xz));
+                if (SeaInHull(input.positionWS) && (front || SeaInHull(_WorldSpaceCameraPos))) discard;
                 SeaSurfaceInput surface;
                 surface.position = input.positionWS;
                 surface.uv = GetNormalizedScreenSpaceUV(input.positionCS);

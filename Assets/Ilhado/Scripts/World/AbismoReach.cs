@@ -13,6 +13,7 @@ namespace Ilhado
         public const float flameReach = 360f;
         public const float duskReach = 620f;
         public const float duskNear = 16f;
+        public const float nearReach = 32f;
 
         const int turns = 8;
         const float slack = 4f;
@@ -20,6 +21,7 @@ namespace Ilhado
         sealed class Layer
         {
             public Renderer renderer;
+            public Renderer other;
             public Bounds bounds;
             public float reach;
             public bool shown;
@@ -47,6 +49,17 @@ namespace Ilhado
         public static void Add(Renderer renderer, Bounds room, float reach)
         {
             layers.Add(new Layer { renderer = renderer, bounds = room, reach = reach, shown = true });
+        }
+
+        public static void AddPair(Renderer near, Renderer far, Bounds room)
+        {
+            if (far == null)
+            {
+                Add(near, room, detailReach);
+                return;
+            }
+            far.enabled = false;
+            layers.Add(new Layer { renderer = near, other = far, bounds = room, reach = nearReach, shown = true });
         }
 
         public static void AddDusk(Renderer renderer, Bounds room, float near = duskNear)
@@ -79,6 +92,7 @@ namespace Ilhado
                 if (wanted == layer.shown) continue;
                 layer.shown = wanted;
                 layer.renderer.enabled = wanted;
+                if (layer.other != null) layer.other.enabled = !wanted;
             }
         }
     }

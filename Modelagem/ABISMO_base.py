@@ -5,6 +5,7 @@ from mathutils.bvhtree import BVHTree
 import MATERIA
 
 aguas_feitas, faces_de_telhado, oitoes_feitos = [], [], []
+postos_, fundo_ = [], [0]
 blocos, avisos, solidos_de, escritos, sem_texto, aberturas, encostados = {}, [], [], set(), [], [], []
 pasta = 'ABISMO/'
 
@@ -75,7 +76,7 @@ class Camada(Kit):
 
 
 class Bloco:
-    nomes = {'k': 'malha;%s', 'd': 'malha;%s.detalhe', 'm': 'malha;%s.moveis', 'g': 'brilho;%s', 'mg': 'brilho;%s.moveis', 'v': 'vidro;%s', 'mv': 'vidro;%s.moveis', 'vt': 'vitral;%s', 'mvt': 'vitral;%s.moveis', 'c': 'cristal;%s', 'mc': 'cristal;%s.moveis', 'a': 'agua;%s', 'ma': 'agua;%s.moveis', 'gn': 'brilho;%s.noite', 'pv': 'previa;%s'}
+    nomes = {'k': 'malha;%s', 'kp': 'malha;%s.perto', 'kl': 'malha;%s.longe', 'd': 'malha;%s.detalhe', 'm': 'malha;%s.moveis', 'g': 'brilho;%s', 'mg': 'brilho;%s.moveis', 'v': 'vidro;%s', 'mv': 'vidro;%s.moveis', 'vt': 'vitral;%s', 'mvt': 'vitral;%s.moveis', 'c': 'cristal;%s', 'mc': 'cristal;%s.moveis', 'a': 'agua;%s', 'ma': 'agua;%s.moveis', 'gn': 'brilho;%s.noite', 'pv': 'previa;%s'}
     nomes.update({q + lado: nome + '.letra' + lado for q, nome in list(nomes.items()) if q in ('k', 'd', 'm', 'g', 'mg') for lado in 'NE'})
     espelhada = False
 
@@ -132,6 +133,8 @@ def comeca():
     Bloco.espelhada = False
     blocos.clear()
     aguas_feitas.clear()
+    postos_.clear()
+    fundo_[0] = 0
     faces_de_telhado.clear()
     oitoes_feitos.clear()
     avisos.clear()
@@ -960,7 +963,7 @@ def fecha(nome, alisa=34, exporta=True, remata=False, **dados):
             if len(k.bm.faces) == 0:
                 k.bm.free()
                 continue
-            k.bake(alisa if tag in ('k', 'd', 'm') else 24 if tag in ('c', 'mc') else None)
+            k.bake(alisa if tag in ('k', 'd', 'm', 'kp', 'kl') else 24 if tag in ('c', 'mc') else None)
     solids_to_objects()
     if exporta: export(pasta + nome, [o for o in bpy.context.scene.objects if not o.name.startswith(('previa', 'chaofoto', 'corpo;'))])
     tapados()

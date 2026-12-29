@@ -121,10 +121,17 @@ namespace Ilhado
             GameObject prefab = AbismoLibrary.PieceFor(spot.kind);
             GameObject instance = prefab != null ? b.Place(prefab, spot.position, spot.yaw) : null;
             if (instance == null) return null;
-            foreach (AbismoSet.Skin skin in instance.GetComponent<AbismoSet>().skins)
+            var set = instance.GetComponent<AbismoSet>();
+            foreach (AbismoSet.Skin skin in set.skins)
             {
+                if (skin.layer == AbismoSet.farLayer) continue;
                 Bounds room = skin.renderer.bounds;
                 room.Expand(2f);
+                if (skin.layer == AbismoSet.nearLayer)
+                {
+                    AbismoReach.AddPair(skin.renderer, FarOf(set, skin), room);
+                    continue;
+                }
                 AbismoReach.Add(skin.renderer, room, skin.layer == AbismoSet.furnitureLayer ? AbismoReach.furnitureReach : AbismoReach.detailReach * (skin.layer == AbismoSet.shellLayer ? 3f : 1f));
             }
             return instance.transform;
@@ -150,6 +157,12 @@ namespace Ilhado
             CastleMotion.Bring(moving, (CastleMove)Mathf.Clamp(Mathf.RoundToInt(spot.size.x), 0, 4), spot.size.y, spot.size.z);
         }
 
+        static Renderer FarOf(AbismoSet set, AbismoSet.Skin near)
+        {
+            for (int i = 0; i < set.skins.Length; i++) if (set.skins[i].layer == AbismoSet.farLayer && set.skins[i].block == near.block) return set.skins[i].renderer;
+            return null;
+        }
+
         public static void Skins(AbismoSet set)
         {
             for (int i = 0; i < set.skins.Length; i++)
@@ -167,6 +180,12 @@ namespace Ilhado
                     continue;
                 }
                 Bounds room = skin.renderer.bounds;
+                if (skin.layer == AbismoSet.farLayer) continue;
+                if (skin.layer == AbismoSet.nearLayer)
+                {
+                    AbismoReach.AddPair(skin.renderer, FarOf(set, skin), room);
+                    continue;
+                }
                 if (skin.layer == AbismoSet.duskLayer)
                 {
                     AbismoReach.AddDusk(skin.renderer, room, skin.block.StartsWith("baliza") ? -8f : AbismoReach.duskNear);

@@ -63,6 +63,7 @@ namespace Ilhado
         Texture2D mapTexture;
         double clock;
         bool canRender;
+        Shader lidShader;
 
         public static WaterSystem instance { get; private set; }
         public WaterLook look { get; private set; }
@@ -85,12 +86,42 @@ namespace Ilhado
             if (murk != null) murk.localBounds = everywhere;
             look = LookFor(Biome.Island);
             Show(false);
+            Retouch();
+        }
+
+        void Retouch()
+        {
+            string[] args = System.Environment.GetCommandLineArgs();
+            int at = System.Array.IndexOf(args, "-aguaPacote");
+            if (at < 0 || at + 1 >= args.Length || !canRender) return;
+            AssetBundle pack = AssetBundle.LoadFromFile(args[at + 1]);
+            if (pack == null) return;
+            if (surface != null) surface.sharedMaterial.shader = pack.LoadAsset<Material>("Mar").shader;
+            if (murk != null) murk.sharedMaterial.shader = pack.LoadAsset<Material>("Turvo").shader;
+            lidShader = pack.LoadAsset<Material>("Tampa").shader;
+        }
+
+        void Start()
+        {
+            MeshRenderer lid = lidShader != null && WaterFx.instance != null && WaterFx.instance.boatLid != null ? WaterFx.instance.boatLid.GetComponentInChildren<MeshRenderer>(true) : null;
+            if (lid != null) lid.sharedMaterial.shader = lidShader;
         }
 
         void OnDestroy()
         {
             if (instance == this) instance = null;
             if (mapTexture != null) Destroy(mapTexture);
+            WaterHull.Drop();
+        }
+
+        void OnEnable()
+        {
+            if (canRender) RenderPipelineManager.beginCameraRendering += WaterHull.Draw;
+        }
+
+        void OnDisable()
+        {
+            RenderPipelineManager.beginCameraRendering -= WaterHull.Draw;
         }
 
         public void Rebuild(WaterMap map, float seaLevel, Biome biome)

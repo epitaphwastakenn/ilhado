@@ -210,6 +210,7 @@ namespace Ilhado
                     }
                     if (kind == "solido") Solid(solids, part);
                     else if (kind == "colisao") Child("Colisao", root.transform).AddComponent<MeshCollider>().sharedMesh = Whole(part);
+                    else if (kind == "tampa" || kind == "mascara") Lid(root.transform, part, kind == "tampa");
                     else if (kind == "terra") earth.Add(Earth(root.transform, part, owner));
                     else
                     {
@@ -217,7 +218,7 @@ namespace Ilhado
                         Sort(blocks, kind, fields[1], part);
                     }
                     foreach (Vector3 point in part.points) set.reach = Mathf.Max(set.reach, new Vector2(point.x + part.pivot.x, point.z + part.pivot.z).magnitude);
-                    if (kind != "solido" && kind != "colisao") set.triangles += part.triangles.Length / 3;
+                    if (kind != "solido" && kind != "colisao" && kind != "tampa" && kind != "mascara" && !part.name.EndsWith(".longe")) set.triangles += part.triangles.Length / 3;
                     continue;
                 }
                 if (kind == "casca") shells.Add(fields[1]);
@@ -281,10 +282,10 @@ namespace Ilhado
             int dot = tag.IndexOf('.');
             string name = dot < 0 ? tag : tag.Substring(0, dot);
             string layerName = dot < 0 ? string.Empty : tag.Substring(dot + 1);
-            byte layer = layerName.StartsWith("moveis") ? AbismoSet.furnitureLayer : layerName.StartsWith("detalhe") ? AbismoSet.detailLayer : layerName.StartsWith("chama") ? AbismoSet.flameLayer : layerName.StartsWith("noite") ? AbismoSet.duskLayer : AbismoSet.shellLayer;
+            byte layer = AbismoSet.LayerOf(layerName);
             var bounds = new Bounds(part.points[0], Vector3.zero);
             foreach (Vector3 point in part.points) bounds.Encapsulate(point);
-            bool split = bounds.size.x > blockSpan || bounds.size.z > blockSpan;
+            bool split = layer != AbismoSet.nearLayer && layer != AbismoSet.farLayer && (bounds.size.x > blockSpan || bounds.size.z > blockSpan);
             var remap = new Dictionary<(Block, int), int>();
             for (int t = 0; t < part.triangles.Length; t += 3)
             {
@@ -323,7 +324,7 @@ namespace Ilhado
                 bool woven = matter != null && block.kind == "malha";
                 var plans = new List<Vector2>();
                 var traits = new List<Color32>();
-                if (woven) AbismoMatter.Weave(block.points, block.normals, block.uvs, block.triangles, block.layer == AbismoSet.shellLayer, block.layer == AbismoSet.furnitureLayer, mirrored, plans, traits, town, block.name.StartsWith("chao"));
+                if (woven) AbismoMatter.Weave(block.points, block.normals, block.uvs, block.triangles, AbismoSet.Solid(block.layer), block.layer == AbismoSet.furnitureLayer, mirrored, plans, traits, town, block.name.StartsWith("chao"));
                 if (block.points.Count > 65000) mesh.indexFormat = IndexFormat.UInt32;
                 mesh.SetVertices(block.points);
                 mesh.SetNormals(block.normals);
@@ -336,7 +337,7 @@ namespace Ilhado
                 var shown = host.AddComponent<MeshRenderer>();
                 bool shining = block.kind == "brilho" || block.kind == "vidro" || block.kind == "vitral" || block.kind == "agua";
                 shown.sharedMaterial = block.kind == "brilho" ? owner.glowMaterial : block.kind == "vidro" ? owner.glassMaterial : block.kind == "vitral" ? stained : block.kind == "agua" ? water : block.kind == "cristal" && crystal != null ? crystal : woven ? matter : owner.material;
-                shown.shadowCastingMode = !shining && block.layer == AbismoSet.shellLayer ? ShadowCastingMode.TwoSided : ShadowCastingMode.Off;
+                shown.shadowCastingMode = !shining && AbismoSet.Solid(block.layer) ? ShadowCastingMode.TwoSided : ShadowCastingMode.Off;
                 skins.Add(new AbismoSet.Skin { renderer = shown, layer = block.layer, block = block.name, room = mesh.bounds });
             }
             set.skins = skins.ToArray();
@@ -389,6 +390,23 @@ namespace Ilhado
             mesh.SetTriangles(part.triangles, 0);
             mesh.RecalculateBounds();
             return mesh;
+        }
+
+        static void Lid(Transform root, Part part, bool shown)
+        {
+            MeshRenderer model = WaterFx.instance != null && WaterFx.instance.boatLid != null ? WaterFx.instance.boatLid.GetComponentInChildren<MeshRenderer>(true) : null;
+            if (model == null) return;
+            GameObject host = Child(part.name, root);
+            Mesh mesh = Whole(part);
+            host.AddComponent<MeshFilter>().sharedMesh = mesh;
+            if (shown)
+            {
+                host.AddComponent<MeshRenderer>().sharedMaterial = model.sharedMaterial;
+                return;
+            }
+            var hull = host.AddComponent<WaterHull>();
+            hull.shape = mesh;
+            hull.lid = model.sharedMaterial;
         }
 
         static MeshFilter Earth(Transform root, Part part, PoiGenerator owner)

@@ -23,13 +23,7 @@ leves = {'maca': 0.38, 'bancada_pia': 0.38, 'carrinho_lab': 0.38, 'beliche_aco':
 inteiros = ('cone', 'toldo', 'pasta', 'prancheta', 'balcao_triagem', 'radio_mesa', 'civ_placa', 'letreiro', 'neon', 'civ_cartaz', 'retrato', 'quadro_c', 'civ_mapa', 'civ_brasao', 'negatoscopio', 'civ_luminaria', 'telefone', 'tapete', 'mesa_', 'banco_capela', 'arquivo_aco', 'cadeira_simples', 'civ_guiche', 'civ_balcao')
 
 
-def aligeira(o):
-    for q in o.itens:
-        if q.nome in leves or q.nome in acervo and not q.nome.startswith(inteiros):
-            foco, luz_, q.nome = chama_de(q.nome), brilho_de(q.nome), leve(q.nome, leves.get(q.nome, 0.6))
-            if foco: chamas[q.nome] = foco
-            if luz_: q.op = dict(zip(('cor', 'alcance', 'forca'), luz_), **q.op)
-        if q.nome in acervo: q.p = acervo[q.nome]
+def aligeira(o): return o
 
 
 def barras(c, nomes, cor='PaintGreen', h=1.3, pe='SteelGrayDark', guarda=()):

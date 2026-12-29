@@ -508,7 +508,7 @@ def marina(o, solo):
         b.solido(38.9, -6.0, -46.6, 39.9, baixo - 0.36, -44.6)
     o.depois.append(faz)
     for i, (x, z, g) in enumerate(((36.4, -40.6, 180), (45.2, -41.6, 180), (35.2, -52.6, 90))): o.poe('bl_lancha', x, z, g, y=agua_y - 0.55, semente=i, livre=True)
-    for i, (x, z, g) in enumerate(((30.6, -45.6, 30), (33.0, -46.0, -10), (27.6, -36.9, 200), (24.8, -36.2, 160))): o.poe('bl_pedalinho', x, z, g, y=agua_y - 0.3 if i < 2 else solo(x, z), semente=i, livre=True)
+    for i, (x, z, g) in enumerate(((30.6, -45.6, 30), (33.0, -46.0, -10), (27.6, -36.9, 200), (24.8, -36.2, 160))): o.poe('bl_pedalinho', x, z, g, y=agua_y - 0.3 if i < 2 else max(solo(x, z), agua_y - 0.3), semente=i, livre=True)
     o.poe('boia_mar', 24.0, -52.0, y=agua_y - 0.45, livre=True)
 
 

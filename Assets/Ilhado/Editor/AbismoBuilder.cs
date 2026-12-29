@@ -136,6 +136,7 @@ namespace Ilhado.EditorTools
                     }
                     if (kind == "solido") solids.Add(part);
                     else if (kind == "colisao") AddShell(root, part, folder, "Colisao_" + tag);
+                    else if (kind == "tampa" || kind == "mascara") AddLid(root, part, folder, kind == "tampa", tag);
                     else if (visible.Contains(kind))
                     {
                         named[tag] = part;
@@ -143,7 +144,7 @@ namespace Ilhado.EditorTools
                         else Sort(blocks, kind, tag, part);
                     }
                     else Debug.LogWarning($"[Builder] Abismo {id}: malha de tipo desconhecido \"{part.name}\" ignorada.");
-                    set.triangles += kind == "solido" || kind == "colisao" ? 0 : part.triangles.Length / 3;
+                    set.triangles += kind == "solido" || kind == "colisao" || kind == "tampa" || kind == "mascara" || tag.EndsWith(".longe") ? 0 : part.triangles.Length / 3;
                     for (int i = 0; i < part.points.Length; i++)
                     {
                         Vector3 point = part.points[i] + part.pivot;
@@ -242,7 +243,7 @@ namespace Ilhado.EditorTools
             int dot = tag.IndexOf('.');
             string block = dot < 0 ? tag : tag.Substring(0, dot);
             string layerName = dot < 0 ? string.Empty : tag.Substring(dot + 1);
-            byte layer = layerName.StartsWith("moveis") ? AbismoSet.furnitureLayer : layerName.StartsWith("detalhe") ? AbismoSet.detailLayer : layerName.StartsWith("chama") ? AbismoSet.flameLayer : layerName.StartsWith("noite") ? AbismoSet.duskLayer : AbismoSet.shellLayer;
+            byte layer = AbismoSet.LayerOf(layerName);
             Vector3 low = part.points[0];
             Vector3 high = low;
             foreach (Vector3 point in part.points)
@@ -250,7 +251,7 @@ namespace Ilhado.EditorTools
                 low = Vector3.Min(low, point);
                 high = Vector3.Max(high, point);
             }
-            bool split = high.x - low.x > blockSpan || high.z - low.z > blockSpan;
+            bool split = layer != AbismoSet.nearLayer && layer != AbismoSet.farLayer && (high.x - low.x > blockSpan || high.z - low.z > blockSpan);
             var remap = new Dictionary<(BlockKey, int), int>();
             for (int t = 0; t < part.triangles.Length; t += 3)
             {
@@ -288,12 +289,12 @@ namespace Ilhado.EditorTools
             {
                 BlockKey key = pair.Key;
                 Block block = pair.Value;
-                string name = $"{key.kind}_{key.block}{(key.layer == AbismoSet.detailLayer ? "_detalhe" : key.layer == AbismoSet.furnitureLayer ? "_moveis" : key.layer == AbismoSet.flameLayer ? "_chama" : key.layer == AbismoSet.duskLayer ? "_noite" : string.Empty)}{(key.x != 0 || key.z != 0 ? $"_{key.x}_{key.z}" : string.Empty)}";
+                string name = $"{key.kind}_{key.block}{(key.layer == AbismoSet.detailLayer ? "_detalhe" : key.layer == AbismoSet.furnitureLayer ? "_moveis" : key.layer == AbismoSet.flameLayer ? "_chama" : key.layer == AbismoSet.duskLayer ? "_noite" : key.layer == AbismoSet.nearLayer ? "_perto" : key.layer == AbismoSet.farLayer ? "_longe" : string.Empty)}{(key.x != 0 || key.z != 0 ? $"_{key.x}_{key.z}" : string.Empty)}";
                 var mesh = new Mesh { name = name, indexFormat = block.points.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
                 bool cloth = key.kind == "malha";
                 var plans = new List<Vector2>();
                 var traits = new List<Color32>();
-                if (cloth) AbismoMatter.Weave(block.points, block.normals, block.uvs, block.triangles, key.layer == AbismoSet.shellLayer, key.layer == AbismoSet.furnitureLayer, mirrored, plans, traits, town, key.block.StartsWith("chao"));
+                if (cloth) AbismoMatter.Weave(block.points, block.normals, block.uvs, block.triangles, AbismoSet.Solid(key.layer), key.layer == AbismoSet.furnitureLayer, mirrored, plans, traits, town, key.block.StartsWith("chao"));
                 if (block.points.Count > 65000) mesh.indexFormat = IndexFormat.UInt32;
                 mesh.SetVertices(block.points);
                 mesh.SetNormals(block.normals);
@@ -305,7 +306,7 @@ namespace Ilhado.EditorTools
                 else saved = BuildKit.SaveMesh(mesh, folder + "/" + name + ".asset");
                 Bounds room = saved.bounds;
                 bool shining = key.kind == "brilho" || key.kind == "vidro" || key.kind == "vitral" || key.kind == "agua";
-                bool casts = !shining && key.layer == AbismoSet.shellLayer;
+                bool casts = !shining && AbismoSet.Solid(key.layer);
                 Material skin = key.kind == "brilho" ? glow : key.kind == "vidro" ? pane : key.kind == "vitral" ? stained : key.kind == "agua" ? water : key.kind == "cristal" && crystal != null ? crystal : lit;
                 MeshRenderer shown = BuildKit.AddMesh(BuildKit.NewObject(name, root, Layers.world), saved, skin, casts);
                 if (casts) shown.shadowCastingMode = ShadowCastingMode.TwoSided;
@@ -359,6 +360,28 @@ namespace Ilhado.EditorTools
             mesh.RecalculateBounds();
             GameObject host = BuildKit.NewObject(name, root.transform, Layers.world);
             host.AddComponent<MeshCollider>().sharedMesh = BuildKit.SaveMesh(mesh, folder + "/" + name + ".asset");
+        }
+
+        static void AddLid(GameObject root, BlenderPart part, string folder, bool shown, string tag)
+        {
+            string name = (shown ? "Tampa_" : "Mascara_") + tag;
+            var points = new Vector3[part.points.Length];
+            for (int i = 0; i < points.Length; i++) points[i] = part.points[i] + part.pivot;
+            var mesh = new Mesh { name = name, indexFormat = points.Length > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
+            mesh.SetVertices(points);
+            mesh.SetTriangles(part.triangles, 0);
+            mesh.RecalculateBounds();
+            Mesh saved = BuildKit.SaveMesh(mesh, folder + "/" + name + ".asset");
+            GameObject host = BuildKit.NewObject(name, root.transform, Layers.world);
+            Material lid = WaterVfx.LidMaterial();
+            if (shown)
+            {
+                BuildKit.AddMesh(host, saved, lid, false);
+                return;
+            }
+            var hull = host.AddComponent<WaterHull>();
+            hull.shape = saved;
+            hull.lid = lid;
         }
 
         static void AddSolids(GameObject root, List<BlenderPart> parts, string folder)

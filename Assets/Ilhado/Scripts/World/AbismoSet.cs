@@ -39,6 +39,12 @@ namespace Ilhado
         public const byte furnitureLayer = 2;
         public const byte flameLayer = 3;
         public const byte duskLayer = 4;
+        public const byte nearLayer = 5;
+        public const byte farLayer = 6;
+
+        public static byte LayerOf(string tag) => tag.StartsWith("moveis") ? furnitureLayer : tag.StartsWith("detalhe") ? detailLayer : tag.StartsWith("chama") ? flameLayer : tag.StartsWith("noite") ? duskLayer : tag.StartsWith("perto") ? nearLayer : tag.StartsWith("longe") ? farLayer : shellLayer;
+
+        public static bool Solid(byte layer) => layer == shellLayer || layer == nearLayer || layer == farLayer;
 
         public string id = string.Empty;
         public string title = string.Empty;

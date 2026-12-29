@@ -245,7 +245,7 @@ def ninho_b():
 def amassa(b, i, x, y, z, yaw=0, alto=0.5, pitch=0, roll=0):
     with b.frame(x, y, z, yaw, pitch, roll):
         b.pilha.append(b.pilha[-1] @ Matrix.Diagonal((1.06, alto, 0.94, 1.0)))
-        desenha(b, 'p_carcaca_carro_leve', 0, 0, 0, 0, i)
+        desenha(b, 'p_carcaca_carro', 0, 0, 0, 0, i)
         b.pilha.pop()
 
 
@@ -264,7 +264,7 @@ def ninho_c():
             amassa(g, i % 4, x, 0, z, a + 90 + rng.uniform(-7, 7), rng.uniform(0.62, 0.8))
             if i in (1, 4, 7): amassa(g, (i + 1) % 4, x * 1.02, 1.8, z * 1.02, a + 90 + rng.uniform(-5, 5), 0.52, 0, rng.uniform(-3, 3))
             if i in (1, 3, 4, 6, 7): amassa(g, (i + 2) % 4, x * 1.01, 0.98, z * 1.01, a + 90 + rng.uniform(-6, 6), rng.uniform(0.5, 0.62), 0, rng.uniform(-4, 4))
-        with b.frame(4.2, 0.12, -3.05, 40, -62): desenha(b, 'p_carcaca_carro_leve', 0, 0, 0, 0, 3)
+        with b.frame(4.2, 0.12, -3.05, 40, -62): desenha(b, 'p_carcaca_carro', 0, 0, 0, 0, 3)
         x, z = giro_(180, 7.4)
         for s in (-1, 1): b.k.tube((s * 2.6, -0.3, z - 0.4), (s * 2.6, 4.6, z - 0.4), 0.13, 0.1, 8, 'Rust', solid=True)
         b.k.tube((-3.0, 4.5, z - 0.4), (3.0, 4.5, z - 0.4), 0.1, None, 8, 'Rust')
@@ -276,7 +276,7 @@ def ninho_c():
         for i, a in enumerate((20, 58, 92, 160, 198, 232, 270, 308, 344)):
             q = giro_(a, 13.6 if i % 2 else 9.0)
             if a in (20, 344): q = giro_(a, 11.0)
-            desenha(bloco('pneus_%d' % (i // 3)), 'mato_pneus_leve', q[0], 0, q[1], a * 1.7, i)
+            desenha(bloco('pneus_%d' % (i // 3)), 'mato_pneus', q[0], 0, q[1], a * 1.7, i)
         for i, a in enumerate((52, 128, 236, 304)):
             q = giro_(a, 7.6)
             with b.frame(q[0], 0, q[1], a):

@@ -7,6 +7,8 @@ TEXTURE2D(_SeaRipple);
 
 float4 _SeaMapRect;
 float4 _SeaDry;
+TEXTURE2D(_SeaHull);
+float4 _SeaHullRect;
 #define SEA_ROOMS 12
 float4 _SeaRooms[SEA_ROOMS];
 float4 _SeaRoomTurns[SEA_ROOMS];
@@ -46,6 +48,15 @@ float SeaDryGap(float2 p)
         gap = min(gap, max(side.x, side.y));
     }
     return gap;
+}
+
+bool SeaInHull(float3 p)
+{
+    if (_SeaHullRect.z <= 0.0) return false;
+    float2 uv = (p.xz - _SeaHullRect.xy) * _SeaHullRect.z;
+    if (any(uv <= 0.0) || any(uv >= 1.0)) return false;
+    float2 hull = SAMPLE_TEXTURE2D_LOD(_SeaHull, sampler_LinearClamp, uv, 0).xy;
+    return hull.x > 0.5 && p.y > SEA_LEVEL - hull.y / hull.x * _SeaHullRect.w;
 }
 
 float4 SeaMapAt(float2 p)

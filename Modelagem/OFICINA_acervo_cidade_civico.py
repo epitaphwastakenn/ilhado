@@ -341,58 +341,7 @@ def placaSala(texto, cor='PaintGreen', letra='EyeWhite', h=0.28):
     return nome
 
 
-leves, solidos_leves = {}, {}
-
-
-def reduz(verts, faces, taxa):
-    me = bpy.data.meshes.new('reduz')
-    me.from_pydata(verts, [], [ids for ids, _, _ in faces])
-    cores = list(dict.fromkeys(cor for _, cor, _ in faces))
-    for _ in cores: me.materials.append(None)
-    for f, (_, cor, liso) in zip(me.polygons, faces): f.material_index, f.use_smooth = cores.index(cor), bool(liso)
-    ob = bpy.data.objects.new('reduz', me)
-    bpy.context.scene.collection.objects.link(ob)
-    for tipo, campo, valor in (('WELD', 'merge_threshold', 0.0004), ('DECIMATE', 'ratio', taxa)): setattr(ob.modifiers.new(tipo, tipo), campo, valor)
-    pronta = ob.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
-    saida = [v.co.copy() for v in pronta.vertices], [(list(f.vertices), cores[f.material_index], f.use_smooth) for f in pronta.polygons if f.area > 1e-7]
-    bpy.data.objects.remove(ob)
-    bpy.data.meshes.remove(me)
-    return saida
-
-
-def leve(nome, taxa):
-    novo, p = nome + '_leve', acervo[nome]
-    if novo in acervo: return novo
-
-    def faz(b, i=0):
-        if (nome, i) not in leves:
-            molde, antes = Bloco('rascunho'), len(Kit.solids)
-            if p.variantes > 1: p.faz(molde, i)
-            else: p.faz(molde)
-            solidos_leves[nome, i] = Kit.solids[antes:]
-            del Kit.solids[antes:]
-            guarda = {}
-            for t, q in molde.kits.items():
-                vs = list(q.bm.verts)
-                onde = {v: n for n, v in enumerate(vs)}
-                dados = [tuple(v.co) for v in vs], [([onde[v] for v in f.verts], q.slots[f.material_index], f.smooth) for f in q.bm.faces]
-                if dados[1]: guarda[t] = reduz(*dados, taxa if t not in ('mg', 'mv', 'mc') else max(taxa, 0.8))
-                q.bm.free()
-            leves[nome, i] = guarda
-        Kit.solids += [[b.mat @ Vector(q) for q in s] for s in solidos_leves[nome, i]]
-        for t, (verts, faces) in leves[nome, i].items():
-            kit = getattr(b, t)
-            liso = kit.bm.faces.layers.int.get('liso') or kit.bm.faces.layers.int.new('liso')
-            vs = [kit.bm.verts.new(b.mat @ v) for v in verts]
-            feitas = {}
-            for ids, cor, l in faces:
-                chave = tuple(sorted(ids))
-                f = kit.bm.faces.new([vs[n] for n in ids] if chave not in feitas else [kit.bm.verts.new(vs[n].co) for n in ids])
-                feitas[chave] = True
-                f.material_index = kit.slot(cor)
-                f[liso], f.smooth = int(l), l
-    peca(novo, p.w, p.d, p.h, onde=p.onde, solido=p.solido, tampos=p.tampos, frente=p.frente, familia=p.familia, variantes=p.variantes)(faz)
-    return novo
+def leve(nome, taxa=1.0): return nome
 
 
 novos = [n for n, q in acervo.items() if 'civ' in n.split('_')]

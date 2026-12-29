@@ -39,12 +39,16 @@ def dobra(b, antes, cores):
 def desenha(b, nome, x, y, z, yaw=0, semente=0, **op):
     p = acervo[nome]
     with b.frame(x, y, z, yaw):
+        inicio = {id(k): len(k.bm.faces) for k in b.kits.values() if k.bm.is_valid} if not fundo_[0] else None
         antes = {k.name: len(k.bm.faces) for k in b.kits.values() if k.bm.is_valid} if nome in dobras else None
+        fundo_[0] += 1
         if p.variantes > 1: p.faz(b, semente % p.variantes, **op)
         else: p.faz(b, **op)
         if antes is not None: dobra(b, antes, dobras[nome])
         caixas = [] if p.solido is None else [p.volume()] if p.solido == 'caixa' else p.solido
         for q in caixas: b.solido(*q)
+        fundo_[0] -= 1
+        if inicio is not None: postos_.append((nome, b.mat.copy(), [(k, inicio.get(id(k), 0), len(k.bm.faces)) for k in b.kits.values() if k.bm.is_valid and len(k.bm.faces) > inicio.get(id(k), 0)], semente % p.variantes if not op else None, b))
     return p
 
 
