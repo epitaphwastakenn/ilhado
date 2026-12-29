@@ -8,6 +8,7 @@ namespace Ilhado
         const float quayDry = 7f;
         const float quayWet = 9f;
         const float shipRoom = 26f;
+        const float seaReach = 48f;
         const float landMargin = 5f;
         const float gateLane = 46f;
         const float pieceSlack = 1.7f;
@@ -115,6 +116,14 @@ namespace Ilhado
             return true;
         }
 
+        bool PastEdge(Vector2 center, Vector2 seaward, float quay, float half)
+        {
+            Vector2 far = center + seaward * (quay + seaReach);
+            Vector2 side = Into(seaward, Mathf.Min(half, seaReach), 0f);
+            float limit = terrain.boundaryRadius - 2f;
+            return (far + side).magnitude > limit || (far - side).magnitude > limit;
+        }
+
         bool EvaluateHarbour(AbismoSet.Spot shore, AbismoSet.Spot[] gates, float radius, Vector2 center, float reliefLimit, int pass, out Probe probe)
         {
             probe = new Probe();
@@ -130,6 +139,7 @@ namespace Ilhado
             {
                 Vector2 seaward = Heading(k * 15f);
                 if (Wet(center + seaward * (quay - quayDry * slack)) || !Wet(center + seaward * (quay + quayWet * slack)) || !Wet(center + seaward * (quay + shipRoom))) continue;
+                if (PastEdge(center, seaward, quay, half)) continue;
                 if (!Approachable(gates, center, k * 15f - shore.yaw, radius, level, slack, out float cost)) continue;
                 float low = float.MaxValue;
                 float high = float.MinValue;

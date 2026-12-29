@@ -81,6 +81,7 @@ namespace Ilhado
         float seaLevel { get; }
         float beachHeight { get; }
         float islandRadius { get; }
+        float boundaryRadius { get; }
         TerrainShape shape { get; }
         float GetHeight(float x, float z);
     }

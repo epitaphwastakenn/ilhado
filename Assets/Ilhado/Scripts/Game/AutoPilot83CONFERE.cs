@@ -14,6 +14,7 @@ namespace Ilhado
         internal static void Register()
         {
             Share();
+            AutoPilot83JOGA.Register();
             AutoPilot.RegisterMode("ilhaConfere", (pilot, player, t) => { if (t > 2f && pilot.Once("ilhaConfere")) pilot.StartCoroutine(Run(pilot, player)); });
         }
 
@@ -27,7 +28,7 @@ namespace Ilhado
         static IEnumerator Shelves(AutoPilot pilot)
         {
             pilot.Once("timeout");
-            foreach (Vector2Int turn in new[] { new Vector2Int(0, 5), new Vector2Int(3, 4), new Vector2Int(0, 5), new Vector2Int(0, 1), new Vector2Int(1, 4) })
+            foreach (Vector2Int turn in Option("-voltas", "0:5,3:4,1:4,2:4,0:5").Split(',').Select(one => new Vector2Int(int.Parse(one.Split(':')[0]), int.Parse(one.Split(':')[1]))).ToArray())
             {
                 LoadPlan plan = new LoadPlan();
                 var run = new LoadRun(Game.terrain.GenerateSteps(Game.data.Map(turn.x), 7, turn.y, true, plan, true));
@@ -38,6 +39,9 @@ namespace Ilhado
                     yield return null;
                 }
                 yield return new WaitForSeconds(2f);
+                System.GC.Collect();
+                yield return Resources.UnloadUnusedAssets();
+                yield return new WaitForSeconds(1f);
                 AbismoLibrary[] shelves = Resources.FindObjectsOfTypeAll<AbismoLibrary>();
                 pilot.Note($"mapa {turn.x} geracao {turn.y}: bibliotecas {string.Join(" ", shelves.Select(one => one.name + "=" + one.pieces.Length))} malhas {Resources.FindObjectsOfTypeAll<Mesh>().Length} total {UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() / 1048576} MB");
             }
@@ -158,6 +162,11 @@ namespace Ilhado
                     faults.Add($"posto sem chão ou inimigo {post.enemyId} em {sites[post.poi].info.name} {AbismoLocal(sites[post.poi], post.position):0.0}");
                 }
                 PoiLootSpots.Collect(pois, terrain, terrain.seed, spots);
+                float edge = terrain.boundaryRadius - 1f;
+                foreach (var beyond in spots.Select(one => (one.poiIndex, one.position)).Concat(pois.crateSpots.Select(one => (one.poiIndex, one.position))).Concat(pois.doorways.Select(one => (one.poiIndex, one.position))).Where(one => new Vector2(one.position.x, one.position.z).magnitude > edge).GroupBy(one => one.poiIndex))
+                {
+                    if (beyond.Key >= 0 && beyond.Key < sites.Count) faults.Add($"{sites[beyond.Key].info.name}: {beyond.Count()} saques, caixas ou portas fora da borda do mundo (até {beyond.Max(one => new Vector2(one.position.x, one.position.z).magnitude):0} m de {terrain.boundaryRadius:0})");
+                }
             }
             pilot.Note($"SEMENTE {terrain.seed} geracao {terrain.worldGeneration}: {sites.Count} lugares ({sites.Count(one => one.piece.Length > 0)} peças), portões {joined}/{gates}, postos {posts - lost}/{posts}, menor folga {tightest:0} m, estradas {pois.roadNetwork.lines.Count(one => one.site < 0)}, planejado em {pois.planMilliseconds} ms, mundo em {terrain.lastGenerationMilliseconds} ms, problemas {faults.Count}");
             pilot.Note("  onde " + string.Join(" | ", sites.Select(one => $"{(one.piece.Length > 0 ? one.piece : one.info.name)} {one.info.position.x:0},{one.info.position.z:0} h{one.level:0}")));
