@@ -10,6 +10,8 @@ namespace Ilhado
         public const string resourcePath = "Abismo";
         public const string mirrorSuffix = "_espelho";
 
+        public static bool Reversed(string part, bool mirrored) => part.EndsWith(mirrored ? ".letraN" : ".letraE", System.StringComparison.Ordinal);
+
         public static bool HasTwin(string id) => id == "vila" || id.StartsWith("vila_") || id.StartsWith("casa_") || byId.ContainsKey(id + mirrorSuffix);
 
         public static string PathFor(Biome biome) => biome == Biome.Cavern ? resourcePath : biome == Biome.Tundra ? "PecasTundra" : biome == Biome.Desert ? "PecasDeserto" : "PecasIlha";

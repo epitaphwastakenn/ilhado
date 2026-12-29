@@ -118,6 +118,7 @@ namespace Ilhado.EditorTools
             Transform lamps = BuildKit.NewObject("Luzes", root.transform).transform;
             foreach (BlenderPart part in model.parts)
             {
+                if (AbismoLibrary.Reversed(part.name, mirrored)) continue;
                 string[] fields = part.name.Split(';');
                 string kind = fields[0];
                 if (part.triangles.Length > 0)

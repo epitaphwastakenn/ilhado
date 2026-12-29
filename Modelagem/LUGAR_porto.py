@@ -12,7 +12,7 @@ jardins = [(8, 18.5, 13, 24), (-18.5, -8, 13, 24), (8, 18.5, -13, -3)]
 rebaixos = [(8.5, 13.5, 73, 78.5), (-104, -90, 27.4, 30.1), (56, 62, 38, 40.5), (76, 82, 27.5, 30), (-88, -82, 27.5, 30)]
 escadinhas = [(-91.6, 1), (-56, 1), (-4.5, 1), (20.6, 1), (57.4, -1), (72, 1)]
 passos, espelhoCais, pisoCais, largoCais = 26, 0.185, 0.34, 2.6
-rampaCais = (81.5, 90.0, -44.5, -58.5)
+rampaCais = (82.0, 90.0, -44.5, -58.5)
 pier = (40.0, 45.0, -88.0, beira - 0.03)
 pecas = {
     'navio': (-46, -64.9, 10, 84, 18, 14, 'HullRed', 0), 'hospital': (-48, 62, 180, 38, 28, 12, 'PlasterWhite', 0), 'delegacia': (22, 52.5, 180, 22, 20, 8, 'PlasterSky', 0),
@@ -90,7 +90,7 @@ def cais(o):
                         k = bloco('cais_%d' % round((f[0] + g[0]) / 72)).k
                         for y0, y1, cor in ((fundoY, aguaY - 0.4, 'ConcreteDark'), (aguaY - 0.4, aguaY + 0.12, 'MossRock'), (aguaY + 0.12, caisY - 0.35, 'Concrete'), (caisY - 0.35, caisY, 'CastleStoneLight')): k.quad((g[0], y0, g[1]), (g[0], y1, g[1]), (f[0], y1, f[1]), (f[0], y0, f[1]), cor)
         for x, s in escadinhas: degraus(bloco('cais_%d' % round(x / 36)), x + 0.01 * s, beira + largoCais / 2, 90 * s, largoCais - 0.04)
-        b, (x0, x1, z0, z1) = bloco('cais_rampa'), (rampaCais[0] + 0.02, rampaCais[1] - 0.02, *rampaCais[2:])
+        b, (x0, x1, z0, z1) = bloco('cais_rampa'), (rampaCais[0] + 0.06, rampaCais[1] - 0.06, *rampaCais[2:])
         desce = lambda z: caisY - (z0 - z) * 0.285
         cortes = [z0 + (z1 - z0) * i / 6 for i in range(7)]
         for p, q in zip(cortes, cortes[1:]):
@@ -120,7 +120,7 @@ def pontao(o):
         degraus(bloco('pier_1'), x1 + 0.95, -58.0, 180, 1.9, patamar=1.5)
         degraus(bloco('pier_1'), x0 - 0.95, -69.5, 0, 1.9, patamar=1.5)
         degraus(bloco('pier_4'), 49.95, -86.5, 0, 1.9, patamar=1.5)
-        for q, x, z in (('pier_1', x0 + 0.005, -69.5), ('pier_4', 48.72, -86.5)):
+        for q, x, z in (('pier_1', x0 + 0.005, -69.5), ('pier_1', x1 - 0.275, -66.3), ('pier_4', 48.72, -86.5)):
             bloco(q).k.tijolo(x, fundoY, z, x + 0.27, caisY - 0.47, z + 8.3, 'ConcreteDark')
             bloco(q).solido(x, fundoY, z, x + 0.27, caisY - 0.46, z + 8.3)
     o.depois.append(faz)
@@ -148,7 +148,7 @@ def luz_na_rua(o):
         for i, (x, z) in enumerate(pts): o.poe('p_poste_rua', x, z, yaw, semente=int(i % 3 == 1), alcance=17.0, forca=9.0)
         rede_eletrica(o, pts, yaw)
     for x, z, yaw in ((-29.9, 3.0, 90), (29.9, 3.0, -90), (-80.9, 55.6, 90)): o.poe('p_poste_rua', x, z, yaw, alcance=17.0, forca=9.0)
-    o.ponto(None, 'luz', 'TorchGlow', 10.0, 3.6, 106.8, 0, 9, 3.0)
+    for x, z in ((10.0, 107.0), (11.3, 102.4)): o.ponto(None, 'luz', 'TorchGlow', x, 2.6, z, 0, 9, 4.0)
     for x, z in ((-20.6, -14), (-20.6, 6), (20.6, -14), (20.6, 6), (-6.3, -14.5), (6.3, -14.5), (-6.3, 11), (6.3, 11), (-6.3, 25.5), (6.3, 25.5), (-6.3, 0), (6.3, 0)): o.poe('p_poste_praca', x, z, alcance=11.0, forca=4.5)
     for x, z, g in ((-88, -29.2, 180), (-46, -29.2, 180), (-3.4, -33, 180), (27, -30, 180), (47.8, -50.6, 0), (88, -31, 180), (36.8, -77.8, 180), (-59.2, -45.0, 180)): o.poe('p_refletor_cais', x, z, g, y=caisY, alcance=24.0, forca=14.0, livre=z < -70)
 
@@ -227,7 +227,7 @@ def boas_vindas(o):
             b.solido(-2.9, -0.3, -0.16, 2.9, 2.5, 0.16)
             for g in (0, 180):
                 with b.frame(0, 0, 0, g):
-                    escrita(b, 'PORTO COQUEIRO', 0, 1.72, 0.126, 0, 0.52, 'EyeWhite', largura=5.0)
+                    escrita(b, 'PORTO COQUEIRO', 0, 1.72, 0.126, 0, 0.46, 'EyeWhite', largura=4.4)
                     escrita(b, 'SEJA BEM-VINDO', 0, 1.1, 0.126, 0, 0.26, 'ClothYellow')
     o.depois.append(placa)
 
@@ -376,6 +376,25 @@ def verde(o, r):
     o.depois.append(faz)
 
 
+def fim_de_rua(o, lado):
+    def faz():
+        b, rng = bloco('fim_%d' % lado), random.Random(40 + lado)
+        n, x0 = 9, 104 * lado
+        borda = [(x0 + lado * (1.6 + 2.6 * math.sin(math.pi * (i + 0.5) / n) + rng.uniform(-0.5, 0.7)), 29.0 + 10.0 * i / (n - 1)) for i in range(n)]
+        for (xa, za), (xb, zb) in zip(borda, borda[1:]):
+            q = [(x0 - lado * 0.05, 0.022, za), (xa, 0.004, za), (xb, 0.004, zb), (x0 - lado * 0.05, 0.022, zb)]
+            b.k.quad(*(q[::-1] if lado > 0 else q), 'Gravel')
+        for i in range(26):
+            z = rng.uniform(29.4, 38.6)
+            x, s = x0 + lado * rng.uniform(0.2, 3.8), rng.uniform(0.05, 0.14)
+            b.d.blob((x, s * 0.3, z), (s, s * 0.6, s), rng.choice(('StoneDust', 'Concrete', 'RockMid')), 0, 0.2, i)
+        for z in (29.1, 38.9):
+            b.k.torneia([(0.11, -0.3), (0.11, 0.78), (0.07, 0.86), (0.0, 0.87)], 'Concrete', 8, (x0 - lado * 0.3, 0, z))
+            b.d.torneia([(0.115, 0.56), (0.115, 0.7)], 'Hazard', 8, (x0 - lado * 0.3, 0, z))
+            b.solido(x0 - lado * 0.3 - 0.1, -0.3, z - 0.1, x0 - lado * 0.3 + 0.1, 0.86, z + 0.1)
+    o.depois.append(faz)
+
+
 def rondas(o, r):
     pontos = [(s * 6.6, z) for s in (-1, 1) for z in range(42, 108, 9) if not 76 < z < 87] + [(x, z) for z in (28.6, 39.6) for x in range(-86, 87, 10) if r.em(x, z) == 2] + [(x, -27.0) for x in range(-90, 91, 11)] + [(x, -16.8) for x in range(-86, 87, 10) if r.em(x, -16.8) == 2]
     pontos += [(s * x, z) for s in (-1, 1) for x in (20.6, 30.4, 88.8) for z in (-8, 1, 10, 19)] + [(x, 85.8) for x in range(-60, 61, 10) if r.em(x, 85.8) == 2]
@@ -403,6 +422,8 @@ def porto():
     o.depois.append(lambda: setattr(o, 'chao', altura(r)))
     sitio(o, 'nivelado', 116, 16)
     mar(o, -fimTerra, 184, 7, aguaY, 180)
+
+    for lado in (-1, 1): fim_de_rua(o, lado)
     portao(o, 0, 110, 0, 10)
     portao(o, 104, 34, 90, 8, 'leste')
     portao(o, -104, 34, -90, 8, 'oeste')

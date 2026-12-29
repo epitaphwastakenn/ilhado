@@ -43,7 +43,7 @@ def le(caminho):
             a, b, c = (p.pontos[p.tris[:, i]] for i in range(3))
             lado = np.einsum('ij,ij->i', np.cross(b - a, c - a), p.normais[p.tris].sum(axis=1)) < 0
             p.tris[lado] = p.tris[lado][:, [0, 2, 1]]
-        partes.append(p)
+        if not p.nome.endswith('.letraE'): partes.append(p)
     return partes
 
 

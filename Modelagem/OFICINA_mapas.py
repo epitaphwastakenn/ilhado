@@ -1,4 +1,4 @@
-import math
+import math, ABISMO_base
 
 
 def sitio(o, modo='nivelado', raio=0, mistura=0, desnivel=0, rumo=0):
@@ -31,4 +31,6 @@ def veiculo(o, tipo, x, z, yaw=0, y=0.1): o.ponto(None, 'veiculo', tipo, x, y, z
 def farol(o, x, y, z, alcance=160, volta=9): o.ponto(None, 'farol', 'giro', x, y, z, 0, alcance, volta)
 
 
-def espelha(o): o.ponto(None, 'espelho', 'sim', 0, 0, 0)
+def espelha(o):
+    o.ponto(None, 'espelho', 'sim', 0, 0, 0)
+    ABISMO_base.Bloco.espelhada = True

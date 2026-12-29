@@ -196,6 +196,7 @@ namespace Ilhado
             Transform lamps = Child("Luzes", root.transform).transform;
             foreach (Part part in parts)
             {
+                if (AbismoLibrary.Reversed(part.name, mirrored)) continue;
                 string[] fields = part.name.Split(';');
                 string kind = fields[0];
                 if (part.triangles.Length > 0)

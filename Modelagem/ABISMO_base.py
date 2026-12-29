@@ -76,6 +76,8 @@ class Camada(Kit):
 
 class Bloco:
     nomes = {'k': 'malha;%s', 'd': 'malha;%s.detalhe', 'm': 'malha;%s.moveis', 'g': 'brilho;%s', 'mg': 'brilho;%s.moveis', 'v': 'vidro;%s', 'mv': 'vidro;%s.moveis', 'vt': 'vitral;%s', 'mvt': 'vitral;%s.moveis', 'c': 'cristal;%s', 'mc': 'cristal;%s.moveis', 'a': 'agua;%s', 'ma': 'agua;%s.moveis', 'gn': 'brilho;%s.noite', 'pv': 'previa;%s'}
+    nomes.update({q + lado: nome + '.letra' + lado for q, nome in list(nomes.items()) if q in ('k', 'd', 'm', 'g', 'mg') for lado in 'NE'})
+    espelhada = False
 
     def __init__(self, nome):
         self.nome, self.pilha, self.kits = nome, [Matrix()], {}
@@ -85,7 +87,7 @@ class Bloco:
         kits = self.__dict__['kits']
         if tag not in kits:
             nome = Bloco.nomes[tag] % self.nome
-            kits[tag] = Camada(nome.split('.')[0] + '.chama' if self.nome.startswith('chama_') and tag != 'pv' else nome, self.pilha)
+            kits[tag] = Camada(nome.split('.')[0] + '.chama' + ('.letra' + tag[-1] if tag[-1] in 'NE' else '') if self.nome.startswith('chama_') and tag != 'pv' else nome, self.pilha)
         return kits[tag]
 
     @property
@@ -127,6 +129,7 @@ def bloco(nome):
 
 def comeca():
     reset()
+    Bloco.espelhada = False
     blocos.clear()
     aguas_feitas.clear()
     faces_de_telhado.clear()

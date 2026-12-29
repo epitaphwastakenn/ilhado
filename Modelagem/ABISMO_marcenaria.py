@@ -121,8 +121,9 @@ def escrita(b, texto, x, y, z, yaw=0, h=0.3, cor='EyeWhite', camada='d', largura
     s = h / 0.70
     if largura and w * s > largura: s = largura / w
     with b.frame(x, y, z, yaw, pitch):
-        k = getattr(b, camada)
-        for f in faces: k.pol([(-(verts[i][0] - w / 2) * s, (verts[i][1] - 0.35) * s, 0) for i in f[::-1]], cor)
+        for lado, vira in ((('', -1),) if not getattr(b, 'espelhada', False) or camada not in ('k', 'd', 'm', 'g', 'mg') else (('N', -1), ('E', 1))):
+            k = getattr(b, camada + lado)
+            for f in faces: k.pol([(vira * (verts[i][0] - w / 2) * s, (verts[i][1] - 0.35) * s, 0) for i in f[::vira]], cor)
 
 
 def alvenaria(k, a, c, y0, y1, fiada=0.27, pedra=(0.3, 0.62), cores=('CastleStone', 'StoneBlock', 'Concrete', 'CastleStoneDark'), seed=1, alto=0.028, livre=None):
