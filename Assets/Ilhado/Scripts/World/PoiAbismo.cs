@@ -248,7 +248,11 @@ namespace Ilhado
             host.AddComponent<AbismoHum>().Setup(id, hum.size.x > 0.5f ? hum.size.x : 14f, hum.size.y > 0.01f ? hum.size.y : 0.5f);
         }
 
-        static void Vehicle(PoiBuild b, PoiGenerator owner, AbismoSet.Spot spot) => owner.AddVehicleSpot(new VehicleSpot { kind = spot.kind, key = spot.kind + ":" + b.poiIndex, position = b.World(spot.position), rotation = b.rotation * Quaternion.Euler(0f, spot.yaw, 0f), paint = Swatch.MetalPlate, seed = PoiGoods.Seed(b, spot.position), poi = b.poiIndex });
+        static void Vehicle(PoiBuild b, PoiGenerator owner, AbismoSet.Spot spot)
+        {
+            bool patrol = spot.kind == "viatura";
+            owner.AddVehicleSpot(new VehicleSpot { kind = patrol ? "carro" : spot.kind, key = spot.kind + ":" + b.poiIndex, position = b.World(spot.position), rotation = b.rotation * Quaternion.Euler(0f, spot.yaw, 0f), paint = patrol ? Swatch.ClothNavy : Swatch.MetalPlate, seed = PoiGoods.Seed(b, spot.position), poi = b.poiIndex });
+        }
 
         public static void Hang(PoiBuild b, PoiGenerator owner, AbismoSet.Spot leaf)
         {
