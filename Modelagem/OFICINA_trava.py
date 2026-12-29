@@ -1,7 +1,7 @@
 import contextlib, importlib, io, json, os, sys, time
 from ABISMO_leitor import le, raiz
 
-ramos = (('uso', 'OFICINA_uso'), ('liga', 'OFICINA_liga'), ('chao', 'OFICINA_chao'))
+ramos = (('uso', 'OFICINA_uso'), ('liga', 'OFICINA_liga'), ('chao', 'OFICINA_piso'))
 destino = os.environ.get('ACUSA84') or os.path.join(raiz, 'Logs', 'acusa')
 soAvisa = ('ABISMO/', 'DEADZONE/')
 

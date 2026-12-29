@@ -2,225 +2,79 @@ from LUGAR_ilha_luzia_igreja import *
 from LUGAR_porto_civico import chamas
 from OFICINA_acervo_cidade_civico import leve
 from LUGAR_ilha_luzia_casas import casas, ponte_mundo
+from OFICINA_chao import Chao
 
 levesLuzia = {'lz_santinho': 0.42, 'lz_santo_grande': 0.6, 'lz_vasos': 0.42, 'lz_paes': 0.5, 'lz_oratorio': 0.55, 'lz_renda': 0.7, 'lz_altar_lateral': 0.7, 'lz_bancada_santeiro': 0.7}
-pedrasRua = ('StoneBlock', 'StoneBlockDark', 'StoneDust', 'RockMid', 'CastleStoneDark')
 arvore = (centro[0] + 0.6, centro[1] - 1.2)
-lages = ('CastleStoneLight', 'CastleStone', 'StoneDust')
 
 
 def lugar(x, z, nome='rua'): return bloco('%s_%d_%d' % (nome, round(x / 20), round(z / 20)))
 
 
-def alturas(o, terra):
-    n, passo = 64.0, 0.5
-    e = np.arange(-n, n + 0.01, passo)
-    X, Z = np.meshgrid(e, e, indexing='ij')
-    grade = terra.altura(X, Z)
-    fino = 0.125
-    ef = np.arange(-n, n + 0.01, fino)
-    XF, ZF = np.meshgrid(ef, ef, indexing='ij')
-    pisos_ = superficie(XF, ZF)
-    fim = len(ef) - 1
-
-    def solo(x, z):
-        i, j = min(max(x + n, 0) / passo, len(e) - 1.001), min(max(z + n, 0) / passo, len(e) - 1.001)
-        a, b = int(i), int(j)
-        u, v = i - a, j - b
-        return float(grade[a, b] * (1 - u) * (1 - v) + grade[a + 1, b] * u * (1 - v) + grade[a, b + 1] * (1 - u) * v + grade[a + 1, b + 1] * u * v)
-
-    def chao(x, z):
-        y = float(pisos_[min(max(round((x + n) / fino), 0), fim), min(max(round((z + n) / fino), 0), fim)])
-        return solo(x, z) if y != y else y
-    return solo, chao
-
-
 def laje_solta(b, pts, sobe_=0.0, cor='CastleStone', saia=0.0, camada='k', corSaia=None):
     k = getattr(b, camada)
-    p = [(x, y + sobe_, z) for x, y, z in pts]
-    if sum(p[i - 1][0] * p[i][2] - p[i][0] * p[i - 1][2] for i in range(len(p))) > 0: p = p[::-1]
+    p = horario3(pts, sobe_)
     k.pol(p, cor)
     if saia:
-        for a, c in zip(p, p[1:] + p[:1]): k.quad((a[0], a[1] - saia, a[2]), a, c, (c[0], c[1] - saia, c[2]), corSaia or cor)
+        for a, c in zip(p, p[1:] + p[:1]): k.quad((a[0], a[1] - saia, a[2]), (c[0], c[1] - saia, c[2]), c, a, corSaia or cor)
 
 
-def rua(o):
+def horario3(p, sobe_=0.0):
+    p = [(x, y + sobe_, z) for x, y, z in p]
+    return p[::-1] if sum(p[i - 1][0] * p[i][2] - p[i][0] * p[i - 1][2] for i in range(len(p))) > 0 else p
+
+
+def no_patio(x, z):
+    d, s = perto(np.array([x]), np.array([z]))
+    t = min(1.0, max(0.0, (math.hypot(x - centro[0], z - centro[1]) - 2.3) / (raioCurva - meiaCalcada - 2.3)))
+    return yPatio - sobeCalcada + (float(sobe(s[0])) - yPatio + sobeCalcada) * t * t * (3 - 2 * t)
+
+
+def ruas(o):
+    chao = Chao(o, raio=1.4, guarda='muro', arrimo='CastleStone')
+    pontos_ = [(x, float(sobe(s)), z) for s in np.linspace(0, total, 53) for x, z, _ in (ponto(s),)]
+    chao.rua(pontos_, meiaRua * 2, 'paralelepipedo', calcada=meiaCalcada - meiaRua, piso_calcada='laje', curva=3, nome='ladeira', alto=0.0)
+    chao.grupos['laje']['alto'] = sobeCalcada
+    chao.portao(-1.0, 58.0, 0, 6)
+    x0, x1, z0, z1 = quadraPraca
+    chao.praca((x0, x1, z0 - 0.4, z1), 'xadrez_pedra', y=praca, raio=0.8, nome='praca de baixo', alto=0.0)
+    chao.praca((*centro, raioCurva - meiaCalcada + 0.15), 'laje', y=no_patio, nome='pracinha', radial=24)
+    chao.canteiro((arvore[0], arvore[1], 0.95))
+    q = lotes['coronel']
+    chao.praca([q.mundo(u, v) for u, v in ((-q.w / 2, -0.2), (q.w / 2, -0.2), (q.w / 2, 3.4), (-q.w / 2, 3.4))], 'laje', y=lambda x, z: float(sobe(perto(np.array([x]), np.array([z]))[1][0])), yaw=q.yaw, nome='frente do sobrado')
+    for nome, u0, u1, v0, v1 in patios:
+        q = lotes[nome]
+        chao.praca([q.mundo(u, v) for u, v in ((u0, v0), (u1, v0), (u1, v1), (u0, v1))], 'laje_rasa', y=q.y - desce, yaw=q.yaw, raio=0.0, nome='patio ' + nome, alto=0.0)
+    for nome, q in becos.items(): chao.beco(q['pts'], q['w'], solta=(0,) if nome in ('largo', 'cripta', 'padaria') else (), nome='beco ' + nome)
+    for pts in trilhas: chao.trilha(pts, 1.8, raio=1.6, curva=6)
+    casas_ = [([q.mundo(u, -v) for u, v in ((-q.w / 2, 0), (q.w / 2, 0), (q.w / 2, q.d + q.quintal), (-q.w / 2, q.d + q.quintal))], q.y) for q in lotes.values()]
+    x0, x1, z0, z1 = escadaria
+    x2, x3, z2, z3 = patioIgreja
+    chao.relevo(61.0, mais=[*casas_, ([(x0, z0), (x1, z0), (x1, z1), (x0, z1)], lambda x, z: praca + (largo - praca) * min(1.0, max(0.0, (z1 - z) / (z1 - z0))) - 0.2), ([(x2, z2), (x3, z2), (x3, z3), (x2, z3)], largo)], cavas=[(-19.8, 7.8, -40.6, -32.0, 7.26), (2.0, 7.5, -0.5, 6.0, 7.4)])
+    return chao
+
+
+def ponta_do_beco(nome): return becos[nome]['pts'][-1]
+
+
+trilhas = [[ponta_do_beco('leste'), (43.6, 0.0, 18.0), (44.6, 0.0, 10.0), ponta_do_beco('largo')], [ponta_do_beco('cripta'), (-47.0, 0.0, -4.0), (-42.0, 0.0, 18.0), (-36.0, 0.0, 30.0), ponta_do_beco('oeste')], [ponta_do_beco('oeste'), (-26.0, 0.0, 46.0), (-14.0, 0.0, 54.6), (-1.6, 0.05, 56.4)]]
+
+
+def vaso_da_mangueira(o):
     def faz():
-        rng = random.Random(7)
-        n = round(total / 0.62)
-        na_praca = lambda x, z: quadraPraca[0] < x < quadraPraca[1] and quadraPraca[2] < z < quadraPraca[3] - 0.25
-        for i in range(n):
-            s0, s1 = total * i / n, total * (i + 1) / n
-            p = lambda s, d, h=0.0: (lambda q: (q[0], float(sobe(s)) + h, q[1]))(ponto(s, d))
-            meio = ponto((s0 + s1) / 2)
-            b = lugar(*meio[:2])
-            if not na_praca(*meio[:2]) or meio[1] > quadraPraca[3] - 1.4: b.k.pol([p(s0, meiaRua), p(s0, -meiaRua), p(s1, -meiaRua), p(s1, meiaRua)], 'StoneBlockDark')
-            u = -meiaRua + rng.uniform(0, 0.2)
-            while u < meiaRua - 0.15:
-                w = min(rng.uniform(0.42, 0.85), meiaRua - 0.03 - u)
-                if abs(u + w / 2) < 0.3 + w / 2: w = max(w, 0.7) if u < -0.05 else w
-                a, c = p(s0 + 0.03, u + 0.03), p(s1 - 0.03, u + w - 0.03)
-                if w > 0.2 and rng.random() > 0.05 and not na_praca(*ponto((s0 + s1) / 2, u + w / 2)[:2]):
-                    h, cor = rng.uniform(0.018, 0.04), rng.choice(pedrasRua) if abs(u + w / 2) > 0.45 else 'CastleStoneLight'
-                    q = [p(s0 + 0.03, u + 0.03, h), p(s0 + 0.03, u + w - 0.03, h), p(s1 - 0.03, u + w - 0.03, h), p(s1 - 0.03, u + 0.03, h)]
-                    laje_solta(b, q, 0.0, cor, 0.06, 'd')
-                u += w
-            for d0, d1 in ((-meiaCalcada - 0.07, -meiaRua), (meiaRua, meiaCalcada + 0.07)):
-                if na_praca(*ponto((s0 + s1) / 2, (d0 + d1) / 2)[:2]): continue
-                laje_solta(b, [p(s0, d0, sobeCalcada), p(s0, d1, sobeCalcada), p(s1, d1, sobeCalcada), p(s1, d0, sobeCalcada)], 0.0, lages[(i // 2) % 3], 0.5, 'k', 'CastleStone')
-        m = round(total / 1.6)
-        for i in range(m):
-            s0, s1 = total * i / m - 0.02, total * (i + 1) / m + 0.02
-            for d0, d1, h in ((-meiaRua, meiaRua, 0.0), (-meiaCalcada, -meiaRua, sobeCalcada), (meiaRua, meiaCalcada, sobeCalcada)):
-                pts = []
-                for s in (max(0, s0), min(total, s1)):
-                    for d in (d0, d1):
-                        x, z, _ = ponto(s, d)
-                        y = float(sobe(s)) + h
-                        pts += [(x, y, z), (x, y - 1.4, z)]
-                lugar(*ponto((s0 + s1) / 2 if i else 0.5)[:2]).casco(pts)
-    o.depois.append(faz)
-
-
-def corta_casa(pts, q, folga=0.0):
-    a = math.radians(q.yaw)
-    lado = [(x - q.x) * math.cos(a) - (z - q.z) * math.sin(a) - q.w / 2 - folga for x, _, z in pts]
-    saida = []
-    for i in range(len(pts)):
-        p, r, d, e = pts[i - 1], pts[i], lado[i - 1], lado[i]
-        if (d < 0) != (e < 0): saida.append(tuple(m + (n - m) * d / (d - e) for m, n in zip(p, r)))
-        if e >= 0: saida.append(r)
-    return saida
-
-
-def pracinha(o):
-    def faz():
-        poe = lambda b, pts, cor: laje_solta(b, corta_casa(pts, lotes['farmacia']), 0.0, cor) if len(corta_casa(pts, lotes['farmacia'])) > 2 else None
-        casco_ = lambda b, pts: b.casco([(x, y - q, z) for x, y, z in corta_casa(pts, lotes['farmacia']) for q in (0, 1.5)]) if len(corta_casa(pts, lotes['farmacia'])) > 2 else None
-        b, n = lugar(*centro), 20
-        r0, r1 = 2.6, raioCurva - meiaCalcada
-        em = lambda a, r: (lambda x, z: (x, float(superficie(np.array([x]), np.array([z]), 0, False)[0]), z))(centro[0] + math.cos(a) * r, centro[1] + math.sin(a) * r)
-        for i in range(n):
-            a, c = math.tau * i / n, math.tau * (i + 1) / n
-            lados = [(centro[0], yPatio, centro[1]), em(a, r0), em(c, r0)]
-            lados = [(x, yPatio, z) for x, _, z in lados]
-            poe(b, lados, lages[i % 3])
-            fora_ = [lados[1], (lambda q: (q[0], q[1] if not math.isnan(q[1]) else yPatio, q[2]))(em(a, r1 - 0.02)), (lambda q: (q[0], q[1] if not math.isnan(q[1]) else yPatio, q[2]))(em(c, r1 - 0.02)), lados[2]]
-            poe(b, fora_[:3], lages[(i + 1) % 3])
-            poe(b, [fora_[0], fora_[2], fora_[3]], lages[(i + 1) % 3])
-            f, g = fora_[1:3]
-            if len(corta_casa([f, g], lotes['farmacia'])) == 2: b.k.quad((f[0], f[1] - 1.6, f[2]), f, g, (g[0], g[1] - 1.6, g[2]), 'CastleStone')
-            casco_(b, lados)
-            casco_(b, fora_)
-        for i in range(10):
-            a, c = math.tau * i / 10, math.tau * (i + 1) / 10
+        b = lugar(*centro)
+        for i in range(16):
+            a, c = math.tau * i / 16, math.tau * (i + 1) / 16
             q = lambda t, r, h: (arvore[0] + math.cos(t) * r, yPatio + h, arvore[1] + math.sin(t) * r)
-            b.k.quad(q(a, 1.25, 0.46), q(c, 1.25, 0.46), q(c, 0.8, 0.46), q(a, 0.8, 0.46), 'CastleStoneLight')
-            b.k.quad(q(a, 1.25, 0.46), q(a, 1.25, -0.1), q(c, 1.25, -0.1), q(c, 1.25, 0.46), 'PlasterWhite')
-            b.k.quad(q(c, 0.8, 0.46), q(c, 0.8, 0.3), q(a, 0.8, 0.3), q(a, 0.8, 0.46), 'CastleStoneLight')
-        b.k.pol([(arvore[0] + math.cos(-math.tau * i / 10) * 0.82, yPatio + 0.34, arvore[1] + math.sin(-math.tau * i / 10) * 0.82) for i in range(10)], 'Dirt')
-        b.casco([(arvore[0] + math.cos(math.tau * i / 10) * 1.2, yPatio + h, arvore[1] + math.sin(math.tau * i / 10) * 1.2) for i in range(10) for h in (-0.2, 0.46)])
+            b.k.quad(q(a, 0.86, 0.46), q(c, 0.86, 0.46), q(c, 1.32, 0.46), q(a, 1.32, 0.46), 'CastleStoneLight')
+            b.k.quad(q(a, 1.32, 0.38), q(c, 1.32, 0.38), q(c, 1.24, 0.38), q(a, 1.24, 0.38), 'CastleStoneLight')
+            b.k.quad(q(a, 1.32, 0.46), q(c, 1.32, 0.46), q(c, 1.32, 0.38), q(a, 1.32, 0.38), 'CastleStoneLight')
+            b.k.quad(q(a, 1.24, 0.38), q(c, 1.24, 0.38), q(c, 1.24, -0.4), q(a, 1.24, -0.4), 'PlasterWhite')
+            b.k.quad(q(c, 0.86, 0.46), q(a, 0.86, 0.46), q(a, 0.86, 0.3), q(c, 0.86, 0.3), 'CastleStoneLight')
+        b.k.pol(horario3([(arvore[0] + math.cos(math.tau * i / 16) * 0.88, yPatio + 0.34, arvore[1] + math.sin(math.tau * i / 16) * 0.88) for i in range(16)]), 'Dirt')
+        b.casco([(arvore[0] + math.cos(math.tau * i / 12) * 1.27, yPatio + h, arvore[1] + math.sin(math.tau * i / 12) * 1.27) for i in range(12) for h in (-0.3, 0.46)])
     o.depois.append(faz)
     mangueira(o, arvore[0], yPatio, arvore[1], 7.4, 2.5, 5)
-
-
-def praca_baixa(o):
-    def faz():
-        x0, x1, z0, z1 = quadraPraca
-        nx, nz, cor = 27, 20, lambda i, j: (i // 4 + j // 4) % 2
-        for j in range(nz):
-            d, e, i = z0 + (z1 - z0) * j / nz, z0 + (z1 - z0) * (j + 1) / nz, 0
-            while i < nx:
-                k = i
-                while k < nx and cor(k, j) == cor(i, j) and not casa_em(x0 + (x1 - x0) * (k + 0.5) / nx, (d + e) / 2): k += 1
-                if k > i:
-                    a, c = x0 + (x1 - x0) * i / nx, x0 + (x1 - x0) * k / nx
-                    b = lugar((a + c) / 2, (d + e) / 2)
-                    laje_solta(b, [(a, praca, d), (a, praca, e), (c, praca, e), (c, praca, d)], 0.0, lages[cor(i, j)])
-                    b.solido(a, praca - 1.6, d, c, praca, e)
-                i = max(k, i + 1)
-        b = lugar(x0, z0)
-        for p, q in (((x0, z0), (x0, z1)), ((x0, z1), (x1, z1)), ((x1, z1), (x1, z0)), ((x1, z0), (x0, z0))):
-            for i in range(24):
-                u, v = [(p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t) for t in (i / 24, (i + 1) / 24)]
-                if not casa_em((u[0] + v[0]) / 2, (u[1] + v[1]) / 2): b.k.quad((u[0], praca - 1.6, u[1]), (u[0], praca, u[1]), (v[0], praca, v[1]), (v[0], praca - 1.6, v[1]), 'CastleStone')
-    o.depois.append(faz)
-
-
-def patio_porta(o):
-    def faz():
-        for nome, u0, u1, v0, v1 in patios:
-            q = lotes[nome]
-            b, y = lugar(q.x, q.z, 'beco'), q.y - desce
-            p = [(lambda k: (k[0], y, k[1]))(q.mundo(u, v)) for u, v in ((u0, v0), (u0, v1), (u1, v1), (u1, v0))]
-            laje_solta(b, p, 0.0, 'CastleStone', 1.4, 'k', 'CastleStoneDark')
-            b.casco([(x, y - h, z) for x, y, z in p for h in (0.0, 1.4)])
-            meio = sum((Vector(k) for k in p), Vector()) / 4
-            for a, c in zip(p, p[1:] + p[:1]):
-                fora_ = (Vector(a) + Vector(c)) / 2 - meio
-                fim = fora_.normalized() * 1.5
-                if not any(casa_em(k[0] + fim.x * t, k[2] + fim.z * t) for k in (a, c) for t in (0.3, 1.0)): ombro(b, a, c, (fora_.x, fora_.z))
-        q, n = lotes['coronel'], 26
-        for i in range(n):
-            cantos_ = []
-            for u in (-q.w / 2 + q.w * i / n, -q.w / 2 + q.w * (i + 1) / n):
-                v = next((t * 0.05 for t in range(120) if float(perto(*[np.array([k]) for k in q.mundo(u, t * 0.05)])[0][0]) < meiaCalcada), 0.0)
-                for w in (0.0, v):
-                    x, z = q.mundo(u, w)
-                    cantos_.append((x, float(sobe(perto(np.array([x]), np.array([z]))[1][0])) + sobeCalcada, z))
-            a, c, d, e = cantos_
-            if math.dist(a, c) < 0.03 and math.dist(d, e) < 0.03: continue
-            b = lugar(q.x, q.z)
-            laje_solta(b, [a, c, e], 0.0, lages[i % 3])
-            laje_solta(b, [a, e, d], 0.0, lages[i % 3])
-            b.casco([(x, y - h, z) for x, y, z in cantos_ for h in (0.0, 1.4)])
-    o.depois.append(faz)
-
-
-def casa_em(x, z): return any(bool(q.dentro(np.array([x]), np.array([z]), 0.1, q.d + q.quintal)[0]) for q in lotes.values())
-
-
-def ombro(b, p, q, fora, larg=1.5, desce_=1.05):
-    v = [Vector(p), Vector(q)]
-    f = Vector((fora[0], 0, fora[1])).normalized() * larg
-    baixo = [k + f - Vector((0, desce_, 0)) for k in v]
-    pts = [v[0] - Vector((0, 0.05, 0)), v[1] - Vector((0, 0.05, 0)), baixo[1], baixo[0]]
-    n = (pts[1] - pts[0]).cross(pts[2] - pts[0])
-    b.k.quad(*[tuple(k) for k in (pts if n.y > 0 else pts[::-1])], 'GrassMid')
-    b.casco([k for k in pts] + [k - Vector((0, 0.9, 0)) for k in pts])
-
-
-def beco(o, q):
-    def faz():
-        rng, w = random.Random(round(q['pts'][0][0] * 10)), q['w'] / 2
-        pts = [Vector(p) for p in q['pts']]
-        lado = []
-        for i in range(len(pts)):
-            ds = [Vector((d.z, 0, -d.x)).normalized() for d in (pts[min(i + 1, len(pts) - 1)] - pts[max(i, 0) if i + 1 < len(pts) else i - 1], pts[i] - pts[i - 1] if i else pts[1] - pts[0])]
-            m = (ds[0] + ds[1]).normalized()
-            lado.append(m / max(0.6, m.dot(ds[0])) * w)
-        for (p, l), (r, g) in zip(zip(pts, lado), zip(pts[1:], lado[1:])):
-            L = math.hypot(r.x - p.x, r.z - p.z)
-            degraus_ = abs(r.y - p.y) / L > 0.19
-            n = max(1, math.ceil(abs(r.y - p.y) / 0.18)) if degraus_ else max(1, round(L / 1.1))
-            for i in range(n):
-                t0, t1 = i / n, (i + 1) / n
-                a, c, la, lc = p.lerp(r, t0), p.lerp(r, t1), l.lerp(g, t0), l.lerp(g, t1)
-                y0, y1 = (a.y, a.y) if degraus_ and r.y < p.y else (a.y, c.y)
-                b = lugar(a.x, a.z, 'beco')
-                q4 = [(a.x - la.x, y0, a.z - la.z), (a.x + la.x, y0, a.z + la.z), (c.x + lc.x, y1, c.z + lc.z), (c.x - lc.x, y1, c.z - lc.z)]
-                laje_solta(b, q4, 0.0, rng.choice(lages) if degraus_ else rng.choice(('StoneBlock', 'CastleStone', 'StoneDust')), 1.5 if degraus_ else 0.7, 'k', 'CastleStone')
-            n = max(1, round(L / 1.3))
-            for i in range(n):
-                a, c, la, lc = p.lerp(r, i / n), p.lerp(r, (i + 1) / n), l.lerp(g, i / n), l.lerp(g, (i + 1) / n)
-                for s in (-1, 1):
-                    longe = [k + e * s * (1 + 1.5 / w) for k, e in ((a, la), (c, lc))] + [k + e * s * (1 + 0.6 / w) for k, e in ((a, la), (c, lc))]
-                    if not any(casa_em(k.x, k.z) for k in longe): ombro(lugar(a.x, a.z, 'beco'), a + la * s, c + lc * s, ((la + lc) * s)[::2])
-            m = max(1, round(L / 3.0))
-            for i in range(m):
-                a, c, la, lc = p.lerp(r, i / m), p.lerp(r, (i + 1) / m), l.lerp(g, i / m), l.lerp(g, (i + 1) / m)
-                lugar(a.x, a.z, 'beco').casco([(v.x + s * e.x, v.y - h, v.z + s * e.z) for v, e in ((a, la), (c, lc)) for s in (-1, 1) for h in (0.0, 1.3)])
-    o.depois.append(faz)
 
 
 def ponte(o):
@@ -314,16 +168,9 @@ def poucos_postos(o, salas, fora):
 def santa_luzia():
     o = Obra('santa_luzia', 'ILHA/', 'Santa Luzia')
     o.alcance = 62.0
-    terra = prepara()
-    for x, z, h, f, borda in terra.covas: o.cova(round(x, 2), round(z, 2), h, h, round(f, 2), round(borda, 2))
-    solo, chao = alturas(o, terra)
-    o.chao = chao
-    o.terreno, o.relevo = chao, lambda *a: None
-    rua(o)
-    pracinha(o)
-    praca_baixa(o)
-    patio_porta(o)
-    for q in becos.values(): beco(o, q)
+    chao = ruas(o)
+    solo = chao.solo
+    vaso_da_mangueira(o)
     x = ponte(o)
     igreja_(o, x)
     casas(o, x)
@@ -331,7 +178,6 @@ def santa_luzia():
     rodameios(o)
     aligeira_vila(o)
     sitio(o, 'nivelado', 58, 14)
-    portao(o, -1.0, 58.0, 0, 6)
     ronda(o, *[(ponto(s)[0], float(sobe(s)), ponto(s)[1]) for s in range(4, 49, 9)], (-6, praca, 12), (-6, largo, -2), (3.5, largo, -11), (-15.5, largo, -11), (2.6, largo, -20), (-17.2, largo, -20))
     for s, d, g in ((11.0, 0.8, 0), (29.0, -1.0, 0), (43.0, 0.5, 0)): o.posto(*ponto(s, d)[:2], g, 'guarda' if s != 29.0 else 'convidado', y=float(sobe(s)))
     o.posto(-5.0, 13.2, 0, 'convidado', y=praca)

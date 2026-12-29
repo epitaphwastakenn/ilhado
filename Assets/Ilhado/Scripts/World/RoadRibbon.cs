@@ -27,6 +27,7 @@ namespace Ilhado
         const float lift = 0.06f;
         const float slabLift = 0.12f;
         const float skirt = 1.15f;
+        const float buried = -0.16f;
 
         public readonly List<Vector3> vertices = new List<Vector3>(65536);
         public readonly List<Vector3> normals = new List<Vector3>(65536);
@@ -45,6 +46,7 @@ namespace Ilhado
         readonly List<float> halves = new List<float>();
         readonly List<float> lifts = new List<float>();
         Mouth[] mouths;
+        Vector2[][] aprons;
 
         public RoadRibbon(RoadNetwork network, System.Func<float, float, float> ground, int seed)
         {
@@ -66,10 +68,57 @@ namespace Ilhado
         {
             mouths = new Mouth[network.joints.Count];
             for (int i = 0; i < mouths.Length; i++) mouths[i] = Measure(network.joints[i]);
+            aprons = new Vector2[mouths.Length][];
+            for (int i = 0; i < mouths.Length; i++) aprons[i] = Apron(network.joints[i], mouths[i]);
             for (int i = 0; i < network.lines.Count; i++) Line(network.lines[i]);
             for (int i = 0; i < mouths.Length; i++) Join(network.joints[i], mouths[i]);
             for (int i = 0; i < network.caps.Count; i++) Disc(network.caps[i]);
         }
+
+        Vector2[] Apron(RoadJoint joint, Mouth mouth)
+        {
+            const int steps = 8;
+            RoadLine main = network.lines[joint.main];
+            RoadLine arm = network.lines[joint.arm];
+            float reach = mouth.reach + 0.3f;
+            float end = joint.atStart ? Mathf.Min(reach, arm.length) : Mathf.Max(0f, arm.length - reach);
+            Vector2 tip = arm.PointAt(end, out _);
+            Vector2 away = Away(arm, joint.atStart, reach);
+            Vector2 across = Right(away) * (arm.WidthAt(end) * 0.5f);
+            bool flip = Vector2.Dot(across, main.Direction(joint.along)) < 0f;
+            float first = flip ? mouth.to : mouth.from;
+            float last = flip ? mouth.from : mouth.to;
+            Vector2 left = EdgeOf(main, first, joint.side, 0f);
+            Vector2 right = EdgeOf(main, last, joint.side, 0f);
+            Vector2 leftKnee = Knee(left, main.Direction(Wrap(main, first)), tip - across, away);
+            Vector2 rightKnee = Knee(right, main.Direction(Wrap(main, last)), tip + across, away);
+            var shape = new Vector2[steps * 2 + 2];
+            for (int k = 0; k <= steps; k++)
+            {
+                shape[k] = Bend(left, leftKnee, tip - across, k / (float)steps);
+                shape[shape.Length - 1 - k] = Bend(right, rightKnee, tip + across, k / (float)steps);
+            }
+            return shape;
+        }
+
+        bool Asphalted(Vector2 point)
+        {
+            if (network.Edge(point.x, point.y) < -0.04f) return true;
+            for (int i = 0; i < aprons.Length; i++)
+            {
+                Vector2[] shape = aprons[i];
+                if ((shape[0] - point).sqrMagnitude > 1600f) continue;
+                bool inside = false;
+                for (int k = 0, last = shape.Length - 1; k < shape.Length; last = k++)
+                {
+                    if (shape[k].y > point.y != shape[last].y > point.y && point.x < (shape[last].x - shape[k].x) * (point.y - shape[k].y) / (shape[last].y - shape[k].y) + shape[k].x) inside = !inside;
+                }
+                if (inside) return true;
+            }
+            return false;
+        }
+
+        Vector3 Under(Vector2 point, float raise) => On(point, Asphalted(point) ? Mathf.Min(raise, buried) : raise);
 
         Tone ToneFor(RoadClass kind)
         {
@@ -208,7 +257,7 @@ namespace Ilhado
                 float s = (stations[k] + stations[k + 1]) * 0.5f;
                 bool openRight = Open(line, s, 1f);
                 bool openLeft = Open(line, s, -1f);
-                bool drawn = marked && !earth && s > 11f && line.length - s > 9f;
+                bool drawn = marked && !earth && s > (line.startTip == RoadTip.Flush ? 2.5f : 11f) && line.length - s > (line.endTip == RoadTip.Flush ? 2.5f : 9f);
                 float half0 = halves[k];
                 float half1 = halves[k + 1];
                 for (int side = -1; side <= 1; side += 2)
@@ -254,10 +303,10 @@ namespace Ilhado
             float half1 = halves[k + 1];
             Vector3 a0 = On(centers[k] + rights[k] * (side * half0), lifts[k]);
             Vector3 a1 = On(centers[k + 1] + rights[k + 1] * (side * half1), lifts[k + 1]);
-            Vector3 b0 = On(centers[k] + rights[k] * (side * (half0 + 0.55f)), lifts[k] * 0.45f);
-            Vector3 b1 = On(centers[k + 1] + rights[k + 1] * (side * (half1 + 0.55f)), lifts[k + 1] * 0.45f);
-            Vector3 c0 = On(centers[k] + rights[k] * (side * (half0 + skirt)), -0.09f);
-            Vector3 c1 = On(centers[k + 1] + rights[k + 1] * (side * (half1 + skirt)), -0.09f);
+            Vector3 b0 = Under(centers[k] + rights[k] * (side * (half0 + 0.55f)), lifts[k] * 0.45f);
+            Vector3 b1 = Under(centers[k + 1] + rights[k + 1] * (side * (half1 + 0.55f)), lifts[k + 1] * 0.45f);
+            Vector3 c0 = Under(centers[k] + rights[k] * (side * (half0 + skirt)), -0.09f);
+            Vector3 c1 = Under(centers[k + 1] + rights[k + 1] * (side * (half1 + skirt)), -0.09f);
             Quad(a0, b0, a1, b1, tone.verge);
             Quad(b0, c0, b1, c1, tone.edge);
             if (side > 0) Solid(a0, c0, a1, c1);
@@ -384,8 +433,8 @@ namespace Ilhado
                     if (Open(line, s, lane)) continue;
                     Vector3 a0 = On(centers[k] + rights[k] * (lane * half0), lifts[k]);
                     Vector3 a1 = On(centers[k + 1] + rights[k + 1] * (lane * half1), lifts[k + 1]);
-                    Vector3 c0 = On(centers[k] + rights[k] * (lane * (half0 + 0.8f)), -0.08f);
-                    Vector3 c1 = On(centers[k + 1] + rights[k + 1] * (lane * (half1 + 0.8f)), -0.08f);
+                    Vector3 c0 = Under(centers[k] + rights[k] * (lane * (half0 + 0.8f)), -0.08f);
+                    Vector3 c1 = Under(centers[k + 1] + rights[k + 1] * (lane * (half1 + 0.8f)), -0.08f);
                     Quad(a0, c0, a1, c1, rim);
                     if (lane > 0) Solid(a0, c0, a1, c1);
                     else Solid(c0, a0, c1, a1);
@@ -465,10 +514,10 @@ namespace Ilhado
                     Vector2 out1 = Vector2.Lerp(mainOut, across * side, t1).normalized;
                     Vector3 a0 = On(p0, rimmed ? raise + Overlay(t0) : raise);
                     Vector3 a1 = On(p1, rimmed ? raise + Overlay(t1) : raise);
-                    Vector3 b0 = On(p0 + out0 * 0.55f, raise * 0.45f);
-                    Vector3 b1 = On(p1 + out1 * 0.55f, raise * 0.45f);
-                    Vector3 c0 = On(p0 + out0 * skirt, -0.09f);
-                    Vector3 c1 = On(p1 + out1 * skirt, -0.09f);
+                    Vector3 b0 = Under(p0 + out0 * 0.55f, raise * 0.45f);
+                    Vector3 b1 = Under(p1 + out1 * 0.55f, raise * 0.45f);
+                    Vector3 c0 = Under(p0 + out0 * skirt, -0.09f);
+                    Vector3 c1 = Under(p1 + out1 * skirt, -0.09f);
                     Quad(a0, b0, a1, b1, verge);
                     Quad(b0, c0, b1, c1, edge);
                     Solid(a0, c0, a1, c1);
@@ -584,10 +633,10 @@ namespace Ilhado
                 }
                 p0 -= Vector3.up * 0.02f;
                 p1 -= Vector3.up * 0.02f;
-                Vector3 b0 = On(cap.point + d0 * (cap.radius + 0.55f), lift * 0.4f);
-                Vector3 b1 = On(cap.point + d1 * (cap.radius + 0.55f), lift * 0.4f);
-                Vector3 c0 = On(cap.point + d0 * (cap.radius + skirt), -0.09f);
-                Vector3 c1 = On(cap.point + d1 * (cap.radius + skirt), -0.09f);
+                Vector3 b0 = Under(cap.point + d0 * (cap.radius + 0.55f), lift * 0.4f);
+                Vector3 b1 = Under(cap.point + d1 * (cap.radius + 0.55f), lift * 0.4f);
+                Vector3 c0 = Under(cap.point + d0 * (cap.radius + skirt), -0.09f);
+                Vector3 c1 = Under(cap.point + d1 * (cap.radius + skirt), -0.09f);
                 Quad(p0, b0, p1, b1, tone.verge);
                 Quad(b0, c0, b1, c1, tone.edge);
                 Solid(p0, c0, p1, c1);

@@ -303,6 +303,10 @@ class Corpo:
         t0, t1 = -w / 2, w / 2
         fim = (n - 1) * p
         cima = e['para'].y
+        if not e['de'] and e['forma'] == 'reta':
+            falta = next((g * 0.01 for g in range(71) if self.em(*(lambda q: (q[0], cima - 0.12, q[1]))(ponto(fim + g * 0.01 + 0.012, 0))) > 0), None)
+            if falta is None: self.erro('ESCADA COM VAO (13):', 'fora', e['para'].nome, 'acaba a mais de 0.7 m do piso onde deveria chegar')
+            elif falta > 0: x, z = x + ux * falta, z + uz * falta
         teto = (e['de'].y + e['de'].h) if e['de'] else None
         cheio = self.tag('degrau', e['material'])
 

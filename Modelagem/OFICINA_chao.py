@@ -1,7 +1,7 @@
 import math, random
 import numpy as np
 from mathutils import Vector
-from mathutils.geometry import delaunay_2d_cdt
+from mathutils.geometry import delaunay_2d_cdt, tessellate_polygon
 import ABISMO_base
 from ABISMO_base import bloco, horario
 from OFICINA_corpo import guardas
@@ -26,6 +26,9 @@ pisosDeChao = {
     'saibro': dict(ordem=5, alto=0.06, tons=('Clay',), guia=guiaBranca),
     'areia': dict(ordem=1, alto=0.03, tons=('BeachSand',), macia=1.2),
     'brita': dict(ordem=2, alto=0.045, tons=('Gravel',), macia=0.5)}
+
+
+def horario3(p): return p[::-1] if sum(p[i - 1][0] * p[i][2] - p[i][0] * p[i - 1][2] for i in range(len(p))) > 0 else p
 
 
 def comprimento(p): return np.concatenate(([0.0], np.cumsum(np.hypot(*np.diff(np.asarray(p)[:, :2], axis=0).T))))
@@ -240,7 +243,7 @@ class Chao:
         from OFICINA_mapas import portao
         portao(self.o, x, z, yaw, w, nome)
         self.chega(x, z, 1.5)
-        self.abre(x, z, w / 2 + 0.3)
+        self.abre(x, z, w / 2 + 1.4)
 
     def liga(self, corpo, sala=None, lado=None, u=None, ate=None, via=(), w=None, piso='cimento', y=None, **muda): self.ligas.append((corpo, sala, lado, u, ate, via, w, piso, y, muda))
 
@@ -257,6 +260,29 @@ class Chao:
                 continue
             f = self.forma('escada', [p - n, p + n, q + n, q - n], None, y=y, nome=nome)
             self.lances.append((f, a, c, w, cor, lado, guarda, muro))
+
+    def beco(self, pts, w=2.0, piso='laje_rasa', cor='CastleStone', solta=(), muro=0.0, guarda=None, nome='beco', **muda):
+        p = [np.array(q, float) for q in pts]
+        muda = dict(dict(alto=0.0), **muda)
+        alto = muda['alto']
+        plano = lambda a, c: abs(c[1] - a[1]) / math.hypot(c[0] - a[0], c[2] - a[2]) < 0.27
+        reto = [plano(a, c) for a, c in zip(p, p[1:])]
+        i = 0
+        while i < len(reto):
+            j = i
+            while j < len(reto) and reto[j] == reto[i]: j += 1
+            if reto[i]:
+                f = self.calcada([tuple(q) for q in p[i:j + 1]], w, piso, solta=tuple(k for k in (0, 1) if (k == 0 and (i or 0 in solta)) or (k == 1 and (j < len(reto) or 1 in solta))), nome=nome, **muda)
+            else:
+                for k in range(i, j):
+                    a, c = p[k].copy(), p[k + 1].copy()
+                    u = np.array((c[0] - a[0], 0.0, c[2] - a[2]))
+                    u /= np.hypot(u[0], u[2])
+                    for q, meu in ((a, k), (c, k + 1)):
+                        if 0 < meu < len(p) - 1: self.praca((q[0], q[2], w * 0.56), piso, y=float(q[1]), radial=0, raio=0.6, nome='patamar', **muda)
+                    a, c = a + u * w * 0.5 * (k > 0), c - u * w * 0.5 * (k + 1 < len(p) - 1)
+                    self.escada([(a[0], a[1] + alto, a[2]), (c[0], c[1] + alto, c[2])], w, cor, muro=muro, guarda=guarda)
+            i = j
 
     def resolve_ligas(self):
         for corpo, sala, lado, u, ate, via, w, piso, y, muda in self.ligas:
@@ -324,7 +350,7 @@ class Chao:
                 if not -0.3 < y - chao < 1.6: continue
                 if c.polar: self.fura([(lambda q: (q[0], q[2]))(c.mundo(math.sin(math.tau * i / 24) * (k[3] + 0.3), 0, math.cos(math.tau * i / 24) * (k[3] + 0.3))) for i in range(24)], 'casa')
                 else:
-                    e = 0.0 if s.ceu else 0.12
+                    e = 0.0 if s.ceu else c.te - 0.03
                     self.fura([(lambda q: (q[0], q[2]))(c.mundo(u, 0, v)) for u, v in ((k[0] - e, k[2] - e), (k[1] + e, k[2] - e), (k[1] + e, k[3] + e), (k[0] - e, k[3] + e))], 'casa')
 
     def fundo(self, x, z): return self.solo(x, z)
@@ -541,14 +567,14 @@ class Chao:
         if not (0 <= i < y.shape[0] and 0 <= j < y.shape[1]) or y[i, j] != y[i, j]: return self.solo(x, z)
         return float(y[i, j])
 
-    def relevo(self, raio=62.0, talude=0.55, folga=0.32, mais=(), margem=2.7, sobe=1.3, passo=1.0, borda=5.0):
+    def relevo(self, raio=62.0, talude=0.55, folga=0.32, mais=(), cavas=(), margem=2.7, sobe=1.3, passo=1.0, borda=5.0):
         x0, z0 = (min(f.lim[k] for f in self.formas) for k in (0, 1))
         x1, z1 = (max(f.lim[k] for f in self.formas) for k in (2, 3))
         X, Z = (q.ravel() for q in np.meshgrid(np.arange(x0, x1 + 0.6, 0.6), np.arange(z0, z1 + 0.6, 0.6), indexing='ij'))
         y = self.topos(X, Z)
         m = ~np.isnan(y)
         P = np.column_stack((X[m], Z[m], y[m] - folga))
-        extra = [(u, v, h - folga) for a, b, c, d, h in mais for u in np.linspace(a, b, max(2, round((b - a) / 0.8))) for v in np.linspace(c, d, max(2, round((d - c) / 0.8)))]
+        extra = [(u, v, (h(u, v) if callable(h) else h) - folga) for pol, h in map(self.recheio, mais) for u, v in pol]
         if extra: P = np.vstack((P, np.array(extra)))
         n = int(raio * 2 / passo) + 1
         e = -raio + np.arange(n) * passo
@@ -559,12 +585,26 @@ class Chao:
             d = np.hypot(X[:, None] - q[:, 0], Z[:, None] - q[:, 1])
             alto = np.maximum(alto, (q[:, 2] - talude * np.maximum(0, d - 0.8)).max(1))
             teto = np.minimum(teto, (q[:, 2] + sobe * np.maximum(0, d - margem)).min(1))
+        for pol, h in map(self.recheio, cavas):
+            for i in range(0, len(pol), 400):
+                q = np.array(pol[i:i + 400])
+                teto = np.minimum(teto, (h - folga + sobe * np.maximum(0, np.hypot(X[:, None] - q[:, 0], Z[:, None] - q[:, 1]) - margem)).min(1))
         fim = np.clip((raio - 1.0 - np.hypot(X, Z)) / borda, 0, 1)
         self.campo = dict(x0=-raio, z0=-raio, passo=passo, y=np.minimum(alto, teto).reshape(n, n) * (fim * fim * (3 - 2 * fim)).reshape(n, n))
         self.solo = self.no_campo
         self.o.relevo = lambda *a: dict(self.campo, y=[[round(float(v), 2) for v in linha] for linha in self.campo['y']])
         self.o.chao = self.em
         return self.campo
+
+    def recheio(self, area):
+        if len(area) == 5:
+            a, b, c, d, h = area
+            pol = np.array([(a, c), (b, c), (b, d), (a, d)], float)
+        else: pol, h = np.array(area[0], float), area[1]
+        (a, c), (b, d) = pol.min(0), pol.max(0)
+        X, Z = (q.ravel() for q in np.meshgrid(np.linspace(a, b, max(2, round((b - a) / 0.7)) + 1), np.linspace(c, d, max(2, round((d - c) / 0.7)) + 1), indexing='ij'))
+        m = dentro(pol, X, Z)
+        return list(zip(X[m].tolist(), Z[m].tolist())), h
 
     def no_campo(self, x, z):
         c, n = self.campo, self.campo['y'].shape[0]
@@ -729,7 +769,7 @@ class Chao:
             topo = [(q[k][0], y(g, linha[k]) + h, q[k][1]) for k in range(len(q))]
             pe = [(p[k][0], y(g, linha[k]) + 0.001, p[k][1]) for k in range(len(q))]
             b = self.lugar(*p.mean(axis=0))
-            b.d.pol(topo[::-1], cor)
+            for k in ([range(len(topo))] if len(topo) == 4 else tessellate_polygon([[Vector((v[0], v[2], 0)) for v in topo]])): b.d.pol(horario3([topo[m] for m in k]), cor)
             for k in range(len(q)): b.d.quad(pe[k - 1], topo[k - 1], topo[k], pe[k], g['junta'])
         self.lado, self.y = lado, y
 

@@ -257,6 +257,27 @@ class Mapa:
 
     def pos(self, k): return self.x0 + (self.c[k] // self.nz) * passo, self.h[k], self.z0 + (self.c[k] % self.nz) * passo
 
+    def sobe_reto(self, e):
+        p, q = np.array(e['pe'], float), np.array(e['topo'], float)
+        L = math.hypot(q[0] - p[0], q[2] - p[2])
+        if L < 1.5: return None
+        ux, uz = (q[0] - p[0]) / L, (q[2] - p[2]) / L
+        for d in (0.0, -0.32 * e['w'], 0.32 * e['w']):
+            y = p[1]
+            for s in np.arange(0, L + 0.6, passo):
+                x, z = p[0] + ux * s + uz * d, p[2] + uz * s - ux * d
+                i, j = round((x - self.x0) / passo), round((z - self.z0) / passo)
+                if not (0 <= i < self.nx and 0 <= j < self.nz): break
+                col = i * self.nz + j
+                a, b = np.searchsorted(self.c, col), np.searchsorted(self.c, col + 1)
+                h = self.h[a:b]
+                h = h[(h < y + degrau) & (h > y - 3)]
+                novo = float(h.max()) if len(h) else y - 3
+                if self.ocupado(np.array([col]), np.array([y + 0.5]), np.array([y + 1.6]))[0]: return 'ESCADA TAPADA (13)', x, y, z, 'algo no caminho de quem sobe reto, a %.1f m do pe' % s
+                if novo < y - 0.24 and s > 0.5: return 'ESCADA COM VAO (13)', x, y, z, 'o piso afunda %.2f m a %.1f m do pe' % (y - novo, s)
+                y = novo
+        return None
+
     def confere(self):
         t0 = time.time()
         k, i, j = self.nos(altura)
@@ -356,6 +377,8 @@ class Mapa:
             if not chega(cx, cy, cz, r, 0.4) and not any(chega(*q, 0.5, 0.4) for q in pes): saida.append(('SALA SEM ACESSO A PE', 0, cx, cy, cz, s['nome']))
         de_pe = lambda q: chega(q[0], q[1], q[2], 0.45, 0.4)
         for e in self.info['escadas']:
+            falha = self.sobe_reto(e) if e.get('forma') == 'reta' else None
+            if falha: saida.append((falha[0], 0, *map(float, falha[1:4]), e['de'] + ' > ' + e['para'] + ': ' + falha[4]))
             for nome in ('pe', 'topo'):
                 if not de_pe(e[nome]): saida.append(('ESCADA sem chegada: ' + nome, 0, *e[nome], e['de'] + ' > ' + e['para']))
         if self.info.get('agua') is not None:
