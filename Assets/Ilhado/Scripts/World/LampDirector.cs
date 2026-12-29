@@ -65,6 +65,8 @@ namespace Ilhado
 
         static readonly Vector3[] directions = BuildDirections();
         static readonly Vector2[] sampleSpots = { new Vector2(0.5f, 0.5f), new Vector2(0.18f, 0.52f), new Vector2(0.82f, 0.52f), new Vector2(0.5f, 0.16f), new Vector2(0.5f, 0.86f), new Vector2(0.27f, 0.25f), new Vector2(0.73f, 0.25f) };
+        public static int haste = 1;
+
         static int budget = 6;
         static bool sharp;
         static LightShadows style = LightShadows.Hard;
@@ -241,9 +243,9 @@ namespace Ilhado
         void Study()
         {
             float now = Time.time;
-            int probes = probesPerFrame;
-            int sights = sightsPerFrame;
-            int weighs = weighsPerFrame;
+            int probes = probesPerFrame * haste;
+            int sights = sightsPerFrame * haste;
+            int weighs = weighsPerFrame * haste;
             for (int i = 0; i < ranked.Count; i++)
             {
                 LampShade lamp = ranked[i];

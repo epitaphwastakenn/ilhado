@@ -39,6 +39,14 @@ namespace Ilhado
             enabled = SystemInfo.graphicsDeviceType != GraphicsDeviceType.Null;
         }
 
+        public void Hold(bool still)
+        {
+            enabled = !still;
+            if (!still) return;
+            turn = 0f;
+            transform.localRotation = rest;
+        }
+
         void Update()
         {
             turn = Mathf.Repeat(turn + speed * pace * Time.deltaTime, 360f);

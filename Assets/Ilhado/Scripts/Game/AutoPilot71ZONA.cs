@@ -48,6 +48,7 @@ namespace Ilhado
             AutoPilot80MAPA.Register();
             AutoPilot80CIDADELA.Register();
             AutoPilot81VISITA.Register();
+            AutoPilot83FOTO.Register();
             AutoPilot82PASSAGEM.Register();
             AutoPilot82AGUA.Register();
             AutoPilot82TREME.Register();

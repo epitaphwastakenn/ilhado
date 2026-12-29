@@ -35,6 +35,8 @@ namespace Ilhado
 
         static readonly List<string> report = new List<string>();
         static Material drawn;
+        static GameObject rack;
+        static readonly List<GameObject> retired = new List<GameObject>();
 
         public static IReadOnlyList<string> notes => report;
 
@@ -66,6 +68,40 @@ namespace Ilhado
                 report.Add($"prévia {id} lida do disco em {Time.realtimeSinceStartup - began:0.0} s");
             }
             AbismoLibrary.Add(pieces);
+        }
+
+        internal static GameObject Load(string file, string id, bool twin, PoiGenerator owner)
+        {
+            if (rack == null)
+            {
+                rack = new GameObject("Peças trocadas");
+                rack.SetActive(false);
+                Object.DontDestroyOnLoad(rack);
+            }
+            string label = twin ? id + AbismoLibrary.mirrorSuffix : id;
+            Transform old = rack.transform.Find(label);
+            List<Part> parts = Read(file);
+            GameObject piece = Build(id, label, twin ? Mirror(parts) : parts, owner, rack.transform, twin);
+            AbismoLibrary.Add(new[] { piece });
+            if (old != null)
+            {
+                old.name = "velha";
+                retired.Add(old.gameObject);
+            }
+            return piece;
+        }
+
+        internal static void Sweep(System.Predicate<string> used)
+        {
+            for (int i = retired.Count - 1; i >= 0; i--)
+            {
+                GameObject old = retired[i];
+                if (used(old.GetComponent<AbismoSet>().id)) continue;
+                foreach (MeshFilter filter in old.GetComponentsInChildren<MeshFilter>(true)) Object.Destroy(filter.sharedMesh);
+                foreach (MeshCollider solid in old.GetComponentsInChildren<MeshCollider>(true)) Object.Destroy(solid.sharedMesh);
+                Object.Destroy(old);
+                retired.RemoveAt(i);
+            }
         }
 
         static List<Part> Read(string path)

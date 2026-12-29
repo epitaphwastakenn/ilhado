@@ -28,7 +28,9 @@ namespace Ilhado
 
         static readonly Dictionary<Key, List<MeshRenderer>> groups = new Dictionary<Key, List<MeshRenderer>>();
 
-        static bool joining => SystemInfo.graphicsDeviceType != GraphicsDeviceType.Null && !PoiBuild.recordAll;
+        public static bool apart;
+
+        static bool joining => !apart && SystemInfo.graphicsDeviceType != GraphicsDeviceType.Null && !PoiBuild.recordAll;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() => groups.Clear();

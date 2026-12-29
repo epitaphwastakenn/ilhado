@@ -112,6 +112,12 @@ namespace Ilhado
             basins.Clear();
         }
 
+        public static void Forget(Vector3 center, float reach)
+        {
+            placed.RemoveAll(fall => new Vector2(fall.lip.x - center.x, fall.lip.z - center.z).magnitude < reach);
+            basins.RemoveAll(basin => new Vector2(basin.center.x - center.x, basin.center.z - center.z).magnitude < reach);
+        }
+
         public static void Add(WaterFall fall) => placed.Add(fall);
 
         public static void Add(WaterBasin basin) => basins.Add(basin);

@@ -14,6 +14,7 @@ namespace Ilhado
         const string cabinPiece = "ferro_cabine";
         const string stationPiece = "ferro_topo";
         const string gatePiece = "ferro_cancela";
+        public static readonly string[] parts = { towerPiece, cabinPiece, stationPiece, gatePiece };
         const float section = 32f;
         const float roofGap = 14f;
         const float cruise = 7.5f;

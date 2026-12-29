@@ -12,6 +12,7 @@ namespace Ilhado
 
         public static void Register()
         {
+            AutoPilot83FOTO.Boot();
             AbismoPreview.Boot();
             AutoPilot.RegisterMode("cidadelaAlbum", (pilot, player, t) => { if (t > 1.5f && pilot.Once("cidadela")) pilot.StartCoroutine(Prove(pilot, player)); });
             AutoPilot.RegisterMode("cidadelaSobe", (pilot, player, t) => { if (t > 1.5f && pilot.Once("cidadela")) pilot.StartCoroutine(Prove(pilot, player)); });

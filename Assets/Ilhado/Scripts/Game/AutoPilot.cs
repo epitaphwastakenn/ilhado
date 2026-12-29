@@ -119,7 +119,7 @@ namespace Ilhado
                 break;
             }
             galleryCount = Mathf.Clamp(Number(args, "-gallery", 4), 1, 10);
-            menuPace = System.Array.IndexOf(args, "-menuLento") >= 0 ? 0.35f : 1f;
+            menuPace = System.Array.IndexOf(args, "-menuLento") >= 0 ? 0.35f : System.Array.IndexOf(args, "-fotografo") >= 0 ? 4f : 1f;
             noShots = SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null;
             if (noShots) Application.targetFrameRate = 60;
             offscreen = !noShots && System.Array.IndexOf(args, "-offscreenShots") >= 0;
