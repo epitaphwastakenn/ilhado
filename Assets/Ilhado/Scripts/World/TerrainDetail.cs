@@ -93,6 +93,7 @@ namespace Ilhado
             covers.Clear();
             looseChunks.Clear();
             decorHolders.Clear();
+            dugSpots.Clear();
             coverBias = assumedLodBias;
             looseCount = 0;
         }

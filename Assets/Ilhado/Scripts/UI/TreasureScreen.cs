@@ -102,6 +102,7 @@ namespace Ilhado
             if ((texture != null || painting != null) && paintedId == pit.id && paintedAt == pit.position) return true;
             if (texture != null) Destroy(texture);
             texture = null;
+            paper.enabled = false;
             painting = TreasurePainter.Paint(pit.id, pit.position);
             shown = 0f;
             paintedId = pit.id;
@@ -130,6 +131,7 @@ namespace Ilhado
             else texture = TreasurePainter.Upload(painting.Result);
             painting = null;
             paper.texture = texture;
+            paper.enabled = texture != null;
             return texture != null;
         }
 

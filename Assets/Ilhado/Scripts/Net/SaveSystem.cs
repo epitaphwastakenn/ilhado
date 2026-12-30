@@ -600,6 +600,7 @@ namespace Ilhado
                 save.altarState = basis.altarState;
                 save.moleState = basis.moleState;
                 save.supplyState = basis.supplyState;
+                save.treasureState = basis.treasureState;
                 save.vehiclesKnown = basis.vehiclesKnown;
                 save.vehicles.AddRange(basis.vehicles);
                 save.marks.AddRange(basis.marks);

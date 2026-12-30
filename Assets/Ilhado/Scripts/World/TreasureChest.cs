@@ -18,6 +18,7 @@ namespace Ilhado
 
         LampShade lamp;
         bool pushed;
+        bool settled;
         float lit;
         Quaternion lean = Quaternion.identity;
 
@@ -36,7 +37,6 @@ namespace Ilhado
             base.OnNetworkSpawn();
             Settle();
             Lift();
-            if (Game.terrain != null) Game.terrain.ClearDecor(transform.position);
             if (!BossFx.canRender || Age() > 1f) return;
             Sfx.PlayAt(SfxId.MoleCrumble, transform.position, 0.8f, 1.15f, 45f);
             TreasureLibrary library = TreasureLibrary.instance;
@@ -64,6 +64,7 @@ namespace Ilhado
         {
             base.Update();
             if (!IsSpawned || !BossFx.canRender) return;
+            Settle();
             Lift();
             bool full = opened.Value && !emptied.Value;
             lit = Mathf.MoveTowards(lit, full ? 1f : 0f, Time.deltaTime * 1.4f);
@@ -79,6 +80,9 @@ namespace Ilhado
 
         void Settle()
         {
+            if (settled || !Game.worldReady || Game.terrain == null || !Game.terrain.isGenerated) return;
+            settled = true;
+            Game.terrain.ClearDecor(transform.position);
             lean = Quaternion.Inverse(transform.rotation) * TreasureSpots.Lean(transform.position) * transform.rotation;
             foreach (Transform part in transform)
             {

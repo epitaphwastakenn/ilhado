@@ -17,6 +17,8 @@ namespace Ilhado
             heldExtraValue = extra;
             heldWeapon = WeaponFit.Of(heldItem, extra);
             if (shotWeapon == before) shotWeapon = heldWeapon;
+            if (boltWeapon == before) boltWeapon = heldWeapon;
+            if (caseWeapon == before) caseWeapon = heldWeapon;
         }
 
         void UpdateCrystal()
