@@ -31,7 +31,8 @@ namespace Ilhado
         Unlock,
         Reputation,
         ClearReputation,
-        ClearBounty
+        ClearBounty,
+        Supply
     }
 
     [Flags]

@@ -48,6 +48,7 @@ namespace Ilhado
         public int deadzonePlan;
         public string secretState;
         public string moleState;
+        public string supplyState;
         public int zoneRamp = -1;
         public List<MarkSave> marks = new List<MarkSave>();
         public int mapRevision;

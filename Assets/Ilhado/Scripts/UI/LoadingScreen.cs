@@ -23,6 +23,7 @@ namespace Ilhado
             "Roupas aumentam o espaço do inventário. Você começa só com as mãos!",
             "Monstros derrubam moedas. Gaste-as no comerciante.",
             "Uma cama define onde você renasce. Proteja-a bem.",
+            "A cada dois dias e meio cai uma carga aérea com coisa boa de um mapa sorteado. Todo mundo vê a fumaça, e a tranca leva 75 segundos.",
             "No mapa, clique com o botão direito num lugar para marcar. Dá para dar nome, escolher o ícone e mostrar para o grupo.",
             "Segure {Mark} olhando para um lugar e solte: seu grupo vê a marca por 1 minuto.",
             "Explosivos destroem paredes: madeira cai com 1 C4, pedra com 3 e metal com 6. Balas mal arranham.",

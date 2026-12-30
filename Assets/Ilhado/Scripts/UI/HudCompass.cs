@@ -200,6 +200,7 @@ namespace Ilhado
             UpdateTicks(heading);
             spans.Clear();
             UpdateBossMarks(player, heading);
+            UpdateSupplyMarks(player, heading);
             UpdateAllies(player, heading);
             UpdateMapMarks(player, heading);
             UpdatePois(player, heading);

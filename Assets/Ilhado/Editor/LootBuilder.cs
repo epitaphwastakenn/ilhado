@@ -530,6 +530,7 @@ namespace Ilhado.EditorTools
                     Group(t, 4f, uncommonMods, 1, 1);
                     Group(t, 2f, rareMods, 1, 1);
                     Add(t, "mira_holografica", 1, 1, 6f);
+                    Add(t, SupplyDropSystem.itemId, 1, 1, 0.5f);
                     break;
                 case "crate_police":
                     Guns(t, 20f, police, map);
@@ -564,6 +565,7 @@ namespace Ilhado.EditorTools
                     Add(t, "espada_do_heroi", 1, 1, 0.6f);
                     VehicleAmmo(t, 4f);
                     Fittings(t, 6f, 2f);
+                    Add(t, SupplyDropSystem.itemId, 1, 1, 1.2f);
                     break;
                 case "crate_secreto_azul":
                     t.rolls = new Vector2Int(5, 6);
@@ -632,6 +634,7 @@ namespace Ilhado.EditorTools
                     VehicleAmmo(t, 2.6f);
                     Fittings(t, 8f, 0.9f);
                     Add(t, "mochila_paraquedas", 1, 1, 2.5f);
+                    Add(t, SupplyDropSystem.itemId, 1, 1, 0.4f);
                     break;
                 case "crate_district":
                     t.rolls = new Vector2Int(2, 4);
@@ -761,6 +764,7 @@ namespace Ilhado.EditorTools
                     if (!arena) VehicleAmmo(t, 2.2f);
                     Fittings(t, arena ? 8f : 13f, arena ? 0.5f : 0.25f);
                     Add(t, "mochila_paraquedas", 1, 1, 3f);
+                    Add(t, SupplyDropSystem.itemId, 1, 1, 0.6f);
                     break;
                 case "farm":
                 case "fishing":

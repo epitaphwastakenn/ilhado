@@ -659,6 +659,7 @@ namespace Ilhado
             UpdateAllies(terrain, local);
             UpdateAltars(terrain);
             UpdateBosses(terrain, time);
+            UpdateSupplies(terrain, time);
             UpdateMarks(terrain, time);
             ArrangeLabels();
             refreshNames = false;
@@ -678,6 +679,7 @@ namespace Ilhado
             taken.Clear();
             taken.Add(new Rect(viewSize * 0.5f - buttonsWidth, -viewSize * 0.5f, buttonsWidth, buttonsHeight));
             foreach (Marker marker in bossMarkers) Occupy(marker);
+            foreach (Marker marker in supplyMarkers) Occupy(marker);
             foreach (Marker marker in altarMarkers) Occupy(marker);
             foreach (Marker marker in flagMarkers) Occupy(marker);
             foreach (Marker marker in allyBedMarkers) Occupy(marker);
@@ -686,6 +688,7 @@ namespace Ilhado
             Occupy(bedMarker);
             OccupyMarks();
             foreach (Marker marker in bossMarkers) SeatLabel(marker);
+            foreach (Marker marker in supplyMarkers) SeatLabel(marker);
             SeatMarkLabels();
             foreach (Marker marker in poiMarkers) SeatLabel(marker);
             foreach (Marker marker in altarMarkers) SeatLabel(marker);

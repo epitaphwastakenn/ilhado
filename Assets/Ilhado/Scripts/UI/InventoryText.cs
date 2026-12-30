@@ -331,7 +331,7 @@ namespace Ilhado
             }
             else if (definition.category == ItemCategory.Explosive)
             {
-                Line(sb, "Uso", MoleAim.Holds(definition) ? "Mire dentro da caverna e clique" : AirstrikeRadio.Holds(definition) ? "Mire no chão e clique" : "Arremesse com o botão esquerdo");
+                Line(sb, "Uso", SupplyFlare.Holds(definition) ? "Fique a céu aberto e clique" : MoleAim.Holds(definition) ? "Mire dentro da caverna e clique" : AirstrikeRadio.Holds(definition) ? "Mire no chão e clique" : "Arremesse com o botão esquerdo");
             }
             if (GasMask.Is(definition)) Line(sb, "Vida", stack.isEmpty ? GasMask.Clock(GasMask.life) : "<color=" + InventoryUi.Hex(GasMask.Tone(GasMask.Left01(stack))) + ">" + GasMask.Clock(GasMask.Left(stack)) + "</color> de " + GasMask.Clock(GasMask.life));
             if (FuelCan.Is(definition))

@@ -39,6 +39,9 @@ namespace Ilhado
                     Game.world.SkipToNight();
                     return "pulou para a noite.";
                 case AdminAction.Weather: return ChangeWeather(id, out problem);
+                case AdminAction.Supply:
+                    problem = "O mundo ainda não carregou.";
+                    return SupplyDropSystem.instance != null ? SupplyDropSystem.instance.ServerSummon(actor, id, out problem) : null;
                 case AdminAction.ClearEnemies: return ClearEnemies(actor, out problem);
                 case AdminAction.ClearBosses: return ClearBosses(out problem);
                 case AdminAction.Save:

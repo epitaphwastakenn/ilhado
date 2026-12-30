@@ -38,6 +38,7 @@ namespace Ilhado.EditorTools
             root.AddComponent<AdminSystem>();
             root.AddComponent<OrbitalSystem>();
             root.AddComponent<MoleSystem>();
+            root.AddComponent<SupplyDropSystem>();
             root.AddComponent<SecretVault>();
             VehicleBuilder.Configure(root.AddComponent<VehicleSystem>());
             AltarBuilder.Configure(root.AddComponent<AltarSystem>());

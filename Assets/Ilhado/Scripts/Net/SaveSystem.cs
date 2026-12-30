@@ -599,6 +599,7 @@ namespace Ilhado
                 save.weatherState = basis.weatherState;
                 save.altarState = basis.altarState;
                 save.moleState = basis.moleState;
+                save.supplyState = basis.supplyState;
                 save.vehiclesKnown = basis.vehiclesKnown;
                 save.vehicles.AddRange(basis.vehicles);
                 save.marks.AddRange(basis.marks);
