@@ -717,6 +717,7 @@ namespace Ilhado.EditorTools
                     Group(t, 3f, uncommonMods, 1, 1);
                     break;
                 case "crate_tools":
+                    if (map.id == "ilha") Add(t, TreasureSystem.itemId, 1, 1, 0.7f);
                     Add(t, "metal", 4, 10, 24f);
                     Add(t, "corda", 2, 5, 14f);
                     Add(t, "madeira", 5, 12, 12f);
@@ -765,6 +766,7 @@ namespace Ilhado.EditorTools
                 case "fishing":
                 case "gasstation":
                     if (kind == "fishing") Add(t, "peixe", 2, 3, 26f);
+                    if (kind == "fishing" && map.id == "ilha") Add(t, TreasureSystem.itemId, 1, 1, 1.4f);
                     if (kind == "farm") Add(t, "carne_assada", 2, 4, 14f);
                     if (kind == "farm") Group(t, 16f, map.harvest, 2, 4);
                     if (kind == "gasstation") Add(t, "chocolate", 1, 2, 7f);

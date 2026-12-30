@@ -870,6 +870,7 @@ namespace Ilhado
             if (outside) contextMenu.Add("Pegar", () => QuickMove(at));
             if (equipped) contextMenu.Add(InventoryRules.IsClothingSlot(at.slot) ? "Tirar" : "Desequipar", () => Use(at));
             else if (!outside && definition.isConsumable) contextMenu.Add("Usar", () => Use(at));
+            else if (!outside && TreasureSystem.IsMap(definition)) contextMenu.Add("Abrir o mapa", () => Game.ui.OpenTreasure(stack.data));
             else if (InventoryRules.IsEquippable(definition)) contextMenu.Add("Equipar", () => EquipFrom(at, definition));
             if (!onGround && FindFusePair(at, stack, out InventoryRef fuseFrom, out InventoryRef fuseTo)) contextMenu.Add("Juntar com outra igual: nível " + (ItemLevels.Level(definition, stack) + 1), () => RequestMove(fuseFrom, fuseTo, false, 1));
             if (!ReferenceEquals(attached, null) && !inContainer) contextMenu.Add("Guardar em " + ContainerTitle(), () => MoveToContainer(at, stack));
@@ -943,6 +944,11 @@ namespace Ilhado
             if (at.area == InventoryArea.Equipment || (definition != null && (definition.isConsumable || InventoryRules.IsEquippable(definition))))
             {
                 Use(at);
+                return;
+            }
+            if (TreasureSystem.IsMap(definition))
+            {
+                Game.ui.OpenTreasure(stack.data);
                 return;
             }
             Feedback("Esse item não pode ser usado assim", false);

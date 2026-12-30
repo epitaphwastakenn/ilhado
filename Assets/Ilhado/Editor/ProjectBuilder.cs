@@ -50,6 +50,7 @@ namespace Ilhado.EditorTools
                 Step("VehicleBuilder", VehicleBuilder.Run);
                 Step("RenderBuilder", RenderBuilder.Run);
                 Step("AltarBuilder", AltarBuilder.Run);
+                Step("TreasureBuilder", TreasureBuilder.Run);
                 Step("VultoBuilder", VultoBuilder.Run);
                 Step("NetworkBuilder.WorldState", NetworkBuilder.BuildWorldStatePrefab);
                 Step("NetworkBuilder.Prefabs", NetworkBuilder.RegisterNetworkPrefabs);

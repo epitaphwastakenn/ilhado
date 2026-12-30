@@ -87,6 +87,7 @@ namespace Ilhado.EditorTools
                 case "missil_tatico": return Modeled("TERRA/" + id);
                 case "canhao_orbital": return WeaponModels.OrbitalUplink().Shift(new Vector3(0f, 0.126f, 0f));
                 case "toupeira": return Modeled("CAVERNA/toupeira");
+                case TreasureSystem.itemId: return Modeled("TESOURO/mapa");
                 default: return Parcel();
             }
         }

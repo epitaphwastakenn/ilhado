@@ -42,6 +42,7 @@ namespace Ilhado.EditorTools
             VehicleBuilder.Configure(root.AddComponent<VehicleSystem>());
             AltarBuilder.Configure(root.AddComponent<AltarSystem>());
             root.AddComponent<MapMarks>();
+            root.AddComponent<TreasureSystem>();
             BuildKit.SavePrefab(root, AssetPaths.worldStatePrefab);
             AssetDatabase.SaveAssets();
         }

@@ -517,6 +517,7 @@ namespace Ilhado
                 else if (heldItem != null && heldItem.isConsumable) UpdateUse(dt, time, blocked);
                 else if (heldItem != null && heldItem.category == ItemCategory.Placeable) UpdatePlacement(blocked);
                 else if (AirstrikeRadio.Holds(heldItem)) UpdateRadio(dt, time, blocked);
+                else if (TreasureSystem.IsMap(heldItem)) UpdateTreasureMap(time, blocked);
                 else UpdateMelee(time, blocked);
             }
             ApplyMotorModifiers();
@@ -1249,6 +1250,17 @@ namespace Ilhado
         }
 
         bool BuildToolActive() => player != null && player.buildTool != null && player.buildTool.isActive;
+
+        public void DigStroke()
+        {
+            if (!isGunHeld) PlayAction(heldWeapon != null ? AvatarAction.Swing : AvatarAction.PunchRight);
+        }
+
+        void UpdateTreasureMap(float time, bool blocked)
+        {
+            if (blocked || time < drawUntil || inventory == null || !GameInput.firePressed || Game.ui == null) return;
+            Game.ui.OpenTreasure(inventory.heldStack.data);
+        }
 
         void PlayAction(AvatarAction action)
         {

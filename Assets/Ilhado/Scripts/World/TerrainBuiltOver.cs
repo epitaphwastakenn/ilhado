@@ -9,11 +9,13 @@ namespace Ilhado
         const float builtReach = 2.35f;
         const float builtLift = 1.5f;
         const float builtDelay = 0.3f;
+        const float dugReach = 1.9f;
 
         readonly Dictionary<List<CombineInstance>, GameObject> decorHolders = new Dictionary<List<CombineInstance>, GameObject>();
         readonly HashSet<int> builtCells = new HashSet<int>();
         readonly List<Vector3> builtSpots = new List<Vector3>();
         readonly List<StructurePiece> builtPieces = new List<StructurePiece>();
+        readonly List<Vector3> dugSpots = new List<Vector3>();
         float builtTime;
 
         public void MarkBuiltOver(Vector3 position)
@@ -25,6 +27,14 @@ namespace Ilhado
         }
 
         int DecorCell(float x, float z) => Mathf.Clamp(Mathf.FloorToInt((z - origin) / chunkSize), 0, chunkCount - 1) * chunkCount + Mathf.Clamp(Mathf.FloorToInt((x - origin) / chunkSize), 0, chunkCount - 1);
+
+        public void ClearDecor(Vector3 position)
+        {
+            if (dugSpots.Contains(position)) return;
+            dugSpots.Add(position);
+            MarkBuiltOver(position);
+            GrassField.Mow(position, Quaternion.identity, Vector2.one * 1.3f);
+        }
 
         public void RefreshBuiltOver()
         {
@@ -76,6 +86,7 @@ namespace Ilhado
 
         bool IsBuiltOver(Matrix4x4 place)
         {
+            for (int i = 0; i < dugSpots.Count; i++) if (Mathf.Abs(place.m03 - dugSpots[i].x) < dugReach && Mathf.Abs(place.m23 - dugSpots[i].z) < dugReach) return true;
             BuildingSystem building = Game.building;
             if (building == null || building.count == 0) return false;
             var position = new Vector3(place.m03, place.m13, place.m23);

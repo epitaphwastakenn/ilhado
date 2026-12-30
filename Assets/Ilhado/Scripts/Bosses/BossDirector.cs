@@ -470,7 +470,7 @@ namespace Ilhado
             for (int i = 0; registered != null && i < registered.Count; i++)
             {
                 GameObject candidate = registered[i] != null ? registered[i].Prefab : null;
-                if (candidate != null && candidate.GetComponent<BossChest>() != null) return chestPrefab = candidate;
+                if (candidate != null && candidate.TryGetComponent(out BossChest found) && !(found is TreasureChest)) return chestPrefab = candidate;
             }
             return null;
         }
@@ -629,7 +629,7 @@ namespace Ilhado
             }
             foreach (BossChest chest in FindObjectsByType<BossChest>())
             {
-                if (chest == null || !chest.IsSpawned || chest.EnsureGrid().isEmpty) continue;
+                if (chest == null || chest is TreasureChest || !chest.IsSpawned || chest.EnsureGrid().isEmpty) continue;
                 state.chests.Add(new BossChestSave { position = chest.transform.position, yaw = chest.transform.eulerAngles.y, title = chest.title, contents = chest.ServerCapture() });
             }
             state.chests.AddRange(pendingChests);

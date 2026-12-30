@@ -53,7 +53,8 @@ namespace Ilhado
             "Melhorias vão nos espaços Mod. Arraste uma sobre outra igual para subir o nível dela.",
             "Bandagem se faz em qualquer lugar. Munição, ferramentas e baús pedem bancada ou bigorna por perto.",
             "No inventário, clique com o botão direito num item e aperte um número para colocá-lo nessa tecla.",
-            "Aperte {Reload} enquanto arrasta um item para girá-lo no inventário."
+            "Aperte {Reload} enquanto arrasta um item para girá-lo no inventário.",
+            "Na Ilha, a maré da manhã traz garrafas com mapa dentro. O X é de verdade. O dono do baú também era."
         };
 
         RectTransform content;

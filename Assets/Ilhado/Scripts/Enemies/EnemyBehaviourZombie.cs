@@ -69,6 +69,13 @@ namespace Ilhado
             if (Random.value < lieChance && NearestPlayer(transform.position, 16f) == null) Enter(lying);
         }
 
+        public void ServerUnearth()
+        {
+            if (!enemy.IsServer || !enemy.isAlive) return;
+            woken = false;
+            Enter(lying);
+        }
+
         void OnPhase(byte previous, byte current)
         {
             Adapt(current);

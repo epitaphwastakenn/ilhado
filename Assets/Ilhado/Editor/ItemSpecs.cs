@@ -249,6 +249,7 @@ namespace Ilhado.EditorTools
                 Spec("manto_nadir", "Manto do Nadir", ItemCategory.Clothing, Rarity.Legendary, "A capa já veio rasgada, e ninguém quis perguntar por quem. 8% de proteção e recarga 12% mais rápida. Os cristais do ombro não são enfeite.").Size(2, 2).Stack(1, 4200).Wear(ClothingSlot.Shirt, 3, 2, 8f).Look(Swatch.DrillIron, 13).View(8f, -24f).Boost(StatId.ReloadSpeedPercent, 12f),
                 Spec("couraca_nadir", "Couraça do Nadir", ItemCategory.Clothing, Rarity.Legendary, "Um geodo bate no lugar do peito. 34% de proteção, 15% mais energia mágica e oito lascas que flutuam atrás de você sem dar explicação.").Size(2, 2).Stack(1, 6800).Wear(ClothingSlot.Vest, 3, 1, 34f).Look(Swatch.DrillIron, 7).View(8f, -24f).Boost(StatId.MagicEnergyPercent, 15f),
                 Spec("grevas_nadir", "Grevas do Nadir", ItemCategory.Clothing, Rarity.Legendary, "Pedra que anda mais rápido que gente. 10% de proteção e 5% mais velocidade. A gravidade desistiu de discutir.").Size(2, 2).Stack(1, 4200).Wear(ClothingSlot.Pants, 3, 2, 10f).Look(Swatch.DrillIron, 10).View(8f, -24f).Boost(StatId.MoveSpeedPercent, 5f),
+                Spec("mapa_tesouro", "Mapa do Tesouro", ItemCategory.Misc, Rarity.Rare, "Veio numa garrafa, cheirando a rum. Abra para ver onde fica o X, vá até lá e segure o botão de interagir para cavar. O antigo dono não vai reclamar. Provavelmente.").Size(2, 1).Stack(1, 260).View(58f, -20f).Grip(0.34f, 0f, 0.02f, 0.02f, -52f, 0f, 0f)
             };
         }
 

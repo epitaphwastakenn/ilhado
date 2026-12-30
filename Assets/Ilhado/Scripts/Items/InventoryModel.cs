@@ -1070,7 +1070,7 @@ namespace Ilhado
         public static bool IsHoldable(ItemDefinition definition)
         {
             if (definition == null) return false;
-            if (definition.weapon != null || Vehicle.IsService(definition)) return true;
+            if (definition.weapon != null || Vehicle.IsService(definition) || TreasureSystem.IsMap(definition)) return true;
             switch (definition.category)
             {
                 case ItemCategory.Weapon:
@@ -1108,7 +1108,7 @@ namespace Ilhado
         public static bool IsQuickItem(ItemDefinition definition)
         {
             if (definition == null) return false;
-            if (Vehicle.IsService(definition)) return true;
+            if (Vehicle.IsService(definition) || TreasureSystem.IsMap(definition)) return true;
             switch (definition.category)
             {
                 case ItemCategory.Explosive:

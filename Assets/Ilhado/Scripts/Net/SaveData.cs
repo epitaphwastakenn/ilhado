@@ -51,6 +51,7 @@ namespace Ilhado
         public int zoneRamp = -1;
         public List<MarkSave> marks = new List<MarkSave>();
         public int mapRevision;
+        public string treasureState;
         [NonSerialized] public bool refitted;
 
         public void Normalize()

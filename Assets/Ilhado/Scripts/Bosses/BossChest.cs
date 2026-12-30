@@ -75,15 +75,17 @@ namespace Ilhado
             }
             lidBlend = opened.Value ? 1f : 0f;
             ApplyLid();
-            if (BossFx.canRender)
-            {
-                BossFx library = BossFx.instance;
-                if (library != null) BossFx.Spawn(library.summon, transform.position + Vector3.up * 0.6f, Quaternion.identity, 1.6f);
-                BossFx.Sound(SfxId.RelicPickup, transform.position, 0.8f, 0.8f, 120f);
-            }
+            if (BossFx.canRender) Announce();
         }
 
-        void Fill(List<ItemStack> items)
+        protected virtual void Announce()
+        {
+            BossFx library = BossFx.instance;
+            if (library != null) BossFx.Spawn(library.summon, transform.position + Vector3.up * 0.6f, Quaternion.identity, 1.6f);
+            BossFx.Sound(SfxId.RelicPickup, transform.position, 0.8f, 0.8f, 120f);
+        }
+
+        public void Fill(List<ItemStack> items)
         {
             if (items == null) return;
             InventoryModel.Grid target = EnsureGrid();
