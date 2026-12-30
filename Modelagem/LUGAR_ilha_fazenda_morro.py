@@ -282,7 +282,7 @@ def terreiro(o):
     depois(c, rodos)
     s.saque(0.6, 5.2, 'Farm')
     o.posto(14, 26, 180, 'bicho', y=0.18)
-    estradinha(o, [(-3, 45), (-3, 36), (-3, 27), (-3, 18), (-3, 10.4)], 5.0, semente=21, solta=(1,))
+    estradinha(o, [(-3, 45), (-3, 35), (-4.1, 28), (-4.1, 20), (-3, 14.4), (-3, 10.4)], 5.0, semente=21, solta=(1,))
     chao_batido(o, [(-15, 26), (-5.4, 27), (-5, 12), (-1.2, 10.4), (-15, 8.6), (-19, 18.9), (-32, 18.9), (-31, 23)], semente=22)
     estradinha(o, [(-3, 12.6), (4, 13.2), (26, 13.2), (30.6, 12.8), (32, 10.8)], 1.8, semente=23, sulcos=False, solta=(1,), curva=3)
     porteira(o, -3, 43.5, 0, 6.0, 'rustica', 'FAZENDA DO MORRO', 'PlasterWhite', 'ClothNavy')

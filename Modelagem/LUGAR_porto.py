@@ -244,7 +244,7 @@ def luz_na_rua(o):
 def praca_viva(o):
     o.poe('chafariz', 0, 5.5, 0)
     c = o.corpo('coreto', -13.2, -8.0, 0, y=calcadaAlta, fora='p_branco', te=0.2)
-    s = c.sala('coreto', -3.5, 3.5, -3.5, 3.5, 0.95, ceu=True, piso='xadrez')
+    s = c.sala('coreto', -3.5, 3.5, -3.5, 3.5, 0.95, ceu=True, piso='xadrez', fundo=1.3)
     c.escada('fora', 'coreto', 0, 4.7, 's', 2.4, material='concreto', guarda='ferro')
     for pts in ([(-1.35, 3.4), (-3.4, 3.4), (-3.4, -3.4), (3.4, -3.4), (3.4, 3.4), (1.35, 3.4)],): c.guardas.append(('ferro', [[(x, 0.95, z) for x, z in pts]]))
     esteios(c, (-3.25, 3.25), (-3.25, 3.25), 0.95, 4.2, 0.13, 'PlasterWhite')

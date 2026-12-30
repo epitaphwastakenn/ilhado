@@ -21,11 +21,17 @@ def porta(c, sala, para, lado, u, w=1.3, h=2.5, folha=None, **op): c.porta(sala,
 def quintal(c, X, zb, fundo=3.0, sala='quintal', abre=None, piso='lz_tijoleira', y=0.0, base=2.6):
     w = X + c.te
     q = c.sala(sala, -w, w, zb - c.te - fundo, zb - c.te, y, ceu=True, piso=piso, fundo=base)
+    if abre is False:
+        c.parapeito(q, 0.95, 0.2, cor='PlasterCream')
+        return q
     c.parapeito(q, 0.95, 0.2, cor='PlasterCream', abre=[abre or ('s', 0.0, 1.6)])
     lado, u, larg = abre or ('s', 0.0, 1.6)
-    for i in (2, 1):
-        if lado == 's': c.solido(u - larg / 2 - 0.1, u + larg / 2 + 0.1, zb - c.te - fundo - 0.42 * i, zb - c.te - fundo, y - base, y - 0.27 * i, 'CastleStoneLight', fora=True)
-        else: c.solido(-w - 0.42 * i, -w, u - larg / 2 - 0.1, u + larg / 2 + 0.1, y - base, y - 0.27 * i, 'CastleStoneLight', fora=True)
+    borda = zb - c.te - fundo
+    chega = lambda sai: c.mundo(u, 0, borda - sai) if lado == 's' else c.mundo(-w - sai, 0, u)
+    n = next((k for k in range(1, 9) if c.y0 + y - 0.24 * k - c.obra.terreno(*chega(0.34 * k + 0.45)[::2]) < 0.14), 8)
+    for i in range(n, 0, -1):
+        if lado == 's': c.solido(u - larg / 2 - 0.1, u + larg / 2 + 0.1, borda - 0.34 * i, borda, y - base, y - 0.24 * i, 'CastleStoneLight', fora=True)
+        else: c.solido(-w - 0.34 * i, -w, u - larg / 2 - 0.1, u + larg / 2 + 0.1, y - base, y - 0.24 * i, 'CastleStoneLight', fora=True)
     return q
 
 
@@ -192,7 +198,7 @@ def padaria(o):
 
 
 def coronel(o):
-    c, X, za, zb = lote(o, 'coronel', 'lz_cal', 'marrom', 'PaintGreen', te=0.5, moldura='CastleStoneLight')
+    c, X, za, zb = lote(o, 'coronel', 'lz_cal', 'pedra', 'PaintGreen', te=0.5, moldura='CastleStoneLight')
     b = 4.1
     ta = dict(piso='lz_taboao', teto='White')
     g = dict(fundo=3.6, h=3.6)
@@ -514,7 +520,7 @@ def atelie(o):
     es = c.sala('escada', 1.8, X, zb, za, 0, 3.5, piso='lz_taboao', parede='in_rosa', teto='White', fundo=6.0)
     gal = c.sala('imagens', -X, 1.4, zb, za, b, 3.1, piso='lz_taboao', parede='in_azul', teto='White')
     qt = c.sala('quarto', 1.8, X, zb, za, b, 3.1, piso='lz_taboao', parede='in_verde', teto='White')
-    fora = quintal(c, X, zb, 3.0, abre=('s', -3.0, 1.6), base=6.0)
+    fora = quintal(c, X, zb, 3.0, abre=False, base=6.0)
     porta(c, 'oficina', 'fora', 'n', -1.7, 1.9, 2.7)
     janela(c, 'oficina', 'n', -3.7, 1.1, 1.9, 0.8)
     janela(c, 'oficina', 'n', 0.35, 1.1, 1.9, 0.8)

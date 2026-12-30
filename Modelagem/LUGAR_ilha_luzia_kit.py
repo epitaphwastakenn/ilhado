@@ -8,7 +8,7 @@ from OFICINA_acervo_forma import arvoreDe, coqueiroDe, trepadeira as trepadeiraV
 
 if OFICINA_acervo_ilha_luzia not in OFICINA.modulos: OFICINA.modulos.append(OFICINA_acervo_ilha_luzia)
 for dados_ in (('lz_cal', 'PlasterWhite', 'White'), ('lz_rosa', 'PlasterPink', 'PlasterPeach'), ('lz_amarelo', 'PlasterCream', 'PlasterOchre'), ('lz_ocre', 'PlasterOchre', 'PlasterCream'), ('lz_azul', 'PlasterSky', 'PlasterWhite'), ('lz_verde', 'PlasterMint', 'PlasterCream'), ('lz_pessego', 'PlasterPeach', 'PlasterPink')): pintura(*dados_)
-for nome_, cor_ in (('azul', 'ClothBlue'), ('marinho', 'ClothNavy'), ('vermelho', 'TimberRed'), ('verde', 'PaintGreen'), ('ocre', 'PlasterOchre'), ('mar', 'LabTeal'), ('marrom', 'WoodDark')): pintura('lz_barra_' + nome_, cor_, cor_)
+for nome_, cor_ in (('azul', 'ClothBlue'), ('marinho', 'ClothNavy'), ('vermelho', 'TimberRed'), ('verde', 'PaintGreen'), ('ocre', 'PlasterOchre'), ('mar', 'LabTeal'), ('marrom', 'WoodDark'), ('pedra', 'CastleStone')): pintura('lz_barra_' + nome_, cor_, cor_)
 estilos['lz_arrimo'] = dict(estilos['paredao'], base='CastleStone')
 for nome_, alto_, cima_, baixo_ in (('in_azul', 1.1, 'lz_cal', 'lz_barra_azul'), ('in_verde', 1.1, 'lz_amarelo', 'lz_barra_verde'), ('in_vermelho', 1.0, 'lz_cal', 'lz_barra_vermelho'), ('in_ocre', 1.1, 'lz_cal', 'lz_barra_ocre'), ('in_mar', 1.1, 'lz_verde', 'lz_barra_mar'), ('in_rosa', 1.0, 'lz_pessego', 'lz_barra_marrom'), ('in_azulejo', 1.6, 'lz_cal', 'barra_azul'), ('in_padaria', 1.5, 'lz_amarelo', 'parede_azulejo')): estilos[nome_] = dict(estilos[cima_], meia=(alto_, baixo_))
 pisos.update({

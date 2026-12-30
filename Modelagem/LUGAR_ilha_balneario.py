@@ -404,7 +404,7 @@ def praia(o, solo):
                 x, y_ = -40.8 + 68.2 * i / n, -40.8 + 68.2 * (i + 1) / n
                 if y_ > 21.6 and meio < -18.6: continue
                 f = lambda v: meio + math.sin(v * 0.95 + k * 0.0) * 0.27
-                tampa(b, [(x, f(x) - 0.2), (y_, f(y_) - 0.2), (y_, f(y_) + 0.2), (x, f(x) + 0.2)], 0.062, 'ClothBlack', 'd')
+                tampa(b, [(x, f(x) - 0.2), (y_, f(y_) - 0.2), (y_, f(y_) + 0.2), (x, f(x) + 0.2)], 0.078, 'ClothBlack', 'd')
     o.depois.append(faz)
     for i, x in enumerate(range(-40, 21, 6)): o.poe('bl_balizador', x, -20.15, 0, y=0.05, semente=i, livre='beira do calçadão')
     base = lambda x, z: solo(x, z) + 0.05

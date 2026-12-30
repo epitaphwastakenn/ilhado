@@ -377,6 +377,19 @@ class Chao:
                     e = 0.0 if s.ceu else c.te - 0.03
                     self.fura([(lambda q: (q[0], q[2]))(c.mundo(u, 0, v)) for u, v in ((k[0] - e, k[2] - e), (k[1] + e, k[2] - e), (k[1] + e, k[3] + e), (k[0] - e, k[3] + e))], 'casa')
 
+    def mordidas(self, margem=0.3, ponta=1.6):
+        casas = [f for f in self.formas if f.nome == 'casa']
+        feitas = self.o.mordidas = getattr(self.o, 'mordidas', [])
+        for f in self.formas:
+            if f.eixo is None or not f.grupo or f.tipo != 'fita' or f.s[-1] < ponta * 2 + 0.5 or f.w < margem * 2 + 0.2: continue
+            S, D = (q.ravel() for q in np.meshgrid(np.arange(ponta, f.s[-1] - ponta, 0.25), np.linspace(margem - f.w / 2, f.w / 2 - margem, 7), indexing='ij'))
+            P = np.array([f.mundo(s, d) for s, d in zip(S, D)])
+            for q in casas:
+                m = q.tem(P[:, 0], P[:, 1])
+                if m.sum() < 4: continue
+                k = np.where(m)[0][np.argmin(np.hypot(*(P[m] - P[m].mean(axis=0)).T))]
+                feitas.append((float(m.sum() * 0.25 * (f.w - margem * 2) / 7), float(P[k][0]), float(self.nivel(P[k:k + 1, 0], P[k:k + 1, 1])[0]), float(P[k][1]), f.nome))
+
     def fundo(self, x, z): return self.solo(x, z)
 
     def no_solo(self, x, z): return self.solo(x, z)
@@ -612,6 +625,7 @@ class Chao:
         self.faz_passeios()
         self.resolve_ligas()
         self.furos_das_casas()
+        self.mordidas()
         self.confere_pontas()
         self.arredonda()
 
@@ -729,6 +743,7 @@ class Chao:
             q = np.array(t['p'])
             m = np.where((meio[:, 0] > q[:, 0].min()) & (meio[:, 0] < q[:, 0].max()) & (meio[:, 1] > q[:, 1].min()) & (meio[:, 1] < q[:, 1].max()) & (self.classe == t['grupo']))[0]
             if len(m): self.guiaDe[m[dentro(q, meio[m, 0], meio[m, 1])]] = i
+        self.lascas_na_guia(meio)
         self.base = self.nivel(V[:, 0], V[:, 1])
         self.raso = not self.campo and all(f.y is None for f in self.formas) and not getattr(self.o, 'inclinado', False)
         self.desenha()
@@ -737,6 +752,22 @@ class Chao:
         for q in self.lances: self.degraus(*q)
         for f, tipo in self.faixas: self.pinta_faixa(f, tipo)
         for q in self.riscos: self.pinta(*q)
+
+    def lascas_na_guia(self, meio, perto=0.006):
+        for nome in dict.fromkeys(t['grupo'] for t in self.tiras):
+            quais = [i for i, t in enumerate(self.tiras) if t['grupo'] == nome]
+            a, c = (np.array([self.tiras[i]['p'][k] for i in quais]) for k in (0, 1))
+            v = c - a
+            L = np.maximum((v ** 2).sum(axis=1), 1e-12)
+            soltos = np.where((self.classe == nome) & (self.guiaDe < 0))[0]
+            for i in range(0, len(soltos), 2000):
+                m = soltos[i:i + 2000]
+                w = meio[m][:, None] - a
+                t = np.clip((w * v).sum(axis=2) / L, 0, 1)
+                d = np.linalg.norm(w - v * t[..., None], axis=2)
+                k = d.argmin(axis=1)
+                bom = d[np.arange(len(m)), k] < perto
+                self.guiaDe[m[bom]] = np.array(quais)[k[bom]]
 
     def pisada(self, passo=24.0):
         segs = [(a, c) for f in self.formas for a, c in zip(f.pol, np.roll(f.pol, -1, axis=0))]
@@ -833,12 +864,16 @@ class Chao:
             cor = g['guia'][a % len(g['guia'])] if guia else ('Soil' if a else g['tons'][0]) if i == 'trilho' else self.cor(g, self.formas[i], a, c)
             sobe = 0.012 if guia else 0.0
             pedra = g['pedra'] if not guia and i != 'trilho' else 0
-            for t in ts:
-                p = [(V[v][0], y(g, v) + sobe, V[v][1]) for v in map(int, T[t])]
-                b = self.lugar(*meio[t])
-                b.k.pol(p[::-1], g['junta'] if pedra else cor)
-                if not self.raso or g['macia']: b.x.pol(p[::-1], 'Concrete')
-            if not pedra: continue
+            def assenta(desce=0.0):
+                for t in ts:
+                    p = [(V[v][0], y(g, v) + sobe - desce, V[v][1]) for v in map(int, T[t])]
+                    b = self.lugar(*meio[t])
+                    b.k.pol(p[::-1], g['junta'] if pedra else cor)
+            if not self.raso or g['macia']:
+                for t in ts: self.lugar(*meio[t]).x.pol([(V[v][0], y(g, v) + sobe, V[v][1]) for v in map(int, T[t])][::-1], 'Concrete')
+            if not pedra:
+                assenta()
+                continue
             livres = {}
             for t in ts:
                 for k in range(3):
@@ -850,12 +885,19 @@ class Chao:
             while v != inicio and v in livres:
                 linha.append(v)
                 v = livres.pop(v)
-            if livres or v != inicio or len(linha) < 3: continue
+            if livres or v != inicio or len(linha) < 3:
+                assenta()
+                continue
             p = V[linha]
             area = abs(sum(p[k - 1][0] * p[k][1] - p[k][0] * p[k - 1][1] for k in range(len(p)))) / 2
-            if area < 0.03: continue
+            if area < 0.03:
+                assenta()
+                continue
             liso = [k for k in range(len(p)) if abs(math.atan2((p[k] - p[k - 1])[0] * (p[(k + 1) % len(p)] - p[k])[1] - (p[k] - p[k - 1])[1] * (p[(k + 1) % len(p)] - p[k])[0], (p[k] - p[k - 1]) @ (p[(k + 1) % len(p)] - p[k]))) > 0.02]
-            if len(liso) < 3: continue
+            if len(liso) < 3:
+                assenta()
+                continue
+            assenta(0.02)
             linha, p = [linha[k] for k in liso], p[liso]
             ys = np.array([y(g, v) for v in linha])
             M = np.column_stack((p - p.mean(axis=0), np.ones(len(p))))

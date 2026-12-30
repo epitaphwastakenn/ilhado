@@ -37,6 +37,17 @@ def no_patio(x, z):
     return float(planoPatio @ (x - centro[0], z - centro[1], 1.0))
 
 
+def apara(pol, x, z, rumo):
+    ux, uz = math.sin(math.radians(rumo)), math.cos(math.radians(rumo))
+    lado = lambda p: (p[0] - x) * ux + (p[1] - z) * uz
+    saida = []
+    for a, c in zip(pol, pol[1:] + pol[:1]):
+        da, dc = lado(a), lado(c)
+        if da >= 0: saida.append(a)
+        if (da >= 0) != (dc >= 0): saida.append((a[0] + (c[0] - a[0]) * da / (da - dc), a[1] + (c[1] - a[1]) * da / (da - dc)))
+    return saida
+
+
 def ruas(o):
     chao = Chao(o, raio=1.4, guarda='muro', arrimo='CastleStone')
     pontos_ = [(x, float(sobe(s)), z) for s in np.linspace(0, total, 53) for x, z, _ in (ponto(s),)]
@@ -44,7 +55,9 @@ def ruas(o):
     chao.grupos['laje']['alto'] = sobeCalcada
     chao.portao(-1.0, 58.0, ponto(0)[2] - 180, meiaRua * 2)
     x0, x1, z0, z1 = quadraPraca
-    chao.praca((x0, x1, z0 - 0.4, z1), 'xadrez_pedra', y=praca, raio=0.8, nome='praca de baixo', alto=0.0)
+    quadro = [(x0, z0 - 0.4), (x1, z0 - 0.4), (x1, z1), (x0, z1)]
+    beiraAtelie = ponto(total - 0.75, meiaCalcada)
+    for pol in (apara(quadro, *ponto(total)), apara(apara(quadro, *beiraAtelie), *beiraAtelie[:2], beiraAtelie[2] + 90)): chao.praca(pol, 'xadrez_pedra', y=praca, raio=0.0, centro=((x0 + x1) / 2, (z0 - 0.4 + z1) / 2), nome='praca de baixo', alto=0.0)
     chao.praca((*centro, raioCurva - meiaCalcada + 0.3), 'laje', y=no_patio, nome='pracinha', radial=0, yaw=ponto(25.6)[2])
     chao.abre(centro[0] - 3.8, centro[1] - 2.4, 3.6)
     chao.canteiro((arvore[0], arvore[1], 0.95))
@@ -52,9 +65,11 @@ def ruas(o):
     chao.praca([q.mundo(u, v) for u, v in ((-q.w / 2, -0.2), (q.w / 2, -0.2), (q.w / 2, 3.4), (-q.w / 2, 3.4))], 'laje', y=lambda x, z: float(sobe(perto(np.array([x]), np.array([z]))[1][0])), yaw=q.yaw, nome='frente do sobrado')
     for nome, u0, u1, v0, v1 in patios:
         q = lotes[nome]
-        chao.praca([q.mundo(u, v) for u, v in ((u0, v0), (u1, v0), (u1, v1), (u0, v1))], 'laje_rasa', y=q.y - desce, yaw=q.yaw, raio=0.0, nome='patio ' + nome, alto=0.0)
+        chao.praca([q.mundo(u, v) for u, v in ((u0, v0), (u1, v0), (u1, v1), (u0, v1))], 'laje', y=q.y - desce - sobeCalcada, yaw=q.yaw, raio=0.0, nome='patio ' + nome, alto=sobeCalcada)
     becos['oeste']['pts'][0] = (becos['oeste']['pts'][0][0], no_patio(becos['oeste']['pts'][0][0], becos['oeste']['pts'][0][2]) + sobeCalcada, becos['oeste']['pts'][0][2])
-    for nome, q in becos.items(): chao.beco(q['pts'], q['w'], muro=0.7, solta=(0,) if nome in ('largo', 'cripta', 'padaria') else (), nome='beco ' + nome)
+    for nome, q in becos.items():
+        junto = sobeCalcada if nome in ('oeste', 'leste', 'padaria') else 0.0
+        chao.beco([(x, y - junto, z) for x, y, z in q['pts']], q['w'], 'laje' if junto else 'laje_rasa', muro=0.7, solta=(0,) if nome in ('largo', 'cripta', 'padaria') else (), nome='beco ' + nome, alto=junto)
     for pts in trilhas: chao.trilha(pts, 1.8, raio=1.6, curva=6)
     casas_ = [([q.mundo(u, -v) for u, v in ((-q.w / 2, 0), (q.w / 2, 0), (q.w / 2, q.d + q.quintal), (-q.w / 2, q.d + q.quintal))], q.y) for q in lotes.values()]
     x0, x1, z0, z1 = escadaria
@@ -151,6 +166,7 @@ def enfeites(o, solo):
     for i, (s, lado) in enumerate(((5.0, -1), (11.2, -1), (20.4, -1), (33.0, 1), (39.6, 1), (46.6, 1))):
         x, z, _ = ponto(s, lado * 3.18)
         o.poe('lz_poste', x, z, 0, y=float(sobe(s)) + sobeCalcada)
+    for x in (-10.7, -1.3): o.poe('lz_poste', x, 8.75, 0, y=praca)
     for nome, us, y in (('rendeira', (0.85,), 2.2), ('venda', (-2.6,), 2.2), ('farmacia', (0.2,), 2.2), ('padaria', (-0.25, -3.6), 2.0), ('coronel', (-1.75, 1.75), 2.2), ('benzedeira', (-0.8,), 2.2), ('banda', (-2.6,), 2.2), ('acoteia', (-0.75,), 1.9), ('atelie', (-2.95, 1.6), 2.2)):
         c = next(k for k in o.corpos if k.nome == nome)
         for u in us: fora_em(c, 'lz_lampiao', 'n', u, y, 0.0)
