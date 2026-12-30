@@ -45,6 +45,8 @@ namespace Ilhado
             return shortest < float.MaxValue;
         }
 
+        public static string Near(Vector3 spot) => Landmark(spot, out PoiInfo poi) ? Wind(spot - poi.position) + " " + Of(poi.name) : string.Empty;
+
         public static string Write(ushort id, Vector3 spot)
         {
             string text = "Quem enterrou esqueceu onde.";

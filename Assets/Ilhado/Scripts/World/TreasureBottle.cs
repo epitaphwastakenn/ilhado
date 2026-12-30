@@ -46,9 +46,11 @@ namespace Ilhado
             if (glint == null) glint = GetComponentInChildren<ParticleSystem>();
             if (glint == null) return;
             Vector3 eye = Game.localPlayer != null ? Game.localPlayer.transform.position : Camera.main.transform.position;
-            float size = Mathf.Lerp(0.05f, 0.85f, Mathf.InverseLerp(3f, 28f, Vector3.Distance(eye, transform.position)));
+            float size = Mathf.Lerp(0.05f, 1.9f, Mathf.InverseLerp(3f, 60f, Vector3.Distance(eye, transform.position)));
             ParticleSystem.MainModule main = glint.main;
             main.startSize = new ParticleSystem.MinMaxCurve(size * 0.6f, size);
+            ParticleSystem.EmissionModule emission = glint.emission;
+            emission.rateOverTime = 2.6f;
         }
 
         public string GetPrompt(PlayerAgent viewer) => "[E] Pegar a garrafa";

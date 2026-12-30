@@ -43,6 +43,7 @@ namespace Ilhado
             tideDay = day;
             if (bottles.Count >= bottleLimit) return;
             int washed = 0;
+            string where = string.Empty;
             for (int i = 0; i < bottlesPerTide; i++)
             {
                 taken.Clear();
@@ -50,8 +51,10 @@ namespace Ilhado
                 if (!TreasureSpots.FindBottle(dice, taken, out Vector3 spot, out float yaw)) break;
                 bottles.Add(new TreasureBottleState { id = TakeId(), position = spot, yaw = yaw });
                 washed++;
+                string near = TreasureHint.Near(spot);
+                if (near.Length > 0) where += (where.Length > 0 ? " e " : string.Empty) + near;
             }
-            if (washed > 0 && Game.chat != null) Game.chat.ServerAnnounce(washed == 1 ? "A maré deixou uma garrafa na praia. Vazia ela não está." : "A maré deixou garrafas na praia. Vazias elas não estão.");
+            if (washed > 0 && Game.chat != null) Game.chat.ServerAnnounce((washed == 1 ? "A maré deixou uma garrafa na praia" : "A maré deixou garrafas na praia") + (where.Length > 0 ? ": " + where + "." : "."));
         }
 
         ushort TakeId()
