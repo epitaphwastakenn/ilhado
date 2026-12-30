@@ -26,14 +26,14 @@ namespace Ilhado
 
         void Awake() => PoseLegs();
 
-        public void Show(bool value)
+        public virtual void Show(bool value)
         {
             if (visible == value) return;
             visible = value;
             for (int i = 0; i < renderers.Length; i++) renderers[i].enabled = value;
         }
 
-        public void Shade(ShadowCastingMode mode)
+        public virtual void Shade(ShadowCastingMode mode)
         {
             for (int i = 0; i < renderers.Length; i++) renderers[i].shadowCastingMode = mode;
         }

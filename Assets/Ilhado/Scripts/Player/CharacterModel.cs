@@ -325,6 +325,12 @@ namespace Ilhado
         {
             EnsureInitialized();
             if (item == heldItem && extra == heldExtra) return;
+            if (item == heldItem && item != null && OverCrystal.SameShape(extra, heldExtra))
+            {
+                heldExtra = extra;
+                heldGun = WeaponFit.Of(item, extra);
+                return;
+            }
             heldItem = item;
             heldExtra = extra;
             heldGun = WeaponFit.Of(item, extra);

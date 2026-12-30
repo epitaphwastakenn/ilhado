@@ -16,6 +16,8 @@ namespace Ilhado
         AttachmentGear viewSide;
         AttachmentGear worldUnder;
         AttachmentGear worldSide;
+        AttachmentGear viewMuzzle;
+        AttachmentGear worldMuzzle;
         LaserDot laser;
         int attachVersion = -1;
         float brace;
@@ -72,6 +74,8 @@ namespace Ilhado
             Drive(worldSide, open, dt);
             Reveal(worldUnder, shownWorld);
             Reveal(worldSide, shownWorld);
+            Reveal(worldMuzzle, shownWorld);
+            UpdateCrystal();
             if (shownWorld && worldUnder != null) worldUnder.Plant(dt);
             UpdateLaser(weapon, first, shownView, shownWorld);
         }
@@ -82,6 +86,7 @@ namespace Ilhado
             Reveal(viewSight, shown);
             Reveal(viewUnder, shown);
             Reveal(viewSide, shown);
+            Reveal(viewMuzzle, shown);
         }
 
         static void Reveal(AttachmentGear gear, bool shown)
@@ -128,6 +133,11 @@ namespace Ilhado
                     viewSide = near;
                     worldSide = far;
                 }
+                else if (slot == AttachSlot.Muzzle)
+                {
+                    viewMuzzle = near;
+                    worldMuzzle = far;
+                }
             }
         }
 
@@ -150,6 +160,8 @@ namespace Ilhado
             Drop(ref viewSide);
             Drop(ref worldUnder);
             Drop(ref worldSide);
+            Drop(ref viewMuzzle);
+            Drop(ref worldMuzzle);
             if (laser != null) laser.Hide();
         }
 

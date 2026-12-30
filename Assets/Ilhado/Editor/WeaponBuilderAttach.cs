@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Unity.Scripting.LifecycleManagement;
 using UnityEditor;
 using UnityEngine;
@@ -110,6 +111,7 @@ namespace Ilhado.EditorTools
                 new AttachmentModel { id = "empunhadura_angular", mesh = AttachMesh(model, "Angular", "Angular"), hold = new Vector3(-0.004f, -0.05f, 0.006f) },
                 new AttachmentModel { id = "mira_laser", mesh = pointer, view = LaserGear(true), world = LaserGear(false) }
             };
+            library.models = library.models.Concat(BuildCrystal(lit)).ToArray();
             library.bare = bareGuns.ToArray();
             library.rail = AttachMesh(model, "Trilho", "Trilho");
             library.longRail = AttachMesh(model, "TrilhoLongo", "TrilhoLongo");

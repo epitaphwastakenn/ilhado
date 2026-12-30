@@ -33,7 +33,7 @@ namespace Ilhado
         public static WeaponDefinition Of(ItemDefinition item, uint extra)
         {
             if (item == null || item.weapon == null || extra == 0) return item != null ? item.weapon : null;
-            Entry entry = EntryOf(item, extra);
+            Entry entry = EntryOf(item, OverCrystal.Canonical(extra));
             return entry != null ? entry.weapon : item.weapon;
         }
 
@@ -43,7 +43,7 @@ namespace Ilhado
         {
             if (item == null) return null;
             if (item.weapon == null || extra == 0) return item.mesh;
-            Entry entry = EntryOf(item, extra);
+            Entry entry = EntryOf(item, OverCrystal.Canonical(extra));
             return entry != null && entry.whole != null ? entry.whole : item.mesh;
         }
 
@@ -145,6 +145,12 @@ namespace Ilhado
                     sway = 0.9f;
                     weapon.flashScale = 0f;
                     break;
+                case Attachments.overcharge:
+                    if (!OverCrystal.IsLit(extra)) break;
+                    rise = OverCrystal.riseGain;
+                    sway = OverCrystal.swayGain;
+                    Overcharge(weapon);
+                    break;
             }
             switch (Attachments.Code(extra, AttachSlot.Under))
             {
@@ -175,6 +181,20 @@ namespace Ilhado
                 weapon.moveSpread *= 0.8f;
             }
             Soften(weapon, rise, sway);
+        }
+
+        static void Overcharge(WeaponDefinition weapon)
+        {
+            weapon.hitscan = true;
+            weapon.damage *= OverCrystal.damageGain;
+            weapon.range *= OverCrystal.reachGain;
+            weapon.falloffStart *= OverCrystal.reachGain;
+            weapon.falloffEnd *= OverCrystal.reachGain;
+            weapon.tracerColor = OverCrystal.glow;
+            if (weapon.layerVolume > 0f) return;
+            weapon.layerVoice = GunVoice.Shards;
+            weapon.layerPitch = 1.55f;
+            weapon.layerVolume = 0.36f;
         }
 
         static float SuppressedPitch(WeaponClass weaponClass)
@@ -265,7 +285,9 @@ namespace Ilhado
             {
                 var slot = (AttachSlot)i;
                 AttachmentInfo info = Attachments.Find(slot, Attachments.Code(extra, slot));
-                if (info != null && TryModel(library, info, mount, out AttachmentModel model)) Add(model.folded, Place(mount, info, weapon));
+                if (info == null) continue;
+                bool ashen = info.id == OverCrystal.itemId && !OverCrystal.IsLit(extra);
+                if (ashen ? library.TryModel(OverCrystal.deadId, out AttachmentModel model) : TryModel(library, info, mount, out model)) Add(model.folded, Place(mount, info, weapon));
             }
             entry.whole = Combine(item.id + "_completa");
             pieces.Clear();

@@ -146,10 +146,11 @@ namespace Ilhado
                 Slot slot = slots[i];
                 ItemStack stack = StackFor(inventory, i);
                 ItemDefinition definition = ItemOf(stack.item);
-                if (stack.item != slot.item || stack.extra != slot.extra)
+                uint look = OverCrystal.Canonical(stack.extra);
+                if (stack.item != slot.item || look != slot.extra)
                 {
                     slot.item = stack.item;
-                    slot.extra = stack.extra;
+                    slot.extra = look;
                     slot.shownAmount = int.MaxValue;
                     ApplyVisual(slot, definition);
                 }

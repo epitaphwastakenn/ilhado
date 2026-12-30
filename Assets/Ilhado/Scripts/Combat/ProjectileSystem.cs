@@ -402,6 +402,13 @@ namespace Ilhado
             }
             if (IsBow(spec)) return;
             CombatLibrary lib = Library();
+            if (OverCrystal.IsLit(spec.extra))
+            {
+                CrystalBeam(spec, lib, renderOrigin, projectile.position, strength);
+                TrailSegment(spec, renderOrigin, projectile.position, strength >= 1f);
+                if (!projectile.whizzed) CrackAlong(spec.origin, projectile.position);
+                return;
+            }
             Tracer beam = lib != null && lib.tracer != null ? Pools.Spawn(lib.tracer, renderOrigin, Quaternion.identity) : null;
             if (beam != null) beam.Beam(renderOrigin, projectile.position, spec.tracerColor, Thickness(spec) * beamEmphasis, strength, beamLifetime);
             TrailSegment(spec, renderOrigin, projectile.position, strength >= 1f);

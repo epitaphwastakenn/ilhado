@@ -22,6 +22,7 @@ namespace Ilhado
             AutoPilot.RegisterMode("aVolta", (pilot, player, t) => Drive(pilot, player, t, FitReturn));
             AutoPilot.ShareMode("aRede");
             RegisterBipod();
+            RegisterCrystal();
         }
 
         static bool Asked(string flag) => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), flag) >= 0;

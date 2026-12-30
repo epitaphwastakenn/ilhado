@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 namespace Ilhado
 {
-    public class AttachmentScreen : UiScreen
+    public partial class AttachmentScreen : UiScreen
     {
         const float gunWidth = 268f;
         const float partWidth = 404f;
@@ -180,6 +180,7 @@ namespace Ilhado
             Card(AttachSlot.Sight, new Vector2(1f, 1f), new Vector2(-14f, -14f));
             Card(AttachSlot.Under, new Vector2(0f, 0f), new Vector2(14f, 14f));
             Card(AttachSlot.Side, new Vector2(1f, 0f), new Vector2(-14f, 14f));
+            BuildCrystal();
             BuildTraits(body, width);
         }
 
@@ -408,6 +409,7 @@ namespace Ilhado
             picture.enabled = any && preview.Show(item, stack.extra, pictureSize);
             picture.texture = preview.target;
             for (int i = 0; i < cards.Length; i++) DrawCard((AttachSlot)i, item, stack.extra);
+            DrawCrystal(item, stack.extra);
             DrawParts(item, stack.extra);
             DrawTraits();
             if (rewind) partScroll.verticalNormalizedPosition = 1f;
@@ -504,6 +506,7 @@ namespace Ilhado
             row.title.color = ItemRules.RarityColor(item.rarity);
             row.effect.text = info.effect;
             row.state.text = installed ? "NA ARMA" : owned > 1 ? "x" + owned : owned == 1 ? string.Empty : "VOCÊ NÃO TEM";
+            if (OverCrystal.Is(item)) row.state.text = CrystalNote(row, shownGun);
             row.state.color = installed ? UiTheme.good : UiTheme.textDim;
             row.group.alpha = owned > 0 || installed ? 1f : 0.45f;
             PaintPart(row);
@@ -604,6 +607,7 @@ namespace Ilhado
             WeaponDefinition fitted = WeaponFit.Of(item, extra);
             string rested = fitted.hasBipod ? "Apoiada: coice −" + Mathf.RoundToInt((1f - WeaponFit.bracedRecoil) * 100f) + "%" : string.Empty;
             verdict.text = !trying ? rested : fitted.hasBipod && hovered.info.slot == AttachSlot.Under ? rested : "Com " + hovered.item.displayName;
+            if (OverCrystal.IsLit(fitted.fitted)) verdict.text = item.weapon.hitscan ? "Dano +12%" : "Tiro instantâneo, dano +12%";
             for (int i = 0; i < traits.Length; i++) DrawTrait(traits[i], (GunTrait)i, AttachmentStats.Change(item.weapon, fitted, (GunTrait)i));
         }
 

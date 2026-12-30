@@ -13,13 +13,7 @@ namespace Ilhado
                 return true;
             }
             Grid grid = GridFor(location, null);
-            int index = grid != null ? grid.IndexAt(location.x, location.y) : -1;
-            if (index < 0) return false;
-            GridItem item = grid.items[index];
-            item.stack.extra = extra;
-            grid.items[index] = item;
-            grid.Touch(true);
-            return true;
+            return grid != null && grid.SetExtra(location.x, location.y, extra);
         }
     }
 }

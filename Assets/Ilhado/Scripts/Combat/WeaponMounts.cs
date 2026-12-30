@@ -29,7 +29,7 @@ namespace Ilhado
             switch (slot)
             {
                 case AttachSlot.Sight: return sights;
-                case AttachSlot.Muzzle: return muzzles;
+                case AttachSlot.Muzzle: return (muzzles & 1 << Attachments.suppressor) != 0 ? (byte)(muzzles | 1 << Attachments.overcharge) : muzzles;
                 case AttachSlot.Under: return unders;
                 default: return sides;
             }

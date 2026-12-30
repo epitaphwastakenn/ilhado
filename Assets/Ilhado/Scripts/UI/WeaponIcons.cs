@@ -19,7 +19,7 @@ namespace Ilhado
 
         public static bool isDrawing { get; private set; }
 
-        public static Sprite Of(ItemStack stack) => Of(stack.definition, stack.item, stack.extra);
+        public static Sprite Of(ItemStack stack) => Of(stack.definition, stack.item, OverCrystal.Canonical(stack.extra));
 
         static Sprite Of(ItemDefinition item, ushort index, uint extra)
         {

@@ -281,6 +281,17 @@ namespace Ilhado
                 return removed;
             }
 
+            public bool SetExtra(int x, int y, uint extra)
+            {
+                int index = IndexAt(x, y);
+                if (index < 0) return false;
+                GridItem item = items[index];
+                item.stack.extra = extra;
+                items[index] = item;
+                Touch(true);
+                return true;
+            }
+
             public bool SetData(int x, int y, ushort data)
             {
                 int index = IndexAt(x, y);

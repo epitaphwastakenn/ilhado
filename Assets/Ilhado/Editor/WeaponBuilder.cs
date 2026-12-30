@@ -57,6 +57,7 @@ namespace Ilhado.EditorTools
             SpecialShotBuilder.Run();
             ArsenalVfx.Run();
             ArsenalVfx.RunMagia();
+            ArsenalVfx.RunCristal();
             MeleeVfx.Run();
             MeleeVfx.RunAbismo();
             BuildExplosives(lit, particle, library);

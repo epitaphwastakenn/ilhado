@@ -27,6 +27,7 @@ namespace Ilhado
         public float cornerAngle = 1.5f;
         public float orphanTimeout = 1.5f;
         public int fallbackRenderHeight = 540;
+        public bool steady;
 
         readonly Vector3[] points = new Vector3[capacity];
         readonly Vector3[] drawn = new Vector3[capacity];
@@ -226,6 +227,16 @@ namespace Ilhado
             Color deep = new Color(glow.r, glow.g * 0.55f, glow.b * 0.4f, 1f);
             Color hot = Color.Lerp(glow, Color.white, 0.35f);
             float a = brightness;
+            if (steady)
+            {
+                Color pale = Color.Lerp(tint, Color.white, 0.72f);
+                SetGradient(glowGradient, tint, tint, tint, tint, 0.5f * a, 0.62f * a, 0.8f * a, a);
+                line.colorGradient = glowGradient;
+                if (core == null) return;
+                SetGradient(coreGradient, pale, pale, pale, Color.white, 0.75f * a, 0.9f * a, a, a);
+                core.colorGradient = coreGradient;
+                return;
+            }
             SetGradient(glowGradient, deep, deep, glow, glow, 0f, 0.5f * a * glowIntensity, 0.85f * a * glowIntensity, a * glowIntensity);
             line.colorGradient = glowGradient;
             if (core != null)

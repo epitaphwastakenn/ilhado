@@ -254,7 +254,7 @@ namespace Ilhado
             sb.Append("<size=8>\n</size>");
             AppendStats(sb, definition, stack, context);
             if (definition.maxStack > 1 && !stack.isEmpty) Line(sb, "Quantidade", stack.amount + " / " + definition.maxStack);
-            if (definition.price > 0) Line(sb, "Valor", "<color=" + coinHex + ">" + InventoryUi.Coins((stack.isEmpty ? definition.price : Mathf.CeilToInt(definition.price * GasMask.Worth(definition, stack) * FuelCan.Worth(definition, stack))) * ItemLevels.Copies(definition, stack) + Attachments.ValueOf(definition, stack.extra)) + "</color>");
+            if (definition.price > 0) Line(sb, "Valor", "<color=" + coinHex + ">" + InventoryUi.Coins((stack.isEmpty ? definition.price : Mathf.CeilToInt(definition.price * GasMask.Worth(definition, stack) * FuelCan.Worth(definition, stack) * OverCrystal.Worth(definition, stack))) * ItemLevels.Copies(definition, stack) + Attachments.ValueOf(definition, stack.extra)) + "</color>");
             AppendHints(sb, definition, context);
             return sb.ToString().TrimEnd('\n');
         }
@@ -366,6 +366,7 @@ namespace Ilhado
                     break;
                 case ItemCategory.Attachment:
                     AppendAttachment(sb, definition);
+                    if (OverCrystal.Is(definition)) AppendCrystal(sb, stack);
                     break;
                 case ItemCategory.Currency:
                     Line(sb, "Uso", "Compre itens no comerciante");
@@ -389,7 +390,7 @@ namespace Ilhado
             {
                 AttachmentInfo info = Attachments.Installed(gun, stack.extra, (AttachSlot)i);
                 ItemDefinition part = info != null && Game.items != null ? Game.items.Find(info.id) : null;
-                if (part != null) Bullet(sb, part.displayName, goodHex);
+                if (part != null) Bullet(sb, part.displayName + (OverCrystal.Is(part) ? " (" + CrystalState(OverCrystal.WearOf(stack.extra)) + ")" : string.Empty), goodHex);
             }
         }
 

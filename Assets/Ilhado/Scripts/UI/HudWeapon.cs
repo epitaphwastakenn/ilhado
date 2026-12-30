@@ -77,6 +77,7 @@ namespace Ilhado
             reloadBack.gameObject.SetActive(false);
             BuildLauncher();
             BuildEnergy();
+            BuildCrystal();
             tween = UiCoreTween.Attach(panel, 0.14f);
             tween.Hide();
         }
@@ -91,6 +92,7 @@ namespace Ilhado
             if (item == null) return;
             if (item != shownItem) Bind(item);
             ShowLauncher(weapon);
+            ShowCrystal(weapon);
             WeaponDefinition definition = item.weapon;
             float dt = Mathf.Min(Time.unscaledDeltaTime, 0.1f);
             if (definition == null) UpdateFuel(player.inventory, item);

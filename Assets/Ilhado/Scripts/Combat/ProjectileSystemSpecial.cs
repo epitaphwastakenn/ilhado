@@ -214,6 +214,7 @@ namespace Ilhado
         {
             SpecialShotLibrary fx = SpecialShotLibrary.instance;
             if (spec.magic > 0) MagicImpact(spec, point, normal);
+            if (lead && OverCrystal.IsLit(spec.extra)) CrystalImpact(point, normal);
             if (fx == null) return;
             if (spec.plasma > 0)
             {

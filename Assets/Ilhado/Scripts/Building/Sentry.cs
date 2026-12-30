@@ -217,7 +217,7 @@ namespace Ilhado
             gunItem = gunStack.definition;
             gun = best < 0 ? null : WeaponFit.Of(gunStack);
             reserve = gun != null && gun.ammoItem != null ? grid.Count(Game.items.IndexOf(gun.ammoItem)) : 0;
-            if (before.item == gunStack.item && before.extra == gunStack.extra) return;
+            if (before.item == gunStack.item && OverCrystal.Canonical(before.extra) == OverCrystal.Canonical(gunStack.extra)) return;
             ResetTrigger();
             shownGun.Value = best < 0 ? ItemStack.empty : new ItemStack(gunStack.item, 1, 0, gunStack.extra);
         }
@@ -229,6 +229,15 @@ namespace Ilhado
             if (!gun.usesAmmo || AdminSystem.endlessAmmo) return;
             gunStack.data = (ushort)Mathf.Max(0, gunStack.data - 1);
             box.EnsureGrid().SetData(gunSlot.x, gunSlot.y, gunStack.data);
+            WearCrystal();
+        }
+
+        float crystalWear;
+
+        void WearCrystal()
+        {
+            uint worn = OverCrystal.Spend(gunStack.extra, gun, ref crystalWear);
+            if (worn != gunStack.extra) box.EnsureGrid().SetExtra(gunSlot.x, gunSlot.y, worn);
         }
 
         void Refill()

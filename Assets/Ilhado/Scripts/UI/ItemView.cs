@@ -204,9 +204,16 @@ namespace Ilhado
             if (levelBadge.gameObject.activeSelf != showLevel) levelBadge.gameObject.SetActive(showLevel);
             if (showLevel) levelLabel.SetText("Nv {0}", level);
             bool fuel = FuelCan.Is(definition);
-            bool showWear = fuel || GasMask.Is(definition);
+            bool crystal = OverCrystal.Is(definition);
+            bool showWear = fuel || crystal || GasMask.Is(definition);
             if (wearBar.gameObject.activeSelf != showWear) wearBar.gameObject.SetActive(showWear);
             if (!showWear) return;
+            if (crystal)
+            {
+                wearFill.fillAmount = OverCrystal.Left01(OverCrystal.WearOf(stack));
+                wearFill.color = OverCrystal.Tone(OverCrystal.WearOf(stack));
+                return;
+            }
             wearFill.fillAmount = fuel ? FuelCan.Left01(definition, stack) : GasMask.Left01(stack);
             wearFill.color = fuel ? FuelCan.Tone(wearFill.fillAmount) : GasMask.Tone(wearFill.fillAmount);
         }
@@ -287,7 +294,7 @@ namespace Ilhado
 
         void OnIconDrawn(ushort item, uint extra)
         {
-            if (hasDrawn && stack.item == item && stack.extra == extra) Redraw(drawnSize);
+            if (hasDrawn && stack.item == item && OverCrystal.Canonical(stack.extra) == extra) Redraw(drawnSize);
         }
 
         void OnDisable()

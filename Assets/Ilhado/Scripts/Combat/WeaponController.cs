@@ -334,6 +334,11 @@ namespace Ilhado
             ushort index = CurrentHeldIndex();
             uint extra = CurrentHeldExtra();
             if (!force && index == heldIndex && extra == heldExtraValue && (index == 0 || heldItem != null)) return;
+            if (!force && index == heldIndex && heldItem != null && OverCrystal.SameShape(extra, heldExtraValue))
+            {
+                RefreshCrystal(extra);
+                return;
+            }
             ItemDefinition item = Game.items != null ? Game.items.Get(index) : null;
             bool changed = force || index != heldIndex || item != heldItem || extra != heldExtraValue;
             heldIndex = index;
@@ -647,6 +652,7 @@ namespace Ilhado
             int sprayIndex = consecutiveShots++;
             lastShotTime = time;
             shotWeapon = heldWeapon;
+            crystalShotAt = time;
             DamageSystem.SyncPhysics();
             ComputeShotRay(weapon, out Vector3 origin, out Vector3 direction, out Vector3 renderOrigin);
             float spread = ComputeSpread(weapon);
@@ -901,6 +907,7 @@ namespace Ilhado
                 return;
             }
             if (PlayRemoteHeavy(weapon, muzzle, direction)) return;
+            crystalShotAt = Time.time;
             GunAudio.Remote(weapon, muzzle, GunAudio.EmitterOfPlayer(OwnerClientId));
             SpawnWorldMuzzleFlash(weapon, muzzle, direction);
             if (weapon.fireMode == FireMode.Pump) HoldCase(weapon);
@@ -1362,6 +1369,7 @@ namespace Ilhado
                 remaining = (ushort)(held.data - 1);
                 inventory.ServerSetHeldData(remaining);
             }
+            if (!AdminSystem.endlessAmmo) ServerWearCrystal(weapon);
             if (!ServerHeavy(weapon, spec, shotTime)) ServerLaunch(spec, pattern, shotTime, now);
             ServerEchoShot(weapon, spec, pattern);
             return free ? fireFree : fireAccepted;

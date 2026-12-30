@@ -142,6 +142,7 @@ namespace Ilhado.EditorTools
                     break;
             }
             if (Array.IndexOf(guardedKinds, kind) < 0) Plain(t);
+            Overcharge(t, kind);
         }
 
         static void CavernPrize(Draft t, MapLoot map)

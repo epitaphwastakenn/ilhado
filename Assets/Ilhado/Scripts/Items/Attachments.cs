@@ -40,6 +40,8 @@ namespace Ilhado
         public const byte brake = 2;
         public const byte compensator = 3;
         public const byte flashHider = 4;
+        public const byte overcharge = 5;
+        const byte muzzleCode = 7;
         public const byte launcher = 1;
         public const byte verticalGrip = 2;
         public const byte bipod = 3;
@@ -56,6 +58,7 @@ namespace Ilhado
             new AttachmentInfo("freio_de_boca", AttachSlot.Muzzle, brake, "A arma sobe bem menos, mas faz mais barulho"),
             new AttachmentInfo("compensador", AttachSlot.Muzzle, compensator, "A arma quase não puxa para os lados"),
             new AttachmentInfo("quebra_chamas", AttachSlot.Muzzle, flashHider, "Apaga o clarão do tiro"),
+            new AttachmentInfo(OverCrystal.itemId, AttachSlot.Muzzle, overcharge, "O tiro chega na hora e bate mais forte. A arma também"),
             new AttachmentInfo("lanca_granadas", AttachSlot.Under, launcher, "Dispara as granadas da mochila, que explodem ao tocar em algo"),
             new AttachmentInfo("empunhadura_vertical", AttachSlot.Under, verticalGrip, "Segura a subida da arma em rajadas"),
             new AttachmentInfo("bipe", AttachSlot.Under, bipod, "Deitado ou apoiado, quase zera o coice"),
@@ -65,7 +68,7 @@ namespace Ilhado
 
         static readonly Dictionary<string, AttachmentInfo> byId = new Dictionary<string, AttachmentInfo>();
 
-        public static byte Code(uint extra, AttachSlot slot) => (byte)(extra >> ((int)slot * 8));
+        public static byte Code(uint extra, AttachSlot slot) => (byte)(extra >> ((int)slot * 8) & (slot == AttachSlot.Muzzle ? muzzleCode : (byte)255));
 
         public static uint With(uint extra, AttachSlot slot, byte code)
         {
@@ -120,7 +123,7 @@ namespace Ilhado
                 if (slot == AttachSlot.Sight && code == scope && HasFactoryScope(gun)) code = 0;
                 if (code != 0 && Fits(gun, slot, code)) clean = With(clean, slot, code);
             }
-            return clean;
+            return OverCrystal.IsMounted(clean) ? OverCrystal.WithWear(clean, OverCrystal.WearOf(extra)) : clean;
         }
 
         public static AttachmentInfo Installed(ItemDefinition gun, uint extra, AttachSlot slot)
@@ -130,7 +133,11 @@ namespace Ilhado
             return code == 0 || code == factoryRemoved ? null : Find(slot, code);
         }
 
-        public static uint Install(ItemDefinition gun, uint extra, AttachmentInfo info) => Clean(gun, With(extra, info.slot, info.code));
+        public static uint Install(ItemDefinition gun, uint extra, AttachmentInfo info, int wear = 0)
+        {
+            uint fitted = With(extra, info.slot, info.code);
+            return Clean(gun, info.code == overcharge && info.slot == AttachSlot.Muzzle ? OverCrystal.WithWear(fitted, wear) : fitted);
+        }
 
         public static uint Remove(ItemDefinition gun, uint extra, AttachSlot slot) => Clean(gun, With(extra, slot, slot == AttachSlot.Sight && HasFactoryScope(gun) ? factoryRemoved : (byte)0));
 
@@ -143,7 +150,7 @@ namespace Ilhado
                 var slot = (AttachSlot)i;
                 AttachmentInfo info = Installed(gun, extra, slot);
                 ItemDefinition item = info != null ? Game.items.Find(info.id) : null;
-                if (item != null) total += item.price;
+                if (item != null) total += slot == AttachSlot.Muzzle && OverCrystal.IsMounted(extra) ? Mathf.RoundToInt(item.price * OverCrystal.Worth(OverCrystal.WearOf(extra))) : item.price;
             }
             if (!HasFactoryScope(gun)) return total;
             ItemDefinition factory = Game.items.Find(scopeId);
