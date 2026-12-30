@@ -74,3 +74,14 @@ def tartan(x, y, base):
     for v, w in ((x, 0.045), (y, 0.06)): out = blend(out, light, stripes(v, pitch, 0.18, w) * 0.7)
     for v, w in ((x, 0.05), (y, 0.065)): out = blend(out, gold, stripes(v, pitch, 0.68, w) * 0.85)
     return out
+
+
+def mail(x, y, base, pitch=0.0135):
+    base = np.asarray(base, dtype=float)
+    rise = pitch * 0.726
+    row = np.floor(y / rise)
+    u = np.mod(x / pitch + 0.5 * np.mod(row, 2), 1.0) - 0.5
+    v = np.mod(y / rise, 1.0) - 0.5
+    d = np.sqrt(u * u + v * v)
+    k = np.where(d < 0.2, 0.42, np.where(d < 0.44, 1.12 + 0.8 * np.clip(v + 0.1, 0, 1), 0.66))
+    return np.clip(base[None, :] * k[:, None], 0, 255)

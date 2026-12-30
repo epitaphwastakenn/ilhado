@@ -15,12 +15,14 @@ namespace Ilhado
         public readonly HairFit hair;
         public readonly bool ears;
         public readonly bool closed;
+        public readonly bool sealedFace;
 
-        public HatFit(HairFit hair, bool ears = true, bool closed = false)
+        public HatFit(HairFit hair, bool ears = true, bool closed = false, bool sealedFace = false)
         {
             this.hair = hair;
             this.ears = ears;
             this.closed = closed;
+            this.sealedFace = sealedFace;
         }
     }
 
@@ -39,7 +41,7 @@ namespace Ilhado
     }
 
     [NoAutoStaticsCleanup]
-    public static class CharacterHeadgear
+    public static partial class CharacterHeadgear
     {
         public const int extraPiece = 100;
         public const int firstPlainMask = 7;
@@ -68,7 +70,7 @@ namespace Ilhado
         public static int maskCount => firstPlainMask + masks.Length;
         public static int packCount => packTops.Length;
 
-        public static HatFit Hat(int style) => style < 0 ? default : style < hats.Length ? hats[style] : new HatFit(HairFit.Flat);
+        public static HatFit Hat(int style) => style < 0 ? default : ExtraHat(style, out HatFit extra) ? extra : style < hats.Length ? hats[style] : new HatFit(HairFit.Flat);
 
         public static MaskFit Mask(int style) => style < 0 ? default : style < firstPlainMask || style >= maskCount ? new MaskFit(true) : masks[style - firstPlainMask];
 

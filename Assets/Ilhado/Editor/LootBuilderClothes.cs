@@ -98,6 +98,7 @@ namespace Ilhado.EditorTools
                     Split(t, "corda", 0.25f, "colete_cacador", "camisa_xadrez");
                     break;
             }
+            Armors(t, map.id, kind);
             return t;
         }
 

@@ -23,6 +23,7 @@ namespace Ilhado
             int first = indexCount;
             if (wear.cosmeticTop > 0) AddFirst(CharacterGarments.SnugTop(wear), CharacterPartGroup.CosmeticTopSnug, CharacterPartGroup.CosmeticTop, wear.cosmeticTop);
             else Add(CharacterPartGroup.Shirt, CharacterGarments.ShirtPiece(wear, geared));
+            if (wear.cosmeticTop == 0 && wear.cosmeticJacket == 0 && wear.backpack < 0 && wear.tuckTop <= 0f) Add(CharacterPartGroup.Shirt, CharacterGarments.CapePiece(wear.shirt));
             if (wear.cosmeticJacket > 0) CutTop(start, first, CosmeticFits.Jacket(wear.cosmeticJacket), CharacterGarments.JacketSleeve(wear.cosmeticJacket));
             start = vertexCount;
             first = indexCount;

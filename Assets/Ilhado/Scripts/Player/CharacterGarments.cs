@@ -8,7 +8,8 @@ namespace Ilhado
         Plaid,
         Floral,
         Camo,
-        Tartan
+        Tartan,
+        Mail
     }
 
     public struct BodyCover
@@ -35,7 +36,7 @@ namespace Ilhado
         }
     }
 
-    public static class CharacterGarments
+    public static partial class CharacterGarments
     {
         public const int shirtCount = 12;
         public const int pantsCount = 9;
@@ -66,7 +67,7 @@ namespace Ilhado
 
         static float At(float[] table, int index) => table[Mathf.Clamp(index, 0, table.Length - 1)];
 
-        public static float SleeveEnd(int shirt) => shirt < 0 ? noSleeve : At(sleeveEnds, shirt);
+        public static float SleeveEnd(int shirt) => shirt < 0 ? noSleeve : HasExtra(extraShirts, shirt, out ExtraFit fit) ? fit.sleeve : At(sleeveEnds, shirt);
 
         public static bool ShowsWrist(int shirt) => SleeveEnd(shirt) > 0.1f;
 
@@ -78,7 +79,7 @@ namespace Ilhado
 
         public static bool BareFeet(int pants) => pants < 0 || pants == shorts;
 
-        public static ClothPattern ShirtPattern(int shirt) => shirt < 0 || shirt >= shirtPatterns.Length ? ClothPattern.Plain : shirtPatterns[shirt];
+        public static ClothPattern ShirtPattern(int shirt) => HasExtra(extraShirts, shirt, out ExtraFit fit) ? fit.pattern : shirt < 0 || shirt >= shirtPatterns.Length ? ClothPattern.Plain : shirtPatterns[shirt];
 
         public static ClothPattern PantsPattern(int pants) => pants == 3 ? ClothPattern.Camo : pants == kilt ? ClothPattern.Tartan : ClothPattern.Plain;
 
@@ -101,6 +102,7 @@ namespace Ilhado
         public static int Glove(in CharacterWear wear)
         {
             int jacket = wear.cosmeticJacket > 0 ? CosmeticFits.Jacket(wear.cosmeticJacket).glove : -1;
+            if (jacket < 0 && wear.cosmeticTop == 0 && HasExtra(extraShirts, wear.shirt, out ExtraFit fit)) return fit.glove;
             return jacket >= 0 || wear.cosmeticTop == 0 ? jacket : CosmeticFits.Top(wear.cosmeticTop).glove;
         }
 
@@ -142,17 +144,18 @@ namespace Ilhado
             return wear.cosmeticTop > 0 ? CosmeticFits.Top(wear.cosmeticTop).lift : RealLift(wear);
         }
 
-        static float RealLift(in CharacterWear wear) => wear.vest >= 0 ? At(vestLifts, wear.vest) : wear.shirt >= 0 ? At(shirtLifts, wear.shirt) : 0f;
+        static float RealLift(in CharacterWear wear) => wear.vest >= 0 ? HasExtra(extraVests, wear.vest, out ExtraFit vest) ? vest.lift : At(vestLifts, wear.vest) : wear.shirt >= 0 ? HasExtra(extraShirts, wear.shirt, out ExtraFit shirt) ? shirt.lift : At(shirtLifts, wear.shirt) : 0f;
 
         static float Under(float end) => end > 1f ? noSleeve : end > 0.1f ? end + 0.09f : 0.05f;
 
         public static BodyCover Cover(in CharacterWear wear)
         {
             const float never = 9f;
-            var cover = new BodyCover { hips = wear.pants >= 0, leg = wear.pants >= 0 ? At(legCovers, wear.pants) : never, arm = never, frontLow = never, backLow = never };
+            var cover = new BodyCover { hips = wear.pants >= 0, leg = wear.pants >= 0 ? HasExtra(extraPants, wear.pants, out ExtraFit legs) ? legs.leg : At(legCovers, wear.pants) : never, arm = never, frontLow = never, backLow = never };
             if (wear.shirt >= 0)
             {
-                cover.Chest(1f, At(frontCovers, wear.shirt), At(backCovers, wear.shirt));
+                bool extra = HasExtra(extraShirts, wear.shirt, out ExtraFit fit);
+                cover.Chest(1f, extra ? fit.front : At(frontCovers, wear.shirt), extra ? fit.back : At(backCovers, wear.shirt));
                 if (wear.shirt != poncho) cover.arm = Under(SleeveEnd(wear.shirt));
             }
             if (wear.cosmeticTop > 0)

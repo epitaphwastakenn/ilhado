@@ -110,9 +110,12 @@ namespace Ilhado
             public CharacterModel model;
             public Request request;
             public bool posed;
+            public SkinnedMeshRenderer skin;
         }
 
         const int boothCount = 3;
+
+        int largest;
         const float spacing = 9f;
 
         public Vector3 origin = new Vector3(0f, -640f, 0f);
@@ -197,6 +200,15 @@ namespace Ilhado
             }
         }
 
+        bool Grew(Booth booth)
+        {
+            if (booth.skin == null) booth.skin = booth.model.GetComponentInChildren<SkinnedMeshRenderer>(true);
+            int count = booth.skin != null && booth.skin.sharedMesh != null ? booth.skin.sharedMesh.vertexCount : 0;
+            if (count <= largest) return false;
+            largest = count;
+            return true;
+        }
+
         static void Pose(Booth booth, Request request)
         {
             booth.request = request;
@@ -230,6 +242,7 @@ namespace Ilhado
                 lens.Render();
                 lens.targetTexture = null;
                 SetLights(false);
+                if (Grew(booth)) return;
             }
             request.shot++;
             if (request.shot < request.shotCount) return;

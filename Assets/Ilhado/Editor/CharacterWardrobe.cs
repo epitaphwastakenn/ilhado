@@ -7,7 +7,7 @@ namespace Ilhado.EditorTools
 {
     public static class CharacterWardrobe
     {
-        const string model = BlenderModel.folder + "/CORPO/roupas.bytes";
+        const string folder = BlenderModel.folder + "/CORPO";
         const float crease = 50f;
 
         static readonly Action<Sculpt, float>[] shoes =
@@ -25,8 +25,15 @@ namespace Ilhado.EditorTools
 
         public static void Collect(Matrix4x4[] bindposes, Action<CharacterPartGroup, int, Mesh> add)
         {
-            if (!File.Exists(model)) throw new FileNotFoundException("Modelo ausente: " + model);
-            byte[] data = File.ReadAllBytes(model);
+            string[] models = Directory.GetFiles(folder, "roupas*.bytes");
+            if (models.Length == 0) throw new FileNotFoundException("Modelo ausente: " + folder);
+            Array.Sort(models, StringComparer.Ordinal);
+            foreach (string model in models) Unpack(File.ReadAllBytes(model), bindposes, add);
+            for (int i = 0; i < shoes.Length; i++) add(CharacterPartGroup.Shoes, i, Pair(i, bindposes));
+        }
+
+        static void Unpack(byte[] data, Matrix4x4[] bindposes, Action<CharacterPartGroup, int, Mesh> add)
+        {
             using var reader = new BinaryReader(new MemoryStream(data, false));
             int count = reader.ReadInt32();
             for (int i = 0; i < count; i++)
@@ -37,7 +44,6 @@ namespace Ilhado.EditorTools
                 int corners = reader.ReadInt32();
                 add(group, variant, Read(data, reader.ReadInt32(), vertices, corners, group, variant, bindposes));
             }
-            for (int i = 0; i < shoes.Length; i++) add(CharacterPartGroup.Shoes, i, Pair(i, bindposes));
         }
 
         static Mesh Read(byte[] data, int offset, int vertices, int corners, CharacterPartGroup group, int variant, Matrix4x4[] bindposes)

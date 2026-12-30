@@ -26,6 +26,7 @@ namespace Ilhado
             const int cigarette = 15;
             const int firstEarGear = 6;
             const int lastEarGear = 7;
+            if (hatFit.sealedFace && CharacterHeadgear.OnFace(group)) return false;
             switch (group)
             {
                 case CharacterPartGroup.Hair:

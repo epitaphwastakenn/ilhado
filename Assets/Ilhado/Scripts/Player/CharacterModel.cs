@@ -312,7 +312,7 @@ namespace Ilhado
                 RefreshVisibility();
                 return;
             }
-            int variant = item != null ? StyleFor(item, variantCount) : -1;
+            int variant = item != null ? StyleFor(item, group, variantCount) : -1;
             Color tint = item != null ? (Color)item.tint : Color.white;
             if (groupVariants[index] == variant && groupTints[index] == tint) return;
             groupVariants[index] = variant;
@@ -1184,9 +1184,10 @@ namespace Ilhado
             }
         }
 
-        static int StyleFor(ItemDefinition item, int variantCount)
+        static int StyleFor(ItemDefinition item, CharacterPartGroup group, int variantCount)
         {
             int style = item.wornStyle > 0 ? item.wornStyle : GuessStyle(item.id);
+            if (style >= variantCount && CharacterLibrary.Has(group, style)) return style;
             return Mathf.Clamp(style, 0, Mathf.Max(0, variantCount - 1));
         }
 

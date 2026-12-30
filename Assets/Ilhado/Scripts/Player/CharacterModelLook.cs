@@ -239,6 +239,7 @@ namespace Ilhado
                 order.paint = null;
                 lookMaterial.mainTexture = lookTexture;
             }
+            Kindle(order.wear);
             if (order.wantsView) TakeView(order);
             lookReady = skinMesh != null && lookTexture != null;
             if (lookReady && !skin.enabled) skin.enabled = true;
@@ -327,6 +328,7 @@ namespace Ilhado
             order.viewPaint = null;
             if (viewMaterial == null) viewMaterial = new Material(lookMaterial) { name = "CharacterView" };
             viewMaterial.mainTexture = viewTexture;
+            Kindle(order.wear);
             dressedView = null;
         }
     }

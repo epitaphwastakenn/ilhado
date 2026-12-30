@@ -36,7 +36,7 @@ namespace Ilhado
             int hair = wear.hairRule == CosmeticHats.hidesHair ? noHair : profile[Trait.Hair];
             bool flaps = WearHeadgear(wear);
             bool mask = maskFit.mouth;
-            bool gas = wear.mask == gasMask;
+            bool gas = wear.mask == gasMask && !hatFit.sealedFace;
             bool shades = wear.glasses >= 0;
             int gear = profile[Trait.FaceGear];
             bool patch = gear == 1 && !shades && !gas;

@@ -24,6 +24,7 @@ namespace Ilhado
                 case ClothPattern.Floral: tone = Floral(x, y, cloth); break;
                 case ClothPattern.Camo: tone = Camo(x, y, cloth); break;
                 case ClothPattern.Tartan: tone = Tartan(x, y, cloth); break;
+                case ClothPattern.Mail: tone = Mail(x, y, cloth); break;
                 default: tone = cloth; break;
             }
             return new Color32((byte)Mathf.Clamp(tone.x, 0f, 255f), (byte)Mathf.Clamp(tone.y, 0f, 255f), (byte)Mathf.Clamp(tone.z, 0f, 255f), 255);
@@ -33,6 +34,18 @@ namespace Ilhado
         {
             float f = Mathf.Repeat(at / pitch, 1f);
             return f >= start && f < start + width;
+        }
+
+        static Vector3 Mail(float x, float y, Vector3 cloth)
+        {
+            const float pitch = 0.0135f;
+            const float rise = 0.0098f;
+            float row = Mathf.Floor(y / rise);
+            float across = Mathf.Repeat(x / pitch + 0.5f * Mathf.Repeat(row, 2f), 1f) - 0.5f;
+            float along = Mathf.Repeat(y / rise, 1f) - 0.5f;
+            float distance = Mathf.Sqrt(across * across + along * along);
+            if (distance < 0.2f) return cloth * 0.42f;
+            return distance < 0.44f ? cloth * (1.12f + 0.8f * Mathf.Clamp01(along + 0.1f)) : cloth * 0.66f;
         }
 
         static Vector3 Plaid(float x, float y, Vector3 cloth)

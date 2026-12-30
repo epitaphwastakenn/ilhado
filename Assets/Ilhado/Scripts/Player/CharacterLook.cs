@@ -420,6 +420,7 @@ namespace Ilhado
             for (int i = 0; i < headgearColors.Length && i < headgearLimit; i++) colors[firstHeadgear + i] = headgearColors[i];
             for (int i = 0; i < outfitColors.Length && i < outfitLimit; i++) colors[firstOutfit + i] = outfitColors[i];
             for (int i = 0; i < specialHairColors.Length && i < specialHairLimit; i++) colors[firstSpecialHair + i] = specialHairColors[i];
+            for (int i = 0; i < armorSlots.Length; i++) colors[armorSlots[i]] = armorColors[i];
         }
 
         public static int SlotOf(Swatch swatch)
