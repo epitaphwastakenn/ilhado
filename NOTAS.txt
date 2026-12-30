@@ -1,3 +1,15 @@
+# 0.8.5
+- Todos precisam estar na 0.8.5 para jogar juntos. Os mundos da 0.8.4 continuam.
+- Avião de carga: a cada dois dias e meio cai um caixote com saque bom de um mapa sorteado, em qualquer mapa. Ele pousa trancado por 75 segundos e aparece no mapa de todo mundo.
+- Sinalizador de Carga: item raro que chama um avião só para você. E para quem estiver olhando.
+- Cristal de Sobrecarga, no Abismo: vai na boca da arma, onde vai o supressor. O tiro chega na hora e bate mais forte, mas o coice cresce. Gasta com o uso e se repara com Estilhaço de Geodo na bancada de armas.
+- Armadura do Cavaleiro de Candeia, nos castelos do Abismo.
+- Roupas com passivas: Arcanista da Cidadela, com mais dano e mais energia mágica, e Artilheiro da Meridiano, com recarga rápida e pente maior.
+- Usar 2 ou 4 peças do mesmo conjunto dá bônus.
+- Guardião do Nadir: o melhor conjunto do jogo. Só sai nas Zonas Mortas.
+- Mapa do tesouro na Ilha: procure garrafas na praia de manhã, siga o papel, ache o X e cave. Vá armado.
+- Santa Luzia com casas e pisos no lugar, e superfícies que tremiam consertadas na Ilha inteira. Vale também para mundos da 0.8.4.
+
 # 0.8.4
 - Todos precisam estar na 0.8.4 para jogar juntos.
 - A Ilha inteira foi passada a limpo. Crie um mundo novo da Ilha para ver tudo no lugar.

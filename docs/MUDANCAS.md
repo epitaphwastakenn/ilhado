@@ -1,5 +1,35 @@
 # Mudanças por versão
 
+## 0.8.5
+
+Carga do céu, armadura e tesouro. Todos os jogadores precisam usar a 0.8.5. Os mundos da 0.8.4 continuam.
+
+### Avião de carga
+
+- A cada dois dias e meio de jogo, um cargueiro cruza o mapa e solta um caixote de paraquedas. No Abismo, ele desce por uma fenda no teto.
+- O saque é bom e vem de um mapa sorteado: dá para ganhar coisa do Abismo na Ilha, e o contrário também.
+- O caixote aparece no mapa de todos e pousa trancado por 75 segundos. Quem abrir primeiro leva.
+- O **Sinalizador de Carga**, bem raro, chama um avião extra para onde você está.
+
+### Cristal de Sobrecarga
+
+- Acessório do Abismo que encaixa em toda arma que aceita supressor.
+- O tiro chega na hora e causa 12% mais dano, com bem mais coice.
+- Dura 240 tiros nas automáticas e 60 nas mais fortes. Oito Estilhaços de Geodo enchem de novo, na bancada de armas.
+
+### Conjuntos de roupa
+
+- **Cavaleiro de Candeia**: a armadura dos castelos do Abismo.
+- **Arcanista da Cidadela**: mais dano mágico, mais magias antes de a energia acabar e recuperação mais rápida.
+- **Artilheiro da Meridiano**: recarga mais rápida, pente maior e menos coice.
+- **Guardião do Nadir**: o melhor conjunto do jogo, só nas Zonas Mortas.
+- Vestir 2 ou 4 peças do mesmo conjunto dá bônus. A dica do item mostra quais.
+
+### Ilha
+
+- **Mapa do tesouro**: de manhã, a maré deixa garrafas na praia. Siga o papel, ache o X e cave. Nem sempre você vai estar sozinho.
+- Santa Luzia com casas e pisos no lugar, e superfícies que tremiam consertadas na ilha inteira.
+
 ## 0.8.4
 
 A Ilha nova passada a limpo, de ponta a ponta. Todos os jogadores precisam usar a 0.8.4. Crie um **mundo novo** da Ilha para ver tudo no lugar.
