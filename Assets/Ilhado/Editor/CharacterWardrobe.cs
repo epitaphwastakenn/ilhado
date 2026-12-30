@@ -8,6 +8,7 @@ namespace Ilhado.EditorTools
     public static class CharacterWardrobe
     {
         const string folder = BlenderModel.folder + "/CORPO";
+        const string pattern = "roupas*.bytes";
         const float crease = 50f;
 
         static readonly Action<Sculpt, float>[] shoes =
@@ -25,14 +26,16 @@ namespace Ilhado.EditorTools
 
         public static void Collect(Matrix4x4[] bindposes, Action<CharacterPartGroup, int, Mesh> add)
         {
-            string[] models = Directory.GetFiles(folder, "roupas*.bytes");
-            if (models.Length == 0) throw new FileNotFoundException("Modelo ausente: " + folder);
-            Array.Sort(models, StringComparer.Ordinal);
-            foreach (string model in models) Unpack(File.ReadAllBytes(model), bindposes, add);
-            for (int i = 0; i < shoes.Length; i++) add(CharacterPartGroup.Shoes, i, Pair(i, bindposes));
+            string[] files = Directory.GetFiles(folder, pattern);
+            if (files.Length == 0) throw new FileNotFoundException("Modelo ausente: " + folder + "/" + pattern);
+            Array.Sort(files, StringComparer.Ordinal);
+            foreach (string file in files) Collect(File.ReadAllBytes(file), bindposes, add);
+            for (int i = 0; i < shoes.Length; i++) add(CharacterPartGroup.Shoes, i, Pair(i, shoes[i], bindposes));
+            add(CharacterPartGroup.Shoes, CharacterGarments.arcanistPants, Pair(CharacterGarments.arcanistPants, CharacterShoes.CombatBoot, bindposes));
+            add(CharacterPartGroup.Shoes, CharacterGarments.gunnerPants, Pair(CharacterGarments.gunnerPants, CharacterShoes.Boot, bindposes));
         }
 
-        static void Unpack(byte[] data, Matrix4x4[] bindposes, Action<CharacterPartGroup, int, Mesh> add)
+        static void Collect(byte[] data, Matrix4x4[] bindposes, Action<CharacterPartGroup, int, Mesh> add)
         {
             using var reader = new BinaryReader(new MemoryStream(data, false));
             int count = reader.ReadInt32();
@@ -72,10 +75,10 @@ namespace Ilhado.EditorTools
             return mesh;
         }
 
-        static Mesh Pair(int pants, Matrix4x4[] bindposes)
+        static Mesh Pair(int pants, Action<Sculpt, float> shoe, Matrix4x4[] bindposes)
         {
             var sculpt = new Sculpt();
-            for (int side = -1; side <= 1; side += 2) shoes[pants](sculpt, side);
+            for (int side = -1; side <= 1; side += 2) shoe(sculpt, side);
             return sculpt.ToMesh(CharacterPartGroup.Shoes + pants.ToString(), bindposes, true, crease);
         }
     }

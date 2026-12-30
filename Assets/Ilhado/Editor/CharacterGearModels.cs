@@ -7,7 +7,7 @@ using UnityEngine;
 namespace Ilhado.EditorTools
 {
     [NoAutoStaticsCleanup]
-    public static class CharacterGearModels
+    public static partial class CharacterGearModels
     {
         const string folder = "ROUPA/";
         const string body = "corpo";
@@ -21,7 +21,9 @@ namespace Ilhado.EditorTools
         static readonly string[] masks = { "balaclava", "mascara_ladrao", "mascara_solda" };
         static readonly string[] packs = { "mochila_pequena", "mochila_militar", "mochila_viagem", "mochila_paraquedas", "mochila_assalto", "saco_ladrao", "mochila_escolar", "cesto_vime", "bolsa_tiracolo" };
 
-        public static readonly string[] items = Joined(hats, glasses, new[] { "bandana" }, masks, packs);
+        static readonly string[] castHats = { "capuz_arcanista", "capacete_artilheiro" };
+
+        public static readonly string[] items = Joined(hats, glasses, new[] { "bandana" }, masks, packs, castHats);
 
         public static void Refresh()
         {
@@ -61,6 +63,7 @@ namespace Ilhado.EditorTools
                 Piece(CharacterPartGroup.Hat, i, hats[i], body, Head);
                 Piece(CharacterPartGroup.Hat, CharacterHeadgear.extraPiece + i, hats[i], front, Head);
             }
+            for (int i = 0; i < castHats.Length; i++) Piece(CharacterPartGroup.Hat, CharacterHeadgear.firstCastHat + i, castHats[i], body, Head);
             for (int i = 0; i < glasses.Length; i++) Piece(CharacterPartGroup.Glasses, i, glasses[i], body, Head);
             Piece(CharacterPartGroup.Mask, 0, "bandana", body, Head);
             for (int i = 0; i < masks.Length; i++)

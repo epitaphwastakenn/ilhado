@@ -142,6 +142,7 @@ namespace Ilhado.EditorTools
                     break;
             }
             if (Array.IndexOf(guardedKinds, kind) < 0) Plain(t);
+            CastClothes(t, kind);
             Overcharge(t, kind);
         }
 

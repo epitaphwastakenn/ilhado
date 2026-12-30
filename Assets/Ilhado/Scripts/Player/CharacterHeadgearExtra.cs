@@ -12,6 +12,9 @@ namespace Ilhado
                 case nadirHelm:
                     fit = new HatFit(HairFit.Hidden, false, true, true);
                     return true;
+                case firstCastHat:
+                    fit = new HatFit(HairFit.Hidden, false);
+                    return true;
                 default:
                     fit = default;
                     return false;

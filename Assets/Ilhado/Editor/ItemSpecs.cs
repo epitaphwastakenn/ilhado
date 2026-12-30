@@ -128,6 +128,13 @@ namespace Ilhado.EditorTools
     {
         public static List<ItemSpec> All()
         {
+            List<ItemSpec> all = Base();
+            all.AddRange(CastSpecs.All());
+            return all;
+        }
+
+        static List<ItemSpec> Base()
+        {
             return new List<ItemSpec>
             {
                 Spec("coin", "Moeda", ItemCategory.Currency, Rarity.Common, "Moeda de ouro do arquipélago. Os comerciantes aceitam sem perguntar de onde veio.").Stack(999, 1).View(40f, -30f),
@@ -245,7 +252,7 @@ namespace Ilhado.EditorTools
             };
         }
 
-        static ItemSpec Spec(string id, string name, ItemCategory category, Rarity rarity, string description)
+        internal static ItemSpec Spec(string id, string name, ItemCategory category, Rarity rarity, string description)
         {
             return new ItemSpec { id = id, name = name, category = category, rarity = rarity, description = description };
         }

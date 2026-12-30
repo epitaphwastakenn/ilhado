@@ -29,6 +29,7 @@ namespace Ilhado
             first = indexCount;
             if (wear.cosmeticPants > 0) AddFirst(CharacterGarments.UnderHem(wear), CharacterPartGroup.CosmeticPantsSnug, CharacterPartGroup.CosmeticPants, wear.cosmeticPants);
             else Add(CharacterPartGroup.Pants, CharacterGarments.PantsPiece(wear, geared));
+            if (CharacterGarments.Sweeps(wear)) Squeeze(start, CharacterGarments.arcanistHem, 0.88f);
             if (wear.cosmeticJacket > 0) CutWaist(start, first, CosmeticFits.Jacket(wear.cosmeticJacket));
             if (wear.cosmeticJacket > 0 && wear.cosmeticPants > 0 && CosmeticFits.Pants(wear.cosmeticPants).loose) Squeeze(start, CosmeticFits.Jacket(wear.cosmeticJacket).low);
             start = vertexCount;
@@ -101,7 +102,7 @@ namespace Ilhado
             Cut(start, first, index => positions[index].y > waist && Beneath(positions[index], jacket));
         }
 
-        void Squeeze(int start, float hem)
+        void Squeeze(int start, float hem, float girth = 1f)
         {
             const float longFrom = 0.7f;
             const float width = 0.25f;
@@ -111,7 +112,7 @@ namespace Ilhado
             {
                 Vector3 p = positions[i];
                 float hold = Mathf.InverseLerp(hem - 0.09f, hem + 0.01f, p.y);
-                float reach = Mathf.Pow(Mathf.Pow(Mathf.Abs(p.x) / width, 2.7f) + Mathf.Pow(Mathf.Abs(p.z) / depth, 2.7f), 1f / 2.7f);
+                float reach = Mathf.Pow(Mathf.Pow(Mathf.Abs(p.x) / (width * girth), 2.7f) + Mathf.Pow(Mathf.Abs(p.z) / (depth * girth), 2.7f), 1f / 2.7f);
                 if (hold <= 0f || reach <= 1f) continue;
                 float scale = Mathf.Lerp(1f, 1f / reach, hold);
                 positions[i] = new Vector3(p.x * scale, p.y, p.z * scale);

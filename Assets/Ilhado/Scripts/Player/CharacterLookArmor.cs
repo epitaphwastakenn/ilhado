@@ -26,7 +26,7 @@ namespace Ilhado
             new Color32(206, 250, 255, 255)
         };
 
-        static readonly int[] litSlots = { nadirCyan, nadirViolet, nadirCore };
+        static readonly int[] litSlots = { nadirCyan, nadirViolet, nadirCore, arcaneLume, arcaneLumeDeep, mineLamp };
 
         [NoAutoStaticsCleanup] static Texture2D litMap;
 

@@ -20,6 +20,7 @@ namespace Ilhado
             Mode("mapaCosta", Coast);
             Mode("mapaMalhas", Sizes);
             AutoPilot83CONFERE.Register();
+            AutoPilot85TRAJES.Register();
             string sheets = Option("-materiaPasta", string.Empty);
             if (sheets.Length > 0 && Resources.Load<Material>(TownMatter.resourcePath) is Material worn)
             {

@@ -16,7 +16,7 @@ namespace Ilhado
             const int nadirHat = 13;
             const int nadirVest = 7;
             const int nadirPants = 10;
-            return wear.hat == nadirHat || wear.shirt == CharacterGarments.nadirShirt || wear.vest == nadirVest || wear.pants == nadirPants;
+            return CharacterGarments.CastGlows(wear) || wear.hat == nadirHat || wear.shirt == CharacterGarments.nadirShirt || wear.vest == nadirVest || wear.pants == nadirPants;
         }
 
         void Kindle(in CharacterWear wear)

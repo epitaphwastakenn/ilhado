@@ -7,6 +7,7 @@ namespace Ilhado.EditorTools
         public static MeshKit Build(string id)
         {
             if (ClothItemModels.Has(id)) return ClothItemModels.Lying(id);
+            if (CharacterGearModels.IsCastHat(id)) return CharacterGearModels.Item(id);
             switch (id)
             {
                 case "coin": return Coin();
