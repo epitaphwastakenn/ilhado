@@ -68,11 +68,15 @@ namespace Ilhado
             for (int i = 0; i < chests.Count; i++) if (chests[i] != null) taken.Add(chests[i].transform.position);
         }
 
+        float buryAgain;
+
         public ushort ServerBury(Vector3 from)
         {
+            if (Time.time < buryAgain) return 0;
             CollectTaken(0);
             if (!TreasureSpots.FindPit(dice, from, taken, out Vector3 spot, out float yaw))
             {
+                buryAgain = Time.time + 30f;
                 Debug.LogWarning("[Tesouro] Nenhum lugar livre para enterrar.");
                 return 0;
             }
