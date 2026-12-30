@@ -293,6 +293,7 @@ namespace Ilhado
         {
             if (!IsSpawned) return;
             RefreshHeld(false);
+            PaceMagic();
             UpdateBolt(Time.time);
             UpdateCase();
             if (IsOwner) OwnerUpdate(Time.deltaTime);

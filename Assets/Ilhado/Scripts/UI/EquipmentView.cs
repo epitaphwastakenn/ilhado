@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 namespace Ilhado
 {
-    public class EquipmentView : MonoBehaviour
+    public partial class EquipmentView : MonoBehaviour
     {
         public const float width = 560f;
 
@@ -106,6 +106,7 @@ namespace Ilhado
             var image = UiKit.CreateRect("Modelo", frame);
             portrait = image.gameObject.AddComponent<RawImage>();
             image.gameObject.AddComponent<MenuDragArea>().dragged += dx => preview?.Drag(dx);
+            BuildSetBadge(frame);
             cosmetics = CosmeticsPanel.Create(frame);
             cosmetics.changed += RefreshPortrait;
             cosmetics.resized += FitPortrait;
@@ -174,6 +175,7 @@ namespace Ilhado
                 hotbar[key].BindHotkey(item, InventoryBridge.Count(inventory, item), heldKey == key);
             }
             SumClothes(equipment);
+            ShowSet(equipment);
             wearer = inventory != null ? inventory.GetComponent<PlayerVitals>() : null;
             paintedArmor = -1f;
             PaintArmor();

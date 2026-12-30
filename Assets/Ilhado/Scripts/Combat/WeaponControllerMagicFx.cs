@@ -167,7 +167,7 @@ namespace Ilhado
             }
             if (aimSigil == null) aimSigil = Pools.Spawn(fx.aim, aimPoint, Quaternion.identity);
             if (aimSigil == null) return;
-            bool ready = weapon != null && weapon.isMagic && Afford(weapon, weapon.energyCost.x);
+            bool ready = weapon != null && weapon.isMagic && Afford(weapon, castCost);
             aimSigil.Place(aimPoint + Vector3.up * 0.05f, aimNormal, weapon != null && weapon.explosionRadius > 0f ? weapon.explosionRadius : 4f);
             aimSigil.Hurry(1f + 2f * magicPower);
             aimSigil.Paint(ready || keeps ? fallTint : deniedTint, Mathf.Clamp01(0.3f + aimStrength), 0.55f * aimStrength, 0f);

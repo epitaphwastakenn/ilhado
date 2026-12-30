@@ -23,7 +23,10 @@ namespace Ilhado
 
         public bool holdsMagic => heldWeapon != null && heldWeapon.isMagic;
         public float energy01 => !holdsMagic ? 0f : AdminSystem.endlessAmmo ? 1f : IsOwner ? ownEnergy.Level(heldWeapon) : 1f;
-        public int castsLeft => holdsMagic ? MagicRules.CastsIn(heldWeapon, energy01) : 0;
+        public int castsLeft => holdsMagic ? MagicRules.CastsIn(heldWeapon, energy01, stats) : 0;
+        public float castCost => holdsMagic ? MagicRules.CastCost(heldWeapon, stats) : 1f;
+        public float orbCost => holdsMagic ? MagicRules.OrbCost(heldWeapon, stats) : 1f;
+        public float energyPerSecond => holdsMagic ? heldWeapon.energyRate * MagicRules.Pace(stats) : 1f;
         public float magic01 => magicPower;
         public int magicOrbsShown => magicOrbs;
         public float castAge => Time.time - lastCastTime;
@@ -33,7 +36,14 @@ namespace Ilhado
         public bool voidFlies => Time.time < voidUntil;
         public float fizzleAge => Time.time - (nextFizzle - fizzleGap);
 
-        public MagicState magicState => new MagicState { energy = energy01, power = magicPower, orbs = magicOrbs, castAge = castAge, castPower = lastCastPower, view = ownFirstPerson, dry = holdsMagic && IsOwner && energy01 < heldWeapon.energyCost.x };
+        public MagicState magicState => new MagicState { energy = energy01, power = magicPower, orbs = magicOrbs, castAge = castAge, castPower = lastCastPower, view = ownFirstPerson, dry = holdsMagic && IsOwner && energy01 < castCost };
+
+        void PaceMagic()
+        {
+            float pace = MagicRules.Pace(stats);
+            if (IsOwner) ownEnergy.Pace(pace);
+            if (IsServer) hostEnergy.Pace(pace);
+        }
 
         void CancelMagic()
         {
@@ -109,7 +119,7 @@ namespace Ilhado
             if (pressed && magicSince < 0f)
             {
                 pressBufferUntil = -1f;
-                if (!Afford(weapon, weapon.energyCost.x))
+                if (!Afford(weapon, MagicRules.CastCost(weapon, stats)))
                 {
                     Fizzle(time);
                     return;
@@ -126,10 +136,10 @@ namespace Ilhado
             {
                 float span = time - magicSince;
                 int wanted = MagicRules.OrbsAt(span);
-                while (wanted > 0 && !Afford(weapon, weapon.energyCost.y * wanted)) wanted--;
+                while (wanted > 0 && !Afford(weapon, MagicRules.OrbCost(weapon, stats) * wanted)) wanted--;
                 if (wanted > magicOrbs) Sfx.Play(SfxId.LumeCast, 0.3f, 1.35f + 0.2f * wanted);
                 magicOrbs = wanted;
-                bool gathers = span > 0.16f && Afford(weapon, weapon.energyCost.y);
+                bool gathers = span > 0.16f && Afford(weapon, MagicRules.OrbCost(weapon, stats));
                 float full = gathers ? Mathf.Clamp01((span - 0.16f) / (MagicRules.OrbTime(MagicRules.maxOrbs) - 0.16f)) : 0f;
                 magicPower = Mathf.MoveTowards(magicPower, full, dt * 5f);
                 PublishCharge((byte)(gathers ? 1 + magicOrbs : 0));
@@ -147,7 +157,7 @@ namespace Ilhado
             if (pressed && magicSince < 0f)
             {
                 pressBufferUntil = -1f;
-                if (!Afford(weapon, weapon.energyCost.x))
+                if (!Afford(weapon, MagicRules.CastCost(weapon, stats)))
                 {
                     Fizzle(time);
                     return;
@@ -181,7 +191,7 @@ namespace Ilhado
             if (pressed && magicSince < 0f)
             {
                 pressBufferUntil = -1f;
-                if (!Afford(weapon, weapon.energyCost.x))
+                if (!Afford(weapon, MagicRules.CastCost(weapon, stats)))
                 {
                     Fizzle(time);
                     return;
@@ -208,7 +218,7 @@ namespace Ilhado
             lastCastTime = time;
             lastCastPower = power;
             nextFireTime = time + ShotInterval(weapon, stats);
-            if (!AdminSystem.endlessAmmo) ownEnergy.Spend(weapon, MagicRules.CostOf(weapon, power), 0.01f);
+            if (!AdminSystem.endlessAmmo) ownEnergy.Spend(weapon, MagicRules.CostOf(weapon, power, stats), 0.01f);
             DamageSystem.SyncPhysics();
             recoil.Kick(motor, push * Random.Range(0.85f, 1.1f), push * Random.Range(-0.3f, 0.3f), 0.85f, 9f, time + recoilHold);
             if (cameraRig != null) cameraRig.AddShake(0.03f + 0.05f * push);
@@ -279,7 +289,10 @@ namespace Ilhado
         {
             ProjectileSpec spec = BuildSpec(weapon, item, bonus, origin, direction, owner);
             spec.magic = (byte)MagicKind.Lume;
-            spec.damage *= orbs > 0 ? weapon.chargeDamage.x : 1f;
+            float plain = StatMultiplier(bonus, StatId.DamagePercent);
+            float might = plain > 0.001f ? MagicRules.Might(bonus) / plain : 1f;
+            spec.damage *= might * (orbs > 0 ? weapon.chargeDamage.x : 1f);
+            spec.explosionDamage *= might;
             spec.girth = orbs > 0 ? ProjectileSystem.heldGirth : ProjectileSystem.tapGirth;
             spec.homingStrength = 0f;
             spec.gravity = 0f;
@@ -288,7 +301,7 @@ namespace Ilhado
 
         static ProjectileSpec VoidSpec(WeaponDefinition weapon, ushort item, PlayerStats bonus, Vector3 origin, Vector3 direction, ulong owner)
         {
-            float damage = weapon.damage * StatMultiplier(bonus, StatId.DamagePercent);
+            float damage = weapon.damage * MagicRules.Might(bonus);
             return new ProjectileSpec { origin = origin, velocity = direction.normalized * weapon.projectileSpeed, range = weapon.projectileSpeed * MagicRules.voidFlight, damage = damage, headshotMultiplier = 1f, ownerClientId = owner, attackerKind = AttackerKind.Player, weaponItem = item, tracerColor = weapon.tracerColor, girth = 0.32f, magic = (byte)MagicKind.Void, guide = origin + direction * weapon.range };
         }
 
@@ -355,7 +368,7 @@ namespace Ilhado
             double castTime = ShotTime(cast.time, now);
             float wait = cast.kind == MagicKind.Lume && power > 0 ? MagicRules.OrbTime(power) : ShotInterval(weapon, stats);
             if (castTime - serverLastShot < wait * rateTolerance) return;
-            if (!AdminSystem.endlessAmmo && !hostEnergy.Spend(weapon, MagicRules.CostOf(weapon, power), energySlack)) return;
+            if (!AdminSystem.endlessAmmo && !hostEnergy.Spend(weapon, MagicRules.CostOf(weapon, power, stats), energySlack)) return;
             serverLastShot = castTime;
             session.open = false;
             Vector3 origin = ServerOrigin(cast.origin);
@@ -415,7 +428,7 @@ namespace Ilhado
             float reach = weapon.range + fallSlack;
             if (way.sqrMagnitude > reach * reach) target = eye + way.normalized * reach;
             if (!Physics.Raycast(target + Vector3.up * 0.8f, Vector3.down, out RaycastHit floor, 3f, Layers.groundMask, QueryTriggerInteraction.Ignore)) return;
-            float damage = weapon.damage * StatMultiplier(stats, StatId.DamagePercent);
+            float damage = weapon.damage * MagicRules.Might(stats);
             var spec = new ProjectileSpec { origin = eye, velocity = Vector3.down * 40f, range = weapon.range, damage = damage, ownerClientId = OwnerClientId, attackerKind = AttackerKind.Player, weaponItem = item, magic = (byte)MagicKind.Fall };
             Game.projectiles.ServerFall(spec, floor.point, floor.normal);
             Reputation.ReportShot(OwnerClientId, floor.point + Vector3.up * 6f, floor.point);

@@ -107,6 +107,15 @@ namespace Ilhado.EditorTools
             return this;
         }
 
+        public ItemSpec Boost(StatId stat, float value)
+        {
+            var grown = new ModEffect[effects.Length + 1];
+            effects.CopyTo(grown, 0);
+            grown[effects.Length] = new ModEffect(stat, value);
+            effects = grown;
+            return this;
+        }
+
         public ItemSpec Look(Swatch color, int style)
         {
             tint = color;

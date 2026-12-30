@@ -8,7 +8,7 @@ namespace Ilhado
     [NoAutoStaticsCleanup]
     public partial class HudWeapon
     {
-        const int maxNotches = 24;
+        const int maxNotches = 40;
         const float energyWidth = 308f;
         const float energyHeight = 14f;
 
@@ -23,6 +23,7 @@ namespace Ilhado
         Image energyShine;
         Image[] notches;
         WeaponDefinition notchedFor;
+        float notchedCost;
         float ghost = 1f;
         float shine;
         float shownEnergy = 1f;
@@ -67,10 +68,11 @@ namespace Ilhado
             if (energyBack != null && energyBack.gameObject.activeSelf) energyBack.gameObject.SetActive(false);
         }
 
-        void Notch(WeaponDefinition definition)
+        void Notch(WeaponDefinition definition, float castCost)
         {
             notchedFor = definition;
-            float cost = Mathf.Max(0.03f, definition.energyCost.x);
+            notchedCost = castCost;
+            float cost = Mathf.Max(0.024f, castCost);
             float inside = energyWidth - 4f;
             for (int i = 0; i < maxNotches; i++)
             {
@@ -88,16 +90,17 @@ namespace Ilhado
             if (!energyBack.gameObject.activeSelf) energyBack.gameObject.SetActive(true);
             if (notchedFor != definition)
             {
-                Notch(definition);
+                Notch(definition, weapon.castCost);
                 ghost = weapon.energy01;
                 shownEnergy = ghost;
                 shownCasts = int.MinValue;
                 shownWait = -1;
                 shine = 0f;
             }
+            else if (!Mathf.Approximately(notchedCost, weapon.castCost)) Notch(definition, weapon.castCost);
             bool free = AdminSystem.endlessAmmo;
             float energy = weapon.energy01;
-            float cost = Mathf.Max(0.01f, definition.energyCost.x);
+            float cost = Mathf.Max(0.005f, weapon.castCost);
             int casts = weapon.castsLeft;
             Color tone = ToneOf(definition.magic);
             if (energy < shownEnergy - 0.01f) ghost = Mathf.Max(ghost, shownEnergy);
@@ -110,7 +113,7 @@ namespace Ilhado
             Stretch(energyFill, 0f, energy);
             Stretch(energyGhost, energy, ghost);
             energyFill.color = Color.Lerp(dry ? Color.Lerp(tone, UiTheme.barBackground, 0.45f) : tone, UiTheme.bad, energyFlash);
-            float spend = weapon.isWeaving ? definition.magic == MagicKind.Lume ? definition.energyCost.y * weapon.magicOrbsShown : cost : 0f;
+            float spend = weapon.isWeaving ? definition.magic == MagicKind.Lume ? weapon.orbCost * weapon.magicOrbsShown : cost : 0f;
             energyCast.enabled = spend > 0f && !free;
             if (energyCast.enabled)
             {
@@ -147,7 +150,7 @@ namespace Ilhado
             else if (dry)
             {
                 state = 102;
-                wait = Mathf.CeilToInt((cost - energy) / Mathf.Max(0.001f, definition.energyRate) * 10f);
+                wait = Mathf.CeilToInt((cost - energy) / Mathf.Max(0.001f, weapon.energyPerSecond) * 10f);
             }
             if (state == shownState && wait == shownWait) return;
             shownState = state;

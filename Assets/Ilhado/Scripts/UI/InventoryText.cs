@@ -16,7 +16,7 @@ namespace Ilhado
     }
 
     [NoAutoStaticsCleanup]
-    public static class InventoryText
+    public static partial class InventoryText
     {
         static readonly StringBuilder builder = new StringBuilder(1024);
         static readonly StringBuilder listBuilder = new StringBuilder(256);
@@ -210,6 +210,9 @@ namespace Ilhado
                 case StatId.JellyFloat: return "Flutuar: segure " + GameInput.KeyLabel(GameButton.Jump) + " no ar. Tiros e golpes dados no ar soltam faísca em até 3 inimigos";
                 case StatId.HungerReductionPercent: return "−" + n + "% de fome";
                 case StatId.ThirstReductionPercent: return "−" + n + "% de sede";
+                case StatId.MagicDamagePercent: return Signed(v) + "% de dano mágico";
+                case StatId.MagicEnergyPercent: return Signed(v) + "% de energia mágica";
+                case StatId.MagicRegenPercent: return Signed(v) + "% de recuperação de magia";
                 case StatId.StaminaPercent: return Signed(v) + "% de estamina";
                 case StatId.CoinLuckPercent: return Signed(v) + "% de moedas dos inimigos";
                 case StatId.LootLuckPercent: return Signed(v) + "% de sorte no saque";
@@ -341,11 +344,12 @@ namespace Ilhado
             if (definition.isConsumable || definition.food != 0f || definition.water != 0f || definition.health != 0f || definition.stamina != 0f) AppendConsumable(sb, definition);
             if (definition.effects != null && definition.effects.Length > 0)
             {
-                string hex = definition.category == ItemCategory.Relic ? relicHex : definition.isClothing && definition.effects[0].value < 0f ? badHex : goodHex;
+                string hex = definition.category == ItemCategory.Relic ? relicHex : goodHex;
                 ItemLevels.Collect(definition, ItemLevels.Level(definition, stack), effectBuffer);
-                foreach (ModEffect effect in effectBuffer) Bullet(sb, Effect(effect, definition.category == ItemCategory.Relic), hex);
+                foreach (ModEffect effect in effectBuffer) Bullet(sb, Effect(effect, definition.category == ItemCategory.Relic), definition.isClothing ? effect.value < 0f ? badHex : goodHex : hex);
                 if (definition.isUpgrade && HelpsMelee(definition)) Bullet(sb, "Também vale nos golpes corpo a corpo", infoHex);
             }
+            if (definition.isClothing) AppendSet(sb, definition);
             switch (definition.category)
             {
                 case ItemCategory.Ammo:
@@ -460,8 +464,9 @@ namespace Ilhado
 
         static void AppendMagic(StringBuilder sb, WeaponDefinition weapon)
         {
-            int casts = MagicRules.CastsIn(weapon, 1f);
-            string whole = InventoryUi.Number(Mathf.Round(10f / weapon.energyRate) * 0.1f) + " s";
+            PlayerStats worn = Game.localPlayer != null ? Game.localPlayer.stats : null;
+            int casts = MagicRules.CastsIn(weapon, 1f, worn);
+            string whole = InventoryUi.Number(Mathf.Round(10f / (weapon.energyRate * MagicRules.Pace(worn))) * 0.1f) + " s";
             switch (weapon.magic)
             {
                 case MagicKind.Lume:

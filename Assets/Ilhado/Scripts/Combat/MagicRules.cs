@@ -80,13 +80,21 @@ namespace Ilhado
 
         public static int OrbsAt(float held) => held < orbFirst ? 0 : Mathf.Min(maxOrbs, 1 + Mathf.FloorToInt((held - orbFirst) / orbNext));
 
-        public static float CostOf(WeaponDefinition weapon, int power)
-        {
-            if (weapon.magic == MagicKind.Lume && power > 0) return weapon.energyCost.y * power;
-            return weapon.energyCost.x;
-        }
+        static float Bonus(PlayerStats stats, StatId stat) => stats != null ? Mathf.Max(0.1f, stats.Multiplier(stat)) : 1f;
 
-        public static int CastsIn(WeaponDefinition weapon, float energy) => Mathf.FloorToInt((energy + 0.0005f) / Mathf.Max(0.01f, weapon.energyCost.x));
+        public static float Pace(PlayerStats stats) => Bonus(stats, StatId.MagicRegenPercent);
+
+        public static float Might(PlayerStats stats) => stats != null ? Mathf.Max(0f, 1f + (stats.Get(StatId.DamagePercent) + stats.Get(StatId.MagicDamagePercent)) / 100f) : 1f;
+
+        public static float CastCost(WeaponDefinition weapon, PlayerStats stats) => weapon.energyCost.x / Bonus(stats, StatId.MagicEnergyPercent);
+
+        public static float OrbCost(WeaponDefinition weapon, PlayerStats stats) => weapon.energyCost.y / Bonus(stats, StatId.MagicEnergyPercent);
+
+        public static float CostOf(WeaponDefinition weapon, int power, PlayerStats stats) => weapon.magic == MagicKind.Lume && power > 0 ? OrbCost(weapon, stats) * power : CastCost(weapon, stats);
+
+        public static int CastsIn(WeaponDefinition weapon, float energy, PlayerStats stats) => Mathf.FloorToInt((energy + 0.0005f) / Mathf.Max(0.005f, CastCost(weapon, stats)));
+
+        public static float RestOf(WeaponDefinition weapon, float pace) => weapon.energyRest / (1f + (pace - 1f) * 0.5f);
 
         public static Vector3 Fan(Vector3 forward, int index, int count, int seed, float distance)
         {
@@ -103,6 +111,9 @@ namespace Ilhado
     {
         readonly float[] levels = new float[Enum.GetValues(typeof(MagicKind)).Length];
         readonly float[] stamps = new float[Enum.GetValues(typeof(MagicKind)).Length];
+        readonly float[] rates = new float[Enum.GetValues(typeof(MagicKind)).Length];
+
+        float pace = 1f;
 
         public MagicEnergy() => Fill();
 
@@ -115,13 +126,26 @@ namespace Ilhado
             }
         }
 
+        public void Pace(float wanted)
+        {
+            if (Mathf.Approximately(pace, wanted)) return;
+            for (int i = 0; i < levels.Length; i++) Settle(i);
+            pace = wanted;
+        }
+
         public float Level(WeaponDefinition weapon)
         {
             int slot = (int)weapon.magic;
+            rates[slot] = weapon.energyRate;
+            return Settle(slot);
+        }
+
+        float Settle(int slot)
+        {
             float now = Time.time;
             float since = now - stamps[slot];
             if (since <= 0f) return levels[slot];
-            levels[slot] = Mathf.Min(1f, levels[slot] + since * weapon.energyRate);
+            levels[slot] = Mathf.Min(1f, levels[slot] + since * rates[slot] * pace);
             stamps[slot] = now;
             return levels[slot];
         }
@@ -132,7 +156,7 @@ namespace Ilhado
             if (level + slack < cost) return false;
             int slot = (int)weapon.magic;
             levels[slot] = Mathf.Max(0f, level - cost);
-            stamps[slot] = Time.time + weapon.energyRest;
+            stamps[slot] = Time.time + MagicRules.RestOf(weapon, pace);
             return true;
         }
 
