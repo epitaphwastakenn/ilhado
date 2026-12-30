@@ -690,6 +690,25 @@ class Chao:
         self.o.chao = self.em
         return self.campo
 
+    def aplaina(self, pol, y, plano=1.15, borda=3.4):
+        c = self.campo
+        n = c['y'].shape[0]
+        X, Z = (q.ravel() for q in np.meshgrid(c['x0'] + np.arange(n) * c['passo'], c['z0'] + np.arange(n) * c['passo'], indexing='ij'))
+        pol = np.asarray(pol, float)
+        d = distancia(np.column_stack((pol, np.roll(pol, -1, axis=0))), X, Z)
+        d[dentro(pol, X, Z)] = 0
+        m = np.where(d < borda)[0]
+        t = np.clip((d[m] - plano) / (borda - plano), 0, 1)
+        t = t * t * (3 - 2 * t)
+        velho, livre = c['y'].ravel(), getattr(self, 'aplainados', np.zeros(n * n, bool))
+        novo = y * (1 - t) + velho[m] * t
+        for a, b in ((0, 0), (0.7, 0), (-0.7, 0), (0, 0.7), (0, -0.7)):
+            piso = self.topos(X[m] + a, Z[m] + b)
+            novo = np.where(np.isnan(piso), novo, np.minimum(novo, np.maximum(piso - 0.2, velho[m])))
+        velho[m] = np.where(livre[m], velho[m], novo)
+        livre[m[d[m] <= plano]] = True
+        self.aplainados, c['y'] = livre, velho.reshape(n, n)
+
     def recheio(self, area):
         if len(area) == 5:
             a, b, c, d, h = area

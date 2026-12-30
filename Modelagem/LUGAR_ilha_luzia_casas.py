@@ -27,11 +27,19 @@ def quintal(c, X, zb, fundo=3.0, sala='quintal', abre=None, piso='lz_tijoleira',
     c.parapeito(q, 0.95, 0.2, cor='PlasterCream', abre=[abre or ('s', 0.0, 1.6)])
     lado, u, larg = abre or ('s', 0.0, 1.6)
     borda = zb - c.te - fundo
-    chega = lambda sai: c.mundo(u, 0, borda - sai) if lado == 's' else c.mundo(-w - sai, 0, u)
-    n = next((k for k in range(1, 9) if c.y0 + y - 0.24 * k - c.obra.terreno(*chega(0.34 * k + 0.45)[::2]) < 0.14), 8)
-    for i in range(n, 0, -1):
-        if lado == 's': c.solido(u - larg / 2 - 0.1, u + larg / 2 + 0.1, borda - 0.34 * i, borda, y - base, y - 0.24 * i, 'CastleStoneLight', fora=True)
-        else: c.solido(-w - 0.34 * i, -w, u - larg / 2 - 0.1, u + larg / 2 + 0.1, y - base, y - 0.24 * i, 'CastleStoneLight', fora=True)
+    lugar_ = (lambda v, sai: (u + v, borda - sai)) if lado == 's' else (lambda v, sai: (-w - sai, u + v))
+    chao, solo = c.obra.chaos[0], lambda v, sai: c.obra.terreno(*c.mundo(*(lambda p: (p[0], 0, p[1]))(lugar_(v, sai)))[::2])
+    pe = sum(solo(v, sai) for v in (-1, 0, 1) for sai in (0.6, 1.2, 1.8)) / 9 - c.y0
+    n = max(2, math.ceil((y - pe - 0.04) / 0.21))
+    sobe_, meia = (y - pe - 0.04) / n, larg / 2 + 0.1
+
+    def bloco_(m, sai, y1):
+        (x0, z0), (x1, z1) = lugar_(-m, sai), lugar_(m, 0)
+        c.solido(*sorted((x0, x1)), *sorted((z0, z1)), min(y - base, pe - 0.6), y1, 'CastleStoneLight', fora=True)
+    for i in range(1, n): bloco_(meia + 0.34 * (i - 1), 0.34 * i, y - sobe_ * i)
+    m, sai = meia + 0.34 * (n - 2) + 0.42, 0.34 * (n - 1) + 0.75
+    bloco_(m, sai, pe + 0.04)
+    chao.aplaina([c.mundo(*(lambda p: (p[0], 0, p[1]))(lugar_(a, d)))[::2] for a, d in ((-m, 0), (m, 0), (m, sai), (-m, sai))], c.y0 + pe)
     return q
 
 
@@ -391,7 +399,7 @@ def benzedeira(o):
     op = dict(teto='PlankLight', vigas='x', fundo=3.8)
     sala = c.sala('sala', -X, X, -4.3, za, 0, 3.1, piso='lz_tijoleira', parede='in_mar', **op)
     fundo = c.sala('quarto', -X, X, zb, -4.65, 0, 3.1, piso='lz_tijoleira', parede='in_azul', **op)
-    fora = quintal(c, X, zb, 3.4, abre=('s', 1.6, 1.6), piso='lz_pe', base=3.8)
+    fora = quintal(c, X, zb, 3.4, abre=('s', 1.0, 1.6), piso='lz_pe', base=3.8)
     porta(c, 'sala', 'fora', 'n', -1.75)
     for u in (0.1, 1.9): janela(c, 'sala', 'n', u)
     c.abre('sala', 'quarto', 's', -1.6, 1.5, 2.5, 'vao')
@@ -430,7 +438,7 @@ def banda(o):
     b = 3.8
     ensaio = c.sala('ensaio', -X, X, zb, za, 0, 3.35, piso='lz_taboao', parede='in_vermelho', teto='White', fundo=2.8)
     sala = q = c.sala('alojamento', -X, X, zb, za, b, 3.0, piso='lz_taboao', parede='in_verde', teto='White')
-    fora = quintal(c, X, zb, 2.4, abre=('s', 0.0, 1.6))
+    fora = quintal(c, X, zb, 2.4, abre=('s', -1.0, 1.6))
     porta(c, 'ensaio', 'fora', 'n', -1.3, 1.6, 2.7)
     janela(c, 'ensaio', 'n', 1.35, 1.3, 1.9, 0.75)
     porta(c, 'ensaio', 'quintal', 's', -1.4)
