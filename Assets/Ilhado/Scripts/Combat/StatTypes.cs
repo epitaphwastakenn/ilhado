@@ -57,7 +57,10 @@ namespace Ilhado
         EchoShot,
         GeodeBurst,
         JellyFloat,
-        BellToll
+        BellToll,
+        MagicDamagePercent,
+        MagicEnergyPercent,
+        MagicRegenPercent
     }
 
     [Serializable]

@@ -42,6 +42,7 @@ namespace Ilhado
             if (equipment != null)
             {
                 for (int slot = 0; slot < equipment.Length; slot++) Accumulate(slot, equipment[slot]);
+                ClothingSets.Accumulate(equipment, pending);
             }
             Commit();
         }
