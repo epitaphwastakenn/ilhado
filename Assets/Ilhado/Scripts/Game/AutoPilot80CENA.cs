@@ -603,7 +603,7 @@ namespace Ilhado
             Check((player.transform.position - before.place).magnitude > 60f, $"rede: visitante caiu longe, {(player.transform.position - before.place).magnitude:0} m");
             Clean("rede", before);
             pilot.Note($"CENA total OK={passed} FALHA={failed}");
-            yield return new WaitForSeconds(2f);
+            yield return new WaitForSeconds(16f);
             pilot.Leave();
         }
 
