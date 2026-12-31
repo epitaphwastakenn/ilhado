@@ -24,6 +24,9 @@ namespace Ilhado
         float wet;
         float doorHum;
         float wind;
+        float rainTime;
+        float rainPace;
+        float hush;
 
         float step => Mathf.Min(Time.deltaTime, 0.1f);
 
@@ -126,7 +129,9 @@ namespace Ilhado
             fillPower = tune.fillPower;
             stage.pool = tune.pool;
             actor.gazes = true;
-            hum = drops = wet = doorHum = wind = 0f;
+            hum = drops = wet = doorHum = wind = hush = 0f;
+            rainTime = 40f;
+            rainPace = 1f;
         }
 
         void Anchor()
@@ -158,6 +163,8 @@ namespace Ilhado
             Mark("encara");
             for (float t = 0f; t < tune.stareSeconds; t += step)
             {
+                Hold(t / tune.hushSeconds);
+                viewFov = Mathf.Lerp(tune.stageFov, tune.faceFov, Soft(t / (tune.stareSeconds + 2.4f)));
                 Watch();
                 yield return null;
             }
@@ -175,12 +182,14 @@ namespace Ilhado
         {
             Mark("nao");
             float last = refusal[refusal.Length - 1].x / tune.shakePace;
+            float lens = viewFov;
             for (float t = 0f; t < last; t += step)
             {
                 float turn = Swing(t * tune.shakePace) * tune.shakeSize;
                 actor.headTurn = new Vector2(turn, 0.9f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(t / last)));
                 actor.headTilt = turn * 0.07f;
                 actor.eyeTurn = new Vector2(-turn * tune.eyeLock, 0f);
+                viewFov = Mathf.Lerp(lens, tune.faceFov, Soft(t / last));
                 Watch();
                 yield return null;
             }
@@ -192,6 +201,12 @@ namespace Ilhado
                 Watch();
                 yield return null;
             }
+        }
+
+        void Hold(float share)
+        {
+            hush = Soft(share);
+            rainPace = 1f - hush;
         }
 
         static float Swing(float t)
@@ -215,6 +230,7 @@ namespace Ilhado
             actor.gazePoint = actor.transform.position - aside * 3f + Vector3.up * 1.6f - ahead * 1.2f;
             for (float t = 0f; t < 0.38f; t += step) yield return null;
             sound.Play("pano", 0.5f);
+            Hold(0f);
             actor.turnTime = 0.42f;
             actor.turnRate = 105f;
             actor.Turn(actor.facing + 115f);
@@ -233,6 +249,7 @@ namespace Ilhado
                 float left = way.magnitude;
                 float gone = 1f - left / whole;
                 float dim = 1f - Soft(Mathf.InverseLerp(tune.leaveDim.x, tune.leaveDim.y, gone));
+                viewFov = Mathf.Lerp(tune.faceFov, tune.stageFov, Soft(gone));
                 Expose();
                 lampPower *= dim * dim;
                 rimPower = rim * dim;
@@ -262,6 +279,8 @@ namespace Ilhado
             stage.beam = tune.beam;
             stage.mirror = tune.mirror;
             stage.glare = tune.glare;
+            stage.mist = tune.mist;
+            if (QualitySettings.GetQualityLevel() == 0) stage.mist.y = 7f;
             viewLook = Quaternion.LookRotation(ahead) * Quaternion.Euler(tune.doorPitch, 0f, 0f);
             viewFov = tune.doorFov;
             float back = Yaw(Quaternion.AngleAxis(tune.doorBack, Vector3.up) * ahead);
@@ -296,6 +315,7 @@ namespace Ilhado
             actor.gazePace = 3.4f;
             for (float t = 0f; t < tune.glanceSeconds; t += step)
             {
+                viewFov = Mathf.Lerp(tune.doorFov, tune.pushFov, Soft(t / tune.glanceSeconds));
                 Watch();
                 yield return null;
             }
@@ -306,6 +326,7 @@ namespace Ilhado
                 yield return null;
             }
             Mark("entra");
+            stage.PartShadow();
             Vector3 goal = middle + enter * tune.enterDepth;
             while (true)
             {
@@ -317,7 +338,8 @@ namespace Ilhado
                 yield return null;
             }
             actor.Stand();
-            for (float t = 0f; t < 0.4f; t += step) yield return null;
+            Mark("sobra");
+            for (float t = 0f; t < tune.leftSeconds; t += step) yield return null;
             Mark("fecha");
             sound.Play("porta_fecha", 1f, 0.35f);
             for (float t = 0f; t < tune.closeSeconds; t += step)
@@ -417,11 +439,15 @@ namespace Ilhado
             actor.lighting.fill = fillPower;
             actor.lighting.lift = tune.clothLift;
             actor.lighting.tune = tune.look;
+            rainTime += step * rainPace;
+            actor.rainClock = rainTime;
+            actor.rainGlow = tune.rainGlow;
             actor.stageRain = drops * wet;
+            stage.puddle = new Vector3(tune.ripple * drops, rainTime, tune.rippleLight);
             stage.Light(ref actor.lighting);
             stage.Show();
-            sound.Loop("vazio", hum * 0.42f);
-            sound.Loop("chuva", drops * (0.16f + Near()) * tune.rainSound);
+            sound.Loop("vazio", hum * 0.42f * (1f - hush * 0.85f));
+            sound.Loop("chuva", drops * (0.16f + Near()) * tune.rainSound * (1f - hush));
             sound.Loop("porta_luz", doorHum * 0.5f, 0.35f);
             sound.Loop("queda", wind * 0.95f);
         }

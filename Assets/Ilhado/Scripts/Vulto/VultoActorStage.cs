@@ -16,6 +16,7 @@ namespace Ilhado
         static readonly int gateAlongId = Shader.PropertyToID("_VultoGateAlong");
         static readonly int gazeId = Shader.PropertyToID("_VultoGaze");
         static readonly int tuneId = Shader.PropertyToID("_VultoTune");
+        static readonly int clockId = Shader.PropertyToID("_VultoClock");
 
         internal struct Lighting
         {
@@ -37,6 +38,8 @@ namespace Ilhado
         internal Lighting lighting;
         internal float stageBlend;
         internal float stageRain;
+        internal float rainClock;
+        internal float rainGlow;
         internal Vector2 headTurn;
         internal float headTilt;
         internal Vector2 eyeTurn;
@@ -60,6 +63,13 @@ namespace Ilhado
         internal float facing => heading;
         internal float lookedYaw => lookYaw;
         internal bool isStill => pace.sqrMagnitude < 0.0004f && feet[0].swing < 0f && feet[1].swing < 0f;
+
+        internal Vector4 Sole(int side)
+        {
+            Vector3 spot = side == 0 ? rig.footL.position : rig.footR.position;
+            float lift = Mathf.Max(0f, feet[side].lift);
+            return new Vector4(spot.x, spot.y, spot.z, shown ? Mathf.Clamp01(1f - lift * 7f) : 0f);
+        }
 
         float Rise()
         {
@@ -147,6 +157,8 @@ namespace Ilhado
             block.SetVector(axisId, rig.umbrella.up);
             block.SetVector(spinId, rig.umbrella.forward);
             block.SetVector(feetId, new Vector4(rim.x, floor, rim.z, 1f));
+            block.SetVector(glowId, lighting.glow);
+            block.SetVector(clockId, new Vector4(rainClock, 1f, rainGlow, 0f));
             rainSkin.SetPropertyBlock(block);
             block.Clear();
             rig.rain.SetPositionAndRotation(new Vector3(rim.x, floor + 2f, rim.z), Quaternion.identity);

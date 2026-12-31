@@ -8,6 +8,9 @@ float4 _VoidFloor;
 float4 _VoidBeam;
 float4 _VoidSource;
 float4 _VoidHalo;
+float4 _VoidMist;
+float4 _VoidWet;
+float4 _VoidSoles[2];
 
 struct Varyings
 {
@@ -73,6 +76,74 @@ float Wedge(float3 spot)
     return open > 0.0 ? open * saturate(way.y) * VultoShadow(spot, way, reach, _VoidSource.w * 0.8) * exp(-t * _VoidBeam.z) * _VoidBeam.y : 0.0;
 }
 
+float2 Drop(float2 cell, float2 salt)
+{
+    return frac(sin(float2(dot(cell + salt, float2(127.1, 311.7)), dot(cell + salt, float2(269.5, 183.3)))) * 43758.5453);
+}
+
+float2 Ripples(float3 spot)
+{
+    float2 bend = 0.0;
+    float2 from = spot.xz - _VultoRim.xz;
+    float near = 1.0 - smoothstep(_VultoRim.w * 0.9, _VultoRim.w * 2.1, length(from));
+    if (near <= 0.0 || _VoidWet.x <= 0.0) return 0.0;
+    [unroll] for (int layer = 0; layer < 2; layer++)
+    {
+        float2 at = spot.xz * (3.1 + layer * 1.3) + layer * 17.3;
+        [unroll] for (int k = 0; k < 4; k++)
+        {
+            float2 id = floor(at - 0.5) + float2(k & 1, k >> 1);
+            float2 luck = Drop(id, 3.7 * layer);
+            float clock = _VoidWet.y * (0.8 + 0.5 * luck.x) + luck.y * 9.0;
+            float age = frac(clock);
+            float2 middle = id + 0.25 + 0.5 * Drop(id, floor(clock));
+            float2 away = at - middle;
+            float far = length(away);
+            float ring = (far - age * 0.75) * 26.0;
+            bend += away / max(far, 1e-3) * (sin(ring) * exp(-ring * ring * 0.06) * (1.0 - age) * (1.0 - age));
+        }
+    }
+    return bend * (near * _VoidWet.x);
+}
+
+float Contact(float3 spot)
+{
+    float open = 1.0;
+    [unroll] for (int k = 0; k < 2; k++)
+    {
+        float far = length((spot.xz - _VoidSoles[k].xz) / 0.17);
+        open *= 1.0 - 0.8 * _VoidSoles[k].w * exp(-far * far);
+    }
+    return open;
+}
+
+float Mist(float3 eye, float3 way, float reach, float2 pixel)
+{
+    int steps = (int)_VoidMist.y;
+    if (_VoidMist.x <= 0.0 || steps < 1) return 0.0;
+    float far = min(reach, _VoidMist.z);
+    float size = far / steps;
+    float sum = 0.0;
+    float start = VultoGrain(pixel) + 0.5;
+    [loop] for (int k = 0; k < steps; k++)
+    {
+        float3 spot = eye + way * ((k + start) * size);
+        if (dot(spot, _VultoGate.xyz) + _VultoGate.w <= 0.0) break;
+        float3 to = _VoidSource.xyz - spot;
+        float gap = length(to);
+        float3 ray = to / gap;
+        float t;
+        float2 place;
+        if (!Cross(spot, ray, t, place)) continue;
+        float soft = 0.02 + t * _VoidSource.w;
+        float open = Window(place, float2(_VultoGateFrom.w, _VultoGateAlong.w), float2(soft, soft));
+        if (open <= 0.001) continue;
+        float ahead = saturate(dot(way, ray));
+        sum += open * exp(-t * _VoidMist.w) * (0.35 + ahead * ahead * 0.65) * VultoShadow(spot, ray, gap, _VoidSource.w * 0.6);
+    }
+    return sum * size * _VoidMist.x;
+}
+
 float4 VoidFrag(Varyings i) : SV_Target
 {
     float3 way = Way(i.positionCS);
@@ -88,8 +159,9 @@ float4 VoidFrag(Varyings i) : SV_Target
     [branch] if (t > 0.0 && t < 60.0 && seen < 1.0 && _VultoGlow.w > 0.0)
     {
         float3 spot = eye + way * t;
-        color += (Spill(spot) + Wedge(spot)) * _VoidFloor.y;
-        float3 back = float3(way.x, -way.y, way.z);
+        float2 wave = Ripples(spot);
+        color += (Spill(spot) + Wedge(spot)) * _VoidFloor.y * saturate(1.0 - dot(wave, _VultoGate.xz) * _VoidWet.z) * Contact(spot);
+        float3 back = normalize(float3(way.x + wave.x, -way.y, way.z + wave.y));
         float mirror;
         float2 image;
         [branch] if (_VoidFloor.z > 0.0 && Cross(spot, back, mirror, image))
@@ -108,6 +180,7 @@ float4 VoidFrag(Varyings i) : SV_Target
         color += _VultoLampTint.rgb * (_VultoLamp.w * _VoidHalo.w * saturate(dir.y) / (reach * reach + 0.3) * VultoShadow(spot, dir, reach - 0.1, _VultoLampTint.w));
     }
     color = lerp(color, 1.0, seen);
+    [branch] if (_VultoGlow.w > 0.0 && seen < 1.0) color += Mist(eye, way, t > 0.0 ? t : 60.0, i.positionCS.xy) * _VultoGlow.w * (1.0 - seen);
     return float4(VultoDither(color, i.positionCS.xy), 1.0);
 }
 

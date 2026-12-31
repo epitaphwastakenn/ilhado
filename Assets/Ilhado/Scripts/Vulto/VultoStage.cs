@@ -43,6 +43,9 @@ namespace Ilhado
         static readonly int beamId = Shader.PropertyToID("_VoidBeam");
         static readonly int sourceId = Shader.PropertyToID("_VoidSource");
         static readonly int haloId = Shader.PropertyToID("_VoidHalo");
+        static readonly int mistId = Shader.PropertyToID("_VoidMist");
+        static readonly int wetId = Shader.PropertyToID("_VoidWet");
+        static readonly int solesId = Shader.PropertyToID("_VoidSoles");
         static readonly int glowId = Shader.PropertyToID("_VultoGlow");
         static readonly int spanId = Shader.PropertyToID("_VultoSpan");
         static readonly int gateId = Shader.PropertyToID("_VultoGate");
@@ -96,6 +99,14 @@ namespace Ilhado
         public Vector4 glare;
         public Vector4 source;
         public float pool;
+        public Vector4 mist;
+        public Vector3 puddle;
+        readonly Vector4[] soles = new Vector4[2];
+        readonly Vector4[] leftStarts = new Vector4[11];
+        readonly Vector4[] leftEnds = new Vector4[11];
+        Vector4 leftRim;
+        Vector4 leftAxis;
+        bool parted;
         public float breakAge = -1f;
 
         public VultoStage(GameObject holder, VultoSceneTune tune)
@@ -394,6 +405,16 @@ namespace Ilhado
             Feed(halo);
         }
 
+        public void PartShadow()
+        {
+            System.Array.Copy(actor.limbStarts, leftStarts, leftStarts.Length);
+            System.Array.Copy(actor.limbEnds, leftEnds, leftEnds.Length);
+            Vector3 rim = actor.canopyPoint;
+            leftRim = new Vector4(rim.x, rim.y, rim.z, actor.canopyRadius);
+            leftAxis = actor.canopyAxis;
+            parted = true;
+        }
+
         void Feed(Material material)
         {
             VultoActor.Lighting lighting = actor.lighting;
@@ -405,10 +426,14 @@ namespace Ilhado
             material.SetVector(gateAlongId, lighting.gateAlong);
             material.SetVector(lampId, lighting.lamp);
             material.SetVector(lampTintId, lighting.lampTint);
-            material.SetVector(rimId, new Vector4(rim.x, rim.y, rim.z, actor.canopyRadius));
-            material.SetVector(coverId, actor.canopyAxis);
-            material.SetVectorArray(fromId, actor.limbStarts);
-            material.SetVectorArray(toId, actor.limbEnds);
+            material.SetVector(rimId, parted ? leftRim : new Vector4(rim.x, rim.y, rim.z, actor.canopyRadius));
+            material.SetVector(coverId, parted ? leftAxis : (Vector4)actor.canopyAxis);
+            material.SetVectorArray(fromId, parted ? leftStarts : actor.limbStarts);
+            material.SetVectorArray(toId, parted ? leftEnds : actor.limbEnds);
+            material.SetVector(mistId, mist);
+            material.SetVector(wetId, puddle);
+            for (int i = 0; i < 2; i++) soles[i] = actor.Sole(i);
+            material.SetVectorArray(solesId, soles);
             material.SetVector(floorId, new Vector4(floor, mirror.x, mirror.y, mirror.z));
             material.SetVector(beamId, beam);
             material.SetVector(sourceId, source);

@@ -74,11 +74,19 @@ namespace Ilhado
         public float enterPace = 0.86f;
         public float enterDepth = 1.2f;
         public float closeSeconds = 0.85f;
-        public Vector4 beam = new Vector4(0.14f, 1.3f, 0.75f, 0f);
-        public Vector4 mirror = new Vector4(0.055f, 0.05f, 0.06f, 0f);
+        public Vector4 beam = new Vector4(0.13f, 1.8f, 0.52f, 0f);
+        public Vector4 mirror = new Vector4(0.15f, 0.18f, 0.035f, 0f);
         public Vector4 glare = new Vector4(0.0009f, 2500f, 0.0001f, 0f);
         public Vector3 source = new Vector3(3.4f, 1.9f, 0.10f);
         public float pool;
         public float lastDark = 3f;
+        public Vector4 mist = new Vector4(0.0024f, 14f, 7f, 0.7f);
+        public float ripple = 0.09f;
+        public float rippleLight = 2.6f;
+        public float rainGlow = 0.45f;
+        public float faceFov = 40f;
+        public float pushFov = 41f;
+        public float hushSeconds = 0.5f;
+        public float leftSeconds = 1.5f;
     }
 }
