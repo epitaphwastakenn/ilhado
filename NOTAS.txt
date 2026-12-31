@@ -1,3 +1,12 @@
+# 0.8.6
+- Todos precisam estar na 0.8.6 para jogar juntos. Os mundos da 0.8.5 continuam.
+- Pesca: faça uma vara na bancada, compre no comerciante ou ache nas vilas de pesca. Olhe para a água, clique para lançar e espere a boia afundar.
+- Minigame da linha: segure e solte para ficar na zona verde e trazer o peixe. Se ele correr, solte, senão a linha arrebenta.
+- 11 peixes novos, diferentes em cada mapa, na lagoa e no mar. O atum só morde onde é fundo, e o Peixe de Ouro é raríssimo.
+- Quase todos vão para a fogueira, e o comerciante compra qualquer um. O baiacu é veneno.
+- Também vem bota velha, sucata e, no mar da Ilha, até mapa do tesouro.
+- Chovendo, eles mordem mais rápido.
+
 # 0.8.5
 - Todos precisam estar na 0.8.5 para jogar juntos. Os mundos da 0.8.4 continuam.
 - Avião de carga: a cada dois dias e meio cai um caixote com saque bom de um mapa sorteado, em qualquer mapa. Ele pousa trancado por 75 segundos e aparece no mapa de todo mundo.

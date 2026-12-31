@@ -85,6 +85,12 @@ Ondas quebram na praia, corais se escondem no fundo do mar e cada casa, loja e g
 | ![Praia](docs/praia.jpg) | ![Recife](docs/recife.jpg) |
 | ![Loja do posto](docs/loja.jpg) | ![Cidade](docs/cidade.jpg) |
 
+## Jogue a linha
+
+Lance a boia, espere ela afundar e brigue com o peixe: puxe com a linha na zona verde e solte quando ele correr. São 12 peixes, e cada mapa tem os seus. O atum mora no fundo, o baiacu é veneno e o Peixe de Ouro quase ninguém viu.
+
+![Pescando na praia, com a vara envergada](docs/pesca.jpg)
+
 ## Construa, tranque e defenda
 
 Fundações, paredes, rampas, escadas e portas de madeira, pedra e metal, retas ou na diagonal, que encaixam umas nas outras. Com o martelo, o metal sobe até o nível 3. Tranque com cadeado ou senha, acenda tochas e lampiões, marque o território com a bandeira. Dá até para fechar uma caverna e morar nela.

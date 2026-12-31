@@ -1,5 +1,25 @@
 # Mudanças por versão
 
+## 0.8.6
+
+Hora de pescar. Todos os jogadores precisam usar a 0.8.6. Os mundos da 0.8.5 continuam.
+
+### Pesca
+
+- **Vara de Pesca**: na bancada (8 madeiras, 2 cordas e 1 sucata), no comerciante ou nas vilas de pesca.
+- Olhe para a água, clique para lançar, espere a boia afundar e clique de novo para fisgar.
+- **Minigame da linha**: segure e solte para manter a tensão na zona verde, que se mexe. Dentro dela o peixe vem bem mais rápido. No vermelho a linha arrebenta, e frouxa demais ele escapa.
+- Quando o peixe corre, solte. Quanto mais forte ele é, menor fica a zona.
+- Os outros jogadores veem a vara envergar, a linha e a boia.
+
+### Peixes
+
+- **11 peixes novos**: sardinha, tilápia, truta, robalo, tucunaré, salmão, baiacu, atum, bagre cego, peixe-lume e o raríssimo Peixe de Ouro.
+- Cada mapa tem os seus, e a lagoa não dá os mesmos do mar. O atum só morde onde é fundo.
+- Oito deles viram peixe assado na fogueira, e o comerciante compra todos. O baiacu é venenoso.
+- Também pode vir bota velha, corda, sucata e, no mar da Ilha, um mapa do tesouro.
+- Na chuva, eles mordem mais rápido.
+
 ## 0.8.5
 
 Carga do céu, armadura e tesouro. Todos os jogadores precisam usar a 0.8.5. Os mundos da 0.8.4 continuam.
