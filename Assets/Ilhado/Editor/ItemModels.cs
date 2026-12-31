@@ -89,6 +89,19 @@ namespace Ilhado.EditorTools
                 case "toupeira": return Modeled("CAVERNA/toupeira");
                 case SupplyDropSystem.itemId: return Modeled("CARGA/sinalizador");
                 case TreasureSystem.itemId: return Modeled("TESOURO/mapa");
+                case FishBook.rodId:
+                case FishBook.bootId:
+                case "sardinha":
+                case "tilapia":
+                case "truta":
+                case "robalo":
+                case "tucunare":
+                case "salmao":
+                case "baiacu":
+                case "atum":
+                case "bagre_cego":
+                case "peixe_lume":
+                case "peixe_ouro": return Modeled("PESCA/" + id);
                 default: return Parcel();
             }
         }

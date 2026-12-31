@@ -363,6 +363,7 @@ namespace Ilhado
                 case SfxId.WorldGone: return new SfxSettings { volume = 1f, pitchVariance = 0.04f, minInterval = 0.05f, maxVoices = 1, priority = 4, standIn = SfxId.GhostWail, standInPitch = 0.4f };
                 case SfxId.WhiteDoorOpen: return new SfxSettings { volume = 0.9f, pitchVariance = 0.04f, minInterval = 0.05f, maxVoices = 1, priority = 4, standIn = SfxId.LightOn, standInPitch = 0.5f };
                 case SfxId.WhiteDoorClose: return new SfxSettings { volume = 0.9f, pitchVariance = 0.04f, minInterval = 0.05f, maxVoices = 1, priority = 4, standIn = SfxId.VaultClose, standInPitch = 0.8f };
+                case SfxId.ReelClick: return new SfxSettings { volume = 0.45f, pitchVariance = 0.03f, maxVoices = 6, priority = 4, maxDistance = 12f, standIn = SfxId.GeigerTick };
                 default: return new SfxSettings();
             }
         }

@@ -507,7 +507,8 @@ namespace Ilhado
         WorldBreak,
         WorldGone,
         WhiteDoorOpen,
-        WhiteDoorClose
+        WhiteDoorClose,
+        ReelClick
     }
 
     public static class Sfx

@@ -369,6 +369,7 @@ namespace Ilhado.EditorTools
                     break;
                 case LootTag.Fishing:
                     Add(t, "peixe", 1, 3, 34f);
+                    Add(t, FishBook.rodId, 1, 1, 9f);
                     Add(t, "corda", 1, 3, 17f);
                     Add(t, "pano", 1, 4, 10f);
                     Add(t, "faca", 1, 1, 10f);
@@ -770,6 +771,7 @@ namespace Ilhado.EditorTools
                 case "fishing":
                 case "gasstation":
                     if (kind == "fishing") Add(t, "peixe", 2, 3, 26f);
+                    if (kind == "fishing") Add(t, FishBook.rodId, 1, 1, 16f);
                     if (kind == "fishing" && map.id == "ilha") Add(t, TreasureSystem.itemId, 1, 1, 1.4f);
                     if (kind == "farm") Add(t, "carne_assada", 2, 4, 14f);
                     if (kind == "farm") Group(t, 16f, map.harvest, 2, 4);

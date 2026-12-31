@@ -333,6 +333,12 @@ namespace Ilhado
             {
                 Line(sb, "Uso", SupplyFlare.Holds(definition) ? "Fique a céu aberto e clique" : MoleAim.Holds(definition) ? "Mire dentro da caverna e clique" : AirstrikeRadio.Holds(definition) ? "Mire no chão e clique" : "Arremesse com o botão esquerdo");
             }
+            if (FishingRod.Holds(definition))
+            {
+                Line(sb, "Uso", "Na mão, olhando para a água");
+                Line(sb, "Fisgar", "Clique quando a boia afundar");
+                Line(sb, "Puxar", "Segure e solte para ficar na zona verde. Se ele correr, solte");
+            }
             if (GasMask.Is(definition)) Line(sb, "Vida", stack.isEmpty ? GasMask.Clock(GasMask.life) : "<color=" + InventoryUi.Hex(GasMask.Tone(GasMask.Left01(stack))) + ">" + GasMask.Clock(GasMask.Left(stack)) + "</color> de " + GasMask.Clock(GasMask.life));
             if (FuelCan.Is(definition))
             {

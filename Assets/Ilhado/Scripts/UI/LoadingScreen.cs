@@ -23,6 +23,8 @@ namespace Ilhado
             "Roupas aumentam o espaço do inventário. Você começa só com as mãos!",
             "Monstros derrubam moedas. Gaste-as no comerciante.",
             "Uma cama define onde você renasce. Proteja-a bem.",
+            "Com a vara de pesca, clique olhando para a água. Boia afundou? Clique de novo e use {Fire} para manter a linha na zona verde. Se o peixe correr, solte.",
+            "Cada mapa tem seus peixes, e a lagoa não dá os mesmos do mar. Chovendo, eles mordem mais rápido.",
             "A cada dois dias e meio cai uma carga aérea com coisa boa de um mapa sorteado. Todo mundo vê a fumaça, e a tranca leva 75 segundos.",
             "No mapa, clique com o botão direito num lugar para marcar. Dá para dar nome, escolher o ícone e mostrar para o grupo.",
             "Segure {Mark} olhando para um lugar e solte: seu grupo vê a marca por 1 minuto.",

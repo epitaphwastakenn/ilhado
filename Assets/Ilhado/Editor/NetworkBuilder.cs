@@ -44,6 +44,7 @@ namespace Ilhado.EditorTools
             AltarBuilder.Configure(root.AddComponent<AltarSystem>());
             root.AddComponent<MapMarks>();
             root.AddComponent<TreasureSystem>();
+            root.AddComponent<FishingSystem>();
             BuildKit.SavePrefab(root, AssetPaths.worldStatePrefab);
             AssetDatabase.SaveAssets();
         }

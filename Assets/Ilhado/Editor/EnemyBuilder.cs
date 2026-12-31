@@ -829,6 +829,7 @@ namespace Ilhado.EditorTools
             Sell(stock, "martelo", 1, 80);
             Sell(stock, "galao_gasolina", 1, 75);
             Sell(stock, "kit_reparo", 1, 140);
+            Sell(stock, FishBook.rodId, 1, 90);
         }
 
         static void Mods(List<ShopEntry> stock, params string[] ids)
@@ -887,6 +888,16 @@ namespace Ilhado.EditorTools
             }
         }
 
+        static void WantFish(List<ShopEntry> stock, List<ShopEntry> wanted)
+        {
+            foreach (FishKind kind in FishBook.all)
+            {
+                ItemDefinition fish = Item(kind.id);
+                if (fish == null || fish.id == TreasureSystem.itemId || stock.Exists(entry => entry.item == fish) || wanted.Exists(entry => entry.item == fish)) continue;
+                wanted.Add(new ShopEntry { item = fish, amount = 1, price = fish.price });
+            }
+        }
+
         const float craftedResale = 0.5f;
 
         static void SaveShop(ShopCatalog shop, List<ShopEntry> stock)
@@ -897,6 +908,7 @@ namespace Ilhado.EditorTools
             ItemDefinition drum = Item(FuelCan.largeId);
             if (drum != null && stock.Exists(entry => entry.item.id == FuelCan.smallId)) wanted.Add(new ShopEntry { item = drum, amount = 1, price = drum.price });
             if (shop.id == "shop_abismo") WantTreasures(wanted);
+            WantFish(stock, wanted);
             shop.wanted = wanted.ToArray();
             shop.entries = stock.FindAll(entry => !IsLegendaryGun(entry)).ToArray();
             CapResale(shop);

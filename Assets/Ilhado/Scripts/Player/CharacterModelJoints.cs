@@ -240,6 +240,14 @@ namespace Ilhado
                 for (int i = 0; i < seatSteps; i++) seat.reach[i] = AirstrikeRadio.handleRadius;
                 return seat;
             }
+            if (FishingRod.Holds(item))
+            {
+                seat.scale = 1f;
+                seat.rotation = Quaternion.identity;
+                seat.grip = FishingRod.grip;
+                for (int i = 0; i < seatSteps; i++) seat.reach[i] = FishingRod.handleRadius;
+                return seat;
+            }
             Vector3[] points = mesh.isReadable ? mesh.vertices : BoxPoints(bounds);
             int[] corners = mesh.isReadable ? mesh.triangles : boxCorners;
             AlignItem(seat, points, bounds.center, half, longest, second, shortest);

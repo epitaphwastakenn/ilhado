@@ -12,7 +12,7 @@ namespace Ilhado
             Bounds bounds = mesh.bounds;
             rotation = Quaternion.identity;
             WeaponDefinition weapon = item != null ? item.weapon : null;
-            if (weapon != null && weapon.weaponClass != WeaponClass.Throwable)
+            if (weapon != null && weapon.weaponClass != WeaponClass.Throwable || FishingRod.Holds(item))
             {
                 Vector3 size = bounds.size;
                 if (size.x < size.y && size.x <= size.z) rotation = Quaternion.Euler(0f, 0f, 90f);

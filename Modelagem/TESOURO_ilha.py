@@ -404,4 +404,5 @@ def mapa():
     preview(shots + '/mapa.png', (10,), 60, 560)
 
 
-for make in (garrafa, marca, bau, mapa): make()
+if __name__ == '__main__':
+    for make in (garrafa, marca, bau, mapa): make()

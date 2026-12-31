@@ -210,7 +210,7 @@ namespace Ilhado
             get
             {
                 if (heldWeapon != null) return heldWeapon.weaponClass == WeaponClass.Melee || heldWeapon.weaponClass == WeaponClass.Tool ? heldWeapon : null;
-                if (heldItem != null && (heldItem.isConsumable || heldItem.category == ItemCategory.Placeable || AirstrikeRadio.Holds(heldItem))) return null;
+                if (heldItem != null && (heldItem.isConsumable || heldItem.category == ItemCategory.Placeable || AirstrikeRadio.Holds(heldItem) || FishingRod.Holds(heldItem))) return null;
                 return Fists();
             }
         }
@@ -518,6 +518,7 @@ namespace Ilhado
                 else if (heldItem != null && heldItem.category == ItemCategory.Placeable) UpdatePlacement(blocked);
                 else if (AirstrikeRadio.Holds(heldItem)) UpdateRadio(dt, time, blocked);
                 else if (TreasureSystem.IsMap(heldItem)) UpdateTreasureMap(time, blocked);
+                else if (FishingRod.Holds(heldItem)) UpdateRod(dt, time, blocked);
                 else UpdateMelee(time, blocked);
             }
             ApplyMotorModifiers();

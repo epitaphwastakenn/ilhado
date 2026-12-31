@@ -274,6 +274,7 @@ namespace Ilhado
 
             SwimPose(1f - adsEase, ref targetPosition, ref targetRotation);
             PoseCan(dt, ref targetPosition, ref targetRotation);
+            PoseRod(dt, ref targetPosition, ref targetRotation);
 
             Vector3 swayOffset = Vector3.ClampMagnitude(new Vector3(-angularVelocity.x, angularVelocity.y, 0f) * swaySensitivity, maxSwayPosition);
             float swayPitch = Mathf.Clamp(-angularVelocity.y * swayRotation, -maxSwayRotation, maxSwayRotation);
@@ -508,7 +509,7 @@ namespace Ilhado
             else if (item != null && item.category == ItemCategory.Placeable) grip.z += Clearance(bounds, rotation, scale);
             weaponPivot.localScale = Vector3.one * scale;
             weaponPivot.localRotation = rotation;
-            weaponPivot.localPosition = grip - rotation * (AirstrikeRadio.Holds(item) ? AirstrikeRadio.grip : bounds.center) * scale;
+            weaponPivot.localPosition = grip - rotation * (AirstrikeRadio.Holds(item) ? AirstrikeRadio.grip : FishingRod.Holds(item) ? FishingRod.grip : bounds.center) * scale;
         }
 
         float Clearance(Bounds bounds, Quaternion rotation, float scale)

@@ -14,6 +14,7 @@ namespace Ilhado.EditorTools
             Material lit = BuildKit.Load<Material>(AssetPaths.paletteLitMaterial);
             foreach (ItemSpec spec in ItemSpecs.All()) BuildItem(spec, lit);
             CharacterGearModels.SaveIconMeshes();
+            FishingBuilder.PoseIcon();
             BuildWorldItem(lit);
             BuildGroundLoot(lit);
             BuildDeathBag(lit);

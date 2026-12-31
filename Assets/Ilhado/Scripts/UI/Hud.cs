@@ -94,6 +94,7 @@ namespace Ilhado
             minimap = Add<HudMinimap>("Minimap", rect);
             breath = Add<HudBreath>("Breath", rect);
             Add<HudParachute>("Parachute", rect);
+            Add<HudFishing>("Fishing", rect);
             vehicle = Add<HudVehicle>("Vehicle", rect);
             weather = Add<HudWeather>("Weather", rect);
             hazard = Add<HudHazard>("Hazard", rect);
