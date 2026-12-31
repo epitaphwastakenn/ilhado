@@ -197,8 +197,20 @@ namespace Ilhado
             pilot.Note($"comecou em {Time.time - began:0.00}, distancia {(VultoScene.current.figure != null ? Vector3.Distance(VultoScene.current.figure.transform.position, player.transform.position) : -1f):0.00}");
             float limit = Time.time + 80f;
             float still = 0f;
+            string part = string.Empty;
+            float partBegan = 0f;
+            int partFrames = 0;
             while (Time.time < limit && still < 1.6f)
             {
+                string beat = VultoScene.current.beat;
+                if (beat != part)
+                {
+                    if (partFrames > 0) pilot.Note($"ritmo {part}: {partFrames / Mathf.Max(0.01f, Time.realtimeSinceStartup - partBegan):0} fps");
+                    part = beat;
+                    partBegan = Time.realtimeSinceStartup;
+                    partFrames = 0;
+                }
+                partFrames++;
                 still = VultoScene.isPlaying ? 0f : still + Time.deltaTime;
                 yield return null;
             }
