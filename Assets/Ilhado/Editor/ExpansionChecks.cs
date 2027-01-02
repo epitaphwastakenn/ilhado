@@ -80,6 +80,16 @@ namespace Ilhado.EditorTools
                 if (item == null || item.weapon == null || !item.weapon.usesAmmo || item.weapon.scoped || item.weapon.isHeavy || item.weapon.magic != default) continue;
                 var w = item.weapon;
                 var v = item.mesh.vertices.Select(p => p + w.adsPosition).ToArray();
+                string id = item.id;
+                if (id == MafiaRules.sawedId || id == MafiaRules.drumId || id == MafiaRules.revolverId)
+                {
+                    float muzzle = v.Max(p => p.z);
+                    Vector3 bead = v.Where(p => p.z > muzzle - .2f && Mathf.Abs(p.x) < .02f).OrderByDescending(p => p.y).First();
+                    Debug.Log($"[Check] {id}: ponta da mira em {bead.x * 1000f:0.0}, {bead.y * 1000f:0.0} mm, a {bead.z:0.00} m");
+                    Check(Mathf.Abs(bead.x) < .008f && bead.y > -.02f && bead.y < .008f, item.name + " bead");
+                    irons++;
+                    continue;
+                }
                 Check(v.Any(p => p.z > w.adsPosition.z + .1f && Mathf.Abs(p.x - .003f) < .0001f && Mathf.Abs(p.y) < .0001f), item.name + " front");
                 Check(v.Any(p => Mathf.Abs(p.x + .006f) < .0001f && Mathf.Abs(p.y) < .0001f), item.name + " rear");
                 irons++;
