@@ -37,14 +37,14 @@ namespace Ilhado
             return fuel.Value < 1f && !Serves(HeldBy(player)) && FuelCan.TryBest(inventory.model, true, out _, out _);
         }
 
-        string ServicePrompt(PlayerAgent viewer)
+        protected string ServicePrompt(PlayerAgent viewer)
         {
             if (TakesFuel(viewer)) return (viewer.inventory.isFueling ? "[E] Parar de abastecer (" : "[E] Abastecer (") + FuelCan.Whole(fuel.Value) + " de " + Mathf.RoundToInt(tankLiters) + " L)";
             if (!Serves(HeldBy(viewer))) return armament != null ? armament.LoadPrompt(viewer) : null;
             return "[E] Consertar (" + Mathf.RoundToInt(health01 * 100f) + "%)";
         }
 
-        bool TryService(PlayerAgent viewer)
+        protected bool TryService(PlayerAgent viewer)
         {
             if (TakesFuel(viewer))
             {

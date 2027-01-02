@@ -251,6 +251,31 @@ namespace Ilhado.EditorTools
             return BuildKit.SavePrefab(root, folder + "/TampaBarco.prefab");
         }
 
+        internal static ParticleSystem BoatSpray(Transform parent, string name, Vector3 place, Quaternion turn, Vector2 pace, float drop, float mist, float angle, float radius)
+        {
+            GameObject root = BuildKit.NewObject(name, parent);
+            root.transform.SetLocalPositionAndRotation(place, turn);
+            ParticleSystem drops = Add(root.transform, Spray("GotaAgua", 0f), new Jet { name = "Gotas", count = 1, lifetime = new Vector2(0.45f, 0.9f), speed = pace, size = new Vector2(drop * 0.6f, drop), gravity = 1f, shape = ParticleSystemShapeType.Cone, angle = angle, radius = radius, grow = 0.4f, stretch = true });
+            ParticleSystem haze = Add(drops.transform, Spray("NevoaAgua", 2f), new Jet { name = "Nevoa", count = 1, lifetime = new Vector2(0.5f, 1.1f), speed = pace * 0.55f, size = new Vector2(mist * 0.6f, mist), gravity = 0.25f, shape = ParticleSystemShapeType.Cone, angle = angle * 1.2f, radius = radius, grow = 2f });
+            Flowing(drops, 260, 1f, 0.04f);
+            Flowing(haze, 90, 18f, 0.5f);
+            ParticleSystem.MainModule look = haze.main;
+            look.startColor = new ParticleSystem.MinMaxGradient(new Color(0.97f, 1f, 1f, 0.42f), new Color(0.88f, 0.96f, 1f, 0.24f));
+            return drops;
+        }
+
+        static void Flowing(ParticleSystem system, int most, float rate, float widest)
+        {
+            ParticleSystem.MainModule main = system.main;
+            main.loop = true;
+            main.playOnAwake = false;
+            main.maxParticles = most;
+            ParticleSystem.EmissionModule emission = system.emission;
+            emission.SetBursts(new ParticleSystem.Burst[0]);
+            emission.rateOverTime = rate;
+            system.GetComponent<ParticleSystemRenderer>().maxParticleSize = widest;
+        }
+
         static ParticleSystem Add(Transform parent, Material material, Jet jet)
         {
             GameObject host = BuildKit.NewObject(jet.name, parent);

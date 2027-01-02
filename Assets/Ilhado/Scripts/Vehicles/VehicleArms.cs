@@ -12,7 +12,23 @@ namespace Ilhado
 
         protected virtual bool lacksPilot => false;
 
+        protected virtual bool crewRotates => false;
+
         public virtual bool ConfirmSwitch(int seat) => true;
+
+        public virtual SfxId startSound => SfxId.EngineStart;
+
+        public virtual SfxId stopSound => SfxId.EngineStop;
+
+        public virtual SfxId hornSound => SfxId.HornLoop;
+
+        public virtual string fuelTitle => "Gasolina";
+
+        public virtual string bodyTitle => "Lataria";
+
+        public virtual float fuelShown => fuel01;
+
+        public virtual float fuelAlarm => 0.15f;
 
         public virtual string WeaponBlock(int station) => null;
 
@@ -87,11 +103,11 @@ namespace Ilhado
         public int NextSeat(int from)
         {
             if (lacksPilot && from != 0) return 0;
-            bool crew = from == 0 || armament != null && armament.Mans(from);
+            bool crew = from == 0 || crewRotates || armament != null && armament.Mans(from);
             for (int i = 1; i <= seats.Length; i++)
             {
                 int next = crew ? (from + i) % seats.Length : i - 1;
-                bool post = next == 0 || armament != null && armament.Mans(next);
+                bool post = next == 0 || crewRotates || armament != null && armament.Mans(next);
                 if (next != from && post && seats[next].isFree) return next;
             }
             for (int i = 1; i < seats.Length; i++)

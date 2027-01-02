@@ -62,6 +62,7 @@ namespace Ilhado
             AutoPilot86PESCA.Register();
             AutoPilot88FAMILIA.Register();
             AutoPilot88SINAL.Register();
+            AutoPilot89NAVE.Register();
             AutoPilot89MARE.Register();
             string[] args = System.Environment.GetCommandLineArgs();
             if (System.Array.IndexOf(args, "-lookNet") < 0 || System.Array.IndexOf(args, "client") < 0) return;

@@ -39,7 +39,9 @@ namespace Ilhado
         public float fuel01 => Mathf.Clamp01(fuel.Value / Mathf.Max(1f, tankLiters));
         public bool isWreck => IsSpawned && health.Value <= 0f;
         public bool isRunnable => IsSpawned && health.Value > 0f;
-        public bool isBurning => isRunnable && health01 < fireBelow;
+        public bool isBurning => burns && isRunnable && health01 < fireBelow;
+        protected virtual bool burns => true;
+        protected virtual bool sinks => true;
         public bool isAlive => isRunnable;
 
         void SpawnDamage()
@@ -117,7 +119,7 @@ namespace Ilhado
 
         void CheckSunk(float step)
         {
-            bool under = Game.terrain != null && !hasPassengers && center.y + shape.extents.y * 0.7f < Game.terrain.seaLevel;
+            bool under = sinks && Game.terrain != null && !hasPassengers && center.y + shape.extents.y * 0.7f < Game.terrain.seaLevel;
             sunkTime = under ? sunkTime + step : 0f;
             if (sunkTime < sunkSeconds) return;
             if (trunk != null) trunk.ServerSpill();
@@ -201,7 +203,7 @@ namespace Ilhado
             VehiclePose pose = CurrentPose();
             if (crashed) KillOccupants(template);
             locked.Value = false;
-            DamageSystem.Explode(heart, blastRadius, blastDamage, blastStructure, template);
+            if (burns) DamageSystem.Explode(heart, blastRadius, blastDamage, blastStructure, template);
             for (int i = 0; i < seats.Length; i++)
             {
                 PlayerAgent occupant = seats[i].occupant;
@@ -209,10 +211,10 @@ namespace Ilhado
             }
             if (!IsOwner) NetworkObject.RemoveOwnership();
             Wake();
-            body.AddForce(Vector3.up * 5.5f + Random.insideUnitSphere * 1.2f, ForceMode.VelocityChange);
-            body.AddTorque(Random.insideUnitSphere * 2.2f, ForceMode.VelocityChange);
+            if (burns) body.AddForce(Vector3.up * 5.5f + Random.insideUnitSphere * 1.2f, ForceMode.VelocityChange);
+            if (burns) body.AddTorque(Random.insideUnitSphere * 2.2f, ForceMode.VelocityChange);
             if (trunk != null) trunk.ServerSpill();
-            FireSystem.ServerBlaze(transform.position, 2.6f, 14f);
+            if (burns) FireSystem.ServerBlaze(transform.position, 2.6f, 14f);
             if (VehicleSystem.instance != null) VehicleSystem.instance.ServerDestroyed(this);
         }
 

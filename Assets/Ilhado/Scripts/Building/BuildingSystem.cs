@@ -506,7 +506,7 @@ namespace Ilhado
                 Bed bed = beds[i];
                 if (bed != null && bed.isUsable && SameName(bed.assignedName, playerName)) return bed.spawnPosition;
             }
-            return null;
+            return VehicleBoat.BunkOf(playerName);
         }
 
         public List<StructureSave> CaptureStructures()
@@ -748,10 +748,13 @@ namespace Ilhado
             return structure;
         }
 
+        public void ServerForgetBed(string playerName) => ClearBedAssignment(playerName);
+
         public void ServerAssignBed(Bed bed, string playerName)
         {
             if (!Game.isServer || bed == null || string.IsNullOrEmpty(playerName)) return;
             ClearBedAssignment(playerName);
+            VehicleBoat.ServerForgetBunk(playerName);
             bed.ServerSetAssigned(playerName);
         }
 

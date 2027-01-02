@@ -39,6 +39,7 @@ namespace Ilhado
         public override void OnNetworkSpawn()
         {
             instance = this;
+            BoatLab.Join(this);
             SpawnSmashed();
             if (!IsServer || Game.save == null) return;
             Game.save.capturing += Capture;
@@ -95,6 +96,7 @@ namespace Ilhado
                 entry.destroyed = true;
                 entry.returnsAt = Time.timeAsDouble + 120d;
             }
+            if (!known || !save.boatsKnown) PlanBoats();
             populated = true;
             int alive = 0;
             for (int i = 0; i < entries.Count; i++) alive += entries[i].live != null ? 1 : 0;
@@ -118,6 +120,7 @@ namespace Ilhado
 
         bool SpawnFresh(Entry entry, bool unseen = false)
         {
+            if (GroupOf(entry.kind) == VehicleGroup.Boat) return SpawnBoat(entry, unseen);
             Vehicle prefab = PrefabOf(entry.kind);
             if (prefab == null) return false;
             float condition = Mathf.Lerp(prefab.freshHealth.x, prefab.freshHealth.y, Roll(entry.spot.seed, 2));
@@ -290,6 +293,7 @@ namespace Ilhado
         {
             if (!populated) return;
             save.vehiclesKnown = true;
+            save.boatsKnown = PrefabOf(BoatBook.row) != null;
             save.vehicles.Clear();
             for (int i = 0; i < entries.Count; i++)
             {

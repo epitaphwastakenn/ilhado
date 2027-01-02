@@ -302,6 +302,16 @@ namespace Ilhado.EditorTools
             chassis.Add(shape);
         }
 
+        public void Outer(Mesh mesh)
+        {
+            GameObject holder = BuildKit.NewObject("Chassi" + chassis.Count, root.transform, Layers.vehicle);
+            var shape = holder.AddComponent<MeshCollider>();
+            shape.convex = true;
+            shape.sharedMaterial = Slick();
+            shape.sharedMesh = mesh;
+            chassis.Add(shape);
+        }
+
         static Mesh Solid(BlenderPart source)
         {
             Mesh mesh = source.ToMesh(source.name);

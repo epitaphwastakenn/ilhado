@@ -48,6 +48,7 @@ namespace Ilhado
                 PlayerAgent player = target.GetComponentInParent<PlayerAgent>();
                 if (player != null && player.seat != null && player.seat.isLinked) continue;
                 if (player != null && player.motor != null && player.motor.isTossed) continue;
+                if (player != null && Spares(player)) continue;
                 Vector3 offset = part.bounds.center - center;
                 if (Vector3.Dot(offset, ahead) < -shape.extents.z * 0.25f) continue;
                 Strike(damageable, target, player, part, ahead);
@@ -64,6 +65,8 @@ namespace Ilhado
             }
             for (int i = 0; i < forgotten.Count; i++) struck.Remove(forgotten[i]);
         }
+
+        protected virtual bool Spares(PlayerAgent player) => false;
 
         protected virtual bool RamsBoss(BossBase boss, Vector3 point, Vector3 ahead) => false;
 

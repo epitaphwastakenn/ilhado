@@ -244,6 +244,15 @@ namespace Ilhado
             Weather.windShare = live ? Mathf.Max(cover * 0.6f, intensity) : 0f;
         }
 
+        public static float SeaRage()
+        {
+            WeatherSystem system = instance;
+            if (system == null || !system.isLive) return 0f;
+            WeatherNow current = system.now.Value;
+            float force = current.kind == WeatherKind.Storm || current.kind == WeatherKind.Tornado ? 1f : current.kind == WeatherKind.Blizzard ? 0.8f : current.kind == WeatherKind.Sandstorm ? 0.6f : current.kind == WeatherKind.Rain ? 0.3f : 0f;
+            return force * WeatherPlan.Intensity(system.age, current.duration) * Mathf.Clamp01(current.strength);
+        }
+
         void SenseLocal(float dt)
         {
             PlayerAgent player = Game.localPlayer;

@@ -134,7 +134,7 @@ SeaPoint SeaAt(float2 p, float4 map, float swellFade)
     float shoal = smoothstep(58.0, 13.0, d);
     float bore = lerp(0.24, 1.0, smoothstep(0.0, 10.0, d));
     float amp = _SeaSurf.y * shoal * bore * rough * swellFade;
-    float swellShare = map.z * lerp(lerp(0.55, 0.14, map.w), 1.0, smoothstep(6.0, 50.0, d));
+    float swellShare = map.z * lerp(lerp(0.55, 0.14, map.w), 1.0, smoothstep(6.0, 50.0, d)) * (1.0 + _SeaSurfShape.z * smoothstep(20.0, 160.0, d) + _SeaSurfShape.w * smoothstep(90.0, 300.0, d));
     float reach;
     float level = SwashLevel(p, map, o.swash, reach);
     float beachShare = (1.0 - smoothstep(0.5, 7.0, d)) * swellFade;

@@ -50,6 +50,13 @@ namespace Ilhado
             return seat.shift;
         }
 
+        public static bool On(ulong clientId, Transform root, out Vector3 local)
+        {
+            bool found = seats.TryGetValue(clientId, out Seat seat) && seat.frame == root && Time.time - seat.heard < 0.7f;
+            local = seat.goal;
+            return found;
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
         {

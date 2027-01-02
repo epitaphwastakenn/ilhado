@@ -20,6 +20,7 @@ namespace Ilhado.EditorTools
             VehicleGroundBuilder.Run();
             AircraftBuilder.Run();
             VehicleFarmBuilder.Run();
+            BoatBuilder.Run();
             AssetDatabase.SaveAssets();
         }
 

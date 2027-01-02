@@ -10,7 +10,8 @@ namespace Ilhado
         Helicopter,
         Armor,
         WarHelicopter,
-        Jet
+        Jet,
+        Boat
     }
 
     public partial class VehicleSystem
@@ -40,11 +41,17 @@ namespace Ilhado
                 case "f16":
                 case "f18":
                 case "b2": return VehicleGroup.Jet;
+                case BoatBook.any:
+                case BoatBook.row:
+                case BoatBook.speed:
+                case BoatBook.sail:
+                case BoatBook.trawler:
+                case BoatBook.ski: return VehicleGroup.Boat;
                 default: return VehicleGroup.Ground;
             }
         }
 
-        public static int LimitOf(VehicleGroup group) => group == VehicleGroup.Ground ? 9 : 1;
+        public static int LimitOf(VehicleGroup group) => group == VehicleGroup.Ground ? 9 : group == VehicleGroup.Boat ? boatMost : 1;
 
         public int CountAlive(VehicleGroup group)
         {
@@ -61,10 +68,11 @@ namespace Ilhado
         {
             IReadOnlyList<VehicleSpot> spots = Game.pois.vehicleSpots;
             int world = Game.terrain != null ? Game.terrain.seed & 0x7fffffff : 0;
-            var groups = new List<Entry>[6];
+            var groups = new List<Entry>[7];
             for (int i = 0; i < groups.Length; i++) groups[i] = new List<Entry>();
             for (int i = 0; i < spots.Count; i++)
             {
+                if (GroupOf(spots[i].kind) == VehicleGroup.Boat) continue;
                 string kind = KindFor(spots[i]);
                 if (PrefabOf(kind) == null) kind = PrefabOf(spots[i].kind) != null ? spots[i].kind : null;
                 if (kind != null) groups[(int)GroupOf(kind)].Add(new Entry { spot = spots[i], kind = kind });
@@ -159,6 +167,7 @@ namespace Ilhado
                 }
             }
             CollectStationed(spots, saved);
+            CollectBoats(saved);
         }
     }
 }

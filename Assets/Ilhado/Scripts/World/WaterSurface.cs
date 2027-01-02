@@ -18,6 +18,11 @@ namespace Ilhado
         static float surfHeight;
         static float runUp;
         static float travel;
+        static float rage;
+        static float ocean;
+
+        public const float oceanGrowth = 1.15f;
+        public const float stormGrowth = 0.95f;
 
         public static WaterMap map { get; private set; }
         public static float level { get; private set; }
@@ -26,6 +31,8 @@ namespace Ilhado
         public static Vector4[] swellVectors => swell;
         public static Vector4 surfVector => new Vector4(surfClock, surfHeight, runUp, level);
         public static float travelPerPeriod => travel;
+        public static float storm => rage;
+        public static Vector2 growth => new Vector2(rage * stormGrowth, ocean);
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
@@ -33,6 +40,8 @@ namespace Ilhado
             map = null;
             level = 0f;
             clock = 0d;
+            rage = 0f;
+            ocean = 0f;
         }
 
         public static void Assign(WaterMap value, float seaLevel)
@@ -49,6 +58,8 @@ namespace Ilhado
             surfHeight = look.surfHeight;
             runUp = look.runUp;
             travel = travelScale / period;
+            rage = WeatherSystem.SeaRage();
+            ocean = oceanGrowth * (1f + rage * 0.45f) * (1f - Mathf.Clamp01(look.ice) * 0.6f);
             for (int i = 0; i < swellCount; i++)
             {
                 WaterSwell wave = look.swell[i];
@@ -78,7 +89,7 @@ namespace Ilhado
             float shoal = 1f - Smooth(13f, 58f, d);
             float bore = Mathf.Lerp(0.24f, 1f, Smooth(0f, 10f, d));
             float amplitude = surfHeight * shoal * bore * rough;
-            float share = point.open * Mathf.Lerp(Mathf.Lerp(0.55f, 0.14f, point.beach), 1f, Smooth(6f, 50f, d));
+            float share = point.open * Mathf.Lerp(Mathf.Lerp(0.55f, 0.14f, point.beach), 1f, Smooth(6f, 50f, d)) * (1f + rage * stormGrowth * Smooth(20f, 160f, d) + ocean * Smooth(90f, 300f, d));
             float run = SwashAt(x, z, rough) * (1f - Smooth(0.5f, 7f, d));
             return level + Swell(x, z) * share + amplitude * (profile - 0.24f) + run;
         }

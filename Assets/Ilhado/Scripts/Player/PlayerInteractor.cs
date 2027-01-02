@@ -113,7 +113,9 @@ namespace Ilhado
                 if (!hitCollider.isTrigger) break;
             }
             IInteractable near = FindNearby(eye, ray.direction);
-            return near != null ? near : FamilyDelivery.Beneath(agent.transform.position);
+            if (near != null) return near;
+            IInteractable parcel = FamilyDelivery.Beneath(agent.transform.position);
+            return parcel != null ? parcel : BoatOrder.Offer(agent, ray);
         }
 
         IInteractable FindNearby(Vector3 origin, Vector3 forward)

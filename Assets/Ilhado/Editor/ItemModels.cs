@@ -74,6 +74,12 @@ namespace Ilhado.EditorTools
                 case "missil_guiado":
                 case "bomba_aerea":
                 case Vehicle.kitItem: return VehicleItems.Model(id);
+                case BoatBook.motorItem:
+                case BoatBook.rowItem:
+                case "vale_" + BoatBook.ski:
+                case "vale_" + BoatBook.speed:
+                case "vale_" + BoatBook.sail:
+                case "vale_" + BoatBook.trawler: return BoatBuilder.Item(id);
                 case "maca":
                 case "banana":
                 case "coco":

@@ -46,7 +46,7 @@ namespace Ilhado
             {
                 running = on;
                 gear = 0;
-                Sfx.PlayAt(on ? SfxId.EngineStart : SfxId.EngineStop, Source().position, 0.75f * volume, pitch);
+                Sfx.PlayAt(on ? vehicle.startSound : vehicle.stopSound, Source().position, 0.75f * volume, pitch);
             }
             if (!Prepare(on)) return;
             float dt = Time.deltaTime;
@@ -73,7 +73,7 @@ namespace Ilhado
             idle = SoundLoop.Attach(Source(), idleSound, idleRange);
             drive = SoundLoop.Attach(Source(), driveSound, driveRange);
             skid = SoundLoop.Attach(transform, SfxId.TireSkid, 55f);
-            horn = SoundLoop.Attach(Source(), SfxId.HornLoop, 150f);
+            horn = SoundLoop.Attach(Source(), vehicle.hornSound, 150f);
             horn.fadeIn = 0.02f;
             horn.fadeOut = 0.06f;
             horn.randomStart = false;

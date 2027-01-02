@@ -22,7 +22,7 @@ namespace Ilhado
             }
         }
 
-        public int PickSeat(Vector3 from)
+        public virtual int PickSeat(Vector3 from)
         {
             if (seats.Length == 0) return -1;
             if (seats[0].isFree) return 0;

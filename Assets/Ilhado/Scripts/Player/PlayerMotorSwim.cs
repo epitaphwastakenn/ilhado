@@ -64,6 +64,15 @@ namespace Ilhado
                 return;
             }
             Vector3 position = transform.position;
+            if (isOnDeck)
+            {
+                isInWater = false;
+                localSwimming = false;
+                diving = false;
+                eyeDepth = -1f;
+                dryView = 0f;
+                return;
+            }
             float level = AirPockets.LevelAt(position, out float pool) ? pool : terrain.WaterLevelAt(position.x, position.z);
             float depth = level - position.y;
             float surface = WaterHeight(position);

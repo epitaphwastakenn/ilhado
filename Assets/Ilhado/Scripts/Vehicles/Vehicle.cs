@@ -154,7 +154,7 @@ namespace Ilhado
             ApplyAuthority();
         }
 
-        void Park()
+        protected void Park()
         {
             isParked = true;
             velocity = Vector3.zero;
@@ -219,6 +219,7 @@ namespace Ilhado
             if (!IsSpawned) return;
             TickInput();
             TickLockHold();
+            TickCrew(Time.deltaTime);
             if (!IsServer) return;
             ServerWork(Time.deltaTime);
             ServerTick(Time.deltaTime);
@@ -227,6 +228,18 @@ namespace Ilhado
         protected virtual void ServerWork(float step)
         {
         }
+
+        protected virtual void TickCrew(float step)
+        {
+        }
+
+        public virtual bool Settles(int seat, out Vector3 spot)
+        {
+            spot = default;
+            return false;
+        }
+
+        public virtual bool holdsCrew => false;
 
         void TickInput()
         {
@@ -398,7 +411,7 @@ namespace Ilhado
             speed = velocity.magnitude;
         }
 
-        void CheckGround(float step)
+        protected virtual void CheckGround(float step)
         {
             parkCheck -= step;
             if (parkCheck > 0f) return;

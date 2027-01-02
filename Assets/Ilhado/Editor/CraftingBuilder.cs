@@ -156,6 +156,8 @@ namespace Ilhado.EditorTools
             yield return Recipe(bench, "teclado", 1, "Construção", ("metal", 12));
             yield return Recipe(bench, FishBook.rodId, 1, "Ferramentas", ("madeira", 8), ("corda", 2), ("metal", 1));
             yield return Recipe(bench, "kit_reparo", 1, "Ferramentas", ("metal", 10), ("pano", 2), ("corda", 1));
+            yield return Recipe(bench, BoatBook.rowItem, 1, "Ferramentas", ("madeira", 45), ("corda", 4), ("pano", 4), ("metal", 4));
+            yield return Recipe(bench, BoatBook.motorItem, 1, "Ferramentas", ("metal", 40), ("corda", 1), ("pano", 2));
             yield return Recipe(bench, "mochila_pequena", 1, "Roupas", ("pano", 12), ("corda", 2));
             yield return Recipe(bench, "armario_madeira", 1, "Construção", ("madeira", 40));
             yield return Recipe(bench, "armario_metal", 1, "Construção", ("metal", 45));

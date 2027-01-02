@@ -64,7 +64,7 @@ namespace Ilhado
             seatAim = Mathf.LerpAngle(seatAim, Mathf.Clamp(yaw, -seat.posture.viewLimit, seat.posture.viewLimit), 1f - Mathf.Exp(-16f * dt));
         }
 
-        bool SeatHolds() => seated && seat.canShoot && (holdStyle == HoldStyle.Rifle && !seat.isMounted || holdStyle == HoldStyle.Pistol || holdStyle == HoldStyle.Cannon || holdStyle == HoldStyle.Throwable);
+        bool SeatHolds() => seated && seat.canShoot && (holdStyle == HoldStyle.Rifle && !seat.isMounted || holdStyle == HoldStyle.Pistol || holdStyle == HoldStyle.Cannon || holdStyle == HoldStyle.Throwable || FishingRod.Holds(heldItem));
 
         void PoseSeatBody()
         {

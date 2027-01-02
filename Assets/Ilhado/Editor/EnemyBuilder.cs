@@ -840,6 +840,12 @@ namespace Ilhado.EditorTools
             Sell(stock, "galao_gasolina", 1, 75);
             Sell(stock, "kit_reparo", 1, 140);
             Sell(stock, FishBook.rodId, 1, 90);
+            Sell(stock, BoatBook.rowItem, 1, 420);
+            Sell(stock, BoatBook.motorItem, 1, 650);
+            Sell(stock, "vale_" + BoatBook.ski, 1, 2600);
+            Sell(stock, "vale_" + BoatBook.sail, 1, 3200);
+            Sell(stock, "vale_" + BoatBook.speed, 1, 4200);
+            Sell(stock, "vale_" + BoatBook.trawler, 1, 7800);
         }
 
         static void Mods(List<ShopEntry> stock, params string[] ids)

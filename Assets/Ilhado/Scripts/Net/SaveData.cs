@@ -41,6 +41,7 @@ namespace Ilhado
         public string importedFrom;
         public string weatherState;
         public bool vehiclesKnown;
+        public bool boatsKnown;
         public List<VehicleSave> vehicles = new List<VehicleSave>();
         public int deadzoneSlot = -1;
         public string worldKey;
@@ -144,6 +145,11 @@ namespace Ilhado
         public int lockGroup;
         public bool rotorBroken;
         public int[] rounds;
+        public bool boatMotor;
+        public int boatHold;
+        public Vector3 boatHoldPoint;
+        public string boatSleeper;
+        public InventorySave boatStorage;
     }
 
     [Serializable]

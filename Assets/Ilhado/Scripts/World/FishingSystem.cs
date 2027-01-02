@@ -116,7 +116,7 @@ namespace Ilhado
             }
         }
 
-        static bool Fishes(PlayerAgent player) => player != null && player.isAlive && player.inventory != null && FishingRod.Holds(player.inventory.heldItem) && (player.motor == null || !player.motor.isSwimming) && (player.seat == null || !player.seat.isPosed);
+        static bool Fishes(PlayerAgent player) => player != null && player.isAlive && player.inventory != null && FishingRod.Holds(player.inventory.heldItem) && (player.motor == null || !player.motor.isSwimming) && (player.seat == null || !player.seat.isPosed || VehicleBoat.Angler(player));
 
         static float Planar(Vector3 a, Vector3 b) => new Vector2(a.x - b.x, a.z - b.z).magnitude;
 

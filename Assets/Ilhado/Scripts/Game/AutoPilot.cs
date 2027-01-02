@@ -1035,7 +1035,7 @@ namespace Ilhado
             GameSettings.Save();
         }
 
-        static string Arg(string[] args, string key, string fallback)
+        internal static string Arg(string[] args, string key, string fallback)
         {
             int index = System.Array.IndexOf(args, key);
             return index >= 0 && index + 1 < args.Length && !args[index + 1].StartsWith("-") ? args[index + 1] : fallback;

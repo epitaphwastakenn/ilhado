@@ -42,6 +42,7 @@ namespace Ilhado
         class Gauge
         {
             public TextMeshProUGUI label;
+            public string title;
             public Image fill;
             public Color color;
             public float value = 1f;
@@ -123,7 +124,9 @@ namespace Ilhado
                     UiKit.Stretch(nameLabel.rectTransform, 16f, 16f + room, 11f, height - 38f);
                 }
             }
-            Fill(fuel, vehicle.fuel01, 0.15f);
+            Title(fuel, vehicle.fuelTitle);
+            Title(body, vehicle.bodyTitle);
+            Fill(fuel, vehicle.fuelShown, vehicle.fuelAlarm);
             Fill(body, vehicle.health01, Vehicle.smokeBelow);
             bool hint = GameSettings.vehicleKeys && hintPairs.Count > 0;
             if (hint == hinted) return;
@@ -155,7 +158,7 @@ namespace Ilhado
                 shownSpeed = -1;
                 shownExtra = null;
                 extraLabel.text = string.Empty;
-                fuel.value = vehicle.fuel01;
+                fuel.value = vehicle.fuelShown;
                 body.value = vehicle.health01;
                 nextHint = 0f;
             }
@@ -173,6 +176,11 @@ namespace Ilhado
             if (!hinted) return;
             hinted = false;
             hintTween.Out(new Vector2(30f, 0f), true);
+        }
+
+        static void Title(Gauge gauge, string title)
+        {
+            if (!ReferenceEquals(gauge.title, title)) gauge.label.text = gauge.title = title;
         }
 
         void Fill(Gauge gauge, float value, float low)
