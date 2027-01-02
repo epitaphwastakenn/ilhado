@@ -108,7 +108,11 @@ namespace Ilhado
                 Quaternion turn = tile.rotation;
                 float rise = Mathf.Clamp01((Time.time - look.soilAt) / popSeconds);
                 bool close = away < shadowReach;
-                Put(tile.Has(FarmMark.Wet) ? library.soilWet : library.soilDry, Matrix4x4.TRS(tile.spot, turn, new Vector3(tile.Has(FarmMark.Bed) ? 1f : 1.04f, Mathf.Lerp(0.2f, 1f, rise), tile.Has(FarmMark.Bed) ? 1f : 1.04f)), close, library.plant);
+                bool bed = tile.Has(FarmMark.Bed);
+                bool wet = tile.Has(FarmMark.Wet);
+                Mesh soil = bed ? wet ? library.soilWet : library.soilDry : FarmSoil.Shape(tile.id, wet);
+                Quaternion lie = bed || tile.id % 2 == 0 ? turn : turn * Quaternion.Euler(0f, 180f, 0f);
+                Put(soil, Matrix4x4.TRS(tile.spot, lie, new Vector3(1f, Mathf.Lerp(0.2f, 1f, rise), 1f)), close, library.plant);
                 if (tile.crop == 0) continue;
                 float size = Size(tile);
                 float pop = Mathf.Clamp01((Time.time - look.changed) / popSeconds);

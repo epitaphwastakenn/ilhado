@@ -13,6 +13,7 @@ namespace Ilhado
         static bool started;
         static bool firing;
         static int held;
+        static Vector2 walk;
         static int passed;
         static int failed;
         static AutoPilot pilot;
@@ -37,11 +38,13 @@ namespace Ilhado
             AutoPilot.RegisterMode("rocaVolta", (owner, player, t) => Drive(owner, player, t, Back));
             AutoPilot.RegisterMode("rocaRede", (owner, player, t) => Drive(owner, player, t, () => Game.isHost ? Host() : Guest()));
             AutoPilot.ShareMode("rocaRede");
+            AutoPilot.RegisterMode("rocaFinal", (owner, player, t) => Drive(owner, player, t, Last));
         }
 
         static void Drive(AutoPilot owner, PlayerAgent player, float t, System.Func<IEnumerator> routine)
         {
             GameInput.simulatedFire = firing;
+            GameInput.simulatedMove = walk;
             if (Game.isHost) player.vitals.godMode = true;
             if (t > 280f && owner.Once("rocaLimite"))
             {
@@ -351,6 +354,151 @@ namespace Ilhado
             farm.PickFieldRpc(stalk);
             yield return new WaitForSeconds(0.5f);
             Check(near.cutPlants > 0 && Count(CropField.ItemOf(kind)) > before, $"colher na fazenda do mapa deu {Count(CropField.ItemOf(kind)) - before} {CropField.ItemOf(kind)}");
+        }
+
+        static IEnumerator Last()
+        {
+            bool cold = FarmSystem.mapIndex == CropBook.tundraMap;
+            if (!Field(out Vector3 center, 4, 14))
+            {
+                Check(false, "sem campo");
+                yield return End("rocaFinal");
+                yield break;
+            }
+            for (int i = 0; i < 56; i++) farm.ServerPut(Spot(center, i % 4, i / 4, 4, 14), 0f, i < 8 ? string.Empty : CropBook.wheat, 1f, i % 8 < 4 ? 0f : 1f);
+            yield return new WaitForSeconds(2f);
+            Vector3 near = Spot(center, 0, 0, 4, 14);
+            yield return Stand(near + new Vector3(-1.1f, 0f, -1.6f), near + new Vector3(0.3f, 0f, -0.3f));
+            yield return new WaitForSeconds(0.8f);
+            Snap("borda_perto");
+            Drone("borda_lado", near + new Vector3(-3f, 1.5f, -2.6f), near + new Vector3(0.6f, 0f, 0.8f), 50f, 800f);
+            if (cold) yield return Glasshouse(center);
+            yield return Guarded(center);
+            if (!cold) yield return Drive(center);
+            yield return Trade();
+            LootTable[] tables = Game.data.lootTables.Where(table => table != null && table.entries.Any(entry => entry.item != null && FarmRules.SeedOf(entry.item) != null)).ToArray();
+            int seeds = 0;
+            var rolled = new List<ItemStack>();
+            for (int i = 0; i < 100 && tables.Length > 0; i++)
+            {
+                rolled.Clear();
+                tables[i % tables.Length].Roll(rolled, 0f);
+                if (rolled.Any(stack => FarmRules.SeedOf(stack.definition) != null)) seeds++;
+            }
+            Check(seeds > 10, $"semente em {seeds} de 100 caixas de fazenda, tabelas {tables.Length}");
+            yield return End("rocaFinal");
+        }
+
+        static IEnumerator Guarded(Vector3 center)
+        {
+            foreach (FarmTileState tile in farm.all.ToList()) farm.ServerFill(tile.id, CropBook.carrot, 0.7f);
+            me.motor.Teleport(center + new Vector3(0f, 0.5f, -30f), 0f);
+            var built = new List<StructurePiece>();
+            BuildPiece scare = Game.building.catalog.Find("espantalho");
+            BuildPiece fence = Game.building.catalog.Find("cerca_madeira");
+            Check(scare != null && fence != null, "peças espantalho e cerca existem");
+            if (scare == null || fence == null) yield break;
+            built.Add(Game.building.ServerSpawnFor(scare, Low(center + Vector3.right * 4.4f), Quaternion.identity, me));
+            for (int i = 0; i < 9; i++) for (int side = -1; side <= 1; side += 2) built.Add(Game.building.ServerSpawnFor(fence, Low(center + new Vector3(side * 5.5f, 0f, -11.25f + (i + 0.5f) * 2.5f)), Quaternion.Euler(0f, 90f, 0f), me));
+            for (int i = 0; i < 4; i++) for (int side = -1; side <= 1; side += 2) built.Add(Game.building.ServerSpawnFor(fence, Low(center + new Vector3(-5f + (i + 0.5f) * 2.5f, 0f, side * 11.6f)), Quaternion.identity, me));
+            yield return new WaitForSeconds(1f);
+            Check(farm.all.All(tile => tile.Has(FarmMark.Bed) || CropScarecrow.Guards(tile.spot)), "espantalho cobre a roça");
+            Check(farm.all.All(tile => tile.Has(FarmMark.Bed) || FarmGround.Fenced(tile.spot)), $"cerca fecha a roça ({farm.all.Count(tile => FarmGround.Fenced(tile.spot))}/{farm.all.Count})");
+            farm.pestPace = 200f;
+            int came = 0;
+            for (float since = Time.time; Time.time - since < 20f;)
+            {
+                came = Mathf.Max(came, farm.pestCount);
+                yield return null;
+            }
+            Check(came == 0, "com espantalho e cerca nenhuma praga em 20 s de ataque seguido");
+            foreach (StructurePiece piece in built) if (piece != null && piece.IsSpawned) piece.NetworkObject.Despawn(true);
+            yield return Until(() => farm.pestCount > 0, 20f);
+            Check(farm.pestCount > 0, "sem eles a praga volta");
+            farm.pestPace = 0.05f;
+        }
+
+        static Vector3 Low(Vector3 spot)
+        {
+            spot.y = Game.terrain.GetHeight(spot.x, spot.z);
+            return spot;
+        }
+
+        static IEnumerator Glasshouse(Vector3 center)
+        {
+            Vector3 spot = Low(center + new Vector3(-9f, 0f, 0f));
+            BuildPiece bed = Game.building.catalog.Find("canteiro");
+            BuildPiece roof = Game.building.catalog.Find("estufa_telhado");
+            Check(bed != null && roof != null, "peças canteiro e telhado de estufa existem");
+            if (bed == null || roof == null) yield break;
+            Game.building.ServerSpawnFor(bed, spot, Quaternion.identity, me);
+            yield return Until(() => farm.all.Count(tile => tile.Has(FarmMark.Bed)) >= 2, 8f);
+            FarmTileState soil = farm.all.FirstOrDefault(tile => tile.Has(FarmMark.Bed));
+            yield return Hold("semente_abacaxi", 4);
+            me.motor.Teleport(spot + new Vector3(0f, 0.2f, -2f), 0f);
+            yield return new WaitForSeconds(0.5f);
+            farm.PlantRpc(soil.id);
+            yield return new WaitForSeconds(0.6f);
+            Check(farm.all.First(tile => tile.id == soil.id).crop == 0, "abacaxi recusado na neve sem estufa");
+            Game.building.ServerSpawnFor(roof, spot + new Vector3(0f, 3f, -1.5f), Quaternion.identity, me);
+            Game.building.ServerSpawnFor(roof, spot + new Vector3(0f, 3f, 1.5f), Quaternion.Euler(0f, 180f, 0f), me);
+            yield return Until(() => farm.all.Any(tile => tile.id == soil.id && tile.Has(FarmMark.Roofed)), 40f);
+            Check(farm.all.Any(tile => tile.id == soil.id && tile.Has(FarmMark.Roofed)), "telhado de vidro vira estufa");
+            farm.PlantRpc(soil.id);
+            yield return new WaitForSeconds(0.6f);
+            Check(farm.all.First(tile => tile.id == soil.id).plant?.id == CropBook.pineapple, "abacaxi pega na estufa da Tundra");
+            Drone("estufa", spot + new Vector3(-4.5f, 2.6f, -6.5f), spot + Vector3.up * 1.2f, 55f, 800f);
+        }
+
+        static IEnumerator Drive(Vector3 center)
+        {
+            foreach (FarmTileState tile in farm.all.ToList()) farm.ServerFill(tile.id, CropBook.wheat, 1f);
+            me.inventory.ServerClear();
+            Vector3 spot = Low(center + new Vector3(0f, 0f, -18f)) + Vector3.up * 0.6f;
+            var machine = VehicleSystem.instance.Spawn("colheitadeira", spot, Quaternion.identity, Swatch.ClothRed) as VehicleHarvester;
+            Check(machine != null, "colheitadeira no campo");
+            if (machine == null) yield break;
+            machine.ServerSetup(machine.maxHealth, machine.tankLiters);
+            me.motor.Teleport(machine.transform.TransformPoint(new Vector3(-machine.shape.extents.x - 0.9f, 0.4f, 0.6f)), 90f);
+            yield return new WaitForSeconds(1f);
+            me.seat.RequestEnterRpc(machine.NetworkObjectId);
+            yield return Until(() => me.seat.isDriver, 4f);
+            Check(me.seat.isDriver, "entrei na colheitadeira");
+            yield return new WaitForSeconds(2f);
+            int ripe = farm.all.Count(tile => tile.ripe);
+            walk = Vector2.up;
+            yield return new WaitForSeconds(5f);
+            Snap("colheitadeira");
+            yield return Until(() => farm.all.Count(tile => tile.ripe) < 6, 9f);
+            walk = Vector2.zero;
+            yield return new WaitForSeconds(4f);
+            int left = farm.all.Count(tile => tile.ripe);
+            Check(left < ripe, $"dirigindo, ceifou {ripe - left} de {ripe} quadrados");
+            Check(Count(CropBook.wheat) > 0, $"motorista recebeu {Count(CropBook.wheat)} trigo, {Count(CropBook.hay)} feno, {Count("semente_trigo")} sementes");
+            me.seat.ServerLeave(machine.CurrentPose());
+            yield return new WaitForSeconds(1f);
+        }
+
+        static IEnumerator Trade()
+        {
+            Trader trader = Object.FindObjectsByType<Trader>(FindObjectsInactive.Exclude).FirstOrDefault(shop => shop.IsSpawned && shop.catalog != null);
+            Check(trader != null, "achei o vendedor");
+            if (trader == null) yield break;
+            me.inventory.ServerClear();
+            me.motor.Teleport(trader.transform.position + trader.transform.forward * 1.6f + Vector3.up * 0.2f, trader.transform.eulerAngles.y + 180f);
+            yield return new WaitForSeconds(1.5f);
+            DebugCheats.Give(me, "coin", 200);
+            int entry = System.Array.FindIndex(trader.catalog.entries, sold => sold.item != null && sold.item.id == "semente_trigo");
+            int coins = Count("coin");
+            if (entry >= 0) trader.RequestBuyRpc(entry, 1);
+            yield return new WaitForSeconds(0.6f);
+            Check(Count("semente_trigo") > 0 && Count("coin") < coins, $"comprei {Count("semente_trigo")} sementes por {coins - Count("coin")} moedas");
+            DebugCheats.Give(me, CropBook.pumpkin, 5);
+            yield return new WaitForSeconds(0.4f);
+            coins = Count("coin");
+            if (me.inventory.model.TryFind(Game.items.IndexOf(CropBook.pumpkin), out ItemLocation at, out _)) trader.RequestSellRpc(at);
+            yield return new WaitForSeconds(0.6f);
+            Check(Count(CropBook.pumpkin) == 0 && Count("coin") > coins, $"vendi 5 abóboras por {Count("coin") - coins} moedas");
         }
 
         static IEnumerator Beds(Vector3 center)
