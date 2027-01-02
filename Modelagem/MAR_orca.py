@@ -24,8 +24,8 @@ def orca():
         lobe = np.interp(t, [0.5, 0.56, 0.64, 0.7, 0.75], [-0.2, -0.05, -0.035, -0.038, -0.06])
         white = suave(0.0035, -0.0035, mid - line)
         gap = suave(0.0035, -0.0035, np.abs(mid - (line + lobe) / 2 + 0.014) - 0.007) * suave(0.56, 0.58, t) * suave(0.72, 0.68, t) * 0
-        c = np.zeros(t.shape + (3,)) + rgb('14181c')
-        c = mistura(c, '20272d', suave(0.03, 0.1, y) * 0.8)
+        c = np.zeros(t.shape + (3,)) + rgb('1d242a')
+        c = mistura(c, '333e47', suave(0.03, 0.1, y) * 0.8)
         c = mistura(c, 'dcdcd3', np.clip(white - gap, 0, 1) * suave(0.9, 0.8, t))
         a = 0.3
         u, v = (z - 0.315) * math.cos(a) + (y - 0.03) * math.sin(a), -(z - 0.315) * math.sin(a) + (y - 0.03) * math.cos(a)

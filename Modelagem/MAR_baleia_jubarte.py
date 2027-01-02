@@ -13,6 +13,7 @@ def baleia():
         [(0, -0.022), (0.006, -0.036), (0.03, -0.053), (0.08, -0.071), (0.17, -0.091), (0.28, -0.103), (0.4, -0.1), (0.54, -0.081), (0.7, -0.049), (0.85, -0.022), (0.95, -0.008), (1, -0.003)],
         [(0, 0.014), (0.005, 0.028), (0.03, 0.045), (0.09, 0.061), (0.18, 0.077), (0.3, 0.09), (0.42, 0.087), (0.55, 0.07), (0.7, 0.043), (0.83, 0.022), (0.93, 0.0135), (1, 0.016)],
         head=0.5, tail=-0.44, mid=[(0, 0.5), (0.2, 0.42), (0.5, 0.45), (1, 0.5)], round=[(0, 0.75, 1.05), (0.15, 0.85, 1.1), (0.35, 0.95, 1), (0.8, 1.15, 1), (1, 1.2, 1)],
+        bulge=lambda p, t, q: p * np.stack([1 + 0.15 * suave(0.04, 0.3, t) * suave(0.95, 0.5, t), 1 + 0.15 * suave(0.04, 0.3, t) * suave(0.95, 0.5, t), np.ones(np.shape(t))], -1),
         mouth=dict(t0=0.0, t1=0.215, line=curva([(0, -0.013), (0.04, -0.008), (0.1, -0.005), (0.15, -0.009), (0.185, -0.021), (0.215, -0.039)]), roof=0.014, floor=0.05, tongue=0.022, share=0.24, pack=1.25, soft=0.34))
     N = 34
 
@@ -32,10 +33,10 @@ def baleia():
         z, y, t, q = p[..., 2], p[..., 1], i['t'], i['q']
         big, mid, fine = nuvem(p, 0.14, 3), nuvem(p, 0.035, 6), nuvem(p, 0.007, 5)
         high = (y - body.bottom(t)) / np.maximum(body.top(t) - body.bottom(t), 1e-6)
-        c = faixa(np.clip(high + 0.1 * big, 0, 1), [(0, '4b565d'), (0.35, '3d4850'), (0.7, '2e3840'), (1, '242c33')])
+        c = faixa(np.clip(high + 0.1 * big, 0, 1), [(0, '7d8a92'), (0.35, '5c6b76'), (0.7, '46545f'), (1, '37434d')])
         c = mistura(c, '5a666d', suave(0.15, 0.7, mid) * 0.4)
-        white = suave(0.02, 0.2, 0.3 * big + 0.22 * mid + 0.2 - high * 1.1) * suave(0.75, 0.4, t)
-        c = mistura(c, 'b9bdb8', white * 0.85)
+        white = suave(0.02, 0.2, 0.3 * big + 0.22 * mid + 0.36 - high * 1.05) * suave(0.75, 0.4, t)
+        c = mistura(c, 'd3d7d2', white * 0.9)
         on, f = pregas(i, t, q)
         groove = suave(0.62, 0.98, f)
         ridge = suave(0.55, 0.1, f)
@@ -106,7 +107,7 @@ def baleia():
         s, c_, p = i['s'], i['c'], i['p']
         big, mid, fine = nuvem(p, 0.07, 13), nuvem(p, 0.02, 16), nuvem(p, 0.006, 15)
         under = (i['side'] < 0)
-        c = np.zeros(c_.shape + (3,)) + rgb('262f36')
+        c = np.zeros(c_.shape + (3,)) + rgb('3a4650')
         light = np.where(under, suave(-0.3, 0.05, 0.3 + 0.3 * big + 0.2 * mid), suave(0.06, 0.25, 0.42 * big + 0.3 * mid + 0.2 * s - 0.12 + 0.3 * suave(0.2, 0, c_)))
         c = mistura(c, 'c9ccc6', light * 0.92)
         c = mistura(c, '565f63', suave(0.15, 0.5, mid) * light * 0.35)
@@ -115,19 +116,19 @@ def baleia():
         c = mistura(c, '39444a', suave(0.1, 0.03, d) * (who > 0.7) * suave(0.25, 0.05, c_))
         return c * (1 + 0.09 * mid + 0.09 * fine)[..., None]
     knobs = lambda s: 0.0042 * np.maximum(0, np.cos(np.asarray(s) * tau * 7.5)) ** 2 * suave(0.12, 0.25, np.asarray(s)) * (1.15 - 0.5 * np.asarray(s))
-    le = curva([(0, 0.05, -0.036, 0.25), (0.15, 0.095, -0.056, 0.243), (0.4, 0.17, -0.086, 0.2), (0.7, 0.25, -0.115, 0.132), (0.92, 0.295, -0.13, 0.074), (1, 0.306, -0.133, 0.05)])
+    le = curva([(0, 0.06, -0.04, 0.25), (0.15, 0.098, -0.056, 0.243), (0.4, 0.17, -0.086, 0.2), (0.7, 0.25, -0.115, 0.132), (0.92, 0.295, -0.13, 0.074), (1, 0.306, -0.133, 0.05)])
     te = curva([(0, 0.05, -0.042, 0.185), (0.15, 0.086, -0.058, 0.184), (0.4, 0.15, -0.086, 0.146), (0.7, 0.228, -0.115, 0.086), (0.92, 0.284, -0.13, 0.05), (1, 0.303, -0.133, 0.043)])
     lead = lambda s: le(s) + knobs(s)[..., None] * vec(0.55, 0, 1)
     arm = haste(b, ['nad{}', 'nad{}2', 'nad{}3'], [0.085, 0.165, 0.245], [0.014, 0.03, 0.03])
     b.asa(lead, te, curva([(0, 0.0115), (0.3, 0.0085), (0.7, 0.0055), (1, 0.0014)]), np.linspace(0, 1, 31), (360, 700), nadadeira, arm, 5, both=True, label='peitoral')
-    escura = lambda i: mistura(np.zeros(i['c'].shape + (3,)) + rgb('262f36'), '59646a', suave(0.1, 0.6, nuvem(i['p'], 0.02, 3)) * 0.5)
-    b.asa(curva([(0, 0, 0.045, -0.11), (0.5, 0, 0.066, -0.147), (1, 0, 0.077, -0.18)]), curva([(0, 0, 0.03, -0.215), (0.5, 0, 0.055, -0.199), (1, 0, 0.073, -0.196)]), curva([(0, 0.011), (0.6, 0.0075), (1, 0.002)]), np.linspace(0, 1, 6), (110, 130), escura, b.dorso, 5, label='dorsal', flare=0.5)
+    escura = lambda i: mistura(np.zeros(i['c'].shape + (3,)) + rgb('3a4650'), '59646a', suave(0.1, 0.6, nuvem(i['p'], 0.02, 3)) * 0.5)
+    b.asa(curva([(0, 0, 0.05, -0.105), (0.5, 0, 0.075, -0.147), (1, 0, 0.088, -0.18)]), curva([(0, 0, 0.03, -0.215), (0.5, 0, 0.063, -0.199), (1, 0, 0.084, -0.196)]), curva([(0, 0.011), (0.6, 0.0075), (1, 0.002)]), np.linspace(0, 1, 6), (110, 130), escura, b.dorso, 5, label='dorsal', flare=0.5)
 
     def leque(i):
         p, c_, under = i['p'], i['c'], i['side'] < 0
         a = np.abs(p[..., 0]) / 0.17
         mid, fine, big = nuvem(p, 0.018, 23), nuvem(p, 0.005, 25), nuvem(p, 0.06, 29)
-        c = np.zeros(c_.shape + (3,)) + rgb('262f36')
+        c = np.zeros(c_.shape + (3,)) + rgb('3a4650')
         light = under * suave(0.1, 0.32, 0.55 - np.abs(c_ - 0.55) * 1.2 + 0.35 * big + 0.25 * mid) * suave(0.08, 0.2, a + 0.1 * mid) * suave(1.02, 0.85, a + 0.06 * mid)
         c = mistura(c, 'ced0ca', light * 0.94)
         for k in range(9):

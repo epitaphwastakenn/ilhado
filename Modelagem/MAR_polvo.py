@@ -24,7 +24,7 @@ def polvo():
 
     def couro(p, seed=0):
         big, mid, fine = nuvem(p, 0.09, 3 + seed), nuvem(p, 0.025, 6), nuvem(p, 0.007, 5)
-        c = faixa(np.clip(0.5 + 0.6 * big + 0.35 * mid, 0, 1), [(0, '6e2a1c'), (0.45, 'a0442a'), (0.75, 'bf6540'), (1, 'd99a6c')])
+        c = faixa(np.clip(0.5 + 0.6 * big + 0.35 * mid, 0, 1), [(0, '8a3623'), (0.45, 'bf5634'), (0.75, 'd97c50'), (1, 'eeb283')])
         d, who = pintas(p, 0.018, 4)
         c = mistura(c, 'e8c19a', suave(0.26, 0.14, d) * (who > 0.5) * 0.55)
         d, who = pintas(p, 0.0065, 9)

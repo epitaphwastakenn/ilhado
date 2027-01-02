@@ -40,8 +40,8 @@ def jamanta():
         x, z, c_ = np.abs(p[..., 0]), p[..., 2], i['c']
         a = x / half
         big, mid, fine = nuvem(p, 0.13, 3), nuvem(p, 0.035, 6), nuvem(p, 0.008, 5)
-        c = np.zeros(a.shape + (3,)) + rgb('232a33')
-        c = mistura(c, '39434e', suave(-0.2, 0.5, big) * 0.55)
+        c = np.zeros(a.shape + (3,)) + rgb('303a46')
+        c = mistura(c, '4d5a68', suave(-0.2, 0.5, big) * 0.55)
         patch = suave(0.015, -0.015, np.abs(z - 0.155 + 0.25 * (x - 0.12) + 0.014 * mid) - 0.045 * suave(0.03, 0.12, x) * suave(0.36, 0.2, x))
         c = mistura(c, 'c8ccca', patch * 0.9 * suave(0.035, 0.07, x))
         c = mistura(c, '9aa3a6', suave(0.05, 0.0, back(a) * -1 + z) * suave(0.2, 0.5, a) * 0.5)

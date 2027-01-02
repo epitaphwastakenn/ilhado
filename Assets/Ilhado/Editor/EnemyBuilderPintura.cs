@@ -26,7 +26,7 @@ namespace Ilhado.EditorTools
             if (shines)
             {
                 material.SetTexture("_EmissionMap", SkinPicture(path + "_luz.png", false));
-                material.SetColor("_EmissionColor", Color.white * 1.7f);
+                material.SetColor("_EmissionColor", Color.white * (file == "enguia_lume" ? 5f : file == "agua_viva" ? 2.4f : 1.7f));
                 material.EnableKeyword("_EMISSION");
                 material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
             }

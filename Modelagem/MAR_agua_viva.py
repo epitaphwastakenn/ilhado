@@ -39,7 +39,7 @@ def agua_viva():
         c = mistura(c, 'fbe6f4', suave(0.25, 0.1, d) * 0.6)
         alpha = 0.24 + 0.2 * suave(0.5, 1.0, r) + 0.36 * vein + 0.16 * fine + 0.35 * suave(0.94, 0.99, r) + 0.15 * suave(0.25, 0.1, d) + 0.1 * big
         alpha = np.where(t > 0.55, alpha * 0.55, alpha)
-        glow = c * (0.06 + 0.16 * suave(0.93, 1.0, r) + 0.14 * vein)[..., None]
+        glow = c * (0.3 + 0.42 * suave(0.93, 1.0, r) + 0.32 * vein + 0.25 * suave(0.25, 0.1, d))[..., None]
         return c, alpha, glow
 
     def pele(p):
@@ -56,7 +56,7 @@ def agua_viva():
 
     def gonada(i):
         c = faixa(i['u'], [(0, 'ffd9ec'), (0.6, 'e88fc0'), (1, 'b85a9c')])
-        return c, None, c * 0.3
+        return c, None, c * 0.8
     spot = b.lugar(60, 60)
     for k in range(4):
         a = tau * (k + 0.5) / 4
@@ -71,7 +71,7 @@ def agua_viva():
         edge = np.abs(np.cos(i['g']))
         c = mistura(c, 'd0609f', suave(0.75, 1.0, edge) * 0.7)
         c = mistura(c, 'c07fc8', suave(0.1, 0.5, ruido(i['p'], 0.02, 3)) * 0.4)
-        return c, None, c * 0.12
+        return c, None, c * 0.42
     spot = b.lugar(70, 300)
     for k in range(4):
         a = tau * (k + 0.5) / 4
@@ -92,7 +92,7 @@ def agua_viva():
     def fio(i):
         s = np.broadcast_to(i['s'], i['u'].shape)
         c = mistura(faixa(s, [(0, 'b68ad8'), (1, 'f0d8f2')]), '7a4fb8', suave(0.3, 0.9, np.cos(s * 260)) * 0.5)
-        return c, None, c * 0.16
+        return c, None, c * 0.5
     spot = b.lugar(20, 300)
     first = True
     for k in range(16):

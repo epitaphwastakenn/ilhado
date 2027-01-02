@@ -205,7 +205,7 @@ namespace Ilhado
 
         void Sink(float dt)
         {
-            tilt = Quaternion.Slerp(tilt, isMarine ? Quaternion.Euler(0f, 0f, 165f) : Quaternion.identity, 1f - Mathf.Exp(-1.2f * dt));
+            tilt = Quaternion.Slerp(tilt, isMarine && !body.Has(body.deathClip) ? Quaternion.Euler(0f, 0f, 165f) : Quaternion.identity, 1f - Mathf.Exp(-1.2f * dt));
             if (isMarine && SeaRoom.isReady)
             {
                 float room = Mathf.Max(0f, SeaRoom.Top(transform.position) - enemy.height * 0.8f - transform.position.y);

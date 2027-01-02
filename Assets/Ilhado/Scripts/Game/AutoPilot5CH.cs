@@ -64,6 +64,7 @@ namespace Ilhado
             AutoPilot88SINAL.Register();
             AutoPilot89NAVE.Register();
             AutoPilot89MARE.Register();
+            AutoPilot89MAR.Register();
             string[] args = System.Environment.GetCommandLineArgs();
             if (System.Array.IndexOf(args, "-lookNet") < 0 || System.Array.IndexOf(args, "client") < 0) return;
             var watcher = new GameObject("[Cliente do visual]");
