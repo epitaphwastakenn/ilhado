@@ -379,7 +379,7 @@ namespace Ilhado
         {
             TerrainGenerator terrain = Game.terrain;
             if (terrain == null || !terrain.isGenerated) return;
-            float away = new Vector2(position.x, position.z).magnitude - terrain.boundaryRadius;
+            float away = new Vector2(position.x, position.z).magnitude - terrain.reachRadius;
             Vector3 inward = new Vector3(-position.x, 0f, -position.z).normalized;
             float facing = Vector3.Dot(inward, Quaternion.Euler(0f, heading, 0f) * Vector3.forward);
             if (isLost) isLost = away > outerRoom - warnRoom * 1.8f && facing < 0.8f;

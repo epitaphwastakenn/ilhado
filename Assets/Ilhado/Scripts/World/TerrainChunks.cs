@@ -56,6 +56,7 @@ namespace Ilhado
                 }
             });
             terrainShape.Roughen(heights, verts, step, origin);
+            BuildOceanHeights(worldSeed);
         }
 
         IEnumerator<LoadPause> BuildTerrain(int worldSeed)

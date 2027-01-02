@@ -126,7 +126,7 @@ namespace Ilhado
             return player != null && player.cameraRig != null && player.cameraRig.worldCamera != null ? player.cameraRig.worldCamera : null;
         }
 
-        static float Reach() => Game.terrain != null ? Game.terrain.boundaryRadius + 170f : 800f;
+        static float Reach() => Game.terrain != null ? Game.terrain.reachRadius + 170f : 800f;
 
         public void Sense(float dt)
         {

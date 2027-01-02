@@ -277,6 +277,7 @@ namespace Ilhado
             if (skyInstance == null)
             {
                 WeatherLook.Apply(this, colors);
+                SeaMap.Haze();
                 return;
             }
             float exposure = blend < 0.5f ? colors.daySkyExposure * glimmer : colors.nightSkyExposure * moonTint * Mathf.Lerp(0.35f, 1f, rising);
@@ -287,6 +288,7 @@ namespace Ilhado
             if (skyInstance.GetFloat(exposureId) != exposure) skyInstance.SetFloat(exposureId, exposure);
             if (skyInstance.GetFloat(atmosphereId) != air) skyInstance.SetFloat(atmosphereId, air);
             WeatherLook.Apply(this, colors);
+            SeaMap.Haze();
         }
 
         void Shine(Color color, float power, float shadow)

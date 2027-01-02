@@ -102,6 +102,16 @@ namespace Ilhado
             return new Vector3(-position.x, 0f, -position.z) / away * (push * push * currentStrength);
         }
 
+        public static void Haze()
+        {
+            PlayerAgent player = Game.localPlayer;
+            if (player == null || !isWide) return;
+            Camera view = player.cameraRig != null ? player.cameraRig.worldCamera : null;
+            Vector3 at = view != null ? view.transform.position : player.transform.position;
+            float share = TerrainShape.SmoothStep01((new Vector2(at.x, at.z).magnitude - limit + 230f) / 200f) * Mathf.Clamp01(1.6f - at.y / 160f);
+            if (share > 0f) RenderSettings.fogDensity = Mathf.Lerp(RenderSettings.fogDensity, Mathf.Max(RenderSettings.fogDensity, 0.016f), share);
+        }
+
         public static bool TryFind(System.Random random, float minDepth, float maxDepth, float minShore, out Vector3 point) => TryFind(random, Vector3.zero, limit - currentBand, minDepth, maxDepth, minShore, out point);
 
         public static bool TryFind(System.Random random, Vector3 near, float reach, float minDepth, float maxDepth, float minShore, out Vector3 point)

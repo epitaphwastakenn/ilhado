@@ -86,7 +86,7 @@ namespace Ilhado
                         bool coast = left <= sea + 0.02f || right <= sea + 0.02f || down <= sea + 0.02f || up <= sea + 0.02f;
                         if (coast) color = Color.Lerp(color, new Color(0.25f, 0.22f, 0.18f), 0.55f);
                     }
-                    color.a = 1f;
+                    color.a = terrain.hasOcean ? 1f - TerrainShape.SmoothStep01((new Vector2(-half + (x + 0.5f) * pixel, z).magnitude - 655f) / 55f) : 1f;
                     pixels[index] = color;
                 }
             });
@@ -96,6 +96,67 @@ namespace Ilhado
             DrawMarks(marks, pixels, size, half, pixel);
             DrawCaves(terrain.caves, pixels, size, half, pixel);
             return pixels;
+        }
+
+        static Color SeaTone(float depth, Color shallow, Color deep)
+        {
+            Color color = Color.Lerp(shallow, deep, TerrainShape.SmoothStep01(depth / 6.5f));
+            return depth > 6.5f ? Color.Lerp(color, new Color(deep.r * 0.42f, deep.g * 0.46f, deep.b * 0.62f), TerrainShape.SmoothStep01((depth - 7f) / 48f)) : color;
+        }
+
+        public static Color32[] Chart(TerrainGenerator terrain, int size)
+        {
+            var pixels = new Color32[size * size];
+            float half = terrain.chartSize * 0.5f;
+            float pixel = terrain.chartSize / size;
+            float sea = terrain.seaLevel;
+            DayNightColors colors = terrain.map != null && terrain.map.colors != null ? terrain.map.colors : new DayNightColors();
+            Color foam = Color.Lerp(colors.mapShallow, Color.white, 0.55f);
+            Color mist = Color.Lerp(colors.mapDeep, new Color(0.62f, 0.68f, 0.74f), 0.55f);
+            Parallel.For(0, size, y =>
+            {
+                float z = -half + (y + 0.5f) * pixel;
+                for (int x = 0; x < size; x++)
+                {
+                    float wx = -half + (x + 0.5f) * pixel;
+                    float height = terrain.GetHeight(wx, z) - sea;
+                    float right = terrain.GetHeight(wx + pixel, z) - sea;
+                    float up = terrain.GetHeight(wx, z + pixel) - sea;
+                    Color color;
+                    if (height > 0.02f)
+                    {
+                        if (!terrain.TryGroundColorAt(wx, z, out color)) color = Palette.ColorOf(Swatch.Sand);
+                        color *= Mathf.Clamp(0.95f + ((right - height) * 0.55f - (up - height) * 0.42f) / pixel, 0.55f, 1.15f);
+                        if (right <= 0.02f || up <= 0.02f || terrain.GetHeight(wx - pixel, z) <= sea || terrain.GetHeight(wx, z - pixel) <= sea) color = Color.Lerp(color, new Color(0.25f, 0.22f, 0.18f), 0.5f);
+                    }
+                    else
+                    {
+                        color = SeaTone(-height, colors.mapShallow, colors.mapDeep);
+                        if (right > 0.02f || up > 0.02f || terrain.GetHeight(wx - pixel, z) > sea || terrain.GetHeight(wx, z - pixel) > sea) color = foam;
+                        else if (height < -8f && (Mathf.Floor(height / 10f) != Mathf.Floor(right / 10f) || Mathf.Floor(height / 10f) != Mathf.Floor(up / 10f))) color *= 0.9f;
+                    }
+                    float away = new Vector2(wx, z).magnitude;
+                    color = Color.Lerp(color, mist, TerrainShape.SmoothStep01((away - OceanShape.reach + 70f) / 90f));
+                    color.a = 1f;
+                    pixels[y * size + x] = color;
+                }
+            });
+            foreach (OceanShape.Crag crag in terrain.ocean.rocks) Dot(pixels, size, half, pixel, crag.center, crag.radius, new Color32(64, 58, 56, 255));
+            foreach (OceanShape.Crag crag in terrain.ocean.bergs) Dot(pixels, size, half, pixel, crag.center, crag.radius, new Color32(232, 242, 250, 255));
+            foreach (OceanShape.Crag crag in terrain.ocean.floes) Dot(pixels, size, half, pixel, crag.center, crag.radius, new Color32(206, 226, 240, 255));
+            return pixels;
+        }
+
+        static void Dot(Color32[] pixels, int size, float half, float pixel, Vector2 center, float radius, Color32 color)
+        {
+            radius = Mathf.Max(radius, pixel);
+            for (int y = Mathf.Max(0, (int)((center.y - radius + half) / pixel)); y <= Mathf.Min(size - 1, (int)((center.y + radius + half) / pixel)); y++)
+            {
+                for (int x = Mathf.Max(0, (int)((center.x - radius + half) / pixel)); x <= Mathf.Min(size - 1, (int)((center.x + radius + half) / pixel)); x++)
+                {
+                    if ((new Vector2(-half + (x + 0.5f) * pixel, -half + (y + 0.5f) * pixel) - center).magnitude <= radius) pixels[y * size + x] = color;
+                }
+            }
         }
 
         static void DrawRoads(IReadOnlyList<RoadSegment> roads, Color32[] pixels, int size, float half, float pixel, Biome biome)

@@ -23,6 +23,9 @@ namespace Ilhado
         static AbismoLibrary cached;
         static bool searched;
         static bool indexed;
+        static AbismoLibrary sea;
+        public const string seaPath = "PecasMar";
+        public const string seaFolder = "MAR";
         static Biome shelf = Biome.Cavern;
         static readonly List<GameObject> loose = new List<GameObject>();
 
@@ -46,6 +49,8 @@ namespace Ilhado
 
         public static IEnumerator<LoadPause> Prepare(Biome biome, int worldGeneration)
         {
+            if (sea != null) indexed = false;
+            sea = null;
             bool wanted = biome == Biome.Cavern || PieceCatalog.Open(biome, worldGeneration);
             if (biome != shelf || !wanted && cached != null)
             {
@@ -67,6 +72,20 @@ namespace Ilhado
             Index();
         }
 
+        public static IEnumerator<LoadPause> PrepareSea(bool gradual)
+        {
+            if (gradual) yield return LoadPause.Run(LoadAssets.Urgent<AbismoLibrary>(seaPath, loaded => sea = loaded));
+            else sea = Resources.Load<AbismoLibrary>(seaPath);
+            if (sea == null) yield break;
+            if (cached == null)
+            {
+                cached = sea;
+                searched = true;
+            }
+            indexed = false;
+            Index();
+        }
+
         static void Index()
         {
             if (indexed) return;
@@ -80,6 +99,7 @@ namespace Ilhado
                 if (piece == null) continue;
                 Keep(piece);
             }
+            for (int i = 0; sea != null && sea != library && i < sea.pieces.Length; i++) if (sea.pieces[i] != null) Keep(sea.pieces[i]);
             for (int i = 0; i < loose.Count; i++) Keep(loose[i]);
         }
 

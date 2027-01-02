@@ -35,6 +35,7 @@ namespace Ilhado
 
         public const int generation = 5;
         public const int tundraGeneration = 6;
+        public const int oceanGeneration = 7;
 
         const float skirt = 4f;
 
@@ -108,10 +109,14 @@ namespace Ilhado
         public static int NewestFor(int mapIndex)
         {
             Biome biome = Game.data != null && Game.data.maps != null && Game.data.maps.Length > 0 ? Game.data.Map(mapIndex).biome : Biome.Cavern;
-            return Open(biome, First(biome)) ? First(biome) : SaveMigration.currentGeneration;
+            return Fits(biome) ? oceanGeneration : SaveMigration.currentGeneration;
         }
 
-        public static int newest => tundraGeneration;
+        public static int newest => oceanGeneration;
+
+        public static bool Wide(Biome biome, int worldGeneration) => worldGeneration >= oceanGeneration && Fits(biome);
+
+        public static int LandGeneration(Biome biome, int worldGeneration) => !Wide(biome, worldGeneration) ? worldGeneration : Open(biome, First(biome)) ? First(biome) : SaveMigration.currentGeneration;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()

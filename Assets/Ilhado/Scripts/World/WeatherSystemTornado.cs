@@ -248,7 +248,7 @@ namespace Ilhado
             for (int attempt = 0; attempt < 6; attempt++)
             {
                 float turn = Random.Range(0f, Mathf.PI * 2f);
-                Vector3 spot = Game.terrain.ClampToBounds(from + new Vector3(Mathf.Cos(turn), 0f, Mathf.Sin(turn)) * Random.Range(14f, 34f) + Tornado.velocity * 1.5f);
+                Vector3 spot = Game.terrain.ClampToLand(from + new Vector3(Mathf.Cos(turn), 0f, Mathf.Sin(turn)) * Random.Range(14f, 34f) + Tornado.velocity * 1.5f);
                 if (!Game.terrain.IsLand(spot.x, spot.z) || Game.terrain.IsCaveFootprint(spot.x, spot.z)) continue;
                 spot.y = Game.terrain.SurfaceHeight(spot.x, spot.z);
                 if (Physics.Raycast(spot + Vector3.up * 40f, Vector3.down, 38.8f, Layers.groundMask, QueryTriggerInteraction.Ignore)) continue;

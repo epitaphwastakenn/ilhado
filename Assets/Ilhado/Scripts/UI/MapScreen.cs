@@ -57,6 +57,7 @@ namespace Ilhado
         RectTransform dynamicLayer;
         RectTransform gridLayer;
         RawImage mapImage;
+        RawImage chartImage;
         TextMeshProUGUI titleLabel;
         TextMeshProUGUI clockLabel;
         TextMeshProUGUI cursorLabel;
@@ -134,6 +135,11 @@ namespace Ilhado
             viewport = frame.rectTransform;
             UiKit.Place(viewport, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(UiTheme.gapLarge, -viewTop), new Vector2(viewSize, viewSize));
             viewport.gameObject.AddComponent<RectMask2D>();
+            RectTransform chartRect = UiKit.CreateRect("Carta", viewport);
+            UiKit.Stretch(chartRect);
+            chartImage = chartRect.gameObject.AddComponent<RawImage>();
+            chartImage.raycastTarget = false;
+            chartImage.enabled = false;
             RectTransform imageRect = UiKit.CreateRect("Imagem", viewport);
             UiKit.Stretch(imageRect);
             mapImage = imageRect.gameObject.AddComponent<RawImage>();
@@ -335,12 +341,14 @@ namespace Ilhado
                 mapTexture = terrain.BuildMapTexture(TerrainGenerator.mapResolution);
                 center = new Vector2(0.5f, 0.5f);
                 targetCenter = center;
-                zoom = 1f;
-                targetZoom = 1f;
+                zoom = terrain.hasOcean ? 2.2f : 1f;
+                targetZoom = zoom;
                 BuildPoiMarkers();
             }
             mapImage.texture = mapTexture;
             mapImage.enabled = mapTexture != null;
+            chartImage.texture = terrain.chartTexture;
+            chartImage.enabled = mapImage.enabled && chartImage.texture != null;
             titleLabel.text = map != null && !string.IsNullOrEmpty(map.displayName) ? map.displayName : "Mapa";
             UpdatePoiList();
         }
@@ -483,7 +491,7 @@ namespace Ilhado
         void ZoomBy(float factor, Vector2 local)
         {
             Vector2 focus = targetCenter + local / (viewSize * targetZoom);
-            targetZoom = Mathf.Clamp(targetZoom * factor, minZoom, maxZoom);
+            targetZoom = Mathf.Clamp(targetZoom * factor, minZoom, Game.terrain != null && Game.terrain.hasOcean ? maxZoom * 2f : maxZoom);
             targetCenter = ClampCenter(focus - local / (viewSize * targetZoom), targetZoom);
         }
 
@@ -586,7 +594,8 @@ namespace Ilhado
             if (Mathf.Abs(zoom - targetZoom) < 0.001f) zoom = targetZoom;
             center = ClampCenter(Vector2.Lerp(center, targetCenter, panning ? 1f : blend), zoom);
             float half = 0.5f / zoom;
-            mapImage.uvRect = new Rect(center.x - half, center.y - half, half * 2f, half * 2f);
+            chartImage.uvRect = new Rect(center.x - half, center.y - half, half * 2f, half * 2f);
+            mapImage.uvRect = terrain.LandCrop(chartImage.uvRect);
             UpdateGrid();
             UpdateMarkers(terrain);
             UpdateTargeting(terrain);
@@ -884,7 +893,7 @@ namespace Ilhado
                 marker.halo = CreateHalo(marker, new Color(HudMinimap.flagColor.r, HudMinimap.flagColor.g, HudMinimap.flagColor.b, 0.8f));
                 marker.halo.sprite = MapIcons.reachSprite;
             }
-            float size = radius * 2f / Mathf.Max(1f, terrain.mapWorldSize) * viewSize * zoom;
+            float size = radius * 2f / Mathf.Max(1f, terrain.chartSize) * viewSize * zoom;
             marker.halo.rectTransform.sizeDelta = new Vector2(size, size);
         }
 

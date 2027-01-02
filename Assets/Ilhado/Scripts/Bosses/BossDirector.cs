@@ -277,7 +277,7 @@ namespace Ilhado
                 position = player.transform.position + ahead.normalized * debugSpawnDistance;
                 if (Game.terrain != null && Game.terrain.isGenerated)
                 {
-                    position = Game.terrain.ClampToBounds(position);
+                    position = Game.terrain.ClampToLand(position);
                     position.y = Game.terrain.GetHeight(position.x, position.z);
                 }
             }
@@ -292,7 +292,7 @@ namespace Ilhado
             DismissActive();
             GameObject prefab = PrefabFor(bossId);
             if (prefab == null) return null;
-            if (Game.terrain != null && Game.terrain.isGenerated) position = Game.terrain.ClampToBounds(position);
+            if (Game.terrain != null && Game.terrain.isGenerated) position = Game.terrain.ClampToLand(position);
             return Spawn(prefab, position, arenaCenter, 1f, 1f, 1f, false);
         }
 

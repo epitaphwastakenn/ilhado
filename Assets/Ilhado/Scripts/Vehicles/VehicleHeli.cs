@@ -274,7 +274,7 @@ namespace Ilhado
             }
             TerrainGenerator terrain = Game.terrain;
             if (terrain == null || !terrain.isGenerated) return desired;
-            float edge = terrain.boundaryRadius - new Vector2(position.x, position.z).magnitude;
+            float edge = terrain.reachRadius - new Vector2(position.x, position.z).magnitude;
             if (edge > 70f) return desired;
             Vector3 outward = new Vector3(position.x, 0f, position.z).normalized;
             float leaving = Vector3.Dot(desired, outward);

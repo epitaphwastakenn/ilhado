@@ -186,7 +186,7 @@ namespace Ilhado
             worldSeed = terrain.seed;
             worldMap = terrain.map;
             ceiling = terrain.hasCeiling ? cavernCeiling : usualCeiling;
-            float side = (Mathf.Max(terrain.islandRadius, terrain.boundaryRadius) + 8f) * 2f;
+            float side = (Mathf.Max(terrain.islandRadius, terrain.reachRadius) + 8f) * 2f;
             bounds = new Bounds(new Vector3(0f, (floorDepth + ceiling) * 0.5f, 0f), new Vector3(side, ceiling - floorDepth, side));
             split = crowded ? fewSplit : 1;
             Setup(bodies[0], 0.285f, 1.7f, 0.44f, slimTile, split);

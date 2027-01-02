@@ -31,6 +31,7 @@ namespace Ilhado
             plan.Begin(LoadStep.Water, 4f);
             WaterMap map = null;
             yield return LoadPause.Work(() => map = WaterMap.Build(LandHeights(), verts, step, origin, seaLevel, terrainShape, harbours));
+            if (ocean != null) yield return LoadPause.Work(() => map.Widen(this, harbours));
             plan.Advance();
             if (waterSystem != null)
             {
@@ -47,6 +48,7 @@ namespace Ilhado
         {
             float x = origin + (i + 0.5f) * step;
             float z = origin + (j + 0.5f) * step;
+            if (ocean != null) return true;
             float reach = boundaryRadius + seabedMargin;
             return x * x + z * z <= reach * reach;
         }

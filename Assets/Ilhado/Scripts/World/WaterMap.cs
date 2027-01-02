@@ -25,6 +25,7 @@ namespace Ilhado
         readonly float[] ground;
         readonly float[] open;
         readonly float[] beach;
+        WaterMap wide;
 
         WaterMap(int side, float step, float origin)
         {
@@ -37,7 +38,7 @@ namespace Ilhado
             beach = new float[side * side];
         }
 
-        public Vector4 rect => new Vector4(origin - step * 0.5f, origin - step * 0.5f, 1f / (step * side), side);
+        public Vector4 rect => wide != null ? new Vector4(wide.origin - step * 0.5f, wide.origin - step * 0.5f, 1f / (step * wideSide), wideSide) : new Vector4(origin - step * 0.5f, origin - step * 0.5f, 1f / (step * side), side);
 
         public static WaterMap Build(
             float[] heights,
@@ -59,8 +60,32 @@ namespace Ilhado
             return map;
         }
 
+        int wideSide => Mathf.RoundToInt((wide.side - 1) * wide.step / step) + 1;
+
+        public void Widen(TerrainGenerator terrain, IReadOnlyList<Vector3> harbours)
+        {
+            const float stride = 5f;
+            int count = Mathf.RoundToInt(terrain.chartSize / stride) + 1;
+            var map = new WaterMap(count, stride, -terrain.chartSize * 0.5f);
+            Parallel.For(0, count, j =>
+            {
+                for (int i = 0; i < count; i++) map.ground[j * count + i] = terrain.GetHeight(map.origin + i * stride, map.origin + j * stride) - terrain.seaLevel;
+            });
+            bool[] sea = map.FloodSea();
+            map.MeasureOpen(sea);
+            map.MeasureShore(sea);
+            wide = map;
+        }
+
+        bool Outside(float x, float z)
+        {
+            float last = origin + step * (side - 1);
+            return x < origin || z < origin || x > last || z > last;
+        }
+
         public WaterPoint Sample(float x, float z)
         {
+            if (wide != null && Outside(x, z)) return wide.Sample(x, z);
             float gx = Mathf.Clamp((x - origin) / step, 0f, side - 1.001f);
             float gz = Mathf.Clamp((z - origin) / step, 0f, side - 1.001f);
             int i = (int)gx;
@@ -81,8 +106,36 @@ namespace Ilhado
             };
         }
 
+        Texture2D WideTexture()
+        {
+            int count = wideSide;
+            int skip = Mathf.RoundToInt((origin - wide.origin) / step);
+            var data = new ushort[count * count * 4];
+            Parallel.For(0, count, j =>
+            {
+                for (int i = 0; i < count; i++)
+                {
+                    int a = i - skip;
+                    int b = j - skip;
+                    bool own = a >= 0 && b >= 0 && a < side && b < side;
+                    int k = b * side + a;
+                    WaterPoint point = own ? new WaterPoint { shore = shore[k], ground = ground[k], open = open[k], beach = beach[k] } : wide.Sample(wide.origin + i * step, wide.origin + j * step);
+                    int at = (j * count + i) * 4;
+                    data[at] = Mathf.FloatToHalf(point.shore);
+                    data[at + 1] = Mathf.FloatToHalf(point.ground);
+                    data[at + 2] = Mathf.FloatToHalf(point.open);
+                    data[at + 3] = Mathf.FloatToHalf(point.beach);
+                }
+            });
+            var texture = new Texture2D(count, count, TextureFormat.RGBAHalf, false, true) { name = "MapaDaAgua", filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+            texture.SetPixelData(data, 0);
+            texture.Apply(false, true);
+            return texture;
+        }
+
         public Texture2D ToTexture()
         {
+            if (wide != null) return WideTexture();
             var data = new ushort[side * side * 4];
             Parallel.For(0, side * side, k =>
             {

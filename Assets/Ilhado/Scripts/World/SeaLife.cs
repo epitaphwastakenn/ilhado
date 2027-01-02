@@ -164,7 +164,8 @@ namespace Ilhado
             TerrainGenerator terrain = Game.terrain;
             WaterMap map = WaterSurface.map;
             const float cell = chunkSize / cells;
-            float limit = terrain.boundaryRadius + 40f;
+            OceanShape ocean = terrain.ocean;
+            float limit = terrain.reachRadius + 40f;
             for (int j = 0; j < cells; j++)
             {
                 for (int i = 0; i < cells; i++)
@@ -180,6 +181,13 @@ namespace Ilhado
                     bool fresh = WaterSystem.FreshAt(map.Sample(x, z).open) > 0.5f;
                     float reef = Noise(x * 0.075f, z * 0.075f, 31);
                     float meadow = Noise(x * 0.058f, z * 0.058f, 47);
+                    if (ocean != null && terrain.InOcean(x, z))
+                    {
+                        float coral = ocean.ShareOf(SeaSpotKind.Reef, x, z);
+                        float forest = ocean.ShareOf(SeaSpotKind.Kelp, x, z);
+                        reef = forest > 0.3f ? 0f : Mathf.Lerp(reef - 0.06f, 0.5f + reef * 0.45f, coral);
+                        meadow = Mathf.Lerp(meadow, 0.62f + meadow * 0.3f, forest);
+                    }
                     SeaHabitat habitat = SeaHabitat.Sand;
                     float density = sandDensity;
                     float middle = 0f;
@@ -198,7 +206,7 @@ namespace Ilhado
                         density = Mathf.Lerp(0.16f, 0.6f, middle);
                     }
                     if (Unit(gx, gz, 3) > density) continue;
-                    int kind = Choose(habitat, depth, fresh, x, z, Unit(gx, gz, 4));
+                    int kind = Choose(habitat, ocean != null && depth < 24f ? Mathf.Min(depth, 12f) : depth, fresh, x, z, Unit(gx, gz, 4));
                     if (kind < 0) continue;
                     Plant(chunk, kind, new Vector3(x, ground, z), depth, middle, gx, gz);
                     bottom = Mathf.Min(bottom, ground);
@@ -243,6 +251,8 @@ namespace Ilhado
             SeaPlantKind plant = active.plants[index];
             float roll = Unit(gx, gz, 5);
             float scale = Mathf.Lerp(plant.scale.x, plant.scale.y, roll * Mathf.Lerp(0.55f, 1f, middle));
+            TerrainGenerator terrain = Game.terrain;
+            if (terrain.hasOcean && plant.habitat == SeaHabitat.Meadow && plant.tall > 0.9f && terrain.InOcean(position.x, position.z)) scale *= 1f + 1.9f * terrain.ocean.ShareOf(SeaSpotKind.Kelp, position.x, position.z);
             float room = depth - 0.4f;
             if (plant.tall * scale > room) scale = room / plant.tall;
             if (scale < plant.scale.x * 0.55f) return;

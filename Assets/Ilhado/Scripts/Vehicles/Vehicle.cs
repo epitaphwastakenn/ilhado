@@ -308,9 +308,10 @@ namespace Ilhado
             if (boundsSlack > 0f)
             {
                 float away = new Vector2(position.x, position.z).magnitude;
-                float most = terrain.boundaryRadius + boundsSlack;
+                float most = terrain.reachRadius + boundsSlack;
                 inside = away <= most ? position : new Vector3(position.x * most / away, position.y, position.z * most / away);
             }
+            if (terrain.hasOcean && position.y < terrain.seaLevel + 3f) body.AddForce(SeaMap.CurrentAt(position), ForceMode.Acceleration);
             Vector3 offset = inside - position;
             offset.y = 0f;
             if (offset.sqrMagnitude > 0.0001f)

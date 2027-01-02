@@ -136,7 +136,7 @@ namespace Ilhado
             Hide(truckMarker);
         }
 
-        static float MapPixels(float meters, float zoomed, TerrainGenerator terrain) => meters / Mathf.Max(1f, terrain.mapWorldSize) * viewSize * zoomed;
+        static float MapPixels(float meters, float zoomed, TerrainGenerator terrain) => meters / Mathf.Max(1f, terrain.chartSize) * viewSize * zoomed;
 
         static void Reach(Marker marker, float radius, float least, float zoomed, TerrainGenerator terrain)
         {

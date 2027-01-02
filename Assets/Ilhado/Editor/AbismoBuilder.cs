@@ -48,22 +48,23 @@ namespace Ilhado.EditorTools
             GameObject draft = Draft();
             ParticleSystem smoke = Smoke();
             stale.Clear();
-            foreach (Biome map in maps) Shelve(map, draft, smoke, matter);
+            foreach (Biome map in maps) Shelve(map, AbismoLibrary.FolderFor(map), AbismoLibrary.PathFor(map), draft, smoke, matter);
+            Shelve(Biome.Island, AbismoLibrary.seaFolder, AbismoLibrary.seaPath, draft, smoke, matter);
             if (stale.Count > 0) AssetDatabase.DeleteAssets(stale.ToArray(), new List<string>());
             AssetDatabase.SaveAssets();
         }
 
-        static void Shelve(Biome map, GameObject draft, ParticleSystem smoke, Material matter)
+        static void Shelve(Biome map, string folder, string name, GameObject draft, ParticleSystem smoke, Material matter)
         {
-            modelFolder = AbismoLibrary.FolderFor(map);
+            modelFolder = folder;
             town = map != Biome.Cavern;
-            string shelf = town ? AbismoLibrary.PathFor(map) : "Abismo";
+            string shelf = town ? name : "Abismo";
             meshFolder = AssetPaths.meshes + "/" + shelf;
             prefabFolder = AssetPaths.localPrefabs + "/" + shelf;
             BuildKit.EnsureFolder(meshFolder);
             BuildKit.EnsureFolder(prefabFolder);
             var library = ScriptableObject.CreateInstance<AbismoLibrary>();
-            library.name = AbismoLibrary.PathFor(map);
+            library.name = name;
             library.draft = draft;
             library.smoke = smoke;
             library.matter = matter;

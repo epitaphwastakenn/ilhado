@@ -129,6 +129,7 @@ namespace Ilhado
                 reached += Expected(rule);
                 plan.Reach(reached);
             }
+            yield return LoadPause.Run(ScatterIslets(worldSeed, pois));
             DressCaves();
             yield return LoadPause.slice;
             if (cavernFlora != null) yield return LoadPause.Run(FinishCavern(worldSeed, pois));
@@ -221,14 +222,16 @@ namespace Ilhado
             float clusterOffsetX = ruleIndex * 13.7f + 3.1f;
             float clusterOffsetZ = ruleIndex * 7.3f + 5.9f;
             bool masked = rule.forestMin > 0f || rule.forestMax < 1f;
-            bool sampled = rule.forestMin > 0f && CollectCells(rule.forestMin - rule.forestFade, rule.forestMax + rule.forestFade);
+            bool sampled = scatterIslet == null && rule.forestMin > 0f && CollectCells(rule.forestMin - rule.forestFade, rule.forestMax + rule.forestFade);
             List<Vector2> region = cavernFlora != null ? RegionOf(rule.zone) : null;
             if (region != null && region.Count == 0) yield break;
             if (sampled && candidateCells.Count == 0) yield break;
             int placed = 0;
             int maxAttempts = Mathf.Min(nodeIdStride - 1, rule.count * Mathf.Max(1, rule.attempts) + 100);
             int counted = 0;
-            for (int attempt = 0; attempt < maxAttempts && placed < rule.count; attempt++)
+            int quota = scatterIslet != null ? isletQuota : rule.count;
+            if (scatterIslet != null) maxAttempts = Mathf.Min(seaNodeStride - 1, quota * 30 + 30);
+            for (int attempt = 0; attempt < maxAttempts && placed < quota; attempt++)
             {
                 if ((attempt & 31) == 31)
                 {
@@ -267,11 +270,16 @@ namespace Ilhado
                 float stretch = (float)random.NextDouble();
                 float lean = (float)random.NextDouble();
                 if (x * x + z * z > placeRadius * placeRadius) continue;
+                if (scatterIslet != null)
+                {
+                    x += scatterIslet.center.x;
+                    z += scatterIslet.center.y;
+                }
                 float ground = GetHeight(x, z);
                 float height = ground - seaLevel;
                 if (height < rule.minHeight || height > rule.maxHeight) continue;
                 if (!ZoneAllows(rule.zone, x, z, height)) continue;
-                float forestValue = ForestAt(x, z);
+                float forestValue = scatterIslet != null ? 0.35f + 0.6f * paintNoise.Sample01(x * 0.035f + 3f, z * 0.035f + 8f) : ForestAt(x, z);
                 float chance = rule.density;
                 if (masked) chance *= Window(forestValue, rule.forestMin, rule.forestMax, rule.forestFade) * Mathf.Lerp(rule.edgeDensity, 1f, Mathf.InverseLerp(rule.forestMin, rule.forestMax, forestValue));
                 if (cavernFlora != null) chance *= CavernShare(rule.zone, x, z, height);
@@ -358,7 +366,7 @@ namespace Ilhado
                 }
                 else
                 {
-                    ResourceNode node = PlaceInstance(variant.prefab, seating.position, seating.rotation, scale3, (ruleIndex + 1) * nodeIdStride + attempt);
+                    ResourceNode node = PlaceInstance(variant.prefab, seating.position, seating.rotation, scale3, (ruleIndex + 1) * nodeIdStride + (scatterIslet != null ? seaNodeStart + scatterIsletIndex * seaNodeStride : 0) + attempt);
                     if (lume != null) lume.Add(variant.prefab.GetComponent<LumeBody>(), seating.matrix, node);
                     if (variant.farMesh != null) farForest.Add(variant.farMesh, state.material, seating.matrix, node);
                     else KeepCover(propsRoot.GetChild(propsRoot.childCount - 1));

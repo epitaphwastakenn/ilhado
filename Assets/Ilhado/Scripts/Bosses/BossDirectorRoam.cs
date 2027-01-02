@@ -83,7 +83,7 @@ namespace Ilhado
                 GameObject prefab = PrefabFor(order[i % order.Count]);
                 if (prefab == null) continue;
                 Vector3 position = center + Quaternion.Euler(0f, start + i * 120f, 0f) * Vector3.forward * eventRing;
-                if (Game.terrain != null && Game.terrain.isGenerated) position = Game.terrain.ClampToBounds(position);
+                if (Game.terrain != null && Game.terrain.isGenerated) position = Game.terrain.ClampToLand(position);
                 BossBase boss = Spawn(prefab, position, center, 1f, 1f, 1f, true);
                 if (boss == null) continue;
                 spawned++;

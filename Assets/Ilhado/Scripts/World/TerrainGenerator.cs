@@ -139,7 +139,8 @@ namespace Ilhado
             ClearGenerated();
             this.map = map;
             this.seed = seed;
-            worldGeneration = requestedGeneration > 0 ? requestedGeneration : SaveMigration.currentGeneration;
+            int wantedGeneration = requestedGeneration > 0 ? requestedGeneration : SaveMigration.currentGeneration;
+            worldGeneration = PieceCatalog.LandGeneration(map.biome, wantedGeneration);
             generation++;
             biome = map.biome;
             seaLevel = map.seaLevel;
@@ -150,6 +151,7 @@ namespace Ilhado
             var shapeSettings = new TerrainShapeSettings { biome = map.biome, islandRadius = islandRadius, boundaryRadius = boundaryRadius, maxHeight = maxHeight, seaLevel = seaLevel };
             yield return LoadPause.Work(() => terrainShape = new TerrainShape(shapeSettings, worldSeed));
             beachHeight = terrainShape.beachHeight;
+            if (PieceCatalog.Wide(map.biome, wantedGeneration)) yield return LoadPause.Work(() => ocean = new OceanShape(map.biome, worldSeed));
             paintNoise = new WorldNoise(WorldNoise.Combine(worldSeed, 303));
             ConfigureGrid(map.size);
             if (biome == Biome.Cavern)
@@ -164,6 +166,7 @@ namespace Ilhado
             }
             else if (placing) yield return LoadPause.Run(TownMatter.Prepare());
             if (placing) yield return LoadPause.Run(AbismoLibrary.Prepare(biome, worldGeneration));
+            if (placing && ocean != null) yield return LoadPause.Run(AbismoLibrary.PrepareSea(gradual));
             plan.Begin(LoadStep.Relief);
             yield return LoadPause.Work(() => BuildHeights(worldSeed));
             plan.Paint(Vector2.zero, extent, TileState.Relief);
@@ -188,10 +191,12 @@ namespace Ilhado
             yield return LoadPause.Run(PlaceGuest(worldSeed, pois));
             PlaceAnnexes(worldSeed, pois);
             LiftZoneRoad();
+            PlaceSea(placing ? pois : null);
             yield return LoadPause.slice;
             if (biome == Biome.Cavern) yield return LoadPause.Work(() => SettleWilds(worldSeed));
             plan.Begin(LoadStep.Ground);
             yield return LoadPause.Run(BuildTerrain(worldSeed));
+            yield return LoadPause.Run(BuildOcean(worldSeed));
             ResetObstacles();
             yield return LoadPause.Run(BuildCaves());
             yield return LoadPause.Run(BuildCeiling(worldSeed));
@@ -220,6 +225,7 @@ namespace Ilhado
         public float GetHeight(float x, float z)
         {
             if (heights == null) return seaLevel;
+            if (ocean != null && InOcean(x, z)) return SeaHeight(x, z);
             Locate(x, z, out int index, out float fx, out float fz);
             float h00 = heights[index];
             float h10 = heights[index + 1];
@@ -232,6 +238,7 @@ namespace Ilhado
         public Vector3 GetNormal(float x, float z)
         {
             if (heights == null) return Vector3.up;
+            if (ocean != null && InOcean(x, z)) return SeaNormal(x, z, 1.25f);
             Locate(x, z, out int index, out float fx, out float fz);
             float h00 = heights[index];
             float h10 = heights[index + 1];
@@ -247,11 +254,18 @@ namespace Ilhado
         public Vector3 ClampToBounds(Vector3 position)
         {
             float distanceSquared = position.x * position.x + position.z * position.z;
-            if (distanceSquared <= boundaryRadius * boundaryRadius) return position;
-            float factor = boundaryRadius / Mathf.Sqrt(distanceSquared);
+            float most = reachRadius;
+            if (distanceSquared <= most * most) return position;
+            float factor = most / Mathf.Sqrt(distanceSquared);
             position.x *= factor;
             position.z *= factor;
             return position;
+        }
+
+        public Vector3 ClampToLand(Vector3 position)
+        {
+            Vector2 flat = Vector2.ClampMagnitude(new Vector2(position.x, position.z), boundaryRadius);
+            return new Vector3(flat.x, position.y, flat.y);
         }
 
         public bool TrySpawnPoint(Vector3 around, float minDistance, float maxDistance, out Vector3 point)
@@ -345,6 +359,7 @@ namespace Ilhado
         {
             swatch = Swatch.WaterDeep;
             if (triangleSwatches == null) return false;
+            if (ocean != null && InOcean(x, z)) return TrySeaSwatch(x, z, out swatch);
             if (roadNetwork != null && roadNetwork.Paved(x, z))
             {
                 swatch = Swatch.Asphalt;
@@ -386,14 +401,20 @@ namespace Ilhado
             yield return LoadPause.Work(() => pixels = WorldMapPainter.Pixels(this, resolution, network, marks));
             KeepMap(WorldMapPainter.Upload(pixels, resolution, false), resolution);
             yield return LoadPause.slice;
+            if (ocean == null) yield break;
+            yield return LoadPause.Work(() => pixels = WorldMapPainter.Chart(this, chartResolution));
+            KeepChart(pixels);
+            yield return LoadPause.slice;
         }
 
-        public Vector2 WorldToMap01(Vector3 world) => new Vector2((world.x - origin) / extent, (world.z - origin) / extent);
+        public Vector2 WorldToMap01(Vector3 world) => new Vector2(world.x / chartSize + 0.5f, world.z / chartSize + 0.5f);
+
+        public Vector2 WorldToGround01(Vector3 world) => new Vector2((world.x - origin) / extent, (world.z - origin) / extent);
 
         public Vector3 Map01ToWorld(Vector2 map01)
         {
-            float x = origin + map01.x * extent;
-            float z = origin + map01.y * extent;
+            float x = (map01.x - 0.5f) * chartSize;
+            float z = (map01.y - 0.5f) * chartSize;
             return new Vector3(x, GetHeight(x, z), z);
         }
 
@@ -475,6 +496,7 @@ namespace Ilhado
             patches.Clear();
             roads.Clear();
             ForgetEarth();
+            ForgetOcean();
             buckets.Clear();
             if (terrainObject != null) Discard(terrainObject);
             terrainObject = null;

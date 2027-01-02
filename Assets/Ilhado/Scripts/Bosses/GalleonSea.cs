@@ -347,7 +347,7 @@ namespace Ilhado
                     float down = j > 0 ? ground[index - side] + shown[index - side] : y;
                     float up = j < side - 1 ? ground[index + side] + shown[index + side] : y;
                     normals[index] = new Vector3(left - right, 2f * cell, down - up).normalized;
-                    uvs[index] = terrain.WorldToMap01(points[index]);
+                    uvs[index] = terrain.WorldToGround01(points[index]);
                     stirs[index] = new Vector4(churn[index], foam[index], shown[index], 0f);
                 }
             }

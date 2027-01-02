@@ -53,6 +53,7 @@ namespace Ilhado
         RectTransform root;
         RectTransform mapRect;
         RawImage mapImage;
+        RawImage chartImage;
         RectTransform overlay;
         RectTransform north;
         RectTransform arrow;
@@ -99,6 +100,11 @@ namespace Ilhado
             disc.sprite = MapIcons.circleSprite;
             UiKit.Stretch(disc.rectTransform);
             disc.gameObject.AddComponent<Mask>().showMaskGraphic = true;
+            RectTransform chartRect = UiKit.CreateRect("Chart", disc.transform);
+            UiKit.Place(chartRect, middle, middle, Vector2.zero, new Vector2(diameter, diameter));
+            chartImage = chartRect.gameObject.AddComponent<RawImage>();
+            chartImage.raycastTarget = false;
+            chartImage.enabled = false;
             mapRect = UiKit.CreateRect("Map", disc.transform);
             UiKit.Place(mapRect, middle, middle, Vector2.zero, new Vector2(diameter, diameter));
             mapImage = mapRect.gameObject.AddComponent<RawImage>();
@@ -223,8 +229,10 @@ namespace Ilhado
             Vector2 center = terrain.WorldToMap01(origin);
             Vector2 edge = terrain.WorldToMap01(origin + Vector3.right * viewRadius);
             float half = edge.x - center.x;
-            mapImage.uvRect = new Rect(center.x - half, center.y - half, half * 2f, half * 2f);
+            chartImage.uvRect = new Rect(center.x - half, center.y - half, half * 2f, half * 2f);
+            mapImage.uvRect = terrain.LandCrop(chartImage.uvRect);
             Turn(mapRect, ref mapTurn, heading);
+            chartImage.rectTransform.localRotation = mapRect.localRotation;
             Turn(arrow, ref arrowTurn, heading - facing);
             float ring = diameter * 0.5f - 11f;
             UiKit.Move(north, ref northPlace, new Vector2(-sine * ring, cosine * ring));
@@ -245,6 +253,8 @@ namespace Ilhado
             builtSeed = terrain.seed;
             mapImage.texture = terrain.BuildMapTexture(TerrainGenerator.mapResolution);
             mapImage.enabled = mapImage.texture != null;
+            chartImage.texture = terrain.chartTexture;
+            chartImage.enabled = chartImage.texture != null;
         }
 
         bool Place(Blip blip, Vector3 world, bool clamp, out float angle)

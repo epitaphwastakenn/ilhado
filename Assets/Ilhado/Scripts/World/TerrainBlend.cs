@@ -150,6 +150,7 @@ namespace Ilhado
         {
             color = Color.white;
             if (groundColors == null) return false;
+            if (ocean != null && InOcean(x, z)) return TrySeaColor(x, z, out color);
             float gx = Mathf.Clamp((x - origin) / step - 0.5f, 0f, cells - 1.001f);
             float gz = Mathf.Clamp((z - origin) / step - 0.5f, 0f, cells - 1.001f);
             int i = (int)gx;

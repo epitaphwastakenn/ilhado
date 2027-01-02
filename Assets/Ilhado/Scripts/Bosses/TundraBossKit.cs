@@ -27,7 +27,7 @@ namespace Ilhado
         public static Vector3 Bounded(Vector3 position)
         {
             TerrainGenerator terrain = Game.terrain;
-            return terrain != null && terrain.isGenerated ? terrain.ClampToBounds(position) : position;
+            return terrain != null && terrain.isGenerated ? terrain.ClampToLand(position) : position;
         }
 
         public static Vector3 Predict(PlayerAgent player, float seconds, float maxLead)

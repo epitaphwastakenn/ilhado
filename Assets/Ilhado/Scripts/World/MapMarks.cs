@@ -333,7 +333,7 @@ namespace Ilhado
         {
             TerrainGenerator terrain = Game.terrain;
             if (terrain == null || !terrain.isGenerated || !float.IsFinite(position.x) || !float.IsFinite(position.y) || !float.IsFinite(position.z)) return false;
-            float half = terrain.mapWorldSize * 0.5f;
+            float half = terrain.chartSize * 0.5f;
             position.x = Mathf.Clamp(position.x, -half, half);
             position.z = Mathf.Clamp(position.z, -half, half);
             float floor = Mathf.Min(terrain.GetHeight(position.x, position.z), terrain.SurfaceHeight(position.x, position.z));

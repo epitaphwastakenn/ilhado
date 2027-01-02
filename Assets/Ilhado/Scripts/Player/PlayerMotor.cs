@@ -558,14 +558,15 @@ namespace Ilhado
             TerrainGenerator terrain = Game.terrain;
             if (terrain == null || !terrain.isGenerated) return Vector3.zero;
             Vector3 position = transform.position;
+            Vector3 drift = terrain.hasOcean && isInWater ? SeaMap.CurrentAt(position) * dt : Vector3.zero;
             Vector3 offset = terrain.ClampToBounds(position) - position;
             offset.y = 0f;
             float distance = offset.magnitude;
-            if (distance < 0.001f) return Vector3.zero;
+            if (distance < 0.001f) return drift;
             Vector3 inward = offset / distance;
             float outward = -Vector3.Dot(horizontalVelocity, inward);
             if (outward > 0f) horizontalVelocity += inward * outward;
-            return offset * Mathf.Clamp01(boundaryPushStrength * dt);
+            return drift + offset * Mathf.Clamp01(boundaryPushStrength * dt);
         }
 
         bool SnapToGround()

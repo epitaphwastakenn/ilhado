@@ -102,7 +102,7 @@ namespace Ilhado
             }
             marks.Clear();
             middle = ClampToLeash(middle);
-            if (Game.terrain != null && Game.terrain.isGenerated) middle = Game.terrain.ClampToBounds(middle);
+            if (Game.terrain != null && Game.terrain.isGenerated) middle = Game.terrain.ClampToLand(middle);
             return Ground(middle);
         }
 
