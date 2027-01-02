@@ -305,6 +305,7 @@ namespace Ilhado
             float height = leaf.size.y;
             bool barred = leaf.kind == "tranca";
             bool metal = leaf.kind == "ferro";
+            bool shelf = leaf.kind == "estante";
             bool painted = System.Enum.TryParse(leaf.kind, out Swatch paint);
             bool wide = width > 1.45f;
             int doorway = owner.AddDoorway(new PoiDoorway { poiIndex = b.poiIndex, position = b.World(leaf.position), rotation = Quaternion.LookRotation(b.WorldDirection(outward), Vector3.up), width = width, height = height, military = metal, interior = true, barred = barred });
@@ -313,7 +314,7 @@ namespace Ilhado
             {
                 Vector3 toward = side == 0 ? along : -along;
                 Vector3 hinge = leaf.position - toward * (width * 0.5f - PoiDoors.gap) + Vector3.up * PoiDoors.gap;
-                owner.AddDoorLeaf(new PoiDoorLeaf { doorway = doorway, hinge = b.World(hinge), along = b.WorldDirection(toward), outward = b.WorldDirection(outward), width = leafWidth, height = height - PoiDoors.gap * 2f, swatch = metal ? Swatch.MetalPlateDark : painted ? paint : Swatch.WoodDark, metal = metal, seal = wide ? PoiDoors.gap * 1.5f : 0f, strip = wide && side == 0 });
+                owner.AddDoorLeaf(new PoiDoorLeaf { doorway = doorway, hinge = b.World(hinge), along = b.WorldDirection(toward), outward = b.WorldDirection(outward), width = leafWidth, height = height - PoiDoors.gap * 2f, swatch = metal ? Swatch.MetalPlateDark : painted ? paint : Swatch.WoodDark, metal = metal, shelf = shelf, seal = wide ? PoiDoors.gap * 1.5f : 0f, strip = wide && side == 0 });
             }
         }
     }

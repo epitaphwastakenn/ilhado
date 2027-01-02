@@ -11,9 +11,50 @@ namespace Ilhado
 
         public static void Build(MeshKit kit, PoiDoorLeaf leaf)
         {
-            if (leaf.metal) Steel(kit, leaf.width, leaf.height, leaf.swatch);
+            if (leaf.shelf) Shelf(kit, leaf.width, leaf.height);
+            else if (leaf.metal) Steel(kit, leaf.width, leaf.height, leaf.swatch);
             else if (leaf.swatch == Swatch.WoodDark || leaf.swatch == Swatch.WoodLight) Planks(kit, leaf.width, leaf.height, leaf.swatch);
             else Panelled(kit, leaf.width, leaf.height, leaf.swatch);
+        }
+
+        static readonly Swatch[] spines = { Swatch.ClothRed, Swatch.ClothNavy, Swatch.ClothGreen, Swatch.ClothBrown, Swatch.CastleBannerDark, Swatch.PlasterOchre, Swatch.PineDark, Swatch.TimberRedDark };
+
+        static void Shelf(MeshKit kit, float width, float height)
+        {
+            const float depth = 0.13f;
+            const float board = 0.035f;
+            const int rows = 6;
+            float bottom = -height * 0.5f;
+            var dice = new System.Random(41);
+            kit.Box(Vector3.zero, V(width - 0.02f, height - 0.02f, core * 2f), Swatch.RootDark);
+            for (int side = -1; side <= 1; side += 2) kit.Box(V(side * (width - board) * 0.5f, 0f, 0f), V(board, height, depth * 2f), Swatch.WoodDark);
+            for (int i = 0; i <= rows; i++)
+            {
+                float thick = i == 0 ? 0.1f : board;
+                float y = bottom + (height - board) * i / rows + (i == 0 ? thick : board) * 0.5f;
+                kit.Box(V(0f, y, 0f), V(width - board * 2f, thick, depth * 2f - 0.006f), Swatch.WoodDark);
+            }
+            float room = (height - board) / rows - board;
+            for (int side = -1; side <= 1; side += 2)
+            {
+                for (int i = 0; i < rows; i++)
+                {
+                    float floor = bottom + (height - board) * i / rows + (i == 0 ? 0.1f : board);
+                    float x = -width * 0.5f + board + 0.012f;
+                    float space = i == 0 ? room - 0.065f : room;
+                    while (true)
+                    {
+                        float wide = 0.028f + (float)dice.NextDouble() * 0.032f;
+                        if (x + wide > width * 0.5f - board - 0.01f) break;
+                        float tall = space * (0.66f + (float)dice.NextDouble() * 0.24f);
+                        float deep = 0.085f + (float)dice.NextDouble() * 0.02f;
+                        Swatch cover = spines[dice.Next(spines.Length)];
+                        kit.Box(V(x + wide * 0.5f, floor + tall * 0.5f, side * (core + deep * 0.5f)), V(wide - 0.003f, tall, deep), cover);
+                        if (dice.Next(3) != 0) kit.Box(V(x + wide * 0.5f, floor + tall * 0.78f, side * (core + deep + 0.0015f)), V(wide - 0.004f, 0.022f, 0.003f), Swatch.AgedGold);
+                        x += wide;
+                    }
+                }
+            }
         }
 
         static void Panelled(MeshKit kit, float width, float height, Swatch swatch)

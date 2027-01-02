@@ -17,6 +17,7 @@ namespace Ilhado
         public bool metal;
         public float seal;
         public bool strip;
+        public bool shelf;
     }
 
     [NoAutoStaticsCleanup]
@@ -76,7 +77,7 @@ namespace Ilhado
 
         static Mesh LeafMesh(PoiDoorLeaf leaf, bool woven, Dictionary<Vector4, Mesh> meshes, List<Object> owned)
         {
-            var key = new Vector4(Mathf.Round(leaf.width * 1000f), Mathf.Round(leaf.height * 1000f), (float)leaf.swatch, (leaf.metal ? 1f : 0f) + (leaf.strip ? 3f + Side(leaf) : 0f));
+            var key = new Vector4(Mathf.Round(leaf.width * 1000f), Mathf.Round(leaf.height * 1000f), (float)leaf.swatch, (leaf.metal ? 1f : 0f) + (leaf.shelf ? 16f : 0f) + (leaf.strip ? 3f + Side(leaf) : 0f));
             if (meshes.TryGetValue(key, out Mesh mesh) && mesh != null) return mesh;
             var kit = new MeshKit();
             PoiDoorMeshes.Build(kit, leaf);

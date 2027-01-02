@@ -127,6 +127,8 @@ TUNDRA/mansao LUGAR_tundra_mansao.py mansao
 TUNDRA/estacao_polar LUGAR_tundra_estacao.py estacao_polar
 # TUNDRA: Vila Geada (T_GEADA)
 TUNDRA/vila_geada LUGAR_tundra_geada.py vila_geada
+# TUNDRA: Villa Bellacorte, a casa (T_CASA)
+TUNDRA/mansao_casa LUGAR_tundra_mansao_casa.py mansao_casa
 # TUNDRA: adega, cofre e tunel da Villa Bellacorte (T_COFRE)
 TUNDRA/mansao_adega LUGAR_tundra_mansao_adega.py mansao_adega
 TUNDRA/mansao_tunel LUGAR_tundra_mansao_adega.py mansao_tunel
