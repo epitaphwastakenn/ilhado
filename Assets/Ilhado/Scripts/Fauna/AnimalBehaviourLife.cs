@@ -14,6 +14,9 @@ namespace Ilhado
             if (herd == null) return Vector3.zero;
             if (herd.leader == this) herd.Plan(this);
             if (state == AnimalState.Sleep && herd.activity != AnimalState.Sleep && phaseClock > 2f) holdUntil = Mathf.Min(holdUntil, Time.time + Random.Range(0f, 3f));
+            bool strayed = herd.leader != this && herd.leader != null && Planar(herd.leader.transform.position, position) > herd.spread + 11f;
+            if (strayed && state != AnimalState.Sleep && Time.time < holdUntil && phaseClock > 1.5f) holdUntil = Time.time;
+            if (strayed && hasGoal && Planar(goal, herd.spot) > herd.spread + 4f) hasGoal = false;
             if (Time.time < holdUntil && state != AnimalState.Roam) return Vector3.zero;
             if (!hasGoal)
             {
@@ -32,7 +35,7 @@ namespace Ilhado
                 return Vector3.zero;
             }
             Enter(AnimalState.Roam);
-            float speed = distance > 16f ? Mathf.Lerp(kind.walk, kind.run, 0.35f) : kind.walk;
+            float speed = distance > 16f || strayed ? Mathf.Lerp(kind.walk, kind.run, 0.35f) : kind.walk;
             Vector3 way = Go(position, goal, speed, dt);
             if (way.sqrMagnitude < 0.01f) Settle();
             return way;
