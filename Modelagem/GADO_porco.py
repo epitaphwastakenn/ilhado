@@ -33,7 +33,6 @@ def porco(name, baby=False):
     P.box(m, (0, -0.02, 0.385), (0.12, 0.12, 0.085), h, 0.008, rx(-6), 0.0, cut=True)
     for x in (0.025,): P.ball(m, (x, -0.018, 0.3), (0.0135, 0.022, 0.022), h, 0.004, None, True, True)
     P.cone(m, (0.035, -0.085, 0.07), (0.018, -0.08, 0.2), 0.045, 0.03, 'mandibula', 0.03, both=True)
-    m.stain('pele', 'PlasterPeach', ragged(inside(brush((0, 0.27, -0.03), (0.2, 0.08, 0.36)), P.brush((0, -0.1, 0.12), (0.09, 0.05, 0.12))), 4, 0.14, 0.015))
     m.stain('pele', 'WormSkin', ragged(inside(brush((0, 0.74, 0.1), (0.05, 0.07, 0.4))), 8, 0.05, 0.02))
     spots = [((0.16, 0.6, -0.14), (0.11, 0.13, 0.12)), ((-0.17, 0.5, 0.12), (0.09, 0.11, 0.1)), ((-0.1, 0.66, -0.36), (0.12, 0.1, 0.12))]
     m.stain('pele', 'BarkGray', ragged(any_of(*[inside(brush(c, r)) for c, r in spots], inside(P.brush((0.1, 0.05, 0.07), (0.05, 0.07, 0.07)))), 9, 0.14, 0.025))
@@ -48,8 +47,8 @@ def porco(name, baby=False):
                 m.cone((s * 0.14 + u * 0.019, 0.003, z - 0.042), (s * 0.14 + u * 0.014, 0.0, z - 0.012), 0.025, 0.014, 'dedos' + leg, 0.004)
             m.box((s * 0.14, -0.25, z), (0.15, 0.25, 0.2), 'dedos' + leg, 0.002, None, 0.0, cut=True)
     m.fino = (P.o, 0.32)
-    skin = m.pinta(3200 if baby else 5000, scale=210, edge=0.014, streak=0.16, soft=0.003)
-    olho(skin, m, P.p(0, 0.055, 0.105), P.d(1, 0.2, 0.42), 0.0165 * (1.35 if baby else 1.0), h, 'WoodDark', 'WormSkin', 0.4, 1.0, 0.3, 4, 1.1, blink=f)
+    skin = m.pinta(3200 if baby else 5000, scale=210, edge=0.014, streak=0.16, soft=0.003, low=0.27)
+    olho(skin, m, P.p(0, 0.055, 0.105), P.d(1, 0.2, 0.42), 0.0165 * (1.35 if baby else 1.0), h, 'WoodDark', 'WormSkin', 0.4, 1.0, 0.27, -12, 1.1, blink=f)
     orelha(skin, (0.075, 0.66, 0.535), (0.135, 0.645, 0.7), 0.07, 'PlasterPink', 'WormSkin', 'orelha', (0.25, -1, 0.1), 0.45, 0.012, 7, (0.0, -0.055, 0), (0.55, 0.9, 1.0, 0.85, 0.5, 0.08))
     spiral = [(0, 0.585, -0.5), (0, 0.6, -0.545)]
     for i in range(13):

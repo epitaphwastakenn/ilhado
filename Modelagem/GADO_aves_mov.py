@@ -152,7 +152,7 @@ def louro(f):
     f.clip('ombro', 5.0, [ombro(i / 90) for i in range(90)], True)
     center = f.bones['corpo'][0]
     lean = vec(0, 0, 98)
-    def chao(a, o, y=0.0): return Pose(vec(0, 0.066 + y, 0) - euler(*lean) @ center, dict(voo=(o * 0.5, a, 0), corpo=(30, 0, 0), pescoco=(-6, 0, 8), cabeca=(-16, 10, 8), mandibula=(14, 0, 0), pernaE=(-10, 0, 4), pernaD=(10, 0, -4), pataE=(50, 0, 0), pataD=(56, 0, 0), cauda1=(-16, 0, 0), cauda2=(-4, 0, 0)), None, lean, None, None, 1.0)
+    def chao(a, o, y=0.0): return Pose(vec(0, 0.066 + y, 0) - euler(*lean) @ center, dict(voo=(o * 0.15, a * 0.3, 0), corpo=(30, 0, 0), pescoco=(-6, 0, 8), cabeca=(-16, 10, 8), mandibula=(14, 0, 0), pernaE=(-10, 0, 4), pernaD=(10, 0, -4), pataE=(50, 0, 0), pataD=(56, 0, 0), cauda1=(-16, 0, 0), cauda2=(-4, 0, 0)), None, lean, None, None, 1.0)
     f.clip('morrer', 1.4, keyed([(0, solto), (0.1, freio(50, 0.03, -10), quick), (0.22, freio(-14, 0.05, -20)), (0.34, freio(44, 0.04, -14)), (0.64, chao(-2, 0.5), heavy), (0.72, chao(18, 0.6, 0.02), quick), (0.84, chao(-2, 0.5), heavy), (1.4, chao(-2, 0.5))], 1.4, 44))
 
 
