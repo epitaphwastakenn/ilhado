@@ -2,6 +2,7 @@ import sys, time, ABISMO_base
 if hasattr(sys.stdout, 'reconfigure'): sys.stdout.reconfigure(line_buffering=True)
 from LUGAR_tundra_cidade_kit import *
 from OFICINA_acervo_cidade_porto import *
+from ABISMO_leitor import le
 from OFICINA_chao import Chao, distancia
 
 ruaX, rioN, rioS, gelo, fundoRio, altoBairro = -16.0, -30.0, -42.0, -2.6, -3.5, 5.0
@@ -16,6 +17,7 @@ casas = [
     ('pf_casa_d', 10, -73.2, 0, altoBairro), ('pf_casa_b', 26.5, -74.2, 0, altoBairro), ('pf_casa_a', 41.5, -74.2, 0, altoBairro)]
 tamanho = {'pf_casa_a': (10.4, 12.6, (0, 0.4)), 'pf_casa_b': (10.4, 12.6, (0, 0.3)), 'pf_casa_c': (11.2, 12.2, (0, 0.6)), 'pf_casa_d': (12.0, 11.0, (0, -0.1)), 'pf_casa_e': (10.4, 11.8, (0, 0.4))}
 portas = {'pf_casa_a': [(-2.4, 6.35, 0, 1.9)], 'pf_casa_b': [(2.8, 6.35, 0, 1.9)], 'pf_casa_c': [(1.85, 6.55, 0, 2.2), (-3.3, 4.2, 0, 1.6)], 'pf_casa_d': [(-3.0, 5.0, 0, 2.4), (1.4, 5.0, 0, 1.9)], 'pf_casa_e': [(3.0, 6.15, 0, 1.9)]}
+fundos = {'pf_casa_a': (5.06, 1.3, 90), 'pf_casa_b': (0.05, -5.46, 180), 'pf_casa_c': (5.46, -3.0, 90), 'pf_casa_d': (-1.7, -5.46, 180), 'pf_casa_e': (-0.2, -5.06, 180)}
 rinque = (12.0, 7.0, 25.0, 18.0)
 
 
@@ -55,7 +57,7 @@ def campo_da_cidade(o, chao, raio=99.0, passo=1.5):
 
     def longe(x0, x1, z0, z1): return np.hypot(np.maximum(0, np.maximum(x0 - X, X - x1)), np.maximum(0, np.maximum(z0 - Z, Z - z1)))
     alto = np.zeros(len(X))
-    altos = [(2.0, 52.0, -65.5, -59.0), (19.0, 33.0, -60.0, -55.6)] + [(x - 6.8, x + 6.8, z - 6.2, z + 8.0) for _, x, z, _, y in casas if y]
+    altos = [(1.2, 53.0, -66.0, -57.4), (19.0, 33.0, -60.0, -55.6)] + [(x - 6.8, x + 8.6, z - 9.2, z + 8.0) for _, x, z, _, y in casas if y]
     for i, q in enumerate(altos): alto = np.maximum(alto, altoBairro - 0.12 - 0.1 * (i < 2) - 0.66 * np.maximum(0, longe(*q) - 0.5))
     morro = alto + 0.5 * np.array([ruido(x * 0.16, z * 0.16) for x, z in zip(X, Z)]) * np.clip(alto * (altoBairro - 0.3 - alto), 0, 1) * (np.hypot(X - 25, Z + 51) > 9)
     fundo = np.minimum(np.maximum(morro, 0), fundoRio + 1.35 * np.maximum(0, longe(-meiaRio, meiaRio, rioS + 0.8, rioN - 0.8) - 0.9))
@@ -83,6 +85,19 @@ class ChaoDaCidade(Chao):
             y[i] = y[i] * (1 - t) + f.nivel(x[i], z[i]) * t
             tem[i] = True
         return y
+
+
+def covas_das_filhas(o):
+    cavadas = []
+    for nome, (x, z, yaw, *_) in pecas.items():
+        if not existe(nome): continue
+        for q in le('TUNDRA/' + nome):
+            if q.campos[0] != 'cova': continue
+            giro, hx, borda, hz = map(float, q.campos[2:6])
+            m = at(x, 0, z, yaw) @ Vector((q.pivo[0], 0, q.pivo[2]))
+            o.ponto(None, 'cova', '', m.x, float(q.pivo[1]), m.z, giro + yaw, hx, borda, hz)
+            cavadas.append((m.x, m.z, hx, hz, float(q.pivo[1]), borda, giro + yaw))
+    o.depois.append(lambda: o.covas.extend(cavadas))
 
 
 def ruas(o):
@@ -119,13 +134,19 @@ def ruas(o):
     chao.trilha([(-54.4, 0.0, 24.0), (-55.6, 0.0, 34.0), (-54.8, 0.0, 50.0), (-55.4, 0.0, 62.0), (-49.0, 0.0, 69.0)], 1.6, 'terra', solta=(1,), nome='trilha do pinhal')
     chao.beco([(28.4, 0.0, 40.2), (28.4, 0.0, 66.0)], 2.8, 'laje_rasa', solta=(1,), nome='beco do hotel', alto=calcadaAlta)
     y = altoBairro
-    chao.praca((2.0, 52.0, -65.5, -59.0), 'laje', y=y, raio=2.0, nome='rua alta', alto=0.0)
-    chao.praca((19.0, 33.0, -60.0, -55.6), 'laje', y=y, raio=1.5, nome='mirante', alto=0.0)
+    chao.praca((2.0, 52.0, -65.5, -59.0), 'laje', y=y, raio=0.0, nome='rua alta', alto=0.0)
+    chao.praca((3.8, 13.6, -68.2, -65.3), 'laje', y=y, raio=0.0, nome='terreiro da oficina', alto=0.0)
+    chao.praca((19.0, 33.0, -60.0, -55.6), 'laje', y=y, raio=0.0, nome='mirante', alto=0.0)
     chao.escada([(22.6, calcadaAlta, -46.9), (22.6, y, -56.0)], 3.2, cor='CastleStone', guarda='ferro', muro=0.0, nome='escadaria')
     chao.beco([(-10.2, calcadaAlta, -66.0), (-6.5, calcadaAlta, -66.0), (2.4, y, -63.0)], 2.6, 'laje', muro=0.7, nome='ladeira', alto=0.0)
     chao.abre(22.6, -56, 2.0)
     chao.abre(28.6, -56, 1.7)
     for nome, x, z, yaw, yc in casas:
+        u, v, g = fundos[nome]
+        ate = 4.9 if (x, z) == (-32, -76.6) else 2.0
+        cs, sn = math.cos(math.radians(g)), math.sin(math.radians(g))
+        quina = [no_mundo((x, z, yaw), u + a * cs + e * sn, v - a * sn + e * cs)[:2] for a, e in ((-1.3, 0.05), (1.3, 0.05), (1.3, ate), (-1.3, ate))]
+        chao.praca(quina, 'laje', y=float(yc), raio=0.0, nome='patio dos fundos', **(dict(alto=0.0) if yc else {}))
         for u, v, g, w in portas[nome]: chao.liga((*no_mundo((x, z, yaw), u, v, g), w), piso='laje', y=float(yc), **(dict(alto=0.0) if yc else {}))
     for x, z, w, yaw in ((ruaX, 27.2, 7.4, 0), (ruaX, 10.0, 7.4, 0), (ruaX, -12.6, 7.4, 0), (ruaX, 40.8, 7.4, 0), (-9.2, 34, 7.4, 90), (33.0, 34, 7.4, 90), (47, 34, 7.4, 90), (40, 26.6, 6.4, 0), (40, 4, 6.4, 0), (-23, -20, 7.4, 90), (-9.0, -20, 7.4, 90), (-70, -20, 7.4, 90), (ruaX, -55, 7.4, 0)): chao.pedestre(x, z, w, yaw)
     for f, corte in ((norte, None), (sul, None)):
@@ -514,7 +535,7 @@ def pinhal(o):
 
 def gente(o):
     for x, z, g, quem in ((-60, -14.4, 180, 'guarda'), (-80, -14.6, 180, 'guarda'), (52, 41.6, 180, 'guarda'), (-10.4, -3.0, -90, 'guarda'), (-46, 24.0, 90, 'capanga'), (28.4, 54.6, 180, 'capanga'), (-70, -57, 0, 'capanga'), (24, -62, 0, 'bicho'), (46, -62, 0, 'bicho'), (-50, 60, 0, 'bicho'), (86, -26.4, 0, 'bicho'), (-36, 86, 0, 'guarda')): o.posto(x, z, g, quem, 14, y=o.terreno(x, z))
-    for x, z, tag in ((26.6, -3.0, 'Outdoor'), (0.2, 20.4, 'Outdoor'), (30.6, 10.2, 'Kitchen'), (-49, 24.6, 'General'), (28.0, 60.6, 'General'), (-72, -72, 'Tools'), (-80.4, -66, 'Tools'), (-63.6, -57.4, 'Tools'), (18.0, -57.6 - 3, 'Outdoor'), (47.0, -62.4, 'Outdoor'), (-34, -44.4, 'Outdoor'), (70, -44.4, 'Fishing')): o.ponto(None, 'saque', tag, x, o.terreno(x, z), z, 0, 0.6)
+    for x, z, tag in ((26.6, -3.0, 'Outdoor'), (0.2, 20.4, 'Outdoor'), (30.6, 10.2, 'Kitchen'), (-49, 24.6, 'General'), (28.0, 60.6, 'General'), (-72, -72, 'Tools'), (-80.4, -66, 'Tools'), (-68.4, -58.6, 'Tools'), (18.0, -57.6 - 3, 'Outdoor'), (47.0, -62.4, 'Outdoor'), (-34, -44.4, 'Outdoor'), (70, -44.4, 'Fishing')): o.ponto(None, 'saque', tag, x, o.terreno(x, z), z, 0, 0.6)
     o.ponto(None, 'saque', 'Fishing', 4.0, o.terreno(4.0, -45.0), -45.0, 0, 0.6)
     for tipo, x, z, g in (('ferramentas', -66.4, -76.2, 0), ('mercado', -52.0, 25.0, 180)): o.ponto(None, 'caixa', tipo, x, o.terreno(x, z), z, g, 1, 1, 1)
     ronda(o, (-30, 0.06, 86), (-29, 0.06, 78), (-18, 0.06, 60), (-15, 0.06, 50), (-15, 0.06, 38), (-14, 0.06, 24), (-14, 0.06, 10), (-14, 0.06, -4), (-16, 0.06, -20), (0, 0.06, -20), (16, 0.06, -20), (30, 0.06, -20), (40, 0.06, -12), (40, 0.06, 2), (40, 0.06, 16), (40, 0.06, 34), (24, 0.06, 33), (10, 0.06, 33), (-4, 0.06, 33))
@@ -557,6 +578,7 @@ def pedra_fria():
     escadas_do_gelo(o, chao)
     fase('antes junta')
     junta(o)
+    covas_das_filhas(o)
     rio(o)
     ponte(o)
     rinque_(o)
