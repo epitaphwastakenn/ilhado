@@ -58,6 +58,7 @@ namespace Ilhado
                 yield return Hold(0.55f, prey);
             }
             hold.Value = revolver;
+            lastMove = 1;
             Enter(ready);
             yield return Hold(0.6f, prey);
         }

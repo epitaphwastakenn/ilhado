@@ -34,6 +34,8 @@ namespace Ilhado
         float coatSwing;
         float coatFly = -1f;
         bool furnished;
+        Transform chair;
+        Vector3 chairRest;
         bool swung = true;
         byte shownHold = 255;
         bool shownTable;
@@ -81,6 +83,11 @@ namespace Ilhado
         {
             if (furniture == null || seat.Value == Vector4.zero) return;
             furnished = true;
+            if (chair == null)
+            {
+                chair = furniture.Find("Poltrona");
+                if (chair != null) chairRest = chair.localPosition;
+            }
             furniture.SetParent(null, true);
             furniture.SetPositionAndRotation(seatPoint, Quaternion.Euler(0f, seat.Value.w, 0f));
             furniture.gameObject.SetActive(true);
@@ -164,8 +171,9 @@ namespace Ilhado
                 }
             }
             flip = Mathf.MoveTowards(flip, shownTable ? 1f : 0f, dt * 3.1f);
-            if (desk == null) return;
             float eased = flip * flip * (3f - 2f * flip);
+            if (chair != null) chair.SetLocalPositionAndRotation(chairRest + new Vector3(0.25f, 0f, -0.95f) * eased, Quaternion.Euler(0f, -24f * eased, 0f));
+            if (desk == null) return;
             float jolt = phase.Value == flipping && !shownTable ? Mathf.Sin(Time.time * 60f) * 0.6f * Mathf.Clamp01(phaseAge) : 0f;
             desk.localRotation = Quaternion.Euler(90f * eased - jolt, 0f, 0f);
             if (clutter != null && clutter.gameObject.activeSelf == flip > 0.12f) clutter.gameObject.SetActive(flip <= 0.12f);
