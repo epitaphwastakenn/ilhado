@@ -87,8 +87,8 @@ namespace Ilhado
             card.cost.alignment = TextAlignmentOptions.Bottom;
             card.life.enabled = false;
             if (piece.group != BuildGroup.Farm) return card;
-            UiKit.Place(card.icon.rect, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -6f), new Vector2(64f, 64f));
-            UiKit.Place(card.title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -72f), new Vector2(smallWidth - 8f, 34f));
+            UiKit.Place(card.icon.rect, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -5f), new Vector2(74f, 74f));
+            UiKit.Place(card.title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -78f), new Vector2(smallWidth - 8f, 30f));
             UiKit.Place(card.cost.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 5f), new Vector2(smallWidth - 4f, 40f));
             card.cost.enableAutoSizing = true;
             card.cost.fontSizeMin = UiTheme.tinySize * 0.7f;

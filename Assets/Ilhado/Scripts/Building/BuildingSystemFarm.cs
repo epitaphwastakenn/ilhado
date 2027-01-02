@@ -8,10 +8,10 @@ namespace Ilhado
         const float fenceReach = 3.6f;
         const float fenceMagnet = 0.55f;
         const float fenceTwin = 0.3f;
+        const float fenceShort = 1.9f;
         const float fenceSteepest = 1f;
-        const float gateSteepest = 0.24f;
-        const float wideFarm = 1.2f;
-        const float farmFlattest = 0.93f;
+        const float gateSteepest = 0.36f;
+        const float farmFoot = 0.46f;
 
         readonly List<StructurePiece> farmScratch = new List<StructurePiece>();
 
@@ -36,6 +36,7 @@ namespace Ilhado
             bool barrier = Mathf.Abs(hit.normal.y) < 0.4f && !IsTerrainCollider(hit.collider) && !IsNature(hit.collider) && (touched == null || !(touched.farm is FenceSection));
             float facing = YawOf(ray.direction) + yaw;
             QueryNearby(cursor, fenceReach + FenceSection.longest, farmScratch);
+            FenceSection aimed = EndUnder(cursor, out Vector3 goal);
             bool anchored = false;
             Vector3 anchor = Vector3.zero;
             Vector3 anchorWay = Vector3.zero;
@@ -47,6 +48,7 @@ namespace Ilhado
                 {
                     Vector3 end = fence.End(side);
                     float away = HorizontalDistance(end, cursor);
+                    if (aimed != null && (fence == aimed || HorizontalDistance(end, goal) < FenceSection.shortest || HorizontalDistance(end, goal) > FenceSection.longest || Joined(end, goal) || EndsAt(end) > 1)) continue;
                     if (away > fenceReach || Mathf.Abs(FenceShape.GroundAt(new Vector3(end.x, cursor.y, end.z)) - cursor.y) > 2.4f) continue;
                     float score = away + (EndsAt(end) > 1 ? 0.9f : 0f) + (away < fenceMagnet ? 0.4f : 0f);
                     if (score >= best) continue;
@@ -55,6 +57,14 @@ namespace Ilhado
                     anchor = end;
                     anchorWay = fence.transform.right * (side == 0 ? -1f : 1f);
                 }
+            }
+            if (!anchored && aimed != null)
+            {
+                anchored = true;
+                anchor = goal;
+                anchorWay = (goal - aimed.transform.position).normalized;
+                anchorWay = new Vector3(anchorWay.x, 0f, anchorWay.z).normalized;
+                cursor = goal;
             }
             if (!anchored)
             {
@@ -75,7 +85,7 @@ namespace Ilhado
             bool joined = false;
             if (!template.isGate)
             {
-                float closest = fenceMagnet;
+                float closest = aimed != null && HorizontalDistance(goal, anchor) < 0.01f ? 0f : fenceMagnet;
                 for (int i = 0; i < farmScratch.Count; i++)
                 {
                     if (!(farmScratch[i].farm is FenceSection fence)) continue;
@@ -99,6 +109,7 @@ namespace Ilhado
             }
             if (!joined)
             {
+                if (!template.isGate && offset.magnitude > 0.35f && offset.magnitude < fenceShort) spanLength = Mathf.Max(FenceSection.shortest, offset.magnitude);
                 float turn = Vector3.SignedAngle(anchorWay, way, Vector3.up);
                 float snapped = Mathf.Round(turn / 45f) * 45f;
                 if (Mathf.Abs(turn - snapped) < 5f) way = Quaternion.Euler(0f, snapped, 0f) * anchorWay;
@@ -107,6 +118,110 @@ namespace Ilhado
             position.y = FenceShape.GroundAt(new Vector3(position.x, (anchor.y + cursor.y) * 0.5f, position.z));
             rotation = Quaternion.LookRotation(Vector3.Cross(way, Vector3.up), Vector3.up);
             return true;
+        }
+
+        FenceSection EndUnder(Vector3 cursor, out Vector3 goal)
+        {
+            FenceSection found = null;
+            goal = cursor;
+            float closest = fenceMagnet;
+            for (int i = 0; i < farmScratch.Count; i++)
+            {
+                if (!(farmScratch[i].farm is FenceSection fence)) continue;
+                for (int side = 0; side < 2; side++)
+                {
+                    Vector3 end = fence.End(side);
+                    float away = HorizontalDistance(end, cursor);
+                    if (away >= closest) continue;
+                    closest = away;
+                    found = fence;
+                    goal = end;
+                }
+            }
+            return found;
+        }
+
+        bool Joined(Vector3 a, Vector3 b)
+        {
+            for (int i = 0; i < farmScratch.Count; i++)
+            {
+                if (!(farmScratch[i].farm is FenceSection fence)) continue;
+                Vector3 c = fence.End(0);
+                Vector3 d = fence.End(1);
+                if (HorizontalDistance(a, c) < fenceTwin && HorizontalDistance(b, d) < fenceTwin || HorizontalDistance(a, d) < fenceTwin && HorizontalDistance(b, c) < fenceTwin) return true;
+            }
+            return false;
+        }
+
+        internal bool MatchFarm(BuildPiece piece, float yaw, Vector3 position, ref Quaternion rotation)
+        {
+            if (piece.group != BuildGroup.Farm) return true;
+            bool roof = piece.kind == PieceKind.Floor;
+            bool gable = piece.id == "celeiro_oitao" || piece.id == "estufa_oitao";
+            if (!roof && !gable) return true;
+            QueryNearby(position, cellSize * 1.6f, farmScratch);
+            Quaternion best = rotation;
+            float top = float.MinValue;
+            Quaternion basis = rotation * Quaternion.Inverse(Turn(QuarterOf(yaw)));
+            if (gable) basis = rotation;
+            for (int quarter = 0; quarter < 4; quarter += gable ? 2 : 1)
+            {
+                Quaternion option = basis * Turn(quarter);
+                float score = roof ? RoofScore(piece, position, option) : GableScore(position, option);
+                if (score <= top + 0.01f) continue;
+                top = score;
+                best = option;
+            }
+            rotation = best * (gable ? Turn(QuarterOf(yaw) % 2 == 1 ? 2 : 0) : Turn(QuarterOf(yaw)));
+            return true;
+        }
+
+        float GableScore(Vector3 position, Quaternion option)
+        {
+            float score = 0f;
+            for (int i = 0; i < farmScratch.Count; i++)
+            {
+                StructurePiece roof = farmScratch[i];
+                if (roof.kind != PieceKind.Floor || roof.definition?.group != BuildGroup.Farm || Mathf.Abs(roof.place.y - position.y) > heightTolerance || Mathf.Abs(HorizontalDistance(roof.place, position) - halfCell) > 0.2f) continue;
+                score += Vector3.Dot(option * Vector3.right, roof.facing * Vector3.back);
+            }
+            if (score != 0f) return score;
+            for (int i = 0; i < farmScratch.Count; i++)
+            {
+                StructurePiece wall = farmScratch[i];
+                if (!BuildText.IsWallLike(wall.kind) || Mathf.Abs(wall.place.y + storeyHeight - position.y) > heightTolerance || !SameYaw(wall.facingYaw, option.eulerAngles.y + 90f, 180f, 5f)) continue;
+                Vector3 offset = wall.place - position;
+                float aside = Vector3.Dot(offset, option * Vector3.right);
+                if (Mathf.Abs(Mathf.Abs(aside) - halfCell) < 0.2f) score += Mathf.Sign(aside);
+            }
+            return score;
+        }
+
+        float RoofScore(BuildPiece piece, Vector3 position, Quaternion option)
+        {
+            float score = 0f;
+            Vector3 eave = option * Vector3.back;
+            for (int i = 0; i < farmScratch.Count; i++)
+            {
+                StructurePiece other = farmScratch[i];
+                Vector3 offset = other.place - position;
+                float height = offset.y;
+                offset.y = 0f;
+                float ahead = Vector3.Dot(offset, eave);
+                float aside = Mathf.Abs(Vector3.Dot(offset, option * Vector3.right));
+                if (other.kind == PieceKind.Floor && other.pieceId == piece.id && Mathf.Abs(height) < heightTolerance)
+                {
+                    float same = Vector3.Dot(other.facing * Vector3.back, eave);
+                    if (aside > 2.8f && Mathf.Abs(ahead) < 0.2f) score += same * 2f;
+                    if (ahead < -2.8f && aside < 0.2f) score -= same * 2f;
+                    if (ahead > 2.8f && aside < 0.2f) score -= 2f;
+                }
+                if (!BuildText.IsWallLike(other.kind)) continue;
+                if (Mathf.Abs(height) < heightTolerance && Mathf.Abs(aside - halfCell) < 0.2f && Mathf.Abs(ahead) < 0.2f) score += 3f * Vector3.Dot(other.facing * Vector3.right, eave);
+                if (Mathf.Abs(height + storeyHeight) < heightTolerance && Mathf.Abs(ahead - halfCell) < 0.2f && aside < 0.2f) score += 1f;
+                if (Mathf.Abs(height + storeyHeight) < heightTolerance && Mathf.Abs(ahead + halfCell) < 0.2f && aside < 0.2f) score -= 1f;
+            }
+            return score;
         }
 
         int EndsAt(Vector3 point)
@@ -269,14 +384,25 @@ namespace Ilhado
         {
             if (template.TryGetComponent(out FenceSection fence)) return CheckFence(fence, position, rotation, out reason);
             if (template.GetComponent<FarmPier>() != null) return CheckPier(template, position, rotation, out reason);
-            if (Mathf.Max(template.boundsSize.x, template.boundsSize.z) > wideFarm && SlopeUnder(position) < farmFlattest)
+            if (Unevenness(template, position, rotation) > farmFoot)
             {
-                reason = "Precisa de um chão mais plano";
+                reason = "Chão inclinado demais: procure um lugar plano ou use uma fundação";
                 return false;
             }
             return CheckPlaceable(template, position, rotation, player, out reason);
         }
 
-        static float SlopeUnder(Vector3 position) => Physics.Raycast(position + Vector3.up * 0.4f, Vector3.down, out RaycastHit hit, 1.2f, Layers.groundMask, QueryTriggerInteraction.Ignore) ? hit.normal.y : 1f;
+        static float Unevenness(StructurePiece template, Vector3 position, Quaternion rotation)
+        {
+            float x = Mathf.Min(template.boundsSize.x * 0.45f, 2f);
+            float z = Mathf.Min(template.boundsSize.z * 0.45f, 2f);
+            float worst = 0f;
+            for (int i = 0; i < 4; i++)
+            {
+                Vector3 corner = position + rotation * new Vector3(i % 2 == 0 ? -x : x, 0f, i < 2 ? -z : z);
+                worst = Mathf.Max(worst, Mathf.Abs(FenceShape.GroundAt(corner) - position.y));
+            }
+            return worst;
+        }
     }
 }

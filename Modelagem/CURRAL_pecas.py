@@ -386,6 +386,20 @@ def silo():
 
 
 def bedframe(s):
+    import bmesh
+    soil = bmesh.new()
+    nx, ny = 16, 8
+    top = [[soil.verts.new((-1.53 + 3.06 * i / nx, -0.76 + 1.52 * j / ny, 0.255 + (0.018 * math.sin(j * math.pi / 2 * 1.5) + 0.026 * (noise(i * 3.1 + j * 7.7) - 0.5)) * (0 < i < nx and 0 < j < ny))) for j in range(ny + 1)] for i in range(nx + 1)]
+    for i in range(nx):
+        for j in range(ny): soil.faces.new((top[i][j], top[i + 1][j], top[i + 1][j + 1], top[i][j + 1])).material_index = s.slot('Soil')
+    low = [soil.verts.new((x, y, -0.1)) for x, y in ((-1.53, -0.76), (1.53, -0.76), (1.53, 0.76), (-1.53, 0.76))]
+    soil.faces.new(list(reversed(low)))
+    edges = ([top[i][0] for i in range(nx + 1)], [top[nx][j] for j in range(ny + 1)], [top[i][ny] for i in range(nx, -1, -1)], [top[0][j] for j in range(ny, -1, -1)])
+    for k, edge in enumerate(edges): soil.faces.new([low[k], low[(k + 1) % 4]] + list(reversed(edge)))
+    for f in soil.faces:
+        if len(f.verts) > 4: f.material_index = s.slot('Soil')
+    s.take(soil, Matrix.Identity(4))
+    for i in range(12): s.blob((-1.35 + 2.7 * noise(i * 2.1), -0.6 + 1.2 * noise(i * 4.3), 0.262), (0.045, 0.035, 0.022), 'Soil', i, 0.25, 1)
     for y in (-0.8, 0.8):
         for k, z in enumerate((-0.08, 0.13, 0.32)): s.beam((-1.6, y, z), (1.6, y, z), 0.2 if z < 0.3 else 0.13, 0.07, pick(planks, k * 2.7 + y * 3), 0.01, (0, 1, 0), None, 1)
     for x in (-1.55, 1.55):

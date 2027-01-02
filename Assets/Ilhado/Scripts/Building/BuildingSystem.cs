@@ -375,9 +375,9 @@ namespace Ilhado
                 case PieceKind.Doorway:
                 case PieceKind.Window:
                 case PieceKind.HalfWall:
-                case PieceKind.DiagonalWall: return SnapWall(piece.kind, aimRay, yaw, hasHit, hit, out position, out rotation);
+                case PieceKind.DiagonalWall: return SnapWall(piece.kind, aimRay, yaw, hasHit, hit, out position, out rotation) && MatchFarm(piece, yaw, position, ref rotation);
                 case PieceKind.Floor:
-                case PieceKind.DiagonalFloor: return SnapFloor(piece.kind, aimRay, yaw, hasHit, hit, out position, out rotation);
+                case PieceKind.DiagonalFloor: return SnapFloor(piece.kind, aimRay, yaw, hasHit, hit, out position, out rotation) && MatchFarm(piece, yaw, position, ref rotation);
                 case PieceKind.Ramp: return SnapRamp(aimRay, yaw, hasHit, hit, out position, out rotation);
                 case PieceKind.Stairs: return SnapStairs(aimRay, yaw, hasHit, hit, out position, out rotation);
                 case PieceKind.Door: return SnapDoor(aimRay, yaw, hasHit, hit, out position, out rotation);

@@ -285,7 +285,8 @@ namespace Ilhado
                     bool enough = have >= need;
                     affordable &= enough;
                     if (builder.Length > 0) builder.Append('\n');
-                    builder.Append("<color=").Append(enough ? goodHex : badHex).Append('>').Append(need).Append(' ').Append(ingredient.item.displayName).Append("</color> <color=").Append(dimHex).Append(">(").Append(have).Append(")</color>");
+                    builder.Append("<color=").Append(enough ? goodHex : badHex).Append('>').Append(need).Append(' ').Append(ingredient.item.displayName).Append("</color>");
+                    if (card.group != BuildGroup.Farm) builder.Append(" <color=").Append(dimHex).Append(">(").Append(have).Append(")</color>");
                 }
             }
             if (builder.Length == 0) builder.Append("<color=").Append(dimHex).Append(">Grátis</color>");
