@@ -120,6 +120,10 @@ ILHA/posto_mare_alta LUGAR_ilha_postos.py posto_mare_alta
 ILHA/posto_estrada LUGAR_ilha_postos.py posto_estrada
 ILHA/posto_ze LUGAR_ilha_ze.py posto_ze
 ILHA/balneario LUGAR_ilha_balneario.py balneario
+# TUNDRA: fazendas (T_CAMPO)
+TUNDRA/fazenda_geada LUGAR_tundra_fazendas.py fazenda_geada
+TUNDRA/sitio_do_alce LUGAR_tundra_fazendas.py sitio_do_alce
+TUNDRA/fazenda_boreal LUGAR_tundra_fazendas.py fazenda_boreal
 # TUNDRA: Sao Nicolau (T_NICOLAU)
 TUNDRA/sao_nicolau LUGAR_tundra_nicolau.py sao_nicolau
 TUNDRA/mansao LUGAR_tundra_mansao.py mansao
