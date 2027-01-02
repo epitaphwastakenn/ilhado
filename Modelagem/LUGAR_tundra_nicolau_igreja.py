@@ -1,8 +1,21 @@
 from LUGAR_tundra_nicolau_kit import *
+from OFICINA_gruta import cova_das_salas, confere_cova
 
 mz, P = -33.0, 1.0
 coro, sinos = P + 4.2, P + 8.4
+claustro = ((-7.2, 14.2, -19.0, -14.7), (-7.2, -3.9, -14.7, -9.7), (-4.9, -3.9, -9.7, -7.5), (-3.9, 3.3, -14.7, -13.5), (10.9, 14.2, -14.7, -4.0), (8.3, 10.9, -8.1, -4.0))
+coberto = claustro + ((3.8, 8.3, -8.2, -7.4), (-8.3, 8.3, -7.5, 5.5), (-3.9, 3.9, -13.5, -6.9), (3.3, 10.9, -14.7, -8.1), (-7.5, -4.9, -9.7, -7.5))
 dentro_, fora_ = 'nic_dentro', 'nic_escura'
+
+
+class PisoDaIgreja:
+    frente = math.inf
+
+    def __init__(self, c): self.c = c
+
+    def dist(self, x, z):
+        p = self.c.volta @ Vector((x, 0, z))
+        return (0.0 if any(a - 0.05 < p.x < b + 0.05 and d - 0.05 < p.z < e + 0.05 for a, b, d, e in coberto) else 2.0), 0.0
 
 
 def planta(o):
@@ -20,6 +33,7 @@ def planta(o):
     s['sacristia'] = c.sala('sacristia', 3.8, 10.4, -14.2, -8.6, P, 3.0, cobre=0.2, **op)
     s['cripta'] = c.sala('cripta', -3.4, 10.4, -14.2, -8.6, P - 4.2, 3.2, piso='cripta', parede='castelo', teto='CastleStone', cobre=0.4, fundo=1.2)
     s['patamar'] = c.sala('patamar', -7.5, -4.9, -9.7, -7.5, P, ceu=True, piso='laje', fundo=1.6)
+    for i, q in enumerate(claustro): s['claustro%d' % i] = c.sala('claustro%d' % i, *q, 0.3, ceu=True, piso='laje', fundo=1.9)
     return c, s
 
 
@@ -51,6 +65,7 @@ def vaos(c, s):
 
 
 def casca(o, c):
+    c.solido(3.8, 8.28, -8.2, -7.4, -1.6, P + 2.9, 'RootDark', fora=True)
     c.soco(-4.6, 4.6, 5.4, 11.2, y1=P + 0.1)
     c.soco(-7.8, 7.8, -7, 5.0, y1=P + 0.1)
     c.soco(-3.4, 3.4, -13, -7.4, y1=P + 0.1)
@@ -216,6 +231,12 @@ def igreja_(o):
     vaos(c, s)
     casca(o, c)
     moveis(o, c, s)
-    o.cova(3.5, mz - 11.4, 6.7, 2.6, -5.0, 0.4)
+    cova_das_salas(o, c, -20.0, 1.0)
+    confere_cova(o, PisoDaIgreja(c), meio=(3.5, mz - 9.0))
+    q = s['claustro0']
+    for x in (-6.5, 13.5): q.poe('nic_lampiao', x, -18.3, 0 if x < 0 else -90)
+    q.poe('banco_jardim', 1.0, -18.4, 0)
+    q.poe('nic_lenha', 8.0, -15.15, 180, semente=0)
+    o.depois.append(lambda: lombada(bloco('verde_claustro'), [(x, 0.3, mz - 18.85) for x in (-5.4, -4.2, -3.0, -1.8, -0.9)], 0.5, 0.3, 4, abas=0.05))
     o.ponto(None, 'seco', 'cripta', 3.5, -6, mz - 11.4, 0, 16, 7, 8)
     return c, s
