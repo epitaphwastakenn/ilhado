@@ -138,7 +138,7 @@ def muros(o):
 
 
 def torre_do_portao(o, i, x, z):
-    c = o.corpo('guarita_%s' % 'lo'[i], x, z, 0, fora='tj_villa', te=0.42, cor_soco='CastleStoneDark')
+    c = o.corpo('guarita_%s' % 'lo'[i], x, z, 0, fora='tj_villa', te=0.42 if i else 0.43, cor_soco='CastleStoneDark')
     lado, s = ('o', 1) if i == 0 else ('l', -1)
     q = c.sala('vigia', -1.7, 1.7, -1.7, 1.7, 0.2, 2.9, piso='lajota', parede='reboco_creme', teto='PlasterWhite', cobre=0.4)
     t = c.sala('mirante', -2.1, 2.1, -2.1, 2.1, 4.0, ceu=True, sob=True, piso='lajota', laje=0.5)
@@ -449,7 +449,7 @@ def mansao():
     gente(o)
     neve_do_patio(o)
     neve_ao_pe(o)
-    neva(o, 0.44, comp=0.22)
+    neva(o, 0.44, comp=0.22, menos=[(s * x, 84.45, 1.5) for s in (-1, 1) for x in (18.9, 17.2, 15.4, 13.8)])
     o.depois.append(lambda: o.covas.extend(cavadas))
     sitio(o, 'nivelado', 98, 18)
     o.ponto(None, 'vista', 'chegada', 1.5, 1.8, 94, 182)
