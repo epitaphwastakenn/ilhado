@@ -199,7 +199,7 @@ def terreo(o, s):
     r.encosta('comoda_espelho', 'l', 6.9)
     luzes(r, ((-10.7, 4.2), (-10.7, 0.4)), 'lustre_ferro', 10, 2.0)
     r.saque(-10.6, -1.2, 'Living')
-    r.posto(-10.8, 4.0, 90, 'capanga', 9)
+    r.posto(-10.7, 6.9, 180, 'capanga', 9)
     k = s['cozinha']
     k.encosta('fogao_industrial', 's', -10.2)
     k.encosta('pia_inox', 's', -12.6)
@@ -306,7 +306,7 @@ def quartos(o, s):
     volta(q, o.itens[-1], 'e', 'cadeira_simples')
     q.encosta('com_quadro', 'o', -4.3, y=1.5, semente=6)
     luzes(q, ((10.5, -6.0),), 'com_globo', 12, 2.6)
-    q.saque(10.8, -4.4, 'Office')
+    q.saque(12.7, -5.6, 'Office')
     q = s['banho']
     q.encosta('com_banheira', 'o', -8.6)
     q.encosta('com_vaso', 'l', -8.8), q.encosta('com_pia', 'l', -7.2), q.encosta('com_espelho', 'l', -7.2, y=1.25)
