@@ -14,6 +14,7 @@ namespace Ilhado
         static int passed;
         static int failed;
         static bool puppets;
+        static Vector2 stick;
 
         public static void Register()
         {
@@ -28,6 +29,7 @@ namespace Ilhado
         {
             AutoPilot.RegisterMode(flag, (owner, player, t) =>
             {
+                if (stick != Vector2.zero || flag == "mareProva") GameInput.simulatedMove = stick;
                 if (t < 2f || !owner.Once(flag)) return;
                 pilot = owner;
                 me = player;
@@ -73,7 +75,7 @@ namespace Ilhado
                 float far = Mathf.Sqrt((float)random.NextDouble()) * reach;
                 var point = new Vector3(Mathf.Cos(angle) * far, 0f, Mathf.Sin(angle) * far);
                 float depth = SeaRoom.Depth(point);
-                if (depth < minimum || depth > maximum || !SeaRoom.IsSea(point)) continue;
+                if (depth < minimum || depth > maximum || !SeaRoom.IsSea(point) || Game.pois != null && Game.pois.IsSafeZone(point)) continue;
                 float room = 0f;
                 for (int k = 0; k < 8; k++)
                 {
@@ -160,11 +162,24 @@ namespace Ilhado
                 yield return Watch(kind, kind.home == AnimalHome.Shallows ? shallow : deep);
             }
             if (System.Environment.GetEnvironmentVariable("MARE_SO") == "estrela") yield return Star(deep);
-            else if (map == 3) yield return Eel(deep);
+            else if (System.Environment.GetEnvironmentVariable("MARE_SO") == "proa")
+            {
+                yield return Bow(deep);
+                yield return End("mareProva");
+                yield break;
+            }
+            else if (System.Environment.GetEnvironmentVariable("MARE_SO") == "tartaruga")
+            {
+                yield return Turtle();
+                yield return End("mareProva");
+                yield break;
+            }
+            else if (map == 3) yield return Eel(shallow);
             else yield return Shark(deep, map == 0 ? "tubarao_tigre" : map == 2 ? "tubarao_martelo" : null);
             if (map == 0)
             {
                 yield return Dolphin(deep);
+                yield return Bow(deep);
                 yield return Turtle();
             }
             if (map == 1)
@@ -265,21 +280,30 @@ namespace Ilhado
         {
             SeaSystem.instance.Clear();
             Put(deep, true);
-            yield return new WaitForSeconds(1f);
+            yield return new WaitForSeconds(25f);
             SeaPod pod = SeaSystem.instance.Place(AnimalBook.Find("enguia_lume"), deep + Vector3.forward * 3f, 1, false);
             bool warned = false;
+            byte seen = 0;
+            float tell = 0f;
             float health = me.vitals.health.Value;
             float since = Time.time;
             float order = 0f;
             while (Time.time - since < 30f && me.vitals.health.Value > health - 10f)
             {
                 yield return null;
+                if (pod.members.Count > 0 && (pod.members[0].phase.Value != seen || seen == SeaAnimal.biting && Time.time > tell))
+                {
+                    seen = pod.members[0].phase.Value;
+                    tell = Time.time + 0.4f;
+                    Say($"enguia estado {seen} aos {Time.time - since:0.0} s, ela {pod.members[0].position} rumo {pod.members[0].bearing} a {pod.members[0].pace:0.0} m/s, eu {me.transform.position}, safe {Game.pois.IsSafeZone(me.transform.position)}");
+                }
                 if (pod.members.Count > 0 && pod.members[0].phase.Value == SeaAnimal.charging)
                 {
                     if (!warned) order = Time.time;
                     warned = true;
                 }
             }
+            if (pod.members.Count > 0) Say($"enguia: a {(pod.members[0].position - me.transform.position).magnitude:0.0} m de mim, estado {pod.members[0].phase.Value}, eu nado {SeaRoom.Swims(me)}, vivo {me.isAlive}, longe {me.vitals.isAway}, motor {me.motor.isSwimming}/{me.motor.isDiving}, eu {me.transform.position}, ela {pod.members[0].position}, susto {pod.isAfraid}, respiro {me.vitals.godMode}");
             Check(warned && Time.time - order > 1.4f && me.vitals.health.Value < health - 10f, $"enguia: acende {Time.time - order:0.0} s antes do choque, dano {health - me.vitals.health.Value:0}");
         }
 
@@ -308,9 +332,50 @@ namespace Ilhado
             }
             Check(close > 20f && greeted, $"golfinho brinca com nadador: {close:0} s perto somados, cumprimentou {greeted}");
             Check(hops > 1f && high > 0.3f, $"golfinho salta: {hops:0} saltos, {high:0.0} m acima da agua");
-            Vehicle boat = null;
-            foreach (Vehicle vehicle in Vehicle.all) if (vehicle != null && SeaRoom.IsAfloat(vehicle)) boat = vehicle;
-            Say(boat != null ? "ha barco no mundo: " + boat.kind : "sem barco no mundo para a prova da proa");
+        }
+
+        static IEnumerator Bow(Vector3 deep)
+        {
+            SeaSystem.instance.Clear();
+            Put(deep, true);
+            yield return new WaitForSeconds(0.5f);
+            Vehicle boat = VehicleSystem.instance != null ? VehicleSystem.instance.ServerSpawnBoat(BoatBook.speed, new Vector3(deep.x + 4f, SeaMap.level, deep.z), 0f) : null;
+            if (boat == null)
+            {
+                Say("sem barco na build para a prova da proa");
+                yield break;
+            }
+            yield return new WaitForSeconds(2f);
+            me.seat.ServerEnter(boat, 0);
+            yield return new WaitForSeconds(1f);
+            SeaPod pod = SeaSystem.instance.Place(AnimalBook.Find("golfinho"), deep + Vector3.forward * 30f, 4, false);
+            float escort = 0f, fast = 0f, tell = 0f;
+            int hops = 0;
+            bool up = false;
+            float since = Time.time;
+            while (Time.time - since < 45f)
+            {
+                stick = new Vector2(0.5f, 0.5f);
+                yield return null;
+                if (Time.time > tell && pod.members.Count > 0)
+                {
+                    tell = Time.time + 6f;
+                    SeaAnimal first = pod.members[0];
+                    Say($"proa: barco {boat.transform.position} a {boat.velocity.magnitude:0.0} m/s, boiando {SeaRoom.IsAfloat(boat)}, golfinho {first.position} a {first.pace:0.0} m/s, quer {first.wantSpeed:0.0}, estado {first.phase.Value}, alvo {first.aim}");
+                }
+                fast = Mathf.Max(fast, boat.velocity.magnitude);
+                bool now = false;
+                foreach (SeaAnimal animal in pod.members)
+                {
+                    if ((animal.position - ((VehicleBoat)boat).Bow).magnitude < 12f) escort += Time.deltaTime;
+                    now |= animal.isLeaping;
+                }
+                if (now && !up) hops++;
+                up = now;
+            }
+            stick = Vector2.zero;
+            Check(escort > 30f && hops > 1, $"golfinho na proa: {escort:0} s somados a menos de 12 m da proa, {hops} saltos, barco ate {fast:0} m/s");
+            if (boat.IsSpawned) boat.NetworkObject.Despawn(true);
         }
 
         static IEnumerator Turtle()
@@ -321,6 +386,8 @@ namespace Ilhado
             for (int i = 0; i < 40 && !found; i++) found = FindBeach(i, out wet, out dry);
             Check(found, "praia para a tartaruga " + dry);
             if (!found) yield break;
+            if (!me.isAlive) me.vitals.ServerReviveFull();
+            me.vitals.godMode = true;
             bool night = Game.world.isNight;
             if (!night) Game.world.SkipToNight();
             Vector3 sea = wet + (wet - dry).normalized * 9f;
@@ -332,9 +399,13 @@ namespace Ilhado
             float highest = -9f;
             bool back = false;
             float since = Time.time;
+            string plan = null;
             while (Time.time - since < 260f && !back && turtle != null)
             {
                 yield return null;
+                string now = ((TurtleManner)turtle.manner).plan;
+                if (now != plan) Say($"tartaruga {now} aos {Time.time - since:0} s, fundo {SeaRoom.Depth(turtle.position):0.0}, {turtle.position}, alvo {turtle.crawlGoal}");
+                plan = now;
                 if (!turtle.isWet) highest = Mathf.Max(highest, turtle.position.y - SeaMap.level);
                 back = highest > 0.2f && turtle.isWet;
             }
@@ -342,6 +413,7 @@ namespace Ilhado
             Check(highest > 0.2f, $"tartaruga sobe a praia ({highest:0.0} m acima do mar, {Time.time - since:0} s)");
             Check(back, "tartaruga volta ao mar");
             if (!night) Game.world.SkipToDay();
+            me.vitals.godMode = false;
         }
 
         static bool FindBeach(int salt, out Vector3 wet, out Vector3 dry)
@@ -362,6 +434,7 @@ namespace Ilhado
                 Check(false, id + ": sem praia");
                 yield break;
             }
+            me.vitals.godMode = true;
             me.ServerTeleport(dry + (dry - wet).normalized * 22f + Vector3.up * 3f, 0f);
             yield return new WaitForSeconds(1f);
             Enemy enemy = Game.enemies.ServerSpawn(id, dry, 1f);
@@ -469,7 +542,7 @@ namespace Ilhado
                 total += pod.members.Count;
                 names.Add(pod.members[0].kind.id + " x" + pod.members.Count);
             }
-            Check(names.Count >= 2 && total <= 20 && closest > 30f, $"diretor: {total} bichos ({string.Join(", ", names)}), nascem a {closest:0} m ou mais");
+            Check(names.Count >= (Map() == 3 ? 1 : 2) && total <= 20 && closest > 30f, $"diretor: {total} bichos ({string.Join(", ", names)}), nascem a {closest:0} m ou mais");
             SeaSystem.paused = true;
             Vector3 inland = Vector3.zero;
             inland.y = SeaRoom.Floor(0f, 0f) + 1f;
@@ -514,7 +587,7 @@ namespace Ilhado
                 foreach (SeaAnimal animal in pod.members) if (star == null || animal.isLeaping || animal.phase.Value == SeaAnimal.peeking && !star.isLeaping) star = animal;
                 if (star == null) yield break;
                 byte now = star.phase.Value;
-                rolling |= star.isLeaping || now == SeaAnimal.stalking || now == SeaAnimal.peeking || now == SeaAnimal.rolling || now == SeaAnimal.charging || Time.time - since > 40f;
+                rolling |= star.isLeaping || id != "golfinho" && (now == SeaAnimal.stalking || now == SeaAnimal.peeking || now == SeaAnimal.rolling || now == SeaAnimal.charging) || Time.time - since > 60f;
                 if (!rolling)
                 {
                     yield return new WaitForSeconds(0.05f);

@@ -29,7 +29,7 @@ namespace Ilhado
             {
                 lookClock = 0.7f;
                 bool rested = Time.time > tiredUntil;
-                boat = rested ? SeaRoom.NearestBoat(at, 75f, 4.5f) : null;
+                boat = rested ? SeaRoom.NearestBoat(at, 90f, 4.5f) : null;
                 friend = rested && boat == null ? SeaRoom.NearestSwimmer(at, 38f) : null;
             }
             if (boat == null && friend == null)
@@ -69,7 +69,7 @@ namespace Ilhado
             point.y = animal.Surface(0.12f + 0.16f * Mathf.Sin(Time.time * 1.9f + index));
             animal.crest = animal.self.height * 0.66f;
             animal.Show(SeaAnimal.swimming);
-            Swim(point, Mathf.Clamp(speed + behind * 0.9f, 2f, kind.run * 1.45f));
+            Swim(point, Mathf.Clamp(speed + behind * 1.5f, 2f, kind.run * 1.8f));
             if (leapClock <= 0f && Mathf.Abs(behind) < 7f && speed > 5f) Hop(Mathf.Max(6f, speed * 1.02f), 5.6f, 3.5f, 8f);
         }
 

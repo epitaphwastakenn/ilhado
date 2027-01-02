@@ -339,13 +339,15 @@ namespace Ilhado.EditorTools
             Material mist = Spray("NevoaAgua", 2f);
             var up = new Vector3(-90f, 0f, 0f);
             GameObject blow = BuildKit.NewObject("Sopro");
-            Add(blow.transform, mist, new Jet { name = "Coluna", count = 26, lifetime = new Vector2(0.9f, 2.1f), speed = new Vector2(0.9f, 2.9f), size = new Vector2(0.28f, 0.6f), gravity = 0.05f, shape = ParticleSystemShapeType.Cone, angle = 9f, radius = 0.05f, rotation = up, grow = 2.4f });
+            ParticleSystem.MainModule breath = Add(blow.transform, mist, new Jet { name = "Coluna", count = 34, lifetime = new Vector2(0.6f, 1.4f), speed = new Vector2(0.8f, 3.3f), size = new Vector2(0.14f, 0.34f), gravity = 0.16f, shape = ParticleSystemShapeType.Cone, angle = 8f, radius = 0.04f, rotation = up, grow = 2.2f }).main;
+            breath.startColor = new ParticleSystem.MinMaxGradient(new Color(0.96f, 1f, 1f, 0.3f), new Color(0.86f, 0.95f, 1f, 0.14f));
             Add(blow.transform, drop, new Jet { name = "Gotas", count = 30, lifetime = new Vector2(0.5f, 1.1f), speed = new Vector2(1.2f, 3.2f), size = new Vector2(0.02f, 0.06f), gravity = 0.7f, shape = ParticleSystemShapeType.Cone, angle = 13f, radius = 0.05f, rotation = up, grow = 0.3f });
             Keep(blow, 2.4f, into);
             GameObject crash = BuildKit.NewObject("Estouro");
             Add(crash.transform, drop, new Jet { name = "Cortina", count = 130, lifetime = new Vector2(0.9f, 1.9f), speed = new Vector2(5f, 12f), size = new Vector2(0.1f, 0.34f), gravity = 1.5f, shape = ParticleSystemShapeType.Cone, angle = 38f, radius = 2.2f, rotation = up, grow = 0.3f, stretch = true });
             Add(crash.transform, drop, new Jet { name = "Borda", count = 90, lifetime = new Vector2(0.6f, 1.2f), speed = new Vector2(4f, 8f), size = new Vector2(0.08f, 0.26f), gravity = 1.4f, shape = ParticleSystemShapeType.Cone, angle = 66f, radius = 2.8f, rotation = up, grow = 0.3f, stretch = true });
-            Add(crash.transform, mist, new Jet { name = "Nevoa", count = 34, lifetime = new Vector2(1.2f, 2.6f), speed = new Vector2(1.2f, 4.6f), size = new Vector2(1.8f, 4.2f), gravity = 0.12f, shape = ParticleSystemShapeType.Cone, angle = 54f, radius = 2.4f, rotation = up, grow = 1.7f });
+            ParticleSystem.MainModule haze = Add(crash.transform, mist, new Jet { name = "Nevoa", count = 22, lifetime = new Vector2(0.8f, 1.7f), speed = new Vector2(1f, 3.4f), size = new Vector2(1.1f, 2.5f), gravity = 0.35f, shape = ParticleSystemShapeType.Cone, angle = 58f, radius = 2.6f, rotation = up, grow = 1.5f }).main;
+            haze.startColor = new ParticleSystem.MinMaxGradient(new Color(0.97f, 1f, 1f, 0.42f), new Color(0.88f, 0.96f, 1f, 0.22f));
             Keep(crash, 2.9f, into);
             GameObject ink = BuildKit.NewObject("Tinta");
             ParticleSystem cloud = Add(ink.transform, mist, new Jet { name = "Nuvem", count = 30, lifetime = new Vector2(2.6f, 5.5f), speed = new Vector2(0.15f, 0.9f), size = new Vector2(0.6f, 1.3f), gravity = -0.004f, shape = ParticleSystemShapeType.Sphere, radius = 0.2f, grow = 2.3f });

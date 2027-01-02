@@ -442,6 +442,11 @@ namespace Ilhado
                 return true;
             }
             if (show > 0f || breathStage > 0) return false;
+            if (breaches > 0 && Busy())
+            {
+                show = Random.Range(3f, 6f);
+                return false;
+            }
             if (breaches > 0 && SeaRoom.Depth(at) > animal.self.height + 3f)
             {
                 breaches--;
@@ -454,6 +459,13 @@ namespace Ilhado
             slapClock = 5f;
             animal.Show(SeaAnimal.slapping);
             return true;
+        }
+
+        bool Busy()
+        {
+            if (pod == null) return false;
+            for (int i = 0; i < pod.members.Count; i++) if (pod.members[i] != animal && (pod.members[i].isLeaping || pod.members[i].manner is WhaleManner other && other.rising)) return true;
+            return false;
         }
 
         bool Rise(float dt)

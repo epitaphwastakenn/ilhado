@@ -30,6 +30,8 @@ namespace Ilhado
 
         public void Nesting() => wait = 0f;
 
+        public string plan => nest.ToString();
+
         protected override bool Escape()
         {
             if (nest != Nest.None) return false;
@@ -284,7 +286,7 @@ namespace Ilhado
             switch (animal.phase.Value)
             {
                 case SeaAnimal.charging:
-                    if (!SeaRoom.Swims(intruder) || (intruder.transform.position - at).sqrMagnitude > 90f)
+                    if (!SeaRoom.Swims(intruder) || (intruder.transform.position - at).sqrMagnitude > 150f)
                     {
                         Calm(3f);
                         return true;
@@ -306,14 +308,14 @@ namespace Ilhado
                         return true;
                     }
                     Swim(intruder.transform.position + Vector3.up * 0.4f + animal.bearing * 2f, kind.run * 1.3f);
-                    if (!animal.Bite(intruder, 1.3f, animal.self.damage, false)) return true;
+                    if (!animal.Bite(intruder, 1.9f, animal.self.damage, false)) return true;
                     intruder.vitals.ApplySlow(50f, 2.5f);
                     Calm(9f);
                     return true;
             }
             if (rest > 0f) return false;
-            intruder = SeaRoom.NearestSwimmer(at, kind.alert);
-            if (intruder == null) return false;
+            intruder = SeaRoom.NearestSwimmer(at, kind.alert * 1.5f);
+            if (intruder == null || Game.pois != null && Game.pois.IsSafeZone(intruder.transform.position)) return false;
             clock = 0f;
             animal.Show(SeaAnimal.charging);
             animal.Cry(SfxId.EnemyGrowl, 0.4f, 1.7f);

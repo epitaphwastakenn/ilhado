@@ -74,6 +74,7 @@ namespace Ilhado
             crest = enemy.height + 0.5f;
             threat = kind.home == AnimalHome.Shallows || kind.length < 1.3f ? 0f : Mathf.Clamp(4f + kind.length * 1.4f, 5f, 15f);
             baseRadius = Mathf.Clamp(kind.height * 0.42f, 0.12f, 1.2f);
+            GetComponent<CharacterController>().minMoveDistance = 0f;
             if (isMarine) Shape();
             AwakeLook();
         }
@@ -87,6 +88,7 @@ namespace Ilhado
             frame.height = Mathf.Max(baseRadius * 2f, kind.height * 0.95f);
             frame.center = Vector3.up * (kind.height * 0.5f);
             frame.stepOffset = Mathf.Min(frame.stepOffset, frame.height * 0.3f);
+            foreach (Collider part in GetComponentsInChildren<Collider>(true)) part.excludeLayers = part.excludeLayers | Layers.vehicleMask | Layers.vehicleHullMask;
         }
 
         void OnEnable() => living.Add(this);
@@ -160,6 +162,7 @@ namespace Ilhado
         public override float ServerFilterDamage(DamageInfo info, float amount)
         {
             if (!isMarine && !isWet) amount = base.ServerFilterDamage(info, amount);
+            if (isMarine && info.source == DamageSource.Vehicle) return 0f;
             if (amount <= 0f) return amount;
             lastHurt = Time.time;
             lostHealth += amount;
@@ -186,7 +189,7 @@ namespace Ilhado
         }
 
         [Rpc(SendTo.SpecifiedInParams, InvokePermission = RpcInvokePermission.Server)]
-        void WarnSwimmerRpc(RpcParams rpcParams) => GameEvents.Notify(kind.name + " rondando você. Saia da água ou suba num barco!", UiTheme.bad);
+        void WarnSwimmerRpc(RpcParams rpcParams) => GameEvents.Notify(kind.name + " rondando vocÃª. Saia da Ã¡gua ou suba num barco!", UiTheme.bad);
 
         void Swim(float dt, Vector3 at)
         {
@@ -206,7 +209,7 @@ namespace Ilhado
             float rate = turnRate * (pace > kind.walk * 1.6f ? 1.35f : 1f);
             turning = Mathf.MoveTowards(turning, Mathf.Min(rate, angle * 2.6f), rate * 2.4f * dt);
             bearing = Vector3.RotateTowards(bearing, wish.normalized, turning * Mathf.Deg2Rad * dt, 0f).normalized;
-            float haste = Mathf.Max(1.2f, kind.run * 0.75f);
+            float haste = Mathf.Max(1.2f, kind.run * (want > kind.run ? 1.5f : 0.75f));
             pace = Mathf.MoveTowards(pace, want * (angle > 100f ? 0.55f : 1f), haste * dt);
             Vector3 velocity = bearing * pace;
             velocity.y = Fit(at, velocity.y, dt);
@@ -238,6 +241,7 @@ namespace Ilhado
             Vector3 flat = Flat(wish);
             if (flat.sqrMagnitude < 0.0001f) return wish;
             flat.Normalize();
+            if (Flat(at).sqrMagnitude > SeaRoom.Reach() * SeaRoom.Reach()) return new Vector3(-at.x, 0f, -at.z).normalized;
             if (Roomy(at + flat * reach, need)) return wish;
             for (int i = 1; i <= 5; i++)
             {
@@ -398,7 +402,8 @@ namespace Ilhado
             if (victim == null || IsSheltered(victim) || !SeaRoom.Swims(victim)) return false;
             Vector3 mouth = middle + bearing * (kind.length * 0.42f);
             Vector3 gap = victim.transform.position + Vector3.up * 0.9f - mouth;
-            if (gap.magnitude > reach) return false;
+            Vector3 flank = victim.transform.position + Vector3.up * 0.9f - middle;
+            if (gap.magnitude > reach && (kind.height > 0.5f || flank.magnitude > reach)) return false;
             Vector3 way = gap.sqrMagnitude > 0.01f ? gap.normalized : bearing;
             if (!enemy.Hurt(victim, amount, way, DamageSource.Melee)) return false;
             if (drags && victim.motor != null) victim.motor.ServerKnock(bearing * 3f + Vector3.down * 1.6f);

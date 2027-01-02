@@ -6,6 +6,7 @@ namespace Ilhado
     {
         const float fxReach = 110f;
 
+        static readonly int glowId = Shader.PropertyToID("_EmissionColor");
         static readonly int tintId = Shader.PropertyToID("_BaseColor");
 
         Transform spout;
@@ -25,6 +26,9 @@ namespace Ilhado
         float deathLift;
         float landSlope;
         float song;
+        float lampShown = -1f;
+        Renderer[] lamps;
+        Color[] lampTones;
         MaterialPropertyBlock paint;
         Renderer[] skins;
         Color tint = Color.white;
@@ -50,6 +54,13 @@ namespace Ilhado
             }
         }
 
+        void FindLamps()
+        {
+            lamps = System.Array.FindAll(GetComponentsInChildren<SkinnedMeshRenderer>(true), skin => skin.sharedMaterial != null && skin.sharedMaterial.IsKeywordEnabled("_EMISSION") && System.Array.IndexOf(body.glows, skin) < 0);
+            lampTones = System.Array.ConvertAll(lamps, skin => skin.sharedMaterial.GetColor(glowId));
+            if (lamps.Length == 0) lamps = null;
+        }
+
         string First(params string[] names)
         {
             for (int i = 0; i < names.Length; i++) if (body.Has(names[i])) return names[i];
@@ -65,6 +76,7 @@ namespace Ilhado
                 if (isMarine && kind.id != "arraia" && kind.id != "jamanta" && kind.id != "polvo" && kind.id != "agua_viva" && body.Bone("cauda1") != null) spine = new[] { body.Bone("peito"), body.Bone("cauda1"), body.Bone("cauda2"), body.Bone("cauda3") };
             }
             lastYaw = transform.eulerAngles.y;
+            if (kind.id == "agua_viva" || kind.id == "enguia_lume") FindLamps();
             if (kind.id == "polvo") skins = GetComponentsInChildren<Renderer>(true);
         }
 
@@ -80,6 +92,7 @@ namespace Ilhado
             {
                 case leaping: if (body.Has("saltar")) body.PlayFor("saltar", Mathf.Lerp(1.3f, 3f, Mathf.InverseLerp(2f, 12f, kind.length)), 0.15f); break;
                 case blowing: Act("soprar", 0.25f); break;
+                case slapping: if (body.Has("cauda")) body.PlayFor("cauda", 5f, 0.3f); break;
                 case biting: Act("atacar", 0.08f); break;
                 case buried: Act("enterrar", 0.4f); break;
                 case charging: Act("armar", 0.2f); break;
@@ -160,7 +173,7 @@ namespace Ilhado
             if (now == leaping)
             {
                 quick = 9f;
-                if (kind.id == "jamanta") spin += 300f * dt;
+                if (kind.id == "jamanta" && !body.Has("saltar")) spin += 300f * dt;
                 roll = spin;
             }
             else if (now == peeking)
@@ -170,7 +183,7 @@ namespace Ilhado
                 quick = 2.5f;
             }
             else if (now == rolling) pitch = Mathf.Sin(shownAge * 1.5f) * 62f;
-            else if (now == slapping) pitch = -24f;
+            else if (now == slapping) pitch = body.Has("cauda") ? 0f : -24f;
             tilt = Quaternion.Slerp(tilt, Quaternion.Euler(-Mathf.Clamp(pitch, -85f, 85f), 0f, roll), 1f - Mathf.Exp(-quick * dt));
             float wanted = now == buried && !body.Has("enterrar") ? 0.55f : 1f;
             flatten = Mathf.MoveTowards(flatten, wanted, dt * 1.6f);
@@ -194,7 +207,7 @@ namespace Ilhado
         void Bend(float dt)
         {
             if (spine == null || body.shown != null && !body.shown.isVisible) return;
-            float strike = phase.Value == slapping ? Mathf.Sin(Mathf.Repeat(shownAge / 1.5f, 1f) * Mathf.PI * 2f) * 24f - 8f : 0f;
+            float strike = phase.Value == slapping && !body.Has("cauda") ? Mathf.Sin(Mathf.Repeat(shownAge / 1.5f, 1f) * Mathf.PI * 2f) * 24f - 8f : 0f;
             for (int i = 0; i < spine.Length; i++)
             {
                 if (spine[i] == null) continue;
@@ -218,11 +231,20 @@ namespace Ilhado
 
         void Glow(float dt)
         {
-            if (body.glows.Length == 0) return;
+            if (body.glows.Length == 0 && lamps == null) return;
             float night = Game.dayNight != null ? Mathf.Max(Game.dayNight.nightBlend, Game.dayNight.caveDarkness) : 0f;
             float beat = 0.75f + 0.25f * Mathf.Sin(Time.time * (phase.Value == charging ? 22f : 1.7f) + body.seed);
             float power = kind.id == "agua_viva" ? Mathf.Lerp(0.15f, 2.2f, night) * beat : phase.Value == charging || phase.Value == biting ? 4.5f * beat : 1.1f * beat;
             for (int i = 0; i < body.glows.Length; i++) body.Glow(i, power);
+            if (lamps == null || Mathf.Abs(power - lampShown) < 0.04f) return;
+            lampShown = power;
+            paint ??= new MaterialPropertyBlock();
+            for (int i = 0; i < lamps.Length; i++)
+            {
+                lamps[i].GetPropertyBlock(paint);
+                paint.SetColor(glowId, lampTones[i] * power);
+                lamps[i].SetPropertyBlock(paint);
+            }
         }
 
         void Paint(float dt)
@@ -292,7 +314,7 @@ namespace Ilhado
 
         void Slaps(float top)
         {
-            int due = Mathf.FloorToInt((shownAge + 0.2f) / 1.5f);
+            int due = body.Has("cauda") ? shownAge > 2.95f ? 1 : 0 : Mathf.FloorToInt((shownAge + 0.2f) / 1.5f);
             if (due <= blows || due > 3) return;
             blows = due;
             Vector3 tail = transform.position - transform.forward * (kind.length * 0.42f);
