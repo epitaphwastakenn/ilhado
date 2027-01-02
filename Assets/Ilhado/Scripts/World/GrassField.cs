@@ -26,16 +26,29 @@ namespace Ilhado
             public int slot;
             public int version;
             public int litter;
+            public float born = -1f;
+            public float away;
             public readonly int[] counts = new int[maxShapes];
+            public readonly int[] steps = new int[maxShapes * (nearSteps + 1)];
             public readonly int[] starts = new int[maxShapes];
             public Bounds bounds;
-            public MaterialPropertyBlock[] blocks = new MaterialPropertyBlock[maxShapes];
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        struct Plot
+        {
+            public Vector4 tip;
+            public Vector4 glow;
+            public Vector4 born;
         }
 
         const float chunkSize = 8f;
         const int surveySide = (int)chunkSize + 2;
         const int maxShapes = 4;
         const int stride = 32;
+        const int plotStride = 48;
+        const int nearSteps = 8;
+        const float nearFirst = 0.8f;
         const int pressLimit = 8;
         const float pressReach = 60f;
 
@@ -44,7 +57,6 @@ namespace Ilhado
         static readonly Vector4 cavernTip = new Vector4(0.3f, 0.86f, 0.74f, 0.5f);
         static readonly Vector4 cavernDeadTip = new Vector4(0.5f, 0.12f, 0.16f, 0.7f);
         static readonly int tuftsId = Shader.PropertyToID("_Tufts");
-        static readonly int startId = Shader.PropertyToID("_TuftStart");
         static readonly int reachId = Shader.PropertyToID("_GrassReach");
         static readonly int lightId = Shader.PropertyToID("_GrassLight");
         static readonly int tipId = Shader.PropertyToID("_GrassTip");
@@ -53,15 +65,16 @@ namespace Ilhado
         static readonly int windId = Shader.PropertyToID("_PlantWind");
         static readonly int pressId = Shader.PropertyToID("_PlantPress");
         static readonly int pressCountId = Shader.PropertyToID("_PlantPressCount");
+        static readonly int plantReachId = Shader.PropertyToID("_PlantReach");
         static readonly int treesId = Shader.PropertyToID("_PlantTrees");
         static readonly int grassLookId = Shader.PropertyToID("_GrassLook");
         static readonly int plantLookId = Shader.PropertyToID("_PlantLook");
-        static readonly int glowId = Shader.PropertyToID("_GrassGlow");
         static readonly int groundLookId = Shader.PropertyToID("_GroundLook");
 
         public Vector2 mediumField = new Vector2(18f, 0.6f);
         public Vector2 highField = new Vector2(32f, 0.38f);
         public Vector2 ultraField = new Vector2(50f, 0.28f);
+        public Vector2 thinAway = new Vector2(13f, 21f);
         public Vector2 heights = new Vector2(0.16f, 0.32f);
         public Vector4 clumping = new Vector4(0.34f, 0.6f, 0.16f, 0.62f);
         public Vector4 grassLook = new Vector4(1.5f, 0.72f, 0.55f, 0.2f);
@@ -82,7 +95,15 @@ namespace Ilhado
         SceneryLibrary library;
         AbismoFloraLibrary cavern;
         Mesh[] shapes = new Mesh[0];
+        Mesh[] thinShapes = new Mesh[0];
+        Mesh[] shapedFrom;
+        readonly Plot[] plot = new Plot[1];
+        readonly MaterialPropertyBlock block = new MaterialPropertyBlock();
         GraphicsBuffer buffer;
+        GraphicsBuffer plots;
+        GraphicsBuffer commands;
+        GraphicsBuffer.IndirectDrawIndexedArgs[] orders = new GraphicsBuffer.IndirectDrawIndexedArgs[1024];
+        int commandCount;
         Tuft[] page = new Tuft[0];
         int pageSize;
         float reach;
@@ -97,10 +118,13 @@ namespace Ilhado
         int centerZ;
         int cursor;
         float windClock;
+        float clock;
         const float sideRoom = 1f;
+        readonly List<(Material skin, MaterialPropertyBlock look, Mesh mesh, int first, int count)> batches = new List<(Material skin, MaterialPropertyBlock look, Mesh mesh, int first, int count)>();
+        readonly List<Chunk>[] thick = { new List<Chunk>(), new List<Chunk>() };
         readonly Plane[] sides = new Plane[6];
-        readonly Vector4[] shownLooks = new Vector4[7];
-        readonly bool[] sentLooks = new bool[7];
+        readonly Vector4[] shownLooks = new Vector4[9];
+        readonly bool[] sentLooks = new bool[9];
 
         public int drawnTufts { get; private set; }
         public int plantedChunks => chunks.Count;
@@ -110,16 +134,24 @@ namespace Ilhado
         void Awake()
         {
             library = SceneryLibrary.instance;
-            if (library != null) shapes = library.tufts;
             for (int i = 0; i < sorted.Length; i++) sorted[i] = new List<Tuft>(256);
         }
 
-        void OnDestroy() => Drop();
+        void OnDestroy()
+        {
+            Drop();
+            if (farSkin != null) Destroy(farSkin);
+        }
 
         void Drop()
         {
+            DropFar();
             buffer?.Dispose();
             buffer = null;
+            plots?.Dispose();
+            plots = null;
+            commands?.Dispose();
+            commands = null;
             foreach (KeyValuePair<long, Chunk> pair in chunks) spare.Push(pair.Value);
             chunks.Clear();
             spare.Clear();
@@ -129,6 +161,7 @@ namespace Ilhado
         void LateUpdate()
         {
             PushWind();
+            clock += Time.deltaTime;
             TerrainGenerator terrain = Game.terrain;
             Camera view = Game.pixels != null ? Game.pixels.sourceCamera : null;
             if (library == null || library.tuft == null || library.tufts.Length == 0 || terrain == null || !terrain.isGenerated || view == null || Game.localPlayer == null && (MenuStage.current == null || MenuStage.current.isAloft)) return;
@@ -150,12 +183,20 @@ namespace Ilhado
             {
                 builtPieces = pieces;
                 version++;
+                farVersion++;
                 cursor = 0;
+                farCursor = 0;
             }
             WatchLitter(terrain, eye);
             WatchMown();
             Plant(terrain);
-            Draw(view, eye);
+            GeometryUtility.CalculateFrustumPlanes(view, sides);
+            if (!nearOnly) TendFar(terrain, eye);
+            commandCount = 0;
+            batches.Clear();
+            Draw(eye);
+            DrawFar(eye);
+            Submit(eye);
         }
 
         void PushWind()
@@ -172,6 +213,7 @@ namespace Ilhado
             if (Differs(0, trees)) Shader.SetGlobalFloat(treesId, trees.x);
             Push(1, plantLookId, plantLook);
             Push(2, groundLookId, GraphicsOptions.Look(GraphicsOptions.grass) >= 2 ? groundLook : Vector4.zero);
+            if (Game.pixels != null && Game.pixels.sourceCamera != null) Shader.SetGlobalFloat(plantReachId, GraphicsOptions.fresh ? GraphicsOptions.viewBias * 0.5f * Zoom(Game.pixels.sourceCamera) : 0f);
             PushFeet();
         }
 
@@ -231,7 +273,7 @@ namespace Ilhado
             spacing = field.y;
             biome = terrain.biome;
             cavern = biome == Biome.Cavern ? AbismoFloraLibrary.instance : null;
-            shapes = cavern != null && cavern.tufts.Length > 0 ? cavern.tufts : library.tufts;
+            Shape(cavern != null && cavern.tufts.Length > 0 ? cavern.tufts : library.tufts);
             int side = Mathf.CeilToInt(chunkSize / spacing);
             pageSize = side * side;
             page = new Tuft[pageSize];
@@ -248,10 +290,15 @@ namespace Ilhado
             order.Sort((a, b) => a.sqrMagnitude.CompareTo(b.sqrMagnitude));
             int slots = order.Count + 40;
             buffer = new GraphicsBuffer(GraphicsBuffer.Target.Structured, slots * pageSize, stride);
+            plots = new GraphicsBuffer(GraphicsBuffer.Target.Structured, slots, plotStride);
+            block.SetBuffer(tuftsId, buffer);
+            block.SetBuffer(plotsId, plots);
+            block.SetFloat(pageId, pageSize);
             for (int i = slots - 1; i >= 0; i--) spare.Push(new Chunk { slot = i });
             Shader.SetGlobalTexture(groundId, terrain.groundColorTexture);
             float area = terrain.mapWorldSize;
             Shader.SetGlobalVector(groundAreaId, new Vector4(-area * 0.5f, -area * 0.5f, 1f / area, 0f));
+            RestartFar();
         }
 
         static long Key(int x, int z) => ((long)x << 32) ^ (uint)z;
@@ -293,6 +340,7 @@ namespace Ilhado
                     if (spare.Count == 0) MakeRoom();
                     if (spare.Count == 0) return;
                     chunk = spare.Pop();
+                    chunk.born = settling ? -100f : clock;
                     chunks[key] = chunk;
                 }
                 chunk.x = x;
@@ -335,6 +383,7 @@ namespace Ilhado
             float middle = laid ? terrain.EarthBase(cornerX + chunkSize * 0.5f, cornerZ + chunkSize * 0.5f) : terrain.GetHeight(cornerX + chunkSize * 0.5f, cornerZ + chunkSize * 0.5f);
             chunk.bounds = new Bounds(new Vector3(cornerX + chunkSize * 0.5f, middle, cornerZ + chunkSize * 0.5f), Vector3.one);
             for (int i = 0; i < chunk.counts.Length; i++) chunk.counts[i] = 0;
+            System.Array.Clear(chunk.steps, 0, chunk.steps.Length);
             Gather(chunk, terrain, middle);
             if (middle < floor - 3f) return;
             Survey(cornerX, cornerZ, terrain);
@@ -391,13 +440,17 @@ namespace Ilhado
             {
                 chunk.counts[s] = sorted[s].Count;
                 chunk.starts[s] = chunk.slot * pageSize + write;
-                for (int k = 0; k < sorted[s].Count; k++) page[write++] = sorted[s][k];
-                if (chunk.blocks[s] == null) chunk.blocks[s] = new MaterialPropertyBlock();
-                chunk.blocks[s].SetFloat(startId, chunk.starts[s]);
-                chunk.blocks[s].SetVector(tipId, tip);
-                chunk.blocks[s].SetVector(glowId, glow);
-                chunk.blocks[s].SetBuffer(tuftsId, buffer);
+                int base01 = s * (nearSteps + 1);
+                chunk.steps[base01 + nearSteps] = 0;
+                int first = write;
+                for (int step = nearSteps - 1; step >= 0; step--)
+                {
+                    for (int k = 0; k < sorted[s].Count; k++) if (Mathf.Min(nearSteps - 1, (int)(Frac(sorted[s][k].tone * 7.31f) * nearSteps)) == step) page[write++] = sorted[s][k];
+                    chunk.steps[base01 + step] = write - first;
+                }
             }
+            plot[0] = new Plot { tip = tip, glow = glow, born = new Vector4(chunk.born, 0f, 0f, 0f) };
+            plots.SetData(plot, 0, chunk.slot, 1);
             if (write == 0) return;
             buffer.SetData(page, 0, chunk.slot * pageSize, write);
             chunk.bounds = new Bounds(new Vector3(cornerX + chunkSize * 0.5f, (bottom + top) * 0.5f + 0.2f, cornerZ + chunkSize * 0.5f), new Vector3(chunkSize + 1f, top - bottom + 1f, chunkSize + 1f));
@@ -449,32 +502,72 @@ namespace Ilhado
             return false;
         }
 
-        void Draw(Camera view, Vector3 eye)
+        void Draw(Vector3 eye)
         {
             int drawn = 0;
-            float limit = reach + chunkSize;
+            float limit = reach;
             Push(3, lightId, biome == Biome.Tundra ? new Vector4(1.08f, 1.1f, 1.12f, 0f) : islandLight);
             Push(4, tipId, TipOf(false));
-            Push(5, reachId, new Vector4(reach * 0.62f, reach, 0f, 0f));
+            Push(5, reachId, nearOnly ? new Vector4(reach * 0.62f, reach, 9998f, 9999f) : new Vector4(reach * 0.62f, reach, thinAway.x, thinAway.y));
             Push(6, grassLookId, grassLook);
-            GeometryUtility.CalculateFrustumPlanes(view, sides);
-            var look = new RenderParams(library.tuft) { layer = Layers.world, shadowCastingMode = ShadowCastingMode.Off, receiveShadows = true, lightProbeUsage = LightProbeUsage.Off };
+            thick[0].Clear();
+            thick[1].Clear();
             foreach (KeyValuePair<long, Chunk> pair in chunks)
             {
                 Chunk chunk = pair.Value;
-                if (chunk.bounds.SqrDistance(eye) > limit * limit) continue;
-                bool seen = InSight(chunk.bounds);
-                look.worldBounds = chunk.bounds;
+                float away = chunk.bounds.SqrDistance(eye);
+                if (away > limit * limit) continue;
+                for (int s = 0; s < shapes.Length && s < maxShapes; s++) drawn += chunk.counts[s];
+                if (!InSight(chunk.bounds)) continue;
+                chunk.away = Mathf.Sqrt(away);
+                thick[!nearOnly && chunk.away > thinAway.y ? 1 : 0].Add(chunk);
+            }
+            for (int thin = 0; thin < 2; thin++)
+            {
                 for (int s = 0; s < shapes.Length && s < maxShapes; s++)
                 {
-                    if (chunk.counts[s] == 0) continue;
-                    drawn += chunk.counts[s];
-                    if (!seen) continue;
-                    look.matProps = chunk.blocks[s];
-                    Graphics.RenderMeshPrimitives(look, shapes[s], 0, chunk.counts[s]);
+                    Mesh mesh = thin == 1 ? thinShapes[s] : shapes[s];
+                    uint whole = mesh.GetIndexCount(0);
+                    int first = commandCount;
+                    for (int k = 0; k < thick[thin].Count; k++)
+                    {
+                        Chunk chunk = thick[thin][k];
+                        int step = Mathf.Clamp((int)(((chunk.away - 0.2f) / reach - nearFirst) / (1f - nearFirst) * nearSteps), 0, nearSteps - 1);
+                        int count = chunk.steps[s * (nearSteps + 1) + step];
+                        if (count > 0) Command(whole, count, chunk.starts[s]);
+                    }
+                    Send(library.tuft, block, mesh, first);
                 }
             }
             drawnTufts = drawn;
+        }
+
+        void Command(uint corners, int count, int start)
+        {
+            if (commandCount == orders.Length) System.Array.Resize(ref orders, orders.Length * 2);
+            orders[commandCount++] = new GraphicsBuffer.IndirectDrawIndexedArgs { indexCountPerInstance = corners, instanceCount = (uint)count, startInstance = (uint)start };
+        }
+
+        void Send(Material skin, MaterialPropertyBlock look, Mesh mesh, int first)
+        {
+            if (commandCount > first) batches.Add((skin, look, mesh, first, commandCount - first));
+        }
+
+        void Submit(Vector3 eye)
+        {
+            if (commandCount == 0) return;
+            if (commands == null || commands.count < commandCount)
+            {
+                commands?.Dispose();
+                commands = new GraphicsBuffer(GraphicsBuffer.Target.IndirectArguments, orders.Length, GraphicsBuffer.IndirectDrawIndexedArgs.size);
+            }
+            commands.SetData(orders, 0, 0, commandCount);
+            float span = (Mathf.Max(reach, farReach * farZoom) + farSize) * 2f;
+            for (int i = 0; i < batches.Count; i++)
+            {
+                var look = new RenderParams(batches[i].skin) { layer = Layers.world, matProps = batches[i].look, worldBounds = new Bounds(eye, new Vector3(span, span, span)), shadowCastingMode = ShadowCastingMode.Off, receiveShadows = true, lightProbeUsage = LightProbeUsage.Off };
+                Graphics.RenderMeshIndirect(look, batches[i].mesh, commands, batches[i].count, batches[i].first);
+            }
         }
 
         static float Unit(int x, int z, uint salt)

@@ -23,6 +23,7 @@ CBUFFER_START(UnityPerMaterial)
 CBUFFER_END
 
 float _PlantTrees;
+float _PlantReach;
 
 struct FloraInput
 {
@@ -94,14 +95,21 @@ float3 FloraSway(float3 positionWS, float3 positionOS, half bound)
     return rise > 0.002 ? PlantShove(PlantBend(positionWS, positionWS, rise, 0.8), positionWS, rise, 0.5) : positionWS;
 }
 
-float3 FloraPosition(float3 positionOS, half bound, out half4 burn)
+float FloraSink(float3 positionWS, half4 low)
 {
-    float3 positionWS = FloraSway(TransformObjectToWorld(positionOS), positionOS, bound);
+    if (low.a > 0.5 || _PlantReach <= 0.0) return 0.0;
+    float last = max(14.0, low.b * 510.0 * _PlantReach - 42.0);
+    return (low.g * 0.72 + 0.04) * smoothstep(last * 0.5, last, distance(positionWS, _WorldSpaceCameraPos));
+}
+
+float3 FloraPosition(float3 positionOS, half4 low, out half4 burn)
+{
+    float3 positionWS = FloraSway(TransformObjectToWorld(positionOS), positionOS, low.r);
     #if defined(FLORA_TREE)
     burn = 0.0;
     #else
     burn = SampleBurn(positionWS.xz);
-    positionWS.y -= burn.a * _Sink;
+    positionWS.y -= burn.a * _Sink + FloraSink(positionWS, low);
     #endif
     return positionWS;
 }
@@ -139,7 +147,7 @@ FloraVaryings FloraVert(FloraInput v)
 {
     FloraVaryings o;
     UNITY_SETUP_INSTANCE_ID(v);
-    o.positionWS = FloraPosition(v.positionOS.xyz, v.color.r, o.burn);
+    o.positionWS = FloraPosition(v.positionOS.xyz, v.color, o.burn);
     o.normalWS = half3(TransformObjectToWorldNormal(v.normalOS));
     o.positionCS = TransformWorldToHClip(o.positionWS);
     o.uv = v.uv;
@@ -181,7 +189,7 @@ FloraVaryings FloraShadowVert(FloraInput v)
 {
     FloraVaryings o;
     UNITY_SETUP_INSTANCE_ID(v);
-    o.positionWS = ShadeShrink(FloraPosition(v.positionOS.xyz, v.color.r, o.burn));
+    o.positionWS = ShadeShrink(FloraPosition(v.positionOS.xyz, v.color, o.burn));
     o.normalWS = half3(TransformObjectToWorldNormal(v.normalOS));
     #if defined(_CASTING_PUNCTUAL_LIGHT_SHADOW)
     float3 direction = normalize(_LightPosition - o.positionWS);

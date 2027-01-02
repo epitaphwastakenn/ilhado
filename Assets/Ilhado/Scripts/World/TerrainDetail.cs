@@ -68,7 +68,7 @@ namespace Ilhado
             }
         }
 
-        Mesh SwayMesh(Mesh source, bool loose)
+        Mesh SwayMesh(Mesh source, bool loose, float cull)
         {
             if (swayMeshes.TryGetValue(source, out Mesh found)) return found;
             Vector3[] points = source.vertices;
@@ -76,7 +76,7 @@ namespace Ilhado
             for (int i = 0; i < points.Length; i++)
             {
                 byte held = loose ? (byte)Mathf.RoundToInt(255f * (1f - Mathf.Clamp01(points[i].y * 0.5f))) : byte.MaxValue;
-                bounds[i] = new Color32(held, held, held, 255);
+                bounds[i] = cull > 0f ? new Color32(held, (byte)Mathf.RoundToInt(255f * Mathf.Clamp01(points[i].y / looseHeight)), (byte)Mathf.Clamp(Mathf.RoundToInt(cull * 0.5f), 1, 255), 0) : new Color32(held, held, held, 255);
             }
             Mesh copy = Instantiate(source);
             copy.name = source.name;

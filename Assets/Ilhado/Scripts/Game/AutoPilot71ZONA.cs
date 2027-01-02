@@ -23,6 +23,7 @@ namespace Ilhado
             AutoPilot89MATA.Register();
             AutoPilot89GADO.Register();
             AutoPilot80FPS.Register();
+            AutoPilot90GRAMA.Register();
             AutoPilot74SOM.Register();
             AutoPilot76COSMBASE.Register();
             AutoPilot74REGRAS.Register();

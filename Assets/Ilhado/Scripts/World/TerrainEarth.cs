@@ -83,6 +83,8 @@ namespace Ilhado
             return false;
         }
 
+        public bool IsEarth(Collider part) => part is MeshCollider solid && earths.Contains(solid);
+
         public float EarthBase(float x, float z)
         {
             float height = GetHeight(x, z);

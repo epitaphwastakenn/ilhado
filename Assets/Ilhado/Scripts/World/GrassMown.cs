@@ -56,6 +56,7 @@ namespace Ilhado
             foreach (long key in mownChunks)
             {
                 if (chunks.TryGetValue(key, out Chunk chunk)) chunk.version = -1;
+                farMown.Add(Key(Mathf.FloorToInt((int)(key >> 32) * chunkSize / farSize), Mathf.FloorToInt((int)key * chunkSize / farSize)));
             }
             mownChunks.Clear();
             cursor = 0;

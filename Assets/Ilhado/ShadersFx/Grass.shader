@@ -18,6 +18,7 @@ Shader "Ilhado/Grass"
             #pragma target 4.5
             #pragma vertex GrassVert
             #pragma fragment GrassFrag
+            #pragma multi_compile_local _ _GRASS_FAR
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHTS

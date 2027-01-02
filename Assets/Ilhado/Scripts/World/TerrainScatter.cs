@@ -437,7 +437,7 @@ namespace Ilhado
             if (!rule.combine || state.isNode) return state;
             var filter = variant.prefab.GetComponent<MeshFilter>();
             if (filter == null || renderer == null || filter.sharedMesh == null || renderer.sharedMaterial == null) return state;
-            state.combineMesh = cavernFlora != null ? filter.sharedMesh : SwayMesh(filter.sharedMesh, rule.sway);
+            state.combineMesh = cavernFlora != null ? filter.sharedMesh : SwayMesh(filter.sharedMesh, rule.sway, IsLoose(filter.sharedMesh) ? rule.cullDistance > 0f ? rule.cullDistance : defaultCullDistance : 0f);
             state.combineMaterial = renderer.sharedMaterial;
             state.loose = IsLoose(filter.sharedMesh);
             return state;
