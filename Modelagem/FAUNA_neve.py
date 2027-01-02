@@ -92,7 +92,7 @@ class Bicho(kit.Bicho):
             used, back = np.unique(pile.faces[pick], return_inverse=True)
             sub = Corpo3()
             sub.points, sub.faces, sub.normals = pile.points[used], back.reshape(-1, 3), pile.normals[pick]
-            t.add('Corpo', sub, tone, '', (0, 0, 0), None, weight, 0, 0.5)
+            t.add('Corpo', sub, tone, '', (0, 0, 0), None, weight, 0, self.sombra)
             t.parts[-1]['skins'] = {k: v[used] for k, v in pile.skins.items()}
             t.parts[-1]['lens'] = None
         t.paint(self.size)
@@ -127,6 +127,7 @@ class Bicho(kit.Bicho):
         return self.exporta()
 
     sono = 0.55
+    sombra = 0.5
 
     def ritmo(self, name, speed, stride, phases, duty, lift, fold, body, count=28, reach=0.0, land=-8):
         return self.clip(name, stride / speed, marcha(count, phases, duty, stride, lift, fold, body, reach, land), True, stride)
