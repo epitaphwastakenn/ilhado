@@ -68,7 +68,7 @@ namespace Ilhado
             var random = new System.Random(Game.world.seed.Value + 5);
             spot = Vector3.zero;
             float best = 0f;
-            float reach = Mathf.Min(SeaMap.limit, Game.terrain.boundaryRadius + 20f) - 25f;
+            float reach = (minimum > 15f ? SeaMap.limit - 200f : Mathf.Min(SeaMap.limit, Game.terrain.boundaryRadius + 20f)) - 25f;
             for (int i = 0; i < 9000; i++)
             {
                 float angle = (float)random.NextDouble() * Mathf.PI * 2f;
@@ -142,9 +142,9 @@ namespace Ilhado
             SeaSystem.instance.Clear();
             AnimalSystem.directing = false;
             Puppets();
-            yield return new WaitForSeconds(1f);
+            yield return new WaitForSeconds(12f);
             int map = Map();
-            bool open = FindSea(5f, 400f, out Vector3 deep);
+            bool open = FindSea(SeaMap.isWide ? 22f : 5f, 400f, out Vector3 deep);
             bool near = FindSea(2f, 5f, out Vector3 shallow);
             Check(open && near, $"mar: fundo {SeaRoom.Depth(deep):0.0} m em {deep}, raso {SeaRoom.Depth(shallow):0.0} m em {shallow}, limite {SeaMap.limit:0}");
             float deepest = 0f;
@@ -161,7 +161,12 @@ namespace Ilhado
                 if (!AnimalRoster.IsSea(kind) || !AnimalBook.LivesIn(kind, map)) continue;
                 yield return Watch(kind, kind.home == AnimalHome.Shallows ? shallow : deep);
             }
-            if (System.Environment.GetEnvironmentVariable("MARE_SO") == "estrela") yield return Star(deep);
+            if (System.Environment.GetEnvironmentVariable("MARE_SO") == "estrela")
+            {
+                yield return Star(deep);
+                yield return End("mareProva");
+                yield break;
+            }
             else if (System.Environment.GetEnvironmentVariable("MARE_SO") == "proa")
             {
                 yield return Bow(deep);
@@ -559,7 +564,8 @@ namespace Ilhado
             SeaSystem.instance.Clear();
             AnimalSystem.directing = false;
             Puppets();
-            FindSea(5f, 400f, out Vector3 deep);
+            yield return new WaitForSeconds(12f);
+            FindSea(SeaMap.isWide ? 22f : 5f, 400f, out Vector3 deep);
             string only = System.Environment.GetEnvironmentVariable("MARE_BICHO");
             string[] cast = only != null ? only.Split(',') : Map() == 0 ? new[] { "golfinho", "tubarao_tigre", "baleia_jubarte" } : Map() == 1 ? new[] { "orca", "narval" } : Map() == 2 ? new[] { "jamanta", "peixe_boi", "tubarao_martelo" } : new[] { "enguia_lume" };
             foreach (string id in cast) yield return Reel(id, deep);
@@ -612,7 +618,7 @@ namespace Ilhado
                 SeaSystem.paused = true;
                 SeaSystem.instance.Clear();
                 AnimalSystem.directing = false;
-                FindSea(5f, 400f, out Vector3 deep);
+                FindSea(SeaMap.isWide ? 22f : 5f, 400f, out Vector3 deep);
                 Put(deep, true);
                 while (Game.players.Count < 2) yield return new WaitForSeconds(0.5f);
                 yield return new WaitForSeconds(4f);

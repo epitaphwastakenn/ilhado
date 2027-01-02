@@ -84,6 +84,7 @@ namespace Ilhado
                     Vector3 up = point + way * 7f;
                     float rise = Floor(up.x, up.z) - ground;
                     if (rise < -0.3f || rise > 2.4f || WaterSurface.map.Sample(point.x, point.z).beach < 0.35f || Game.terrain.PaintAt(up.x, up.z) != GroundStyle.None) break;
+                    if (!Smooth(point - way * 5f, up)) break;
                     best = d;
                     wet = point - way * 5f;
                     dry = up;
@@ -91,6 +92,23 @@ namespace Ilhado
                 }
             }
             return best < float.MaxValue;
+        }
+
+        static bool Smooth(Vector3 low, Vector3 high)
+        {
+            float before = Floor(low.x, low.z);
+            for (int i = 1; i <= 8; i++)
+            {
+                Vector3 point = Vector3.Lerp(low, high, i / 8f);
+                float ground = Floor(point.x, point.z);
+                if (ground < before - 0.12f || ground > before + 1.2f) return false;
+                before = ground;
+            }
+            low.y = Floor(low.x, low.z) + 0.7f;
+            high.y = Floor(high.x, high.z) + 0.7f;
+            Vector3 middle = (low + high) * 0.5f;
+            middle.y = Mathf.Max(middle.y, Floor(middle.x, middle.z) + 0.7f);
+            return !Physics.Linecast(low, middle, Layers.groundMask, QueryTriggerInteraction.Ignore) && !Physics.Linecast(middle, high, Layers.groundMask, QueryTriggerInteraction.Ignore);
         }
 
         public static bool Swims(PlayerAgent player) => player != null && player.IsSpawned && player.isAlive && !player.vitals.isAway && player.motor != null && (player.motor.isSwimming || player.motor.isDiving);

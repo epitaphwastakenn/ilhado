@@ -135,10 +135,13 @@ namespace Ilhado
             animal.wantSpeed = speed;
         }
 
+        public static float DepthFor(AnimalKind kind) => 9f + Mathf.Min(kind.length, 13f) * 0.6f;
+
         protected float Middle(Vector3 point)
         {
             float low = SeaRoom.Floor(point.x, point.z) + animal.Clearance();
             float high = SeaRoom.Level(point.x, point.z) - animal.self.height - 0.6f;
+            if (!hugsFloor) low = Mathf.Max(low, high - DepthFor(kind));
             return Mathf.Lerp(low, Mathf.Max(low, high), hugsFloor ? 0f : cruise + Mathf.Sin(Time.time * 0.13f + animal.self.lookSeed % 7) * 0.25f);
         }
 
@@ -158,11 +161,18 @@ namespace Ilhado
             Swim(route, speed);
         }
 
+        float leash => pod == null ? 70f : pod.guards ? 14f : pod.rare ? 30f : 70f;
+
+        protected Vector3 Onward()
+        {
+            Vector3 flat = Flat(animal.bearing).normalized;
+            return pod == null || Gap(pod.home) < leash ? flat : Vector3.RotateTowards(flat, Flat(pod.home - at).normalized, 0.9f, 0f);
+        }
+
         protected virtual void Plot()
         {
             Vector3 center = pod != null ? pod.home : at;
             float far = pod != null && pod.guards ? 16f : Mathf.Clamp(kind.length * 6f, 14f, 55f);
-            float leash = pod != null && pod.guards ? 14f : 70f;
             routed = false;
             for (int i = 0; i < 5; i++)
             {
@@ -194,7 +204,7 @@ namespace Ilhado
         {
             if (breathEvery <= 0f || breath > 0f && breathStage == 0) return false;
             animal.crest = animal.self.height * 0.72f;
-            Vector3 ahead = at + Flat(animal.bearing) * Mathf.Max(4f, kind.length * 1.4f);
+            Vector3 ahead = at + Onward() * Mathf.Max(4f, kind.length * 1.4f);
             ahead.y = animal.Surface(0.28f);
             Swim(ahead, kind.walk * 0.85f);
             if (breathStage == 0)

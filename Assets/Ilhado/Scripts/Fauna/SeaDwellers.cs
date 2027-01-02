@@ -71,7 +71,8 @@ namespace Ilhado
                     return true;
                 case Nest.Climb:
                     animal.crawlGoal = dry;
-                    if (animal.crawlDone || clock > 60f) Turn(Nest.Rest);
+                    if (animal.crawlDone) Turn(Nest.Rest);
+                    else if (clock > 60f) Turn(SeaRoom.Depth(at) > 0f ? Nest.Return : Nest.Rest);
                     return true;
                 case Nest.Rest:
                     animal.crawlGoal = at;

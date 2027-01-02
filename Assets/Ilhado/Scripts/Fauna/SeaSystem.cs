@@ -215,6 +215,7 @@ namespace Ilhado
 
         static Vector2 Depths(AnimalKind kind)
         {
+            if (kind.id == "polvo") return new Vector2(3f, 15f);
             switch (kind.home)
             {
                 case AnimalHome.Shallows: return new Vector2(Mathf.Max(1.5f, kind.height + 0.8f), 6.5f);
@@ -257,6 +258,7 @@ namespace Ilhado
                     if (!SeaRoom.Wet(point, kind.height + 0.4f)) point = spot;
                     float low = SeaRoom.Floor(point.x, point.z) + 0.2f;
                     float high = SeaRoom.Level(point.x, point.z) - kind.height - 0.5f;
+                    if (kind.id != "polvo" && kind.home != AnimalHome.Shallows) low = Mathf.Max(low, high - SeaManner.DepthFor(kind));
                     point.y = kind.home == AnimalHome.Shallows ? low : Mathf.Lerp(low, Mathf.Max(low, high), 0.35f);
                     Game.enemies.ServerSpawn(kind.id, point, 1f, true);
                 }

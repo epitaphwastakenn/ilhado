@@ -471,9 +471,10 @@ namespace Ilhado
         bool Rise(float dt)
         {
             riseClock += dt;
-            Vector3 ahead = at + Flat(animal.bearing) * 20f;
-            bool low = riseClock < 4f && at.y > SeaRoom.Floor(at.x, at.z) + animal.Clearance() + 0.8f;
-            ahead.y = low ? SeaRoom.Floor(ahead.x, ahead.z) + animal.Clearance() : animal.Surface(0f);
+            Vector3 ahead = at + Onward() * 20f;
+            float bed = Mathf.Max(SeaRoom.Floor(ahead.x, ahead.z) + animal.Clearance(), animal.Under(DepthFor(kind)));
+            bool low = riseClock < 4f && at.y > bed + 0.8f;
+            ahead.y = low ? bed : animal.Surface(0f);
             Swim(ahead, low ? kind.walk * 1.4f : kind.run * 1.2f);
             if (low) return true;
             animal.crest = animal.self.height + 0.2f;
@@ -502,8 +503,8 @@ namespace Ilhado
         bool Dive(float dt)
         {
             diveClock += dt;
-            Vector3 point = at + Flat(animal.bearing) * 9f;
-            point.y = SeaRoom.Floor(point.x, point.z) + animal.Clearance();
+            Vector3 point = at + Onward() * 9f;
+            point.y = Mathf.Max(SeaRoom.Floor(point.x, point.z) + animal.Clearance(), animal.Under(DepthFor(kind)));
             Swim(point, kind.walk * 1.3f);
             if (diveClock > 9f || at.y < point.y + 0.8f) diving = false;
             return true;
