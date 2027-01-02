@@ -75,7 +75,7 @@ namespace Ilhado
                 case CraftingCategory.Storage: return "caixa_madeira";
                 case CraftingCategory.Medicine: return "bandagem";
                 case CraftingCategory.Clothing: return "mochila_pequena";
-                case CraftingCategory.Food: return "carne_assada";
+                case CraftingCategory.Food: return "pizza_queijo";
                 case CraftingCategory.Explosives: return "granada";
                 case CraftingCategory.Materials: return "corda";
                 case CraftingCategory.Decoration: return "poltrona";
@@ -160,16 +160,41 @@ namespace Ilhado
                 case CraftingStationKind.WeaponBench: return "B. de Armas";
                 case CraftingStationKind.Anvil: return "Bigorna";
                 case CraftingStationKind.Campfire: return "Fogueira";
+                case CraftingStationKind.Oven: return "Forno";
+                case CraftingStationKind.PrepTable: return "M. de Preparo";
+                case CraftingStationKind.Mill: return "Moinho";
+                case CraftingStationKind.Churn: return "Batedeira";
                 default: return "À mão";
             }
         }
 
-        public static string OnStation(CraftingStationKind station) => station == CraftingStationKind.Hand ? "à mão" : "na " + CraftingStation.NameOf(station);
+        public static string OnStation(CraftingStationKind station) => station == CraftingStationKind.Hand ? "à mão" : (CraftingStation.Article(station) == "um" ? "no " : "na ") + CraftingStation.NameOf(station);
 
         public static ItemDefinition StationItem(CraftingStationKind station)
         {
             string id = CraftingStation.ItemIdOf(station);
-            return id != null && Game.items != null ? Game.items.Find(id) : null;
+            ItemDefinition item = id != null && Game.items != null ? Game.items.Find(id) : null;
+            if (item != null || id == null) return item;
+            if (pieceItems.TryGetValue(id, out item) && item != null) return item;
+            BuildPiece piece = StationPiece(station);
+            if (piece == null || piece.icon == null) return null;
+            item = ScriptableObject.CreateInstance<ItemDefinition>();
+            item.hideFlags = HideFlags.DontSave;
+            item.id = id;
+            item.displayName = piece.displayName;
+            item.description = piece.description;
+            item.icon = piece.icon;
+            pieceItems[id] = item;
+            return item;
+        }
+
+        static readonly Dictionary<string, ItemDefinition> pieceItems = new Dictionary<string, ItemDefinition>();
+
+        public static BuildPiece StationPiece(CraftingStationKind station)
+        {
+            BuildCatalog catalog = Game.data != null ? Game.data.buildCatalog : null;
+            string id = CraftingStation.ItemIdOf(station);
+            return catalog != null && id != null ? catalog.Find(id) : null;
         }
 
         public static string Normalize(string text)

@@ -45,6 +45,7 @@ namespace Ilhado
             if (target == null)
             {
                 Clear();
+                currentPrompt = PlayerInventory.ServeHint(agent);
                 return;
             }
             promptTimer -= Time.deltaTime;

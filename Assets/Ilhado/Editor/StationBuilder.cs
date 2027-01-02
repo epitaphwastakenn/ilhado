@@ -14,6 +14,7 @@ namespace Ilhado.EditorTools
             specs.Add(WorkbenchSpec(context));
             specs.Add(WeaponBenchSpec(context));
             specs.Add(AnvilSpec(context));
+            AddKitchen(specs);
             Spec fire = specs.FirstOrDefault(spec => spec.id == "fogueira");
             if (fire == null) return;
             fire.description = "Ilumina a noite e esquenta. Fique perto dela para cozinhar carne, peixe, milho e ensopado.";
@@ -34,7 +35,8 @@ namespace Ilhado.EditorTools
 
         static void AddStation(GameObject root, CraftingStationKind kind, Vector3 workPoint)
         {
-            var station = root.AddComponent<CraftingStation>();
+            CraftingStation station = root.GetComponent<CraftingStation>();
+            if (station == null) station = root.AddComponent<CraftingStation>();
             station.kind = kind;
             station.workPoint = workPoint;
         }

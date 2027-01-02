@@ -437,7 +437,15 @@ namespace Ilhado
             }
             color = UiTheme.bad;
             stationRecipe = CraftingGuide.RecipeFor(CraftingGuide.StationItem(station));
-            return "Nenhuma por perto. " + HowToMake(stationRecipe);
+            return (CraftingStation.Article(station) == "um" ? "Nenhum" : "Nenhuma") + " por perto. " + (stationRecipe >= 0 ? HowToMake(stationRecipe) : HowToBuild(CraftingGuide.StationPiece(station)));
+        }
+
+        static string HowToBuild(BuildPiece piece)
+        {
+            if (piece == null || piece.cost == null || piece.cost.Length == 0) return "";
+            string list = "";
+            for (int i = 0; i < piece.cost.Length; i++) list += (i == 0 ? "" : i == piece.cost.Length - 1 ? " e " : ", ") + piece.cost[i].amount + " " + piece.cost[i].item.displayName;
+            return "Construa com o martelo: " + list + ".";
         }
 
         static string HowToMake(int index)

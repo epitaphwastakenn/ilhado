@@ -167,6 +167,14 @@ namespace Ilhado
             icon.Set(item);
         }
 
+        TextMeshProUGUI fresh;
+
+        public void PaintNew()
+        {
+            bool isNew = RecipeBook.IsNew(recipe);
+            if (fresh != null && fresh.gameObject.activeSelf != isNew) fresh.gameObject.SetActive(isNew);
+        }
+
         void BuildResult()
         {
             resultRect = Hitbox("Resultado", 200f);
@@ -182,6 +190,10 @@ namespace Ilhado
                 badge.fontStyle = FontStyles.Bold;
                 UiKit.Stretch(badge.rectTransform, 0f, 5f, 0f, 1f);
             }
+            fresh = UiCoreStyle.OutlinedText(icon.rect, "Nova", "NOVA", UiTheme.smallSize, UiTheme.accent, TextAlignmentOptions.TopLeft);
+            fresh.fontStyle = FontStyles.Bold;
+            UiKit.Stretch(fresh.rectTransform, 0f, 0f, 0f, 0f);
+            PaintNew();
             title = UiKit.Label(resultRect, "Nome", recipe.result.displayName, UiTheme.bodySize, UiTheme.text, TextAlignmentOptions.BottomLeft);
             title.fontStyle = FontStyles.Bold;
             title.overflowMode = TextOverflowModes.Ellipsis;
@@ -286,6 +298,7 @@ namespace Ilhado
         void Paint()
         {
             if (frame == null) return;
+            PaintNew();
             Color color = state == CraftingState.Ready ? readyColor : normalColor;
             if (current) color = Color.Lerp(color, UiTheme.accent, 0.16f);
             else if (hovered || focused) color = Color.Lerp(color, Color.white, 0.09f);

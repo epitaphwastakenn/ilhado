@@ -10,6 +10,7 @@ namespace Ilhado
         public const int currentVersion = 1;
 
         public int version = currentVersion;
+        public List<ServedSave> served = new List<ServedSave>();
         public string worldName;
         public int mapIndex;
         public string mapId;

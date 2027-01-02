@@ -8,6 +8,7 @@ namespace Ilhado.EditorTools
         {
             if (ClothItemModels.Has(id)) return ClothItemModels.Lying(id);
             if (CharacterGearModels.IsCastHat(id)) return CharacterGearModels.Item(id);
+            if (KitchenBook.Has(id)) return Modeled("COZINHA/" + id);
             switch (id)
             {
                 case "coin": return Coin();

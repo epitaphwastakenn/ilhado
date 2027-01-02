@@ -1205,6 +1205,8 @@ namespace Ilhado
             Sfx.Play(SfxId.Throw, 0.8f, Random.Range(0.95f, 1.05f));
         }
 
+        bool offered;
+
         void UpdateUse(float dt, float time, bool blocked)
         {
             if (usingItem)
@@ -1217,6 +1219,9 @@ namespace Ilhado
                 nextUseTime = time + useCooldown;
                 return;
             }
+            bool offer = GameInput.aimHeld && Meals.Shares(heldItem);
+            if (offer && !offered && !blocked && time >= drawUntil && inventory != null) inventory.AskServe();
+            offered = offer;
             if (blocked || time < drawUntil || time < nextUseTime || heldItem == null || inventory == null || !GameInput.firePressed) return;
             usingItem = true;
             useElapsed = 0f;

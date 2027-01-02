@@ -33,6 +33,7 @@ namespace Ilhado
         public bool gathered;
         public float fuel;
         public bool switchedOff;
+        public List<CookSave> cooking = new List<CookSave>();
         public float farmAmount;
         public string farmText;
     }
@@ -533,6 +534,7 @@ namespace Ilhado
                 if (piece.lamp != null) save.lightOff = !piece.lamp.lit.Value;
                 if (piece.furniture != null) piece.furniture.ServerCapture(save);
                 if (piece.device != null) piece.device.ServerCapture(save);
+                if (piece.TryGetComponent(out CookSpot kitchen)) kitchen.ServerCapture(save);
                 if (piece.farm != null) piece.farm.ServerCapture(save);
                 saves.Add(save);
             }
@@ -737,6 +739,7 @@ namespace Ilhado
             FarmPart farm = instance.GetComponent<FarmPart>();
             if (farm != null) farm.ServerPrepare(state, fresh);
             networkObject.Spawn(true);
+            if (!fresh && instance.TryGetComponent(out CookSpot kitchen)) kitchen.ServerRestore(state);
             if (door != null && !fresh) door.ServerRestoreLock(state);
             StorageBox box = instance.GetComponent<StorageBox>();
             if (box != null && !fresh) box.ServerRestore(state);

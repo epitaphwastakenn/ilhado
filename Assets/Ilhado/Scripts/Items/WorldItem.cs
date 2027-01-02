@@ -78,7 +78,8 @@ namespace Ilhado
         void Update()
         {
             if (!IsSpawned) return;
-            if (IsServer && Time.timeAsDouble - spawnTime >= lifetimeMinutes * 60f)
+            TickServed();
+            if (IsServer && !served.Value && Time.timeAsDouble - spawnTime >= lifetimeMinutes * 60f)
             {
                 ServerDespawn();
                 return;
@@ -94,6 +95,7 @@ namespace Ilhado
 
         public string GetPrompt(PlayerAgent viewer)
         {
+            if (served.Value) return ServedPrompt();
             ItemStack value = stack.Value;
             if (prompt != null && value.Equals(promptStack)) return prompt;
             promptStack = value;
@@ -101,7 +103,7 @@ namespace Ilhado
             string text = "[E] Pegar " + ItemText.NameOf(item);
             if (value.amount > 1) text += " x" + value.amount;
             if (item != null && item.weapon != null && item.weapon.usesAmmo) text += " (" + value.data + "/" + item.weapon.magazineSize + ")";
-            text += GasMask.Tag(item, value) + FuelCan.Tag(item, value);
+            text += GasMask.Tag(item, value) + FuelCan.Tag(item, value) + Meals.Tag(item, value);
             prompt = text;
             return prompt;
         }
@@ -110,7 +112,9 @@ namespace Ilhado
 
         public void Interact(PlayerAgent viewer)
         {
-            if (IsSpawned) RequestPickupRpc();
+            if (!IsSpawned) return;
+            if (served.Value) pressed = Time.time;
+            else RequestPickupRpc();
         }
 
         [Rpc(SendTo.Server)]
@@ -167,7 +171,7 @@ namespace Ilhado
         void OnStackChanged(ItemStack previous, ItemStack current)
         {
             prompt = null;
-            if (previous.item != current.item || previous.extra != current.extra || previous.data != current.data && FuelCan.Is(current)) ApplyVisual(current);
+            if (previous.item != current.item || previous.extra != current.extra || previous.data != current.data && (FuelCan.Is(current) || Meals.Shares(definition))) ApplyVisual(current);
         }
 
         void ApplyVisual(ItemStack value)
@@ -180,7 +184,7 @@ namespace Ilhado
                 defaultMaterial = meshRenderer != null ? meshRenderer.sharedMaterial : null;
             }
             ItemDefinition item = Game.items != null ? Game.items.Get(value.item) : null;
-            Mesh mesh = item != null && item.mesh != null ? WeaponFit.WholeMesh(item, value.extra) : defaultMesh;
+            Mesh mesh = Meals.Shares(item) ? Meals.MeshOf(item, value) : item != null && item.mesh != null ? WeaponFit.WholeMesh(item, value.extra) : defaultMesh;
             meshFilter.sharedMesh = mesh;
             if (meshRenderer != null) meshRenderer.sharedMaterial = item != null && item.material != null ? item.material : defaultMaterial;
             if (mesh == null) return;
@@ -220,7 +224,7 @@ namespace Ilhado
                 WorldItem other = active[i];
                 if (other == null || !other.IsSpawned) continue;
                 ItemStack current = other.stack.Value;
-                if (current.item != value.item || current.data != value.data || current.extra != value.extra || current.amount + value.amount > item.maxStack) continue;
+                if (other.served.Value || current.item != value.item || current.data != value.data || current.extra != value.extra || current.amount + value.amount > item.maxStack) continue;
                 float radius = other.mergeRadius;
                 if ((other.transform.position - position).sqrMagnitude > radius * radius) continue;
                 other.stack.Value = current.WithAmount(current.amount + value.amount);

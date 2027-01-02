@@ -182,6 +182,7 @@ namespace Ilhado
             ServerEat(item.food, item.water, medical ? item.health * 0.01f * ComputeMaxHealth() : item.health, item.stamina);
             if (medical && item.health >= 100f) ServerHealLeg();
             ServerRelieve(item.temporaryHealth, item.numbSeconds);
+            ServerMeal(item.mealEffect, item.mealSeconds);
         }
 
         public void ServerBreakLeg(float seconds)
@@ -229,6 +230,7 @@ namespace Ilhado
             lastDamageTime = -100f;
             ClearDose();
             ClearRelief();
+            ClearMeal();
             protectedUntil = Time.timeAsDouble + spawnProtection;
             alive.Value = true;
             AddStaminaRpc(10000f);
@@ -313,7 +315,7 @@ namespace Ilhado
         {
             float max = maxStamina;
             if (localStamina > max) localStamina = max;
-            if (alive.Value && localStamina < max && Time.time - lastStaminaUse > staminaRegenDelay) localStamina = Mathf.Min(max, localStamina + staminaRegenPerSecond * dt);
+            if (alive.Value && localStamina < max && Time.time - lastStaminaUse > staminaRegenDelay) localStamina = Mathf.Min(max, localStamina + staminaRegenPerSecond * (meal == MealEffect.Vigor ? Meals.vigorRegen : 1f) * dt);
             SyncStamina(false);
         }
 
@@ -339,8 +341,8 @@ namespace Ilhado
             PlayerStats stats = agent != null ? agent.stats : null;
             float hungerScale = stats != null ? stats.Reduction(StatId.HungerReductionPercent, 0.2f) : 1f;
             float thirstScale = stats != null ? stats.Reduction(StatId.ThirstReductionPercent, 0.2f) : 1f;
-            foodDebt += maxFood / Mathf.Max(1f, foodDrainSeconds) * hungerScale * WeatherSystem.HungerFor(agent) * dt;
-            waterDebt += maxWater / Mathf.Max(1f, waterDrainSeconds) * thirstScale * WeatherSystem.ThirstFor(agent) * dt;
+            foodDebt += maxFood / Mathf.Max(1f, foodDrainSeconds) * hungerScale * ColdHunger() * dt;
+            waterDebt += maxWater / Mathf.Max(1f, waterDrainSeconds) * thirstScale * HeatThirst() * dt;
             if (foodDebt >= 0.25f)
             {
                 food.Value = Mathf.Max(0f, food.Value - foodDebt);
@@ -392,6 +394,7 @@ namespace Ilhado
             float rest = Time.time - lastDamageTime;
             float regen = Fed(regenThreshold) && rest >= regenDelay ? regenPerSecond : 0f;
             if (stats != null && Fed(bonusRegenThreshold) && rest >= bonusRegenDelay) regen += stats.Get(StatId.HealthRegen);
+            if (meal == MealEffect.Mending) regen += Meals.mendingPerSecond;
             if (regen <= 0f || health.Value >= max)
             {
                 regenCredit = 0f;
@@ -414,6 +417,7 @@ namespace Ilhado
             dying = false;
             health.Value = 0f;
             ClearRelief();
+            ClearMeal();
             ClearHollow();
             poisonDps = 0f;
             poisonDebt = 0f;

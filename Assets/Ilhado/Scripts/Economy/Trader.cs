@@ -215,6 +215,7 @@ namespace Ilhado
 
         static float ChargeLeft(ItemDefinition definition, ItemStack stack)
         {
+            if (Meals.Shares(definition)) return Meals.Left01(definition, stack);
             WeaponDefinition weapon = definition.weapon;
             return weapon != null && weapon.action == WeaponAction.Beam ? Mathf.Clamp01(stack.data / (float)Mathf.Max(1, weapon.magazineSize)) : GasMask.Worth(definition, stack) * Obsidian.Worth(definition, stack) * FuelCan.Worth(definition, stack) * OverCrystal.Worth(definition, stack);
         }

@@ -328,6 +328,7 @@ namespace Ilhado.EditorTools
                 station.kind = CraftingStationKind.Campfire;
                 station.workPoint = new Vector3(0f, 1.05f, 0.1f);
                 station.ownPrompt = "[E] Cozinhar no fogão";
+                KitchenStations.Equip(root, CraftingStationKind.Campfire, station.workPoint, new Vector3(-0.17f, 0.93f, 0.13f), new Vector3(0.17f, 0.93f, 0.13f), new Vector3(-0.17f, 0.93f, -0.13f), new Vector3(0.17f, 0.93f, -0.13f));
             }
             var furniture = root.AddComponent<Furniture>();
             furniture.flat = design.flat;

@@ -10,13 +10,17 @@ namespace Ilhado
         Bench,
         WeaponBench,
         Anvil,
-        Campfire
+        Campfire,
+        Oven,
+        PrepTable,
+        Mill,
+        Churn
     }
 
     [NoAutoStaticsCleanup]
     public class CraftingStation : MonoBehaviour, IInteractable
     {
-        public const int kindCount = 5;
+        public const int kindCount = 9;
         public const float useRange = 4f;
         public const float serverTolerance = 0.75f;
         public const float bodyHeight = 0.9f;
@@ -29,6 +33,7 @@ namespace Ilhado
         public string ownPrompt;
 
         StructurePiece piece;
+        CookSpot spot;
 
         public bool isUsable => isActiveAndEnabled && (piece == null || piece.isAlive);
         public Vector3 workPosition => transform.TransformPoint(workPoint);
@@ -36,6 +41,7 @@ namespace Ilhado
         void Awake()
         {
             piece = GetComponent<StructurePiece>();
+            spot = GetComponent<CookSpot>();
         }
 
         void OnEnable()
@@ -118,12 +124,21 @@ namespace Ilhado
         public string GetPrompt(PlayerAgent viewer)
         {
             if (viewer == null || !isUsable) return null;
-            if (!string.IsNullOrEmpty(ownPrompt)) return ownPrompt;
+            string usual = string.IsNullOrEmpty(ownPrompt) ? UsualPrompt() : ownPrompt;
+            return spot != null && spot.IsSpawned ? spot.Prompt(usual) : usual;
+        }
+
+        string UsualPrompt()
+        {
             switch (kind)
             {
                 case CraftingStationKind.WeaponBench: return "[E] Usar bancada de armas";
                 case CraftingStationKind.Anvil: return "[E] Usar bigorna";
                 case CraftingStationKind.Campfire: return "[E] Cozinhar na fogueira";
+                case CraftingStationKind.Oven: return "[E] Assar no forno";
+                case CraftingStationKind.PrepTable: return "[E] Preparar comida";
+                case CraftingStationKind.Mill: return "[E] Usar o moinho";
+                case CraftingStationKind.Churn: return "[E] Bater manteiga";
                 default: return "[E] Usar bancada de trabalho";
             }
         }
@@ -133,6 +148,11 @@ namespace Ilhado
         public void Interact(PlayerAgent viewer)
         {
             if (!CanInteract(viewer) || Game.ui == null) return;
+            if (spot != null && spot.IsSpawned && spot.DoneSlot() >= 0)
+            {
+                spot.AskCollect();
+                return;
+            }
             if (kind == CraftingStationKind.WeaponBench && AttachmentScreen.CarriesParts(viewer)) Game.ui.OpenAttachments(this);
             else Game.ui.OpenCrafting(this);
         }
@@ -145,9 +165,15 @@ namespace Ilhado
                 case CraftingStationKind.WeaponBench: return "Bancada de Armas";
                 case CraftingStationKind.Anvil: return "Bigorna";
                 case CraftingStationKind.Campfire: return "Fogueira";
+                case CraftingStationKind.Oven: return "Forno";
+                case CraftingStationKind.PrepTable: return "Mesa de Preparo";
+                case CraftingStationKind.Mill: return "Moinho";
+                case CraftingStationKind.Churn: return "Batedeira";
                 default: return "À mão";
             }
         }
+
+        public static string Article(CraftingStationKind kind) => kind == CraftingStationKind.Oven || kind == CraftingStationKind.Mill ? "um" : "uma";
 
         public static string TabName(CraftingStationKind kind)
         {
@@ -155,6 +181,9 @@ namespace Ilhado
             {
                 case CraftingStationKind.Bench: return "Bancada";
                 case CraftingStationKind.WeaponBench: return "Armas";
+                case CraftingStationKind.Oven: return "Forno";
+                case CraftingStationKind.PrepTable: return "Preparo";
+                case CraftingStationKind.Mill: return "Moinho";
                 default: return NameOf(kind);
             }
         }
@@ -167,6 +196,10 @@ namespace Ilhado
                 case CraftingStationKind.WeaponBench: return "bancada_armas";
                 case CraftingStationKind.Anvil: return "bigorna";
                 case CraftingStationKind.Campfire: return "fogueira";
+                case CraftingStationKind.Oven: return "forno_barro";
+                case CraftingStationKind.PrepTable: return "mesa_preparo";
+                case CraftingStationKind.Mill: return "moinho_mao";
+                case CraftingStationKind.Churn: return "batedeira";
                 default: return null;
             }
         }
@@ -178,6 +211,7 @@ namespace Ilhado
                 case CraftingStationKind.Bench: return SfxId.HammerHit;
                 case CraftingStationKind.WeaponBench: return SfxId.BoltCycle;
                 case CraftingStationKind.Anvil: return SfxId.ImpactMetal;
+                case CraftingStationKind.PrepTable: return SfxId.ChopWood;
                 default: return SfxId.UiConfirm;
             }
         }

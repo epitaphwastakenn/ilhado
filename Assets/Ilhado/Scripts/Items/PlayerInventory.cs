@@ -470,10 +470,11 @@ namespace Ilhado
             string name = ItemText.NameOf(recipe.result);
             if (!CraftingStation.IsReachable(recipe.station, player, CraftingStation.serverTolerance))
             {
-                ServerFeedback("Chegue perto de uma " + CraftingStation.NameOf(recipe.station) + " para fabricar " + name + ".", 2, (byte)SfxId.UiError);
+                ServerFeedback("Chegue perto de " + CraftingStation.Article(recipe.station) + " " + CraftingStation.NameOf(recipe.station) + " para fabricar " + name + ".", 2, (byte)SfxId.UiError);
                 return;
             }
             int times = Mathf.Clamp(count, 1, maxCraftBatch);
+            if (ServerCook(recipe, recipeIndex, times)) return;
             int produced = Mathf.Max(1, recipe.amount);
             int crafted = 0;
             while (crafted < times && recipe.HasIngredients(model, database, 1))
@@ -552,7 +553,7 @@ namespace Ilhado
             ServerCancelUse();
             ItemDefinition definition = model.Definition(item);
             if (definition == null || (player != null && !player.isAlive)) return;
-            bool consumed = model.TryGet(at, out ItemStack stack) && stack.item == item && model.Take(at, 1, out ItemStack eaten);
+            bool consumed = ServerBite(definition, at, item) || model.TryGet(at, out ItemStack stack) && stack.item == item && model.Take(at, 1, out ItemStack eaten);
             if (!consumed) consumed = model.Remove(item, 1);
             if (!consumed) return;
             structureDirty = true;
@@ -757,7 +758,7 @@ namespace Ilhado
         {
             if (definition == null) return SfxId.Eat;
             if (definition.category == ItemCategory.Drink) return SfxId.Drink;
-            return definition.category == ItemCategory.Medical ? SfxId.Bandage : SfxId.Eat;
+            return definition.category == ItemCategory.Medical ? SfxId.Bandage : Meals.BiteOf(definition);
         }
 
         void OwnerInput()

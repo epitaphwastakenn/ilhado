@@ -42,6 +42,10 @@ namespace Ilhado
         public float useTime = 1f;
         public float temporaryHealth;
         public float numbSeconds;
+        public MealEffect mealEffect;
+        public float mealSeconds;
+        public int portions = 1;
+        public Mesh[] portionMeshes = new Mesh[0];
 
         public GameObject spawnPrefab;
         public string placeKey;

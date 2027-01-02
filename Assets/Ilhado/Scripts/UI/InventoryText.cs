@@ -349,6 +349,7 @@ namespace Ilhado
                 Line(sb, "Puxar", "Segure e solte para ficar na zona verde. Se ele correr, solte");
             }
             if (GasMask.Is(definition)) Line(sb, "Vida", stack.isEmpty ? GasMask.Clock(GasMask.life) : "<color=" + InventoryUi.Hex(GasMask.Tone(GasMask.Left01(stack))) + ">" + GasMask.Clock(GasMask.Left(stack)) + "</color> de " + GasMask.Clock(GasMask.life));
+            if (Meals.Shares(definition) && !stack.isEmpty) Line(sb, "Sobram", "<b>" + Meals.Left(definition, stack) + "</b> de " + definition.portions + " porções");
             if (FuelCan.Is(definition))
             {
                 Line(sb, "Gasolina", stack.isEmpty ? Mathf.RoundToInt(FuelCan.Capacity(definition)) + " L" : "<color=" + InventoryUi.Hex(FuelCan.Tone(FuelCan.Left01(definition, stack))) + "><b>" + FuelCan.Whole(FuelCan.Left(definition, stack)) + "</b></color> de " + Mathf.RoundToInt(FuelCan.Capacity(definition)) + " L");
@@ -616,6 +617,8 @@ namespace Ilhado
             Vital(sb, "Vida", definition.health);
             Vital(sb, "Vida temporária", definition.temporaryHealth);
             Vital(sb, "Estamina", definition.stamina);
+            if (definition.portions > 1) Line(sb, "Serve", "<b>" + definition.portions + "</b> porções, valores de cada uma");
+            if (definition.mealEffect != MealEffect.None) Line(sb, Meals.NameOf(definition.mealEffect), Meals.Explain(definition.mealEffect) + " por " + InventoryUi.Number(definition.mealSeconds / 60f) + " min");
             if (definition.numbSeconds > 0f) Line(sb, "Sem dor na perna", InventoryUi.Number(definition.numbSeconds) + " s");
             if (definition.isConsumable && definition.useTime > 0f) Line(sb, "Tempo de uso", InventoryUi.Number(definition.useTime) + " s");
         }

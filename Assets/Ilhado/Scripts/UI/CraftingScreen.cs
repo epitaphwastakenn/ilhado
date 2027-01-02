@@ -528,6 +528,8 @@ namespace Ilhado
             if (selected != row)
             {
                 selected = row;
+                RecipeBook.Seen(row.recipe);
+                row.PaintNew();
                 Sfx.Play(SfxId.UiMove, 0.3f);
                 detail.Show(row);
                 LinkNavigation();
@@ -666,6 +668,11 @@ namespace Ilhado
             }
             string total = visible.Count == 1 ? "1 receita" : visible.Count + " receitas";
             InventoryUi.SetText(headerNote, total + "  ·  <color=" + InventoryUi.Hex(ready > 0 ? UiTheme.good : UiTheme.textDim) + ">" + ready + (ready == 1 ? " pronta" : " prontas") + "</color>");
+            if (category == CraftingCategory.Food)
+            {
+                RecipeBook.Count(out int found, out int dishes);
+                InventoryUi.SetText(headerNote, headerNote.text + "  ·  cardápio " + found + "/" + dishes);
+            }
             UiKit.SetActive(clearButton, station != null);
             if (station != null)
             {

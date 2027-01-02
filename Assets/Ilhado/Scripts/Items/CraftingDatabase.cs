@@ -29,6 +29,9 @@ namespace Ilhado
         public Ingredient[] ingredients = new Ingredient[0];
         public string category;
         public CraftingStationKind station;
+        public float seconds;
+        public bool burns;
+        public Mesh pan;
 
         public bool HasIngredients(InventoryModel model, ItemDatabase database, int times)
         {

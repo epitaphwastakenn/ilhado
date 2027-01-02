@@ -29,6 +29,9 @@ namespace Ilhado.EditorTools
         public float useTime = 1f;
         public float temporaryHealth;
         public float numbSeconds;
+        public MealEffect meal;
+        public float mealSeconds;
+        public int portions = 1;
         public float gripSize;
         public Vector3 gripOffset;
         public Vector3 gripEuler;
@@ -77,6 +80,19 @@ namespace Ilhado.EditorTools
         {
             temporaryHealth = extraHealth;
             numbSeconds = seconds;
+            return this;
+        }
+
+        public ItemSpec Gives(MealEffect effect, float seconds)
+        {
+            meal = effect;
+            mealSeconds = seconds;
+            return this;
+        }
+
+        public ItemSpec Serves(int amount)
+        {
+            portions = amount;
             return this;
         }
 
@@ -131,6 +147,7 @@ namespace Ilhado.EditorTools
             List<ItemSpec> all = Base();
             all.AddRange(CastSpecs.All());
             all.AddRange(FamilySpecs.All());
+            all.AddRange(KitchenBook.Specs());
             return all;
         }
 

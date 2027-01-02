@@ -256,6 +256,7 @@ namespace Ilhado
             despawnTime = Time.time + despawnDelay;
             health.Value = 0f;
             SetCollidersEnabled(false);
+            if (TryGetComponent(out CookSpot kitchen)) kitchen.ServerDrop();
             if (storage != null) storage.ServerDropContents(collapse);
             else if (collapse) ServerDropSelf();
             DestroyedFxRpc(collapse);

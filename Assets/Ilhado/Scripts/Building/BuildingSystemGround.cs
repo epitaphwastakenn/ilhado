@@ -47,11 +47,15 @@ namespace Ilhado
             {
                 watchedSave.capturing -= DeathBag.CaptureAll;
                 watchedSave.restored -= DeathBag.RestoreAll;
+                watchedSave.capturing -= WorldItem.CaptureServed;
+                watchedSave.restored -= WorldItem.RestoreServed;
             }
             watchedSave = watch ? Game.save : null;
             if (watchedSave == null) return;
             watchedSave.capturing += DeathBag.CaptureAll;
             watchedSave.restored += DeathBag.RestoreAll;
+            watchedSave.capturing += WorldItem.CaptureServed;
+            watchedSave.restored += WorldItem.RestoreServed;
         }
 
         static void DropLoose(Vector3 origin, float height)

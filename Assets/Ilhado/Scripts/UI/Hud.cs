@@ -92,6 +92,7 @@ namespace Ilhado
             hotbar = Add<Hotbar>("Hotbar", rect);
             weaponPanel = Add<HudWeapon>("Weapon", rect);
             status = Add<HudStatus>("Status", rect);
+            Add<HudMeal>("Refeicao", rect);
             HudBounty bounty = Add<HudBounty>("Bounty", rect);
             HudFamily family = Add<HudFamily>("Family", rect);
             minimap = Add<HudMinimap>("Minimap", rect);

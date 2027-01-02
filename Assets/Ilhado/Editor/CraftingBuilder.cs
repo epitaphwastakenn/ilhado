@@ -15,6 +15,9 @@ namespace Ilhado.EditorTools
             public string category;
             public CraftingStationKind station;
             public (string id, int amount)[] ingredients;
+            public float seconds;
+            public bool burns;
+            public string pan;
         }
 
         public static void Run()
@@ -57,7 +60,7 @@ namespace Ilhado.EditorTools
                 ingredients.Add(new Ingredient(item, amount));
             }
             if (!complete) return null;
-            return new CraftingRecipe { id = draft.id, result = result, amount = draft.amount, category = draft.category, station = draft.station, ingredients = ingredients.ToArray() };
+            return new CraftingRecipe { id = draft.id, result = result, amount = draft.amount, category = draft.category, station = draft.station, ingredients = ingredients.ToArray(), seconds = draft.seconds, burns = draft.burns, pan = KitchenStations.Pan(draft.pan) };
         }
 
         static void VerifyReachable(RecipeDraft[] drafts)
@@ -70,7 +73,7 @@ namespace Ilhado.EditorTools
             {
                 if (!bare.Contains(id)) throw new System.InvalidOperationException("[Builder] Fabricação: um jogador pelado não consegue chegar em " + id);
             }
-            HashSet<string> looted = Closure(drafts, new[] { "madeira", "pedra", "pano", "polvora", "carne_crua", "camiseta", "peixe", "milho", "cogumelo", "cenoura", "agua", "galao_gasolina", "supressor", VolcanoDeposit.itemId }.Concat(fishDishes.Select(dish => dish.id)).Concat(SuperRelicBuilder.Pieces()).ToArray(), null);
+            HashSet<string> looted = Closure(drafts, new[] { "madeira", "pedra", "pano", "polvora", "carne_crua", "camiseta", "peixe", "milho", "cogumelo", "cenoura", "agua", "galao_gasolina", "supressor", VolcanoDeposit.itemId }.Concat(fishDishes.Select(dish => dish.id)).Concat(KitchenBook.Gathered()).Concat(new[] { "forno_barro", "moinho_mao", "mesa_preparo", "batedeira" }).Concat(SuperRelicBuilder.Pieces()).ToArray(), null);
             string[] stuck = drafts.Where(draft => !looted.Contains(draft.result) || !Usable(draft, looted)).Select(draft => draft.id).ToArray();
             if (stuck.Length > 0) throw new System.InvalidOperationException("[Builder] Fabricação: receitas inalcançáveis " + string.Join(", ", stuck));
             Debug.Log("[Check] Fabricação: só com madeira e pedra do mapa" + log + "; com pano, pólvora e carne achados, todas as " + drafts.Length + " receitas são alcançáveis");
@@ -201,6 +204,7 @@ namespace Ilhado.EditorTools
             yield return Recipe(CraftingStationKind.Campfire, "cogumelo_assado", 1, "Comida", ("cogumelo", 2));
             yield return Recipe(CraftingStationKind.Campfire, "ensopado", 1, "Comida", ("carne_crua", 1), ("cenoura", 1), ("cogumelo", 1), ("agua", 1));
             foreach (RecipeDraft draft in DecorDrafts()) yield return draft;
+            foreach (KitchenRecipe dish in KitchenBook.Recipes()) yield return new RecipeDraft { id = dish.id, result = dish.result, amount = dish.amount, category = "Comida", station = dish.station, ingredients = dish.ingredients, seconds = dish.seconds, burns = dish.burns, pan = dish.pan };
             const string defense = "Defesa";
             yield return Recipe(bench, "arame_farpado", 2, defense, ("metal", 8), ("madeira", 6));
             yield return Recipe(bench, "armadilha_escopeta", 1, defense, ("madeira", 20), ("metal", 22), ("corda", 2));

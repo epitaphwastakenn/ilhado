@@ -79,6 +79,7 @@ namespace Ilhado.EditorTools
             item.useTime = spec.useTime;
             item.temporaryHealth = spec.temporaryHealth;
             item.numbSeconds = spec.numbSeconds;
+            KitchenStations.Complete(item, spec);
             item.spawnPrefab = null;
             item.placeKey = string.Empty;
             item.effects = spec.effects;

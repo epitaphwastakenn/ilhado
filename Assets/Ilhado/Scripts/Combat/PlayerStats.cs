@@ -13,6 +13,7 @@ namespace Ilhado
         readonly List<ModEffect> effects = new List<ModEffect>();
 
         bool steadyPending;
+        PlayerVitals vitals;
 
         public event Action changed;
 
@@ -23,7 +24,9 @@ namespace Ilhado
         public float Get(StatId stat)
         {
             int index = (int)stat;
-            return index < values.Length ? values[index] : 0f;
+            float value = index < values.Length ? values[index] : 0f;
+            if (vitals == null && !TryGetComponent(out vitals)) return value;
+            return value + vitals.MealBonus(stat);
         }
 
         public int GetInt(StatId stat) => Mathf.RoundToInt(Get(stat));
