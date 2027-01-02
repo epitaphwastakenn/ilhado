@@ -636,6 +636,13 @@ namespace Ilhado
             {
                 crate.lootTableId = CrateTableId(spot);
                 crate.title = PoiCrateStyles.TitleOf(spot) ?? crate.title;
+                if (DenLoot.IsVault(spot.table))
+                {
+                    crate.refillMinMinutes = DenLoot.vaultRefillMinutes;
+                    crate.refillMaxMinutes = DenLoot.vaultRefillMinutes;
+                    crate.staleMinutes = DenLoot.vaultRefillMinutes;
+                    crate.ServerResize(8, 6);
+                }
             }
             SpawnNetwork(instance);
         }

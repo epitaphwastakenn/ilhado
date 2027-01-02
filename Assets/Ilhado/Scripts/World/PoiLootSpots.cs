@@ -59,7 +59,7 @@ namespace Ilhado
             if (pois == null || terrain == null) return;
             Physics.SyncTransforms();
             new PoiLootSpots(pois, terrain, seed, results).Run();
-            if (PieceCatalog.Themed(terrain.biome, terrain.worldGeneration)) PieceLoot.Trim(results, pois.siteList, seed);
+            if (PieceCatalog.Themed(terrain.biome, terrain.worldGeneration)) PieceLoot.Trim(results, pois.siteList, seed, terrain.biome == Biome.Tundra);
         }
 
         void Run()

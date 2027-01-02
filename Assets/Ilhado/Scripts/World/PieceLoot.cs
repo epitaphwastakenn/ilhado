@@ -41,7 +41,7 @@ namespace Ilhado
         public static void Trim(List<PoiCrateSpot> crates, IReadOnlyList<PoiSite> sites, int seed)
         {
             var order = new List<int>();
-            for (int i = 0; i < crates.Count; i++) if (Limited(sites, crates[i].poiIndex)) order.Add(i);
+            for (int i = 0; i < crates.Count; i++) if (Limited(sites, crates[i].poiIndex) && !DenLoot.Treasure(crates[i].table)) order.Add(i);
             order.Sort((a, b) =>
             {
                 int value = Prize(crates[a]).CompareTo(Prize(crates[b]));
@@ -88,10 +88,10 @@ namespace Ilhado
             }
         }
 
-        public static void Trim(List<LootSpot> spots, IReadOnlyList<PoiSite> sites, int seed)
+        public static void Trim(List<LootSpot> spots, IReadOnlyList<PoiSite> sites, int seed, bool keepGold)
         {
             var order = new List<int>();
-            for (int i = 0; i < spots.Count; i++) if (Limited(sites, spots[i].poiIndex)) order.Add(i);
+            for (int i = 0; i < spots.Count; i++) if (Limited(sites, spots[i].poiIndex) && !(keepGold && spots[i].tag == LootTag.Gold)) order.Add(i);
             order.Sort((a, b) =>
             {
                 int value = WorldNoise.Combine(seed, PoiLoot.Hash(spots[a].position)).CompareTo(WorldNoise.Combine(seed, PoiLoot.Hash(spots[b].position)));

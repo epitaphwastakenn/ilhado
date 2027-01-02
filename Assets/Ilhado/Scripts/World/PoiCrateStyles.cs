@@ -39,7 +39,7 @@ namespace Ilhado
         public static CrateStyle Choose(PoiGenerator pois, PoiCrateSpot spot, IReadOnlyList<PoiSite> sites)
         {
             if (spot.table == nobleTable) return CrateStyle.Altar;
-            if (spot.table == DenLoot.hoard) return CrateStyle.Altar;
+            if (spot.table == DenLoot.hoard || DenLoot.IsVault(spot.table)) return CrateStyle.Altar;
             if (spot.table == familyTable) return CrateStyle.Wood;
             if (spot.table == castleTable || spot.table == DenLoot.chest) return CrateStyle.Old;
             if (spot.table == mineTable) return CrateStyle.Wood;
@@ -64,7 +64,7 @@ namespace Ilhado
             return !outside && (tag == LootTag.Armory || tag == LootTag.Police) ? CrateStyle.Military : style;
         }
 
-        public static string TitleOf(PoiCrateSpot spot) => spot.table == nobleTable ? "Baú nobre" : spot.table == castleTable ? "Baú do castelo" : spot.table == familyTable ? "Caixa da Família" : spot.table == DenLoot.hoard ? "Tesouro da gruta" : spot.table == DenLoot.chest ? "Baú esquecido" : null;
+        public static string TitleOf(PoiCrateSpot spot) => spot.table == nobleTable ? "Baú nobre" : spot.table == castleTable ? "Baú do castelo" : spot.table == familyTable ? "Caixa da Família" : spot.table == DenLoot.vaultGold ? "Ouro dos Bellacorte" : spot.table == DenLoot.vaultArms ? "Coleção dos Bellacorte" : spot.table == DenLoot.hoard ? "Tesouro da gruta" : spot.table == DenLoot.chest ? "Baú esquecido" : null;
 
         static CrateStyle ChooseCommon(PoiGenerator pois, PoiCrateSpot spot, IReadOnlyList<PoiSite> sites, PoiKind kind)
         {

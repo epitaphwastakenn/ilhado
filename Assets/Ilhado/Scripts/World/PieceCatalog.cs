@@ -71,7 +71,7 @@ namespace Ilhado
         {
             new Place { kind = PoiKind.Landmark, pieces = new[] { "rede_aurora" }, names = new[] { "Rede Aurora" }, high = 1.8f, cut = 0.7f, first = 150f, loot = 40, crates = 2 },
             new Place { kind = PoiKind.Town, pieces = new[] { "pedra_fria" }, names = new[] { "Pedra Fria" }, inland = 30f, first = 90f, loot = 230, crates = 9 },
-            new Place { kind = PoiKind.Military, pieces = new[] { "mansao" }, names = new[] { "Villa Bellacorte" }, high = 1f, cut = 0.3f, apart = "pedra_fria", apartDistance = 430f, family = true, loot = 150, crates = 10 },
+            new Place { kind = PoiKind.Military, pieces = new[] { "mansao" }, names = new[] { "Villa Bellacorte" }, high = 1f, cut = 0.3f, apart = "pedra_fria", apartDistance = 430f, family = true, loot = 150, crates = 16 },
             new Place { kind = PoiKind.Airfield, pieces = new[] { "estacao_polar" }, names = new[] { "Estação Polar" }, loot = 100, crates = 5 },
             new Place { kind = PoiKind.Military, pieces = new[] { "bunker_boreal" }, names = new[] { "Bunker Boreal" }, loot = 85, crates = 5 },
             new Place { kind = PoiKind.Village, pieces = new[] { "vila_geada" }, names = new[] { "Vila Geada" }, loot = 80, crates = 2 },

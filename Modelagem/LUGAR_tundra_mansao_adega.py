@@ -403,8 +403,8 @@ def movel_de_baixo(o, s):
 
 
 def riqueza(o, s):
-    o.caixa(s['cofre'], 'tesouro_final', 4.4, -1.35, 90)
-    o.caixa(s['cofre'], 'tesouro_final', 12.4, -1.35, -90)
+    o.caixa(s['cofre'], 'cofre_ouro', 4.4, -1.35, 90)
+    o.caixa(s['cofre'], 'cofre_armas', 12.4, -1.35, -90)
     for x, z in ((6.0, -4.0), (10.8, -4.0), (8.4, -1.4), (7.0, -1.4), (9.8, -1.4), (5.6, 1.2), (11.2, 1.2), (8.4, -3.4)): s['cofre'].saque(x, z, 'Gold')
     o.caixa(s['arsenal'], 'arsenal', -9.9, -8.4, 90)
     for x, z in ((-8.6, -7.0), (-5.6, -7.6), (-8.6, -11.0)): s['arsenal'].saque(x, z, 'Armory')

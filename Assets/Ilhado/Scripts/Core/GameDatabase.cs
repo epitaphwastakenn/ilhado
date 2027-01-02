@@ -38,6 +38,7 @@ namespace Ilhado
         public LootTable FindLoot(string id)
         {
             if (lootTables == null) return null;
+            if (DenLoot.IsGold(id)) return DenLoot.Table(this, id);
             foreach (LootTable table in lootTables)
             {
                 if (table != null && table.id == id) return table;

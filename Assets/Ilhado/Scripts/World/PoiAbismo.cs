@@ -245,6 +245,8 @@ namespace Ilhado
                 case "familia": return "crate_familia";
                 case "tesouro": return DenLoot.chest;
                 case "tesouro_final": return DenLoot.hoard;
+                case "cofre_ouro": return DenLoot.vaultGold;
+                case "cofre_armas": return DenLoot.vaultArms;
                 default: return null;
             }
         }
