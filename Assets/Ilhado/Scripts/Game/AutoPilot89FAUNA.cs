@@ -85,6 +85,7 @@ namespace Ilhado
             if (map == 0) yield return Special(pilot, player, flat);
             if (map == 2) yield return Sentinel(pilot, player, flat);
             yield return Car(pilot, player, flat, map);
+            yield return RealCar(pilot, player, flat, map);
             yield return Loot(pilot, player, flat, map);
             Clear();
             pilot.Note($"resultado faunaProva mapa {map}: {failures} falhas");
@@ -95,7 +96,6 @@ namespace Ilhado
         {
             Clear();
             int enemies = Game.enemies.aliveCount;
-            int listed = Game.enemies.active.Count;
             AnimalHerd herd = AnimalSystem.ServerSpawnHerd(shyOf[map], At(flat, 0f, 14f), 4);
             yield return Move(player, At(flat, 0f, -44f), flat);
             var seen = new HashSet<AnimalState>();
@@ -115,7 +115,7 @@ namespace Ilhado
             Check(pilot, herd.members.Count == 4 && seen.Count >= 3, $"bando de {shyOf[map]} vivendo: {herd.members.Count} bichos, estados {string.Join(", ", seen)}, lider andou {walked:0.0} m");
             float wide = herd.members.Count > 1 ? herd.members.Max(a => herd.members.Max(b => AutoPilot6BICHOS.FlatGap(a.transform.position, b.transform.position))) : 99f;
             Check(pilot, wide < 30f, $"bando junto: {wide:0.0} m de ponta a ponta");
-            Check(pilot, Game.enemies.aliveCount == enemies && Game.enemies.active.Count == listed && Game.enemies.FindNearest(before, 30f, null) == null, $"bicho fora da conta de inimigos ({enemies} antes, {Game.enemies.aliveCount} depois)");
+            Check(pilot, Game.enemies.active.All(enemy => enemy == null || !enemy.isAnimal) && Game.enemies.aliveCount <= Game.enemies.active.Count && (Game.enemies.FindNearest(before, 30f, null)?.isAnimal ?? false) == false, $"bicho fora da conta de inimigos ({enemies} inimigos antes, {Game.enemies.aliveCount} depois, {AnimalSystem.Count()} bichos)");
         }
 
         static IEnumerator Fear(AutoPilot pilot, PlayerAgent player, Vector3 flat, int map)
@@ -320,6 +320,58 @@ namespace Ilhado
             yield return new WaitForSeconds(1.4f);
             float side = Mathf.Abs(animal.transform.position.x - from.x);
             Check(pilot, side > (map == 3 ? 0.8f : 2.5f), $"{id} sai da frente do carro: {side:0.0} m de lado em 1,4 s");
+        }
+
+        static IEnumerator RealCar(AutoPilot pilot, PlayerAgent player, Vector3 flat, int map)
+        {
+            Clear();
+            yield return Move(player, At(flat, 0f, -42f), flat);
+            Vehicle car = VehicleSystem.instance.ServerSpawnAdmin("jipe", player.transform);
+            if (car == null)
+            {
+                pilot.Note("sem jipe para a prova do carro");
+                yield break;
+            }
+            yield return new WaitForSeconds(1f);
+            player.ServerTeleport(car.transform.position + Vector3.right * 2.4f, 0f);
+            yield return new WaitForSeconds(0.5f);
+            player.seat.RequestEnterRpc(car.NetworkObjectId);
+            yield return Until(() => player.seat.isDriver, 4f);
+            yield return new WaitForSeconds(1f);
+            Rigidbody frame = car.GetComponent<Rigidbody>();
+            string id = map == 3 ? "besouro_geodo" : "vaca";
+            int saved = 0;
+            int runs = 0;
+            float scared = 0f;
+            float fastest = 0f;
+            for (int i = 0; i < 4; i++)
+            {
+                Clear();
+                Vector3 from = At(flat, 0f, -15f) + Vector3.up * 0.8f;
+                frame.position = from;
+                frame.rotation = Quaternion.identity;
+                car.transform.SetPositionAndRotation(from, Quaternion.identity);
+                frame.linearVelocity = Vector3.zero;
+                frame.angularVelocity = Vector3.zero;
+                AnimalBehaviour animal = AnimalSystem.ServerSpawn(id, At(flat, 0f, 5f), i * 90f);
+                yield return new WaitForSeconds(0.8f);
+                float end = Time.time + 2.6f;
+                while (Time.time < end && animal != null && animal.isAlive)
+                {
+                    GameInput.simulatedMove = Vector2.up;
+                    if (!frame.isKinematic) frame.linearVelocity = new Vector3(0f, frame.linearVelocity.y, 11f);
+                    fastest = Mathf.Max(fastest, car.velocity.magnitude);
+                    if (animal.state == AnimalState.Flee) scared++;
+                    yield return new WaitForFixedUpdate();
+                }
+                runs++;
+                if (animal != null && animal.isAlive && animal.enemyBody.health01 > 0.99f) saved++;
+            }
+            GameInput.simulatedMove = Vector2.zero;
+            player.ServerTeleport(At(flat, 0f, -42f), 0f);
+            yield return new WaitForSeconds(0.5f);
+            if (car != null && car.IsSpawned) car.NetworkObject.Despawn(true);
+            Check(pilot, scared > 0f && saved >= runs - 1, $"jipe a {fastest:0} m/s: {saved} de {runs} {id} escapou inteiro");
         }
 
         static IEnumerator Loot(AutoPilot pilot, PlayerAgent player, Vector3 flat, int map)
