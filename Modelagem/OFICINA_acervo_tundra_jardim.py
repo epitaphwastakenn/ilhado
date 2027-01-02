@@ -218,7 +218,7 @@ def sebeNo(p, rng, i):
         o = d * 0.42 / max(abs(d.x), abs(d.z)) * 0.96 + Vector((0, y, 0))
         u = (d * 0.5 + Vector((rng.uniform(-0.6, 0.6), rng.uniform(0.2, 1), rng.uniform(-0.6, 0.6)))).normalized()
         l = u.cross(d).normalized()
-        fm.lamina(p, [[o], [o + u * 0.16 - l * 0.1, o + u * 0.16 + l * 0.1], [o + u * 0.31]], ('PineMid', 'PineLight', 'TrinitMid')[q % 3], 'd')
+        fm.lamina(p, [[o], [o + u * 0.11 - l * 0.08, o + u * 0.11 + l * 0.08], [o + u * 0.21]], ('PineMid', 'PineLight', 'TrinitMid')[q % 3], 'd')
     monteNeve(p, 0, 2.02, 0, 0.55, 0.55, 0.24, 10, i + 2)
     if i:
         p.bola((0, 2.55, 0), 0.36, 'PineDark', 1, treme=0.05)

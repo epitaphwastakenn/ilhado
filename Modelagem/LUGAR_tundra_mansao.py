@@ -23,13 +23,14 @@ pedraVila = dict(topo='CastleStoneLight', moldura='CastleStone', vao='CastleSton
 estilos['tj_villa'] = dict(estilos['nave'], base='CastleStoneLight', tons=('CastleStoneLight',), raros=('CastleStoneLight',), tinta=0.0, relevo=0.0, **pedraVila)
 estilos['tj_reboco'] = dict(estilos['tj_villa'], base='PlasterCream', tons=('PlasterCream',), raros=('PlasterCream',), vao='CastleStoneLight')
 estilos['tj_base'] = dict(estilos['castelo'], base='CastleStone', tons=('CastleStone', 'StoneDust', 'StoneBlock'), raros=('CastleStone',), tinta=0.0, relevo=0.0, **pedraVila)
-estilos['tj_ardosia'] = dict(estilos['ardosia'], base='RoofSlateDark', tons=('RoofSlateDark', 'RoofSlate'), raros=('RoofSlateDark',), topo='RoofSlateDark', moldura='RoofSlateDark', cume='RoofSlateDark', tinta=0.12, relevo=0.12)
+estilos['tj_ardosia'] = dict(estilos['ardosia'], base='RoofSlateDark', tons=('RoofSlateDark', 'RoofSlate'), raros=('RoofSlateDark',), topo='RoofSlateDark', moldura='RoofSlateDark', cume='RoofSlateDark', tinta=0.0, relevo=0.0)
 
 
 def existe(nome): return os.path.exists(os.path.join(root, 'Assets', 'Ilhado', 'Modelos', 'TUNDRA', nome + '.bytes'))
 
 
 def covas_dos_filhos(o):
+    cavadas = []
     for nome, x, z, yaw in (('mansao_adega', -42, -6, 0), ('mansao_tunel', *tunel, 180)):
         if not existe(nome):
             print('AVISO: exporte', nome, 'antes, senão o terreno entra no subsolo dela')
@@ -39,6 +40,8 @@ def covas_dos_filhos(o):
             giro, hx, borda, hz = map(float, q.campos[2:6])
             p = at(x, 0, z, yaw) @ Vector((q.pivo[0], 0, q.pivo[2]))
             o.ponto(None, 'cova', '', p.x, float(q.pivo[1]), p.z, giro + yaw, hx, borda, hz)
+            cavadas.append((p.x, p.z, hx, hz, float(q.pivo[1]), borda, giro + yaw))
+    return cavadas
 
 
 def junta(o):
@@ -68,7 +71,8 @@ def ruas(o):
     chao.praca((*pouso, 8.6), 'concreto', raio=0.4, nome='heliponto')
     chao.calcada([(54.5, -30), (59.2, -31)], 2.6, 'tj_laje', nome='caminho do pouso')
     chao.calcada([(0, -28.4), (0, -23.3)], 3.6, 'tj_laje', nome='terraço')
-    for x, z in ((0, 23), (44, 11.7), (-43, 7), (-53.2, 0), (0, -23), (-20, mausoleu[1] + 5.5)): chao.chega(x, z, 1.5)
+    chao.calcada([(49.7, -14.05), (61.6, -14.05)], 2.0, 'tj_laje', nome='serviço do cassino')
+    for x, z in ((49.7, -14.05), (0, 23), (44, 11.7), (-43, 7), (-53.2, 0), (0, -23), (-20, mausoleu[1] + 5.5)): chao.chega(x, z, 1.5)
     x, z = labirinto
     chao.calcada([(0, -31.6), (0, z + lins * passo / 2 + 0.9)], 2.4, 'laje_rasa', solta=(1,), ponta='redonda', nome='labirinto')
     chao.calcada([(-20, -31.6), (-20, mausoleu[1] + 5.52)], 2.4, 'laje_rasa', nome='caminho do mausoléu')
@@ -142,7 +146,7 @@ def torre_do_portao(o, i, x, z):
     c.janela('vigia', 'n', 0, 1.2, 1.2, 1.1)
     c.janela('vigia', lado, 0.2, 1.2, 1.2, 1.1)
     c.parapeito(t, 1.0, 0.24)
-    c.escada('fora', 'mirante', s * 0.0 + (8.6 if i == 0 else -8.6), -0.95, 'o' if i == 0 else 'l', 1.5, material='pedra', guarda='ferro')
+    c.escada('fora', 'mirante', s * 0.0 + (8.42 if i == 0 else -8.42), -0.95, 'o' if i == 0 else 'l', 1.5, material='pedra', guarda='ferro')
     for u in (-1.96, 1.96):
         for v in (-1.96, 1.96): c.solido(u - 0.14, u + 0.14, v - 0.14, v + 0.14, 4.0, 7.0, 'CastleStoneLight')
     for v in (-1.96, 1.96):
@@ -216,6 +220,7 @@ def casa_da_guarda(o):
     t.saque(-4.3, 2.8, 'Bedroom', 0.5)
     t.luz(-2.4, 2.3, 0, 'TorchGlow', 9, 2.0), t.luz(2.4, 2.3, 0.6, 'TorchGlow', 8, 1.8)
     t.posto(-2.0, 0.2, 90, 'capanga', 8)
+    o.ponto(t, 'gancho', 'sala_proibida', 0, 3.9, 0, 0, 4.9, 3.3)
     o.item(None, 'lanterna_parede', 1.35, 2.2, 3.87, 0, corpo=c, livre='lanterna presa na parede ao lado da porta')
     return c
 
@@ -370,7 +375,7 @@ def gente(o):
     for x, z, tag in ((58.0, -23.6, 'Military'), (32.0, -40.2, 'Outdoor'), (22, -62.5, 'Outdoor'), (-63, 28, 'Outdoor')): o.ponto(None, 'saque', tag, x, o.terreno(x, z), z, 0, 0.6)
 
 
-def cordao_de_neve(o, pts, dist, meia, alto, semente, vaos, curva=0.3):
+def cordao_de_neve(o, pts, dist, meia, alto, semente, vaos, curva=0.3, faces=(-1, 1)):
     eixo = suaviza(pts, curva, 1.2)[:, :2]
     linha = [eixo[0]]
     for a, c in zip(eixo, eixo[1:]):
@@ -378,7 +383,7 @@ def cordao_de_neve(o, pts, dist, meia, alto, semente, vaos, curva=0.3):
         linha += [a + (c - a) * i / n for i in range(1, n + 1)]
     linha = np.array(linha)
     lados = normais(linha)
-    for s in (-1, 1):
+    for s in faces:
         trecho = []
         for i in range(len(linha) + 1):
             p = linha[i] + lados[i] * dist * s if i < len(linha) else None
@@ -400,13 +405,27 @@ def morrinho(o, trecho, meia, alto, semente):
     with dentro(bloco('neve_beira_%d_%d' % (round(trecho[0][0][0] / 30), round(trecho[0][0][1] / 30)))) as p: p.aneis(linhas, 'Snow', liso=True)
 
 
+def neve_ao_pe(o):
+    def faz():
+        x, z = brecha()[:2]
+        abertos = [(x, z, 5.6), (0, 86, 5.4), (17, 84.6, 3.4), (-17, 84.6, 3.4)]
+        for i, (a, c) in enumerate(trechos()):
+            u = (np.array(c, float) - a) / math.dist(a, c)
+            cordao_de_neve(o, [tuple(a + u * 1.2), tuple(c - u * 1.2)], 0.66, 0.62, 0.5, 7 + i * 3, abertos)
+        for (x, z), w, d, portas in ((garagem, 12.1, 4.5, ((40, 48, 1.6),)), (guarda, 5.45, 3.85, ((-46, 41.5, 1.5), (-40.5, 43.8, 1.5), (-51.4, 44.0, 1.4))), (mausoleu, 3.2, 3.4, ())):
+            frente = z - d if (x, z) != mausoleu else None
+            lados = [((x - w, z - d), (x - w, z + d)), ((x - w, z + d), (x + w, z + d)), ((x + w, z + d), (x + w, z - d))] if frente else [((x - w, z + d), (x - w, z - d)), ((x - w, z - d), (x + w, z - d)), ((x + w, z - d), (x + w, z + d))]
+            for k, (a, c) in enumerate(lados): cordao_de_neve(o, [a, c], 0.34, 0.6, 0.42, 31 + k, list(portas), faces=(-1,) if frente else (1,))
+    o.depois.append(faz)
+
+
 def neve_do_patio(o):
     def faz():
         x, z = brecha()[:2]
-        vaos = [(-57.2, 0, 1.7), (0, 40, 15.6), (0, 26, 5), (-43, 32, 2.4), (44, 32, 4), (44, 12, 5), (54, 37, 13), (-46, 37, 7.5), (*pouso, 10), (55, -30, 3), (0, -28, 3.5), (0, -33, 3), (-20, -32, 3), (34, -32, 3), (-60, 34, 1), (58, -25, 2.4), (47, 31, 1), (66.8, 20, 0.7), (66.8, -4, 0.7), (-57, 20, 1), (-57, -20, 1), (-34, -33.2, 1), (12, -33.2, 1), (30, -33.2, 1)]
+        vaos = [(-57.2, 0, 1.7), (60.2, -14, 1.8), (0, 40, 15.6), (0, 26, 5), (-43, 32, 2.4), (44, 32, 4), (44, 12, 5), (54, 37, 13), (-46, 37, 7.5), (*pouso, 10), (55, -30, 3), (0, -28, 3.5), (0, -33, 3), (-20, -32, 3), (34, -32, 3), (-60, 34, 1), (58, -25, 2.4), (47, 31, 1), (66.8, 20, 0.7), (66.8, -4, 0.7), (-57, 20, 1), (-57, -20, 1), (-34, -33.2, 1), (12, -33.2, 1), (30, -33.2, 1)]
         cordao_de_neve(o, anel, 2.75, 0.45, 0.42, 4, vaos, 9.0)
         cordao_de_neve(o, [(0, 83.5), (0, 56)], 6.35, 0.36, 0.34, 2, [])
-        for i, (u, v, r, h) in enumerate(((15.5, 52, 1.6, 1.0), (-15.4, 51.5, 1.4, 0.8), (38, 38.4, 1.2, 0.8), (66.5, 38.6, 1.6, 1.0), (-54.8, 39, 1.4, 0.9), (x + 6, z + 2, 1.3, 0.6), (47, -34.5, 1.3, 0.7))): monte_neve(bloco('neve_montes'), u, 0, v, r, h, i + 1, solo=lambda a, c: o.terreno(a, c))
+        for i, (u, v, r, h) in enumerate(((15.5, 52, 1.6, 1.0), (-15.4, 51.5, 1.4, 0.8), (38, 38.4, 1.2, 0.8), (66.5, 38.6, 1.6, 1.0), (-54.8, 39, 1.4, 0.9), (x + 6, z + 2, 1.3, 0.6))): monte_neve(bloco('neve_montes'), u, 0, v, r, h, i + 1, solo=lambda a, c: o.terreno(a, c))
     o.depois.append(faz)
 
 
@@ -417,7 +436,7 @@ def mansao():
     ruas(o)
     muros(o)
     junta(o)
-    covas_dos_filhos(o)
+    cavadas = covas_dos_filhos(o)
     for i, (x, z) in enumerate(guaritas): torre_do_portao(o, i, x, z)
     casa_dos_carros(o)
     casa_da_guarda(o)
@@ -429,7 +448,9 @@ def mansao():
     jardim(o)
     gente(o)
     neve_do_patio(o)
-    neva(o, comp=0.22)
+    neve_ao_pe(o)
+    neva(o, 0.44, comp=0.22)
+    o.depois.append(lambda: o.covas.extend(cavadas))
     sitio(o, 'nivelado', 98, 18)
     o.ponto(None, 'vista', 'chegada', 1.5, 1.8, 94, 182)
     o.vistas += [('geral', (58, 62, 128), (0, 0, 8), 24), ('chegada', (2.5, 1.8, 100), (0, 4.2, 70)), ('patio', (-11, 2.4, 53), (3, 2.2, 36)), ('garagem', (45, 1.8, 30), (54, 2.2, 46)), ('estufa', (26, 2.4, -34), (34, 2.2, -46)), ('estufa_dentro', (34, 1.8, -39.4), (33.4, 1.5, -48)), ('labirinto', (-15, 13, -34), (0, 0, -53)), ('galeria', (26.2, 1.8, 8), (26, 3, 0)), ('galeria_dentro', (28.6, 2.9, 0.4), (22, 2.6, 0)), ('portao_dentro', (2, 1.9, 64), (0, 4.5, 86)), ('estatua', (2.6, 1.9, -47.6), (0, 2.6, -52)), ('pouso', (52, 5, -44), (67, 1, -30)), ('guarda', (-38, 2, 32), (-47, 3.4, 45)), ('mausoleu', (-15.5, 2, -60), (-20, 3, -70)), ('atras', (-9, 2.2, -36), (4, 5, -14)), ('oeste', (-66, 2.4, 14), (-44, 4, 0)), ('brecha', (24, 1.8, -94), (21, 1.4, -80)), ('fundos', (-60, 40, -115), (0, 0, -30), 24)]
