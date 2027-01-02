@@ -33,37 +33,30 @@ namespace Ilhado
             yield return Wait(1.5f);
             Check(boat.Aboard(guest, out Vector3 local), $"o dono sabe que o convidado está no convés {local:0.00}");
             stick = new Vector2(0.25f, 1f);
-            float worst = 0f;
             float gone = 0f;
+            NaveProbe probe = NaveProbe.Begin(boat, guest);
             for (float t = 0f; t < 14f; t += Time.deltaTime)
             {
                 if (!boat.Aboard(guest, out local)) gone += Time.deltaTime;
-                Vector3 seen = boat.transform.InverseTransformPoint(guest.model != null ? guest.model.transform.position : guest.transform.position);
-                worst = Mathf.Max(worst, Mathf.Abs(seen.y - local.y));
                 yield return null;
             }
             stick = Vector2.zero;
-            Check(gone < 0.3f && worst < 0.6f, $"convidado andou 14 s no convés a {boat.speed:0.0} m/s: fora {gone:0.0} s, corpo visto a {worst:0.00} m do piso");
+            Check(gone < 0.3f && probe.lift < 0.15f && probe.slip < 0.4f, $"convidado andou 14 s no convés a {boat.speed:0.0} m/s: fora {gone:0.0} s, maior salto do corpo num quadro {probe.slip:0.00} m, na vertical {probe.lift:0.00} m");
+            Object.Destroy(probe.gameObject);
             var fast = (VehicleBoat)VehicleSystem.instance.ServerSpawnBoat(BoatBook.speed, boat.transform.position + boat.transform.right * 9f, yaw);
             yield return Wait(0.5f);
             guest.seat.ServerEnter(fast, 0);
             yield return Wait(1f);
             Check(fast.OwnerClientId == guest.OwnerClientId, "convidado é dono da lancha");
-            float shake = 0f;
-            Vector3 speedBefore = Vector3.zero;
-            Vector3 placeBefore = fast.transform.position;
+            yield return Wait(1.5f);
+            probe = NaveProbe.Begin(fast, null);
             float top = 0f;
-            for (float t = 0f; t < 9f; t += Time.deltaTime)
+            for (float t = 0f; t < 7f; t += Time.deltaTime)
             {
-                yield return null;
-                if (Time.deltaTime <= 0f) continue;
-                Vector3 pace = (fast.transform.position - placeBefore) / Time.deltaTime;
-                placeBefore = fast.transform.position;
-                if (t > 1.5f) shake = Mathf.Max(shake, (pace - speedBefore).magnitude);
-                speedBefore = pace;
                 top = Mathf.Max(top, fast.speed);
+                yield return null;
             }
-            Check(top > 10f && shake < 6f, $"lancha do convidado vista daqui: {top:0.0} m/s, maior salto de velocidade {shake:0.0} m/s");
+            Check(top > 10f && probe.jump < 4f, $"lancha do convidado vista daqui: {top:0.0} m/s, maior salto de velocidade num quadro {probe.jump:0.0} m/s (quadro de {probe.jumpFrame * 1000f:0} ms), {probe.rough} de {probe.samples} quadros acima de 1,5");
             yield return Wait(4f);
             yield return End();
         }

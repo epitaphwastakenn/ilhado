@@ -102,12 +102,13 @@ namespace Ilhado
             hull.transform.SetParent(root.transform, false);
             boat.hull = hull.AddComponent<Rigidbody>();
             boat.hull.isKinematic = true;
+            float rail = spec.deck ? 0.5f : 0.2f;
             float floor = spec.deck ? spec.board - 0.35f : 0.1f;
             Box(hull.transform, "Piso", new Vector3(0f, floor - 0.15f, 0f), new Vector3(spec.beam, 0.3f, spec.length), Layers.vehicleHull, null);
             for (int side = -1; side <= 1; side += 2)
             {
-                Box(hull.transform, "Borda", new Vector3(side * (spec.beam * 0.5f - 0.05f), (floor + spec.board) * 0.5f + 0.1f, 0f), new Vector3(0.1f, spec.board - floor + 0.2f, spec.length), Layers.vehicleHull, null);
-                Box(hull.transform, "Ponta", new Vector3(0f, (floor + spec.board) * 0.5f + 0.1f, side * (spec.length * 0.5f - 0.05f)), new Vector3(spec.beam, spec.board - floor + 0.2f, 0.1f), Layers.vehicleHull, null);
+                Box(hull.transform, "Borda", new Vector3(side * (spec.beam * 0.5f - 0.05f), (floor + spec.board) * 0.5f + rail * 0.5f, 0f), new Vector3(0.1f, spec.board - floor + rail, spec.length), Layers.vehicleHull, null);
+                Box(hull.transform, "Ponta", new Vector3(0f, (floor + spec.board) * 0.5f + rail * 0.5f, side * (spec.length * 0.5f - 0.05f)), new Vector3(spec.beam, spec.board - floor + rail, 0.1f), Layers.vehicleHull, null);
             }
             var seats = new List<VehicleSeat>();
             for (int i = 0; i < spec.seats; i++)

@@ -139,10 +139,10 @@ namespace Ilhado
             Vector3 place = next.mode == BoatHold.moored ? next.point : Bow;
             if (next.mode == BoatHold.anchored || next.mode == BoatHold.resting && previous.mode == BoatHold.loose)
             {
-                Sfx.PlayAt(SfxId.Splash, place, next.mode == BoatHold.anchored ? 0.7f : 0.35f, 0.8f);
+                Sfx.PlayAt(SfxId.AnchorDrop, place, next.mode == BoatHold.anchored ? 0.8f : 0.35f);
                 if (next.mode == BoatHold.anchored) WaterFx.Splash(place, 0.4f);
             }
-            else if (next.isFixed || previous.isFixed) Sfx.PlayAt(SfxId.WrenchFix, place, 0.35f, 0.7f);
+            else if (next.isFixed || previous.isFixed) Sfx.PlayAt(previous.mode == BoatHold.anchored ? SfxId.AnchorRaise : SfxId.RopeCreak, place, 0.7f);
             if (!drivenHere) return;
             if (next.mode == BoatHold.moored) GameEvents.Notify("Amarrado no píer", UiTheme.good);
             else if (next.mode == BoatHold.anchored) GameEvents.Notify("Âncora no fundo", UiTheme.good);

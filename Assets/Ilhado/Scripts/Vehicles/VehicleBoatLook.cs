@@ -35,6 +35,7 @@ namespace Ilhado
 
         public override SfxId startSound => wakeUp;
         public override SfxId stopSound => hush;
+        public override SfxId hornSound => kind == BoatBook.trawler ? SfxId.BoatHornBig : SfxId.BoatHornSmall;
 
         public BoatWake wake;
         public BoatSkin skin;
@@ -43,6 +44,7 @@ namespace Ilhado
         float boomYaw;
         float sheetReach;
         float clothBeat;
+        float flapBeat;
         float splashBeat;
         float oarSplash;
         float shownStroke;
@@ -146,7 +148,7 @@ namespace Ilhado
             if (oarLeft != null) oarLeft.localRotation = Quaternion.Euler(0f, sweep * -left, dip);
             if (oarRight != null) oarRight.localRotation = Quaternion.Euler(0f, sweep * right, -dip);
             if (!rowing || before >= 0.1f || stroke < 0.1f) return;
-            Sfx.PlayAt(SfxId.Splash, transform.position, 0.28f, Random.Range(1.1f, 1.3f), 30f);
+            Sfx.PlayAt(SfxId.OarStroke, transform.position, 0.7f, Random.Range(0.94f, 1.06f), 30f);
             float aside = spec.beam * 0.5f + 1.05f;
             WaterFx.Splash(transform.TransformPoint(new Vector3(-aside, 0f, 0.3f)), 0.16f);
             WaterFx.Splash(transform.TransformPoint(new Vector3(aside, 0f, 0.3f)), 0.16f);
@@ -157,6 +159,7 @@ namespace Ilhado
             int open = sailShown > 0.06f ? 1 : 0;
             if (open != shownSail)
             {
+                if (shownSail >= 0) Sfx.PlayAt(SfxId.SailHoist, transform.position, 0.8f);
                 shownSail = open;
                 for (int i = 0; i < sailOpen.Length; i++) if (sailOpen[i] != null) sailOpen[i].SetActive(open == 1);
                 for (int i = 0; i < sailFurled.Length; i++) if (sailFurled[i] != null) sailFurled[i].SetActive(open == 0);
@@ -178,6 +181,12 @@ namespace Ilhado
             }
             if (open == 0) return;
             clothBeat += step * (luffing ? 9f : 2.2f);
+            flapBeat -= step;
+            if (luffing && flapBeat <= 0f)
+            {
+                flapBeat = Random.Range(0.5f, 1.1f);
+                Sfx.PlayAt(SfxId.SailFlap, transform.position + Vector3.up * 3f, 0.6f, Random.Range(0.92f, 1.08f));
+            }
             float belly = luffing ? 0.06f : 0.16f * Mathf.Lerp(0.5f, 1f, PolarAt(angle));
             for (int i = 0; i < cloths.Length; i++) Fill(i, side * belly, luffing ? 0.14f : 0.018f);
         }
@@ -231,7 +240,7 @@ namespace Ilhado
                 splashBeat = Mathf.Lerp(0.5f, 0.12f, pace);
                 WaterRings.Add(Bow, 0.3f + pace * 0.7f);
             }
-            if (wash == null && speed > 1f) wash = SoundLoop.Attach(transform, SfxId.Waterfall, 45f);
+            if (wash == null && speed > 1f) wash = SoundLoop.Attach(transform, SfxId.WakeLoop, 45f);
             if (wash != null) wash.Set(wet && speed > 0.8f, Mathf.Lerp(0.12f, 0.6f, Mathf.Clamp01(speed / 14f)), Mathf.Lerp(0.8f, 1.25f, Mathf.Clamp01(speed / 20f)));
         }
 
@@ -251,6 +260,7 @@ namespace Ilhado
             WaterFx.Splash(transform.TransformPoint(new Vector3(spec.beam * 0.5f, 0f, spec.length * 0.28f)), 0.35f + power * 0.65f);
             WaterFx.Splash(transform.TransformPoint(new Vector3(-spec.beam * 0.5f, 0f, spec.length * 0.28f)), 0.35f + power * 0.65f);
             Sfx.PlayAt(power > 0.45f ? SfxId.SplashBig : SfxId.Splash, transform.position, 0.4f + power * 0.5f, Random.Range(0.9f, 1.1f));
+            Sfx.PlayAt(SfxId.HullSlap, transform.position, 0.4f + power * 0.5f, spec.kind == BoatBook.trawler ? 0.75f : 1f);
             Rattle(0.05f + power * 0.3f);
         }
     }

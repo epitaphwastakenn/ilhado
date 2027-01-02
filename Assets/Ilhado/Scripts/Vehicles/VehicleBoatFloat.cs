@@ -105,7 +105,7 @@ namespace Ilhado
                 touch += wet * share;
                 float pace = Vector3.Dot(linear + Vector3.Cross(spinning, point - middle), Vector3.up);
                 float push = gravity * (Mathf.Min(under, mostSink) - leak * wet - hurt * wet + lifted * wet) + Mathf.Clamp((buoys[i].rise - pace) * soft, -gravity * 1.6f, gravity * 2.4f) * wet;
-                if (rush > 0f && buoys[i].rise > 0.7f) push += gravity * Mathf.Min(1.6f, (buoys[i].rise - 0.7f) * rush) * wet * (i >= buoys.Length / 2 ? 1.35f : 0.75f);
+                if (rush > 0f && buoys[i].rise > 0.4f) push += gravity * Mathf.Min(2f, (buoys[i].rise - 0.4f) * rush) * wet * (i >= buoys.Length / 2 ? 1.35f : 0.75f);
                 body.AddForceAtPosition(Vector3.up * (Mathf.Max(0f, push) * share * body.mass), point, ForceMode.Force);
             }
             airTime = touch > 0.02f || aground ? 0f : airTime + dt;

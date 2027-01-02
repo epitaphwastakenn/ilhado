@@ -400,16 +400,18 @@ namespace Ilhado
                 Check(boat.localAboard && worst < 0.35f && drop < 0.5f, $"parado de pé a {boat.speed:0.0} m/s em curva: escorrega {worst:0.00} m, pula {drop:0.00} m");
                 float least = 99f;
                 bool fell = false;
+                Vector3 lost = Vector3.zero;
                 for (float t = 0f; t < 6f; t += Time.deltaTime)
                 {
                     stick = new Vector2(Mathf.Sin(t * 2f), Mathf.Cos(t * 2f));
                     boat.body.linearVelocity = new Vector3(boat.transform.forward.x * 5f, boat.body.linearVelocity.y, boat.transform.forward.z * 5f);
+                    if (!fell) lost = boat.transform.InverseTransformPoint(me.transform.position);
                     fell |= me.motor.isSwimming || !boat.localAboard;
                     least = Mathf.Min(least, boat.transform.InverseTransformPoint(me.transform.position).y);
                     yield return null;
                 }
                 stick = Vector2.zero;
-                Check(!fell, $"andando no convés em movimento não cai (menor altura {least:0.00})");
+                Check(!fell, $"andando no convés em movimento não cai (menor altura {least:0.00}, último ponto a bordo {lost:0.00})");
                 if (kind == BoatBook.trawler)
                 {
                     boat.netDown.Value = true;

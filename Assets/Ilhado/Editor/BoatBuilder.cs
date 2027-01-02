@@ -188,6 +188,7 @@ namespace Ilhado.EditorTools
                 mesh = BuildKit.SaveMesh(mesh, VehicleForge.meshFolder + "/" + spec.kind + "_col_" + part.name + ".asset");
                 bool outer = part.name.StartsWith("Casco") || part.name.StartsWith("Borda") || part.name.StartsWith("Proa") || part.name.StartsWith("Parede");
                 if (outer) forge.Outer(mesh);
+                if (spec.kind == BoatBook.sail && part.name.StartsWith("Borda") && part.name.EndsWith("_1")) Guard(forge, part.name, mesh.bounds);
                 GameObject holder = BuildKit.NewObject(part.name, shell, Layers.vehicleHull);
                 var shape = holder.AddComponent<MeshCollider>();
                 shape.convex = true;
@@ -200,6 +201,13 @@ namespace Ilhado.EditorTools
             var water = lid.AddComponent<WaterHull>();
             water.shape = BuildKit.SaveMesh(outline.ToMesh(spec.kind + "_Contorno"), VehicleForge.meshFolder + "/" + spec.kind + "_Contorno.asset");
             water.lid = WaterVfx.LidMaterial();
+        }
+
+        static void Guard(VehicleForge forge, string name, Bounds edge)
+        {
+            float side = Mathf.Sign(edge.center.x);
+            float outer = side > 0f ? edge.max.x : edge.min.x;
+            forge.Hull("Guarda" + name, new Vector3(outer - side * 0.03f, edge.max.y + 0.3f, edge.center.z), new Vector3(0.06f, 0.65f, edge.size.z));
         }
 
         static void Places(Yard yard, BoatSpec spec)
