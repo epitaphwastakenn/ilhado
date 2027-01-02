@@ -741,6 +741,7 @@ class Corpo:
                     if abs(math.sin(math.radians(fy - yaw))) > 0.02 or abs(dx * sn + dz * cs) > f['t'] / 2 + 0.05: continue
                     m, uu = 0.42 if f['w'] < 2.8 else 0.85, dx * cs - dz * sn
                     if est.get('juntas') and f['tipo'] not in ('portal', 'portao'): m = 0.3
+                    m = est.get('folga_vao', m)
                     molduras.append((uu - f['w'] / 2 - m, uu + f['w'] / 2 + m, f['lo'] - 0.18, f['hi'] + m))
 
                 def livre_moldura(a, b):
@@ -753,7 +754,8 @@ class Corpo:
                 if alvo is not self.b: alvo.pilha.append(self.b.mat)
                 semente = round(x * 1.7 + z * 2.3 + yaw * 0.11 + lo, 2)
                 if est.get('juntas'): self.juntas(alvo.d, u0, u1, y0, y1, livre_moldura, est['juntas'])
-                postos = self.cunhal(alvo.d, x, z, yaw, est, livre, livre_moldura, y0, y1) if fim[1] == 'fora' and not self.polar and not self.op.get('moderno') else []
+                if est.get('desenho'): est['desenho'](alvo.d, u0, u1, y0, y1, livre_moldura, est, random.Random(semente * 1000), (self, x, z, yaw, fim[1] == 'fora', livre))
+                postos = self.cunhal(alvo.d, x, z, yaw, est, livre, livre_moldura, y0, y1) if (not est.get('desenho') or est.get('quina')) and fim[1] == 'fora' and not self.polar and not self.op.get('moderno') else []
 
                 pe_pedra = self.salas_id(fim[2]).y + 0.28 if fim[1] == 'sala' and not self.op.get('moderno') and not self.salas_id(fim[2]).ceu else -99
 
@@ -859,7 +861,7 @@ class Corpo:
 
     def rodape(self, s, b=None, livre=None):
         est = estilo(s.op['parede'])
-        if s.ceu or self.op.get('moderno') or est['base'] in ('PlankDark', 'CavernRock', 'Brick') or est.get('juntas'): return
+        if s.ceu or self.op.get('moderno') or est['base'] in ('PlankDark', 'CavernRock', 'Brick') or est.get('juntas') or est.get('desenho'): return
         reboco = est['base'].startswith('Plaster')
         cor, alto, sai = ('WoodDark', 0.2, 0.033) if reboco else (est['moldura'], 0.3, 0.038)
         beira = 0.062 if reboco else 0.087
@@ -902,7 +904,7 @@ class Corpo:
     def confere_rodape(self):
         for s in self.salas.values():
             est = estilo(s.op['parede'])
-            if s.ceu or self.polar or self.op.get('moderno') or est['base'] in ('PlankDark', 'CavernRock', 'Brick') or est.get('juntas'): continue
+            if s.ceu or self.polar or self.op.get('moderno') or est['base'] in ('PlankDark', 'CavernRock', 'Brick') or est.get('juntas') or est.get('desenho'): continue
             alto = 0.14 if est['moldura'].startswith('Steel') else 0.2 if est['base'].startswith('Plaster') else 0.3
             feitos = [(x, z, yaw, a, c) for x, z, yaw, a, c in self.postas]
             for x, z, yaw, trechos in self.paredes_da_sala(s, s.y + 0.02, s.y + alto):

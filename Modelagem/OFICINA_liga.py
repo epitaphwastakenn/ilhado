@@ -685,9 +685,12 @@ def principal():
     pasta, total = os.environ.get('PASTA', 'ILHA') + '/', 0
     if not nomes: nomes = [l.split()[0].split('/')[1] for l in open(os.path.join(raiz, 'Modelagem', 'LUGARES.txt'), encoding='utf8') if l.startswith(pasta)]
     grava = next((a[7:] for a in sys.argv if a.startswith('-grava=')), None)
+    onde = {l.split()[0].split('/')[1]: l.split('/')[0] + '/' for l in open(os.path.join(raiz, 'Modelagem', 'LUGARES.txt'), encoding='utf8') if '/' in l.split(' ')[0]}
     for n in nomes:
         t = time.time()
-        partes, info = junta(n, pasta)
+        dela = n.split('/')[0] + '/' if '/' in n else pasta if 'PASTA' in os.environ else onde.get(n, pasta)
+        n = n.split('/')[-1]
+        partes, info = junta(n, dela)
         c, saida = tudo(partes, info, so, info['proprias'])
         texto = ['%s: %d travas acusadas (%.1f s)' % (n, len(saida), time.time() - t)]
         for regra, l in linhas(saida):

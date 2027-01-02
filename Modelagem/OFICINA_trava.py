@@ -42,7 +42,7 @@ if __name__ == '__main__':
     pecas = pecas or [n for n, p in onde.items() if p == 'ILHA/']
     total, regras = 0, {}
     with ProcessPoolExecutor(int(os.environ.get('FIOS', 5))) as fila:
-        for nome, achados, t in fila.map(uma, [(n, onde.get(n, 'ILHA/'), so[0] if so else None) for n in pecas]):
+        for nome, achados, t in fila.map(uma, [(n.split('/')[-1], n.rsplit('/', 1)[0] + '/' if '/' in n else onde.get(n, 'ILHA/'), so[0] if so else None) for n in pecas]):
             print('%-22s %3d   %.0f s' % (nome, len(achados), t), flush=True)
             for q in achados: regras[q[0]] = regras.get(q[0], 0) + 1
             if len(pecas) < 4:

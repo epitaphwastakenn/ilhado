@@ -299,7 +299,7 @@ def acaba(b, f, t, ef, ed, rng, solido, lados):
         if tipo == 'vao': return
         for volta, letra, c, e in ((0, 'f', cor, ef), (180, 'd', dentro_cor, ed)):
             if letra not in lados: continue
-            ornado = f.get('ornado', True) and not c.startswith(('Wood', 'Plank', 'Roof', 'Steel', 'Metal'))
+            ornado = f.get('ornado', not e.get('desenho') or bool(e.get('quina'))) and not c.startswith(('Wood', 'Plank', 'Roof', 'Steel', 'Metal'))
             with b.frame(0, 0, 0, volta):
                 if tipo in ('porta', 'arco', 'ogiva', 'portal', 'portao'):
                     larg = f.get('larg', 0.46 if grande else 0.24)

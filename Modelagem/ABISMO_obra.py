@@ -99,6 +99,7 @@ def agua_(b, p0, p1, p2, p3, e='ardosia', t=0.16, forro='forro', solido=True, se
         for a, c in ((p[3], p[0]), (p[1], p[2])): k.quad(a - fora * t, c - fora * t, c, a, e['topo'])
     if solido: b.casco([q - fora * s for q in p for s in (0, max(t, 0.14))])
     if not detalhe: return
+    if e.get('cobre'): return e['cobre'](b, p, fora, e, rng)
     L, H = (p[1] - p[0]).length, ((p[3] + p[2]) / 2 - (p[0] + p[1]) / 2).length
     m = max(1, round(H / (fiada or e['fiada'])))
     ponto = lambda uu, vv, z: p[0].lerp(p[1], uu).lerp(p[3].lerp(p[2], uu), vv) + fora * z
