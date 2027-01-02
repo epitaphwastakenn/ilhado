@@ -151,7 +151,7 @@ namespace Ilhado
             }
             record.phase = HuntPhase.Search;
             record.clock = searchSeconds;
-            record.hints = 3;
+            record.hints = 5;
             record.hintTimer = 0f;
             record.spotted = 0f;
             record.engaged = 0f;
@@ -327,7 +327,7 @@ namespace Ilhado
             for (int i = 0; i < 16; i++)
             {
                 Vector3 way = Quaternion.Euler(0f, i * 22.5f, 0f) * Vector3.forward;
-                if (!Physics.Raycast(chest, way, 14f, mask, QueryTriggerInteraction.Ignore)) return false;
+                if (!Physics.Raycast(chest, way, out RaycastHit hit, 14f, mask, QueryTriggerInteraction.Ignore) || hit.collider.gameObject.layer != Layers.structure && hit.distance > 3f) return false;
             }
             return true;
         }

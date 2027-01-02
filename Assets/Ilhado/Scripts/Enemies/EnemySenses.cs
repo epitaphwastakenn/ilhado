@@ -86,7 +86,7 @@ namespace Ilhado
                 bool ordered = player == hunted && distance <= huntRange;
                 if (!ordered && (aggroRange <= 0f || distance > senseLimit)) continue;
                 if (returning || dismissed || IsSafe(playerPosition) || IsWarded(playerPosition) || OutsideTrial(playerPosition)) continue;
-                if (isPolice && !PoliceWatch.IsWanted(player.OwnerClientId)) continue;
+                if (isPolice && !PoliceWatch.Knows(this, player)) continue;
                 if (player != target && Spared(player)) continue;
                 bool provoked = player.OwnerClientId == lastAttackerClientId && now - lastAttackedTime < provokeMemory;
                 if (now < ignoreUntil && !provoked) continue;

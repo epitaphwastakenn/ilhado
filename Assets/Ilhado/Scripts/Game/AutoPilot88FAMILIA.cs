@@ -154,7 +154,24 @@ namespace Ilhado
                     break;
                 }
             }
+            float reach = Game.terrain.mapWorldSize * 0.5f - 60f;
+            for (float z = -reach; z < reach && found.Count < 12; z += 37f)
+            {
+                for (float x = -reach; x < reach && found.Count < 12; x += 37f)
+                {
+                    Vector3 point = Ground(new Vector3(x, 0f, z));
+                    if (!Game.terrain.IsLand(x, z) || Game.terrain.IsCaveFootprint(x, z) || Game.terrain.GetNormal(x, z).y < 0.97f || Game.pois.IsSafeZone(point) || Deadzone.Contains(point, 90f) || Game.pois.IsInsidePoi(point, 8f) || MafiaRules.InEstate(point)) continue;
+                    if (point.y < Game.terrain.WaterLevelAt(x, z) + 1f || found.Any(one => (one - point).sqrMagnitude < 10000f) || Physics.CheckSphere(point + Vector3.up * 1.6f, 1.2f, Layers.worldMask | Layers.defaultMask, QueryTriggerInteraction.Ignore)) continue;
+                    found.Add(point);
+                }
+            }
             return found;
+        }
+
+        static string Officers()
+        {
+            var near = Game.enemies.active.Where(one => one != null && one.isPolice && one.isAlive && (one.transform.position - player.transform.position).sqrMagnitude < 8100f).Select(one => $"{Vector3.Distance(one.transform.position, player.transform.position):0} m{(one.target == player ? " atrás" : string.Empty)}{(player.family.squad.Contains(one) ? " da patrulha" : string.Empty)}");
+            return $"sem ver há {PoliceWatch.Unseen(player.OwnerClientId):0} s, caçada {player.family.phase}, policiais: {string.Join(", ", near)}";
         }
 
         static void Hook(string tag, Vector3 position, float half = 1f)
@@ -526,11 +543,13 @@ namespace Ilhado
             yield return Settle(hidden);
             float from = Time.time;
             yield return Until(() => record.phase == HuntPhase.Calm, 45f);
-            Check(record.phase == HuntPhase.Calm && Heard("Com outra roupa") && !PoliceWatch.IsWanted(player.OwnerClientId), $"fora de vista e com outra roupa: some em {Time.time - from:0} s");
+            Check(record.phase == HuntPhase.Calm && Heard("Com outra roupa") && !PoliceWatch.IsWanted(player.OwnerClientId), $"fora de vista e com outra roupa: some em {Time.time - from:0} s; {Officers()}");
         }
 
         static IEnumerator Jobs(List<Vector3> sites)
         {
+            FamilyHunt.Clear(player);
+            PoliceWatch.Forgive(player.OwnerClientId);
             Dress(player, 1);
             HookTown(sites);
             yield return Until(() => Parcel() != null, 12f);
@@ -578,7 +597,7 @@ namespace Ilhado
             pilot.Note($"policial a {Vector3.Distance(beat, player.transform.position):0} m, caçada {player.family.phase}");
             officer.ServerFace(player.transform.position - officer.transform.position);
             yield return Until(() => PoliceWatch.IsWanted(player.OwnerClientId), 12f);
-            Check(PoliceWatch.IsWanted(player.OwnerClientId) && Heard("viu o pacote"), "polícia que vê o pacote vem atrás");
+            Check(PoliceWatch.IsWanted(player.OwnerClientId) && Heard("viu o pacote"), $"polícia que vê o pacote vem atrás; {Officers()}");
             officer.ServerVanish();
             PoliceWatch.Forgive(player.OwnerClientId);
             player.family.call = 0.1f;

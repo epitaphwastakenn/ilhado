@@ -195,14 +195,15 @@ namespace Ilhado
 
         static void Notice(PlayerAgent player, FamilyRecord record, float dt)
         {
-            if (record.phase != HuntPhase.Calm || PoliceWatch.IsWanted(player.OwnerClientId))
+            if (PoliceWatch.IsWanted(player.OwnerClientId))
             {
                 record.packageSeen = 0f;
                 return;
             }
             Enemy officer = FamilyHunt.PackageWitness(player);
             record.packageSeen = officer != null ? record.packageSeen + dt : Mathf.Max(0f, record.packageSeen - dt * 0.4f);
-            if (record.packageSeen < 2f) return;
+            if (officer != null && !officer.isHostile) officer.Investigate(player.transform.position, false);
+            if (record.packageSeen < 1.6f) return;
             record.packageSeen = 0f;
             PoliceWatch.Recognize(player, officer, "A polícia viu o pacote lacrado e está atrás de você!");
         }

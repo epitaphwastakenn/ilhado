@@ -31,6 +31,7 @@ namespace Ilhado
         {
             public ulong clientId;
             public float lastSeen;
+            public bool bySuit;
         }
 
         static readonly Dictionary<(ulong, ulong), Fight> fights = new Dictionary<(ulong, ulong), Fight>();
@@ -70,7 +71,17 @@ namespace Ilhado
             return 0f;
         }
 
-        public static void Recognize(PlayerAgent player, Enemy officer, string text) => Accuse(player, player.transform.position, officer, text);
+        public static void Recognize(PlayerAgent player, Enemy officer, string text) => Accuse(player, player.transform.position, officer, text, true);
+
+        public static bool Knows(Enemy officer, PlayerAgent player)
+        {
+            for (int i = 0; i < wanted.Count; i++)
+            {
+                if (wanted[i].clientId != player.OwnerClientId) continue;
+                return !wanted[i].bySuit || FamilyHunt.Marked(player) || officer.target == player || player.family.squad.Contains(officer);
+            }
+            return false;
+        }
 
         public static void Forgive(ulong clientId) => wanted.RemoveAll(one => one.clientId == clientId);
 
@@ -86,7 +97,7 @@ namespace Ilhado
             for (int i = 0; i < wanted.Count; i++)
             {
                 if (wanted[i].clientId != clientId) continue;
-                wanted[i] = new Wanted { clientId = clientId, lastSeen = Time.time };
+                wanted[i] = new Wanted { clientId = clientId, lastSeen = Time.time, bySuit = wanted[i].bySuit };
                 return;
             }
         }
@@ -253,15 +264,16 @@ namespace Ilhado
             return null;
         }
 
-        static void Accuse(PlayerAgent attacker, Vector3 place, Enemy witness, string text)
+        static void Accuse(PlayerAgent attacker, Vector3 place, Enemy witness, string text, bool bySuit = false)
         {
             ulong clientId = attacker.OwnerClientId;
             if (IsWanted(clientId))
             {
-                MarkSeen(clientId);
+                if (!bySuit) wanted[wanted.FindIndex(one => one.clientId == clientId)] = new Wanted { clientId = clientId, lastSeen = Time.time };
+                else MarkSeen(clientId);
                 return;
             }
-            wanted.Add(new Wanted { clientId = clientId, lastSeen = Time.time });
+            wanted.Add(new Wanted { clientId = clientId, lastSeen = Time.time, bySuit = bySuit });
             if (Game.chat != null) Game.chat.ServerNotify(clientId, text, UiTheme.bad);
             IReadOnlyList<Enemy> all = Game.enemies.active;
             for (int i = 0; i < all.Count; i++)
