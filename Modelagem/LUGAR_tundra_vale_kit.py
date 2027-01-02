@@ -51,7 +51,7 @@ def aguaDeNeve(b, eave0, eave1, alto0, alto1, esp=0.3, semente=1, passo=1.5, pin
         f = esp * (0.78 if i in (0, n) else 1.0 + 0.22 * ruido(i * 0.83 + semente * 3.7, semente * 1.3))
         beira = 0.07 + 0.07 * ruido(i * 1.31 + semente, 7.7)
         g = 0.5 * esp if i in (0, n) else 0.0
-        aneis.append([p + s * u + cima * v for u, v in ((0.04, -0.05), (-beira, 0.0), (-beira - 0.06, f * 0.38), (-beira, f * 0.8 - g * 0.2), (0.12, f), (0.5, f * 1.04), (H * 0.5, f * 1.0), (H - 0.05, f * 0.95), (H + 0.02, f * 0.9), (H + 0.02, -0.05))])
+        aneis.append([p + s * u + cima * v for u, v in ((0.04, 0.01), (-beira, 0.016), (-beira - 0.06, f * 0.38), (-beira, f * 0.8 - g * 0.2), (0.12, f), (0.5, f * 1.04), (H * 0.5, f * 1.0), (H - 0.1, f * 0.98))] + [q + Vector((0, f * 0.94 / max(0.3, cima.y), 0)), q + Vector((0, 0.008, 0))])
     b.k.rings(aneis, 'Snow', (True, True), False)
     if not pingos: return
     rng = random.Random(semente * 17)
@@ -177,3 +177,55 @@ def assenta(o, chao, M, casas, raio=60.0, folga=0.32, sobe=1.3, margem=1.9):
         teto = np.minimum(teto, (q[:, 2] + sobe * np.maximum(0, d - q[:, 3])).min(1))
     fim = np.clip((raio - 1.0 - np.hypot(X, Z)) / 3.0, 0, 1)
     f['y'] = (np.minimum(base, teto) * fim).reshape(n, n)
+
+
+def pe_de_neve(o, c, chao, linhas, alto=0.34, largo=1.0, semente=1):
+    def livre(x, z):
+        for f in c.furadas:
+            if not f['passagem']: continue
+            u, v, yaw = f['frente']
+            a = math.radians(yaw)
+            du, dv = x - u, z - v
+            if abs(du * math.cos(a) - dv * math.sin(a)) < f['w'] / 2 + 0.75 and abs(du * math.sin(a) + dv * math.cos(a)) < 1.0: return False
+        return True
+
+    def faz():
+        b = bloco('neve_pe_' + c.nome)
+        for n_, ((x0, z0), (x1, z1), (nx, nz)) in enumerate(linhas):
+            L = math.hypot(x1 - x0, z1 - z0)
+            n = max(2, round(L / 0.55))
+            aneis = []
+
+            def fecha_():
+                if len(aneis) > 2: b.k.rings([a for a in aneis], 'Snow', (True, True), True)
+                aneis.clear()
+            for i in range(n + 1):
+                t = i / n
+                x, z = x0 + (x1 - x0) * t, z0 + (z1 - z0) * t
+                h = alto * (0.62 + 0.75 * ruido(t * L * 0.55 + semente * 3.1, n_ * 2.7 + semente))
+                w = largo * (0.85 + 0.7 * ruido(t * L * 0.42 + 9.0, n_ * 1.9 + semente))
+                p = [c.mundo(x + nx * q, 0, z + nz * q) for q in (0.0, w)]
+                piso = chao.topos(np.array([p[0][0] + (p[1][0] - p[0][0]) * k for k in (0.3, 0.7, 1.0)]), np.array([p[0][2] + (p[1][2] - p[0][2]) * k for k in (0.3, 0.7, 1.0)]))
+                if not livre(x, z) or not np.isnan(piso).all():
+                    fecha_()
+                    continue
+                if not aneis or i == n: h, w = h * 0.3, w * 0.55
+                ponto = lambda q, y: (lambda m: Vector((m[0], o.terreno(m[0], m[2]) + y, m[2])))(c.mundo(x + nx * q, 0, z + nz * q))
+                aneis.append([ponto(-0.06, -0.3), ponto(-0.06, h), ponto(w * 0.22, h * 0.92), ponto(w * 0.5, h * 0.55), ponto(w * 0.78, h * 0.2), ponto(w, -0.05), ponto(w, -0.3)])
+            fecha_()
+    o.depois.append(faz)
+
+
+def rochas_nevadas(o, lugares, semente=1):
+    def faz():
+        rng = random.Random(semente)
+        for x, z, s in lugares:
+            b, y = bloco('rochas_%d_%d' % (round(x / 24), round(z / 24))), o.terreno(x, z)
+            for k in range(3):
+                q = s * (1.0, 0.62, 0.42)[k]
+                u, v = x + (0 if k == 0 else rng.uniform(-1, 1) * s * 1.1), z + (0 if k == 0 else rng.uniform(-1, 1) * s * 1.1)
+                h = o.terreno(u, v)
+                b.k.blob((u, h + q * 0.12, v), (q, q * 0.72, q * 0.86), ('SlateDark', 'RockMid', 'SlateRock')[(k + int(s * 10)) % 3], 2, 0.2, int(abs(x) * 7 + k))
+                b.k.blob((u, h + q * 0.56, v), (q * 0.84, q * 0.36, q * 0.72), 'Snow', 2, 0.08, int(abs(z) * 5 + k))
+            b.casco([(x + math.cos(math.tau * i / 8) * s * 0.9, y + e, z + math.sin(math.tau * i / 8) * s * 0.78) for i in range(8) for e in (-0.5, s * 0.6)])
+    o.depois.append(faz)

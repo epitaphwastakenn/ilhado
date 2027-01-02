@@ -47,7 +47,7 @@ def encosta_nua(x, z):
 
 def forma_do_morro(x, z):
     h = encosta_nua(x, z)
-    for pts, meia, borda in ((beco1, 1.4, 3.2), (beco2, 1.4, 3.0), (beco3, 1.4, 3.2)):
+    for pts, meia, borda in ((beco1, 1.6, 4.6), (beco2, 1.6, 4.6), (beco3, 1.6, 4.6)):
         d, y = perto_fita(pts, x, z)
         w = 1 - macio_((d - meia) / borda)
         h = h * (1 - w) + y * w
@@ -114,8 +114,8 @@ def hotel(o):
     c.escada('saguao', 'galeria', -5.1, 2.0, 's', 1.6, material='madeira')
     c.escada('galeria', 'sala_alta', -0.9, -6.2, 'l', 1.5, material='madeira')
     c.guardas.append(('madeira', [[(-4.2, 3.8, -3.48), (5.95, 3.8, -3.48)]]))
-    c.porta('galeria', 'corredor_o', 'o', -5.9, 1.3, 2.4)
-    c.porta('galeria', 'corredor_l', 'l', -5.9, 1.3, 2.4)
+    c.abre('galeria', 'corredor_o', 'o', -5.9, 1.5, 2.5, 'vao')
+    c.abre('galeria', 'corredor_l', 'l', -5.9, 1.5, 2.5, 'vao')
     for nome, u, v, w in (('quarto_a', -13.7, -12.2, -14.6), ('quarto_b', -8.7, -10.1, -7.8), ('quarto_c', 8.7, 10.1, 7.8), ('quarto_d', 13.7, 12.2, 14.6)):
         c.porta('corredor_o' if u < 0 else 'corredor_l', nome, 'n', u, 1.3, 2.4)
         c.porta(nome, 'varanda_o' if u < 0 else 'varanda_l', 'n', v, 1.3, 2.4)
@@ -183,8 +183,6 @@ def hotel(o):
     sag.luz(3.0, 2.6, -4.6, 'TorchGlow', 7, 1.3)
     sag.saque(1.8, 4.6, 'Living'), sag.saque(3.0, -6.2, 'Office')
     sag.posto(-1.2, 4.6, 0, 'convidado')
-    gal.poe('poltrona_sala', 1.4, -4.2, 0, semente=0)
-    gal.poe('mesa_pequena', 2.6, -4.3)
     gal.luz(1.0, 2.4, -4.5, 'TorchGlow', 8, 1.3)
     gal.saque(4.4, -4.4, 'Living')
 
@@ -242,6 +240,8 @@ def hotel(o):
         for a, c_, d, g in ((x0 - 0.3, x1 + 0.3, z0 - 0.3, z0 + 0.02), (x0 - 0.3, x1 + 0.3, z1 - 0.02, z1 + 0.3), (x0 - 0.3, x0 + 0.02, z0 + 0.02, z1 - 0.02), (x1 - 0.02, x1 + 0.3, z0 + 0.02, z1 - 0.02)): b.k.tijolo(a, y1 - 0.06, d, c_, y1 + 0.035, g, 'LabTeal')
         b.a.quad((x0 + 0.02, -0.02, z0 + 0.02), (x0 + 0.02, -0.02, z1 - 0.02), (x1 - 0.02, -0.02, z1 - 0.02), (x1 - 0.02, -0.02, z0 + 0.02), 'WaterShallow')
         tanque(b, (x0 + x1) / 2, -0.02, (z0 + z1) / 2, (x1 - x0) / 2 - 0.03, (z1 - z0) / 2 - 0.03, 1.1, 0, False)
+        for i, y in enumerate((-0.18, -0.55, -0.88)): b.k.tijolo(x0 + 0.5 * i, y - 0.34, z0 + 0.02, x0 + 0.5 * i + 0.53, y + 0.02, z1 - 0.02, 'LabTeal')
+        b.k.tijolo(x0 + 1.4, y0 - 0.02, z0 + 0.02, x0 + 1.56, y0 + 0.24, z1 - 0.02, 'LabTeal')
         for z in (z1 - 0.45, z1 - 3.75):
             curva = OFICINA_acervo_tundra_vale.suaveFina([(x0 - 0.36, y1 - 0.05, z), (x0 - 0.36, y1 + 0.55, z), (x0 - 0.24, y1 + 0.9, z), (x0 + 0.06, y1 + 0.93, z), (x0 + 0.5, y1 + 0.66, z), (x0 + 0.82, y1 + 0.3, z), (x0 + 0.92, y1 - 0.2, z), (x0 + 0.92, -0.9, z)], 4)
             for p, q in zip(curva, curva[1:]): b.k.tube(p, q, 0.026, sides=8, color='SteelGrayLight', caps=(False, False))
@@ -282,6 +282,8 @@ def hotel(o):
     for z in (1.0, 3.6): sui.encosta('com_criado', 'o', z, semente=1, cor='TorchGlow', alcance=4, forca=0.6)
     sui.encosta('com_quadro', 'o', 2.3, y=1.6, semente=3)
     sui.poe('com_tapete', -2.6, 4.4, 0, semente=1)
+    sui.poe('com_tapete_grande', 1.9, 3.6, 0, livre='tapete no meio do quarto')
+    sui.canto('planta_vaso', 'no')
     sui.encosta('comoda_espelho', 's', -3.4)
     sui.encosta('com_banheira', 'l', 2.6)
     sui.encosta('guarda_roupa', 's', 5.0, semente=1)
@@ -415,7 +417,8 @@ def loja(o):
     lustra(a, ((-4.4, 0), (-0.8, -0.4)))
     a.caixa_saque('roupas', 'l', -1.5)
     a.saque(-2.2, 0.2, 'Clothing'), a.saque(-4.6, -2.4, 'Clothing')
-    a.posto(-4.4, 2.4, -90, 'convidado')
+    a.poe('com_arara', -4.5, 1.9, 0, semente=1), a.poe('com_arara', -1.9, -1.2, 90, semente=0)
+    a.posto(-2.7, 3.2, -90, 'convidado')
     o.ponto(a, 'gancho', 'entrega', -1.0, a.y, 0.6, 180)
     b_.encosta('tv_estante_botas', 'n', 3.0, semente=1), b_.encosta('tv_estante_botas', 'n', 5.4, semente=0)
     b_.encosta('tv_rack_esqui', 'l', -2.7, semente=2), b_.encosta('tv_rack_esqui', 'l', 2.4, semente=0)
@@ -433,7 +436,7 @@ def chale_raposa(o):
     toras(c, -4, 4, -3.4, 3.0, 0.32, 3.0)
     c.porta('sala', 'deque', 'n', 1.6, 1.4, 2.5)
     c.janela('sala', 'n', -1.8, 2.2, 1.7, 0.8), c.janela('sala', 'l', 1.2, 1.6, 1.4), c.janela('sala', 'o', 0.6, 1.6, 1.4), c.janela('sala', 's', 2.4, 1.5, 1.2, 1.1)
-    telhado_nevado(c, -4, 4, -3.4, 3.0, 3.3, 5.2, 'x', 0.7, semente=31, tesouras=2.7, pingos=False)
+    telhado_nevado(c, -4, 4, -3.4, 3.0, 3.3, 5.2, 'x', 0.4, semente=31, tesouras=2.7, pingos=False)
     c.guardas.append(('madeira', [[(4.1, 0.3, 3.5), (4.1, 0.3, 5.3), (3.0, 0.3, 5.3)], [(0.6, 0.3, 5.3), (-4.1, 0.3, 5.3), (-4.1, 0.3, 3.5)]]))
     c.escada('fora', 'deque', 1.8, 5.8, 's', 2.0, material='madeira', guarda=None)
     pinta_portas(c, 'TimberRed', 'WoodDark')
@@ -446,7 +449,10 @@ def chale_raposa(o):
     s.encosta('mato_trofeu', 'o', -1.2, y=1.7, semente=1)
     s.viga_lustre('est_lustre_roda', 0, 0.4, y=3.2, alcance=10, forca=2.0)
     s.saque(1.2, -1.2, 'Living')
-    s.saque(-2.8, 1.8, 'Bedroom')
+    s.poe('com_tapete', -1.0, -0.9, 0, semente=2)
+    s.encosta('arca', 'o', 2.3)
+    s.encosta('mato_trofeu', 'l', -0.4, y=1.7, semente=0)
+    s.saque(-2.8, 1.4, 'Bedroom')
     v.poe('tv_treno', 3.4, 4.2, 30)
     v.poe('banco', -2.6, 3.62, 0)
     arandela(c, 0.45, 2.4, 3.36, 0, 8, 1.1)
@@ -463,18 +469,20 @@ def chale_mirante(o):
     c.escada('baixo', 'alto_', 2.8, -2.2, 'o', 1.4, material='madeira')
     varanda_madeira(c, 'sacada', -4.2, 4.2, 3.41, 5.0, 3.7, postes=[(-4.0, 4.8, -0.8), (4.0, 4.8, -0.8)])
     c.porta('alto_', 'sacada', 'n', 1.4, 1.4, 2.5)
-    c.janela('alto_', 'n', -1.6, 1.5, 1.4), c.janela('alto_', 'l', 0.8, 1.5, 1.4), c.janela('alto_', 'o', 0.8, 1.5, 1.4)
+    c.janela('alto_', 'n', -1.6, 1.5, 1.4), c.janela('alto_', 'l', 0.8, 1.5, 1.4)
     telhado_nevado(c, -4.0, 4.0, -3.0, 3.0, 6.7, 3.8, 'z', 0.7, semente=41, tesouras=2.6)
     pinta_portas(c, 'BossReserved05', 'WoodDark')
-    a.encosta('fogao_lenha', 'l', -0.5)
+    a.encosta('fogao_lenha', 'o', -0.6)
     m = a.poe('mesa_pequena', 0.2, 0.6)
     a.poe('banqueta', 0.2, 1.4), a.poe('banqueta', -0.6, 0.6)
-    a.canto('cabide', 'no')
+    a.canto('cabide', 'nl')
     lustra(a, ((0, 0.8),), 'com_pendente')
     a.saque(-2.6, -0.4, 'Kitchen')
     s.poe('com_tapete', 0.6, 1.0, 0, semente=2)
     s.viga_lustre('est_lustre_roda', 0.6, 0.6, y=3.0, alcance=9, forca=1.8)
-    s.caixa_saque('vila', 'l', 2.0), s.saque(0.4, 1.6, 'Bedroom')
+    s.encosta('cama_casal_cidade', 'o', 1.5, semente=1), s.encosta('com_criado', 'o', 0.35, semente=1, cor='TorchGlow', alcance=4, forca=0.6)
+    s.encosta('com_quadro', 'o', 1.5, y=1.6, semente=6)
+    s.caixa_saque('vila', 'l', 2.0), s.saque(0.8, 1.6, 'Bedroom')
     arandela(c, 0.0, 2.5, 3.42, 0, 8, 1.1)
     return c
 
@@ -706,6 +714,19 @@ def fachadas(cs):
     venezianas(l, 'TimberRed', ('vendas',))
 
 
+def nasce_do_morro(o, chao, cs):
+    n, s_, l, e = (0, 1), (0, -1), (1, 0), (-1, 0)
+    caixa_ = lambda x0, x1, z0, z1, lados='nslo': [q for k, q in (('n', ((x0, z1), (x1, z1), n)), ('s', ((x0, z0), (x1, z0), s_)), ('l', ((x1, z0), (x1, z1), l)), ('o', ((x0, z0), (x0, z1), e))) if k in lados]
+    pe_de_neve(o, cs['hotel'], chao, [((-16.4, -15.4), (-16.4, 5.6), e), ((-16.4, -15.4), (-1.6, -15.4), s_), ((-1.6, -15.4), (-1.6, -7.6), l), ((-1.4, -7.4), (16.4, -7.4), s_), ((16.4, -7.4), (16.4, 5.6), l), ((-6.4, 7.4), (-2.9, 7.4), n), ((2.9, 7.4), (6.4, 7.4), n), ((-2.8, 7.6), (-2.8, 10.6), e), ((2.8, 7.6), (2.8, 10.6), l)], semente=1)
+    pe_de_neve(o, cs['estacao'], chao, [*caixa_(-5.4, 5.4, -7.4, 5.4, 'no'), ((5.4, 5.4), (11.4, 5.4), n), ((11.4, -2.4), (11.4, 5.4), l), ((5.6, -2.4), (11.4, -2.4), s_), ((5.4, -7.4), (5.4, -2.6), l)], semente=2)
+    pe_de_neve(o, cs['topo'], chao, caixa_(-5.4, 5.4, -5.0, 4.4, 'slo'), 0.5, 1.3, semente=3)
+    pe_de_neve(o, cs['loja'], chao, caixa_(-7.15, 7.35, -4.35, 4.35), semente=4)
+    pe_de_neve(o, cs['familia'], chao, caixa_(-4.95, 5.15, -3.35, 3.35), semente=5)
+    pe_de_neve(o, cs['raposa'], chao, caixa_(-4.35, 4.35, -3.75, 3.35, 'slo'), 0.5, 1.3, semente=6)
+    pe_de_neve(o, cs['mirante'], chao, caixa_(-4.4, 4.4, -3.4, 3.4), 0.5, 1.3, semente=7)
+    rochas_nevadas(o, ((-22.6, -35.6, 1.5), (-35.0, -38.4, 1.9), (-44.6, -26.0, 1.6), (-45.5, -9.5, 1.3), (-16.6, -16.4, 1.1), (-6.0, -48.6, 2.0), (6.5, -49.4, 1.7), (20.0, -48.4, 2.1), (30.6, -41.0, 1.6), (42.6, -27.0, 1.8), (43.8, -12.0, 1.4), (25.0, -19.0, 1.3), (12.9, -29.0, 1.0), (22.8, -6.6, 0.9), (41.6, 4.0, 1.2), (-38.6, -19.4, 1.1)), 4)
+
+
 def vale_branco():
     o = Obra('vale_branco', 'TUNDRA/', 'Vale Branco')
     o.alcance = 64.0
@@ -717,6 +738,7 @@ def vale_branco():
     cabos(o)
     bar_de_gelo(o)
     solta(o, chao)
+    nasce_do_morro(o, chao, cs)
     o.depois.append(lambda: (neve_guardas(o), neve_peitoris(o)))
     sitio(o, 'nivelado', 58, 14)
     o.vistas += [('chegada', (1.5, 1.8, 60), (-4, 7, 10)), ('praca', (-6, 2.0, 27), (8, 4, 0)), ('aerea', (34, 38, 62), (-2, 4, -4), 24), ('aerea_b', (-60, 30, -30), (0, 5, 0), 24), ('longe', (20, 6, 120), (0, 7, 0), 35), ('cume', (10, topo + 1.8, -34.6), (-6, 2, 20)), ('chales', (-14, 6.2, -8), (-32, 9, -22)), ('teleferico', (10.4, 3.6, -5.0), (19, 8.5, -16)), ('piscina_fora', (-30, 3.4, -7.0), (-34, 2, 6))]
