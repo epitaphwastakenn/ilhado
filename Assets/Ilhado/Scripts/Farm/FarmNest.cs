@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Ilhado
 {
     [NoAutoStaticsCleanup]
-    public class FarmNest : FarmPart
+    public class FarmNest : FarmPart, IAnimalTrough
     {
         static readonly List<FarmNest> nests = new List<FarmNest>();
 
@@ -20,9 +20,17 @@ namespace Ilhado
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() => nests.Clear();
 
-        public override void OnNetworkSpawn() => nests.Add(this);
+        public override void OnNetworkSpawn()
+        {
+            nests.Add(this);
+            AnimalTroughs.Add(this);
+        }
 
-        public override void OnNetworkDespawn() => nests.Remove(this);
+        public override void OnNetworkDespawn()
+        {
+            nests.Remove(this);
+            AnimalTroughs.Remove(this);
+        }
 
         public bool Offers(AnimalKind kind) => false;
 

@@ -30,7 +30,6 @@ namespace Ilhado
         public GameObject[] plains = new GameObject[0];
         public BoxCollider[] barriers = new BoxCollider[0];
         public Transform[] leaves = new Transform[0];
-        public BoxCollider[] postBoxes = new BoxCollider[0];
 
         static readonly RaycastHit[] hits = new RaycastHit[16];
         readonly float[] profile = new float[samples];
@@ -59,7 +58,7 @@ namespace Ilhado
                 posts[i].localPosition = new Vector3(x, OffsetAt(x), 0f);
             }
             for (int i = 0; i < barriers.Length; i++) Block(i);
-            for (int i = 0; i < leaves.Length; i++) leaves[i].localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan(slope) * Mathf.Rad2Deg);
+            for (int i = 0; i < leaves.Length; i++) leaves[i].SetLocalPositionAndRotation(Vector3.up * OffsetAt(leaves[i].parent.localPosition.x), Quaternion.Euler(0f, 0f, Mathf.Atan(slope) * Mathf.Rad2Deg));
         }
 
         public void ShowPost(int side, bool visible, bool corner)

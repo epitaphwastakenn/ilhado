@@ -8,7 +8,7 @@ using UnityEngine;
 namespace Ilhado
 {
     [NoAutoStaticsCleanup]
-    public class FarmTrough : FarmPart, IInteractable
+    public class FarmTrough : FarmPart, IInteractable, IAnimalTrough
     {
         const float rainInterval = 4f;
         const float rainGain = 0.5f;
@@ -18,7 +18,7 @@ namespace Ilhado
         static readonly List<FarmTrough> troughs = new List<FarmTrough>();
         static HashSet<string> fodder;
 
-        public bool isWater;
+        public bool holdsWater;
         public float capacity = 30f;
         public Transform filling;
         public float emptyHeight;
@@ -35,6 +35,7 @@ namespace Ilhado
         public string foodId => stock.Count > 0 ? stock[0].Key : null;
         public Vector3 mouth => piece != null ? piece.center : transform.position;
         public bool isNest => false;
+        public bool isWater => holdsWater;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
@@ -46,6 +47,7 @@ namespace Ilhado
         public override void OnNetworkSpawn()
         {
             troughs.Add(this);
+            AnimalTroughs.Add(this);
             amount.OnValueChanged += OnAmount;
             foods.OnValueChanged += OnFoods;
             Read(foods.Value.ToString());
@@ -55,6 +57,7 @@ namespace Ilhado
         public override void OnNetworkDespawn()
         {
             troughs.Remove(this);
+            AnimalTroughs.Remove(this);
             amount.OnValueChanged -= OnAmount;
             foods.OnValueChanged -= OnFoods;
         }

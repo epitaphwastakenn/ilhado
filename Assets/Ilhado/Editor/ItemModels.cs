@@ -18,6 +18,7 @@ namespace Ilhado.EditorTools
                 case "pano": return Cloth();
                 case "polvora": return Gunpowder();
                 case "corda": return Rope();
+                case "mel": return Modeled("CURRAL/mel");
                 case "frutinhas": return Berries();
                 case "carne_crua": return RawMeat();
                 case "carne_assada": return CookedMeat();

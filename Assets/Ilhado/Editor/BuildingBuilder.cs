@@ -157,6 +157,7 @@ namespace Ilhado.EditorTools
             AddLamps(pieces, context);
             AddDecor(pieces, context);
             AddDefenses(pieces, context);
+            AddFarm(pieces, context);
             BuildingSettle.Run(context.meshes);
             RecutDiagonals(context);
             SealMeshes(context);
