@@ -9,6 +9,8 @@ namespace Ilhado
 
         static IEnumerator Captain()
         {
+            for (float t = 0f; t < 20f && !me.isIdentified; t += Time.deltaTime) yield return null;
+            yield return Wait(2f);
             OpenWater(60f, 2.6f, out Vector3 sea, out float yaw);
             me.vitals.godMode = true;
             var boat = (VehicleBoat)VehicleSystem.instance.ServerSpawnBoat(BoatBook.trawler, sea, yaw);
@@ -18,6 +20,8 @@ namespace Ilhado
             yield return Wait(3f);
             PlayerAgent guest = null;
             foreach (PlayerAgent player in Game.players) if (player != me) guest = player;
+            for (float t = 0f; t < 25f && guest != null && !guest.isIdentified; t += Time.deltaTime) yield return null;
+            yield return Wait(2f);
             Check(guest != null, "convidado entrou");
             if (guest == null)
             {
@@ -81,7 +85,7 @@ namespace Ilhado
             float away = 0f;
             float shake = 0f;
             float shakeAt = 0f;
-            float shakeFrame = 0f;
+            NaveProbe probe = NaveProbe.Begin(boat, me);
             Vector3 before = boat.transform.InverseTransformPoint(me.transform.position);
             bool swam = false;
             Vector3 lost = before;
@@ -89,11 +93,10 @@ namespace Ilhado
             {
                 stick = t < 5f ? Vector2.zero : new Vector2(Mathf.Sin(t * 1.6f), Mathf.Cos(t * 1.6f)) * 0.7f;
                 Vector3 local = boat.transform.InverseTransformPoint(me.transform.position);
-                if (t < 5f && (local - before).magnitude > shake)
+                if (t >= 5f && shakeAt == 0f)
                 {
-                    shake = (local - before).magnitude;
                     shakeAt = t;
-                    shakeFrame = Time.deltaTime;
+                    shake = probe.slip;
                 }
                 before = local;
                 if (!swam && boat.localAboard) lost = local;
@@ -103,7 +106,7 @@ namespace Ilhado
             }
             stick = Vector2.zero;
             Check(away < 0.3f && !swam, $"andou no convés em movimento: fora {away:0.0} s, nadou {swam}, último ponto {lost:0.00}");
-            Check(shake < 0.06f, $"parado de pé, maior tremida por quadro {shake:0.000} m aos {shakeAt:0.0} s (quadro de {shakeFrame * 1000f:0} ms)");
+            Check(shake < 0.06f, $"parado de pé, maior tremida por quadro {shake:0.000} m");
             for (float t = 0f; t < 15f && !(me.seat.isDriver && me.seat.vehicle != boat); t += Time.deltaTime) yield return null;
             var mine = me.seat.vehicle as VehicleBoat;
             Check(mine != null && me.seat.isDriver, "no leme da lancha");
