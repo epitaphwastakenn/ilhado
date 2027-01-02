@@ -11,6 +11,7 @@ namespace Ilhado
         static bool started;
         static int passed;
         static int failed;
+        static Vector2 push;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
@@ -18,6 +19,7 @@ namespace Ilhado
             started = false;
             passed = 0;
             failed = 0;
+            push = Vector2.zero;
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -31,6 +33,7 @@ namespace Ilhado
 
         static void Drive(AutoPilot pilot, PlayerAgent player, float t, System.Func<AutoPilot, PlayerAgent, IEnumerator> routine)
         {
+            GameInput.simulatedMove = push;
             if (t < 2f || started) return;
             started = true;
             AnimalSystem.allowStandIns = true;
@@ -53,7 +56,7 @@ namespace Ilhado
 
         static void Still()
         {
-            GameInput.simulatedMove = Vector2.zero;
+            push = Vector2.zero;
             GameInput.simulatedSprint = false;
             GameInput.simulatedCrouch = false;
         }
@@ -207,7 +210,7 @@ namespace Ilhado
             yield return new WaitForSeconds(0.5f);
             Check(pilot, wild.isLeashed, "porco laçado");
             pilot.Shot("laco");
-            GameInput.simulatedMove = new Vector2(0f, 1f);
+            push = new Vector2(0f, 1f);
             float limit = Time.time + 26f;
             player.motor.Face(270f, 0f);
             while (Time.time < limit && wild.isLeashed && wild.trustNow < AnimalBehaviour.calmTrust)
@@ -243,7 +246,11 @@ namespace Ilhado
                 moved += new Vector2(offset.x, offset.z).magnitude;
             }
             Check(pilot, outside == 0, "a cerca segura os cinco por 28 s (fora: " + outside + ", media do centro " + (moved / 5f).ToString("F1") + " m)");
+            player.motor.Teleport(Ground(field + new Vector3(0f, 0f, 9f)) + Vector3.up * 0.1f, 180f);
+            player.motor.Face(180f, 12f);
+            yield return new WaitForSeconds(0.6f);
             pilot.Shot("curral");
+            yield return new WaitForSeconds(0.3f);
 
             hen.ServerAge(0.01f, true);
             for (int i = 0; i < 3; i++)
@@ -332,7 +339,7 @@ namespace Ilhado
             float yaw = Mathf.Atan2(up.x, up.z) * Mathf.Rad2Deg;
             player.motor.Face(yaw, 6f);
             yield return new WaitForSeconds(0.5f);
-            GameInput.simulatedMove = new Vector2(0f, 1f);
+            push = new Vector2(0f, 1f);
             yield return new WaitForSeconds(2f);
             float shake = 0f;
             float top = 0f;
@@ -354,23 +361,27 @@ namespace Ilhado
             }
             rise = player.transform.position.y - rise;
             Check(pilot, top > 2.5f, "trote no morro: " + top.ToString("F1") + " m/s, subiu " + rise.ToString("F1") + " m, maior tranco da vista " + shake.ToString("F2") + " m/s");
+            yield return new WaitForEndOfFrame();
             pilot.Shot("trote_morro");
             player.motor.Teleport(Ground(field + new Vector3(0f, 0f, -24f)) + Vector3.up * 0.1f, 0f);
             player.motor.Face(0f, 4f);
             GameInput.simulatedSprint = true;
             top = 0f;
             float peak = -99f;
+            float takeoff = 99f;
             bool asked = false;
             for (float until = Time.time + 5.5f; Time.time < until;)
             {
                 yield return null;
                 top = Mathf.Max(top, new Vector2(player.motor.velocity.x, player.motor.velocity.z).magnitude);
-                peak = Mathf.Max(peak, player.transform.position.y - Game.terrain.GetHeight(player.transform.position.x, player.transform.position.z));
+                if (asked) peak = Mathf.Max(peak, player.transform.position.y - takeoff);
                 if (!asked && player.transform.position.z > field.z - 14f)
                 {
                     asked = true;
                     GameInput.SimulatePress(GameButton.Jump);
+                    takeoff = player.transform.position.y;
                     yield return new WaitForSeconds(0.28f);
+                    yield return new WaitForEndOfFrame();
                     pilot.Shot("salto");
                 }
                 if (player.transform.position.z > field.z + 4f) break;
@@ -381,7 +392,9 @@ namespace Ilhado
             Check(pilot, peak > 1.2f && over, "salto de " + peak.ToString("F2") + " m, passou a cerca=" + over);
             yield return new WaitForSeconds(2.5f);
             GameInput.SimulatePress(GameButton.Jump);
-            yield return new WaitForSeconds(0.5f);
+            player.motor.Face(player.seat.mountHeading + 115f, 4f);
+            yield return new WaitForSeconds(0.85f);
+            yield return new WaitForEndOfFrame();
             Check(pilot, horse.isRearing, "parado, o pulo empina");
             pilot.Shot("empinar");
             yield return new WaitForSeconds(1.8f);
@@ -530,7 +543,7 @@ namespace Ilhado
             horse.AskAct();
             yield return new WaitForSeconds(1.2f);
             Check(pilot, player.seat.isMounted, "convidado monta");
-            GameInput.simulatedMove = new Vector2(0f, 1f);
+            push = new Vector2(0f, 1f);
             GameInput.simulatedSprint = true;
             float top = 0f;
             for (float until = Time.time + 6f; Time.time < until;)

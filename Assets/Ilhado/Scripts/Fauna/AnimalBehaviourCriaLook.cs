@@ -25,7 +25,7 @@ namespace Ilhado
         float joyClock;
         float speakAt;
         float alarmAt;
-        Vector3 perchOffset = new Vector3(0.2f, 1.47f, -0.02f);
+        Vector3 perchOffset = new Vector3(0.33f, 1.18f, -0.03f);
 
         public PlayerAgent perchNow => isPerched ? Game.FindPlayer(perchShown.Value - 1) : null;
         public float joyPulse => joyClock;

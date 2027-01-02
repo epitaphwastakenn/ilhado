@@ -10,6 +10,7 @@ namespace Ilhado
         const float nameRange = 11f;
         const float moodRange = 4.5f;
         const float scanEvery = 0.25f;
+        const float lowest = 0.3f;
 
         class Tag
         {
@@ -109,6 +110,7 @@ namespace Ilhado
                 Tag tag = tags[i];
                 Vector2 local = Vector2.zero;
                 bool shown = active && tag.seen && tag.animal != null && tag.animal.isAlive && HudProjection.WorldToLocal(player.cameraRig.worldCamera, space, tag.animal.transform.position + Vector3.up * (tag.animal.kind.height * (tag.animal.isYoung ? 0.65f : 1f) + 0.28f), out local);
+                if (shown && local.y < space.rect.height * -lowest) shown = false;
                 float gap = shown ? Vector3.Distance(tag.animal.transform.position, player.eyePosition) : nameRange;
                 float wanted = shown ? Mathf.Clamp01((nameRange - gap) * 0.35f) * 0.85f : 0f;
                 float alpha = Mathf.MoveTowards(tag.group.alpha, wanted, dt * 4f);
