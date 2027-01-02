@@ -1,6 +1,6 @@
 from OFICINA_acervo_forma_casa import *
 from OFICINA_acervo_forma_lazer import *
-from ABISMO_base import aguas_feitas, ruido
+from ABISMO_base import aguas_feitas, ruido, telha_da_agua
 import OFICINA_corpo
 from OFICINA_corpo import estilo
 import numpy as np
@@ -8,6 +8,7 @@ import numpy as np
 __all__ = ['neva', 'neve_telhados', 'neve_muros', 'neve_guardas', 'neve_peitoris', 'neve_topo', 'neve_em', 'monte_neve', 'beira_neve', 'pingentes', 'lombada', 'bolo_neve', 'gelinho', 'marca_limpa']
 
 limpos = []
+azuladas = ('CastleRoof', 'RoofSlate', 'RoofBlue')
 corNeve = 'Snow'
 
 
@@ -363,20 +364,22 @@ def agua_neve(b, bg, pol, n, aguas, o, grossura, gelo, degelo, semente, comp):
 
 def neve_telhados(o=None, grossura=0.3, gelo=0.5, degelo=0.0, semente=1, comp=0.32, menos=()):
     limpos.extend(menos)
-    aguas = []
+    aguas, telhas = [], []
     for q in aguas_feitas:
         pol = [Vector(v) for v in q]
         n = (pol[1] - pol[0]).cross(pol[2] - pol[0])
         if n.length < 1e-6: n = (pol[2] - pol[0]).cross(pol[3] - pol[0])
         n.normalize()
         if n.y < 0: n = -n
-        if n.y > 0.2: aguas.append((pol, n))
+        if n.y > 0.2:
+            aguas.append((pol, n))
+            telhas.append(telha_da_agua.get(id(q), 'CastleRoof'))
     for i, (pol, n) in enumerate(aguas):
         topo = max(pol, key=lambda v: v.y)
         c = sum(pol, Vector()) / len(pol)
         if coberto_por(c.x, c.y + 0.3, c.z, aguas, pol): continue
         fatia = '%d_%d' % (round(c.x / 18), round(c.z / 18))
-        agua_neve(bloco('neve_telha_' + fatia), bloco('verde_gelo_' + fatia), pol, n, aguas, o, grossura, gelo, degelo, semente, comp)
+        agua_neve(bloco('neve_telha_' + fatia), bloco('verde_gelo_' + fatia), pol, n, aguas, o, grossura, gelo, 0.0 if telhas[i].startswith(azuladas) else degelo, semente, comp)
     return aguas
 
 

@@ -5,6 +5,7 @@ from mathutils.bvhtree import BVHTree
 import MATERIA
 
 aguas_feitas, faces_de_telhado, oitoes_feitos = [], [], []
+telha_da_agua = {}
 postos_, fundo_ = [], [0]
 blocos, avisos, solidos_de, escritos, sem_texto, aberturas, encostados = {}, [], [], set(), [], [], []
 pasta = 'ABISMO/'
@@ -133,6 +134,7 @@ def comeca():
     Bloco.espelhada = False
     blocos.clear()
     aguas_feitas.clear()
+    telha_da_agua.clear()
     postos_.clear()
     fundo_[0] = 0
     faces_de_telhado.clear()

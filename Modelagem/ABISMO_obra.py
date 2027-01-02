@@ -88,6 +88,7 @@ def agua_(b, p0, p1, p2, p3, e='ardosia', t=0.16, forro='forro', solido=True, se
     k = b.k
     tri = (p[2] - p[3]).length < 0.02
     aguas_feitas.append([b.mat @ q for q in (p[:3] if tri else p)])
+    telha_da_agua[id(aguas_feitas[-1])] = e['base']
     if tri: k.tri(p[0], p[1], p[2], e['base'])
     else: k.quad(*p, e['base'])
     if forro:
