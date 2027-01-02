@@ -39,7 +39,7 @@ namespace Ilhado.EditorTools
                 BlenderModel model = BlenderModel.Load(source + "planta_" + id);
                 for (int s = 0; s < CropBook.stages; s++)
                 {
-                    library.crops[i * CropBook.stages + s] = Shape(model, "e" + s, id);
+                    library.crops[i * CropBook.stages + s] = Shape(model, model.Has("e" + s) ? "e" + s : "g" + s, id);
                     if (model.Has("g" + s)) library.glows[i * CropBook.stages + s] = Shape(model, "g" + s, id);
                 }
             }
