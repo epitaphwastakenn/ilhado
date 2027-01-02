@@ -168,6 +168,33 @@ namespace Ilhado.EditorTools
             return index >= 0 && index + 1 < args.Length ? args[index + 1] : fallback;
         }
 
+        public static void BuildPlain() => BuildWith("Builds/ParMono", ScriptingImplementation.Mono2x);
+
+        public static void BuildNative() => BuildWith("Builds/ParCpp", ScriptingImplementation.IL2CPP);
+
+        static void BuildWith(string folder, ScriptingImplementation backend)
+        {
+            var target = UnityEditor.Build.NamedBuildTarget.Standalone;
+            ScriptingImplementation usual = PlayerSettings.GetScriptingBackend(target);
+            ManagedStrippingLevel trimmed = PlayerSettings.GetManagedStrippingLevel(target);
+            try
+            {
+                PlayerSettings.SetScriptingBackend(target, backend);
+                if (backend == ScriptingImplementation.IL2CPP)
+                {
+                    PlayerSettings.SetIl2CppCompilerConfiguration(target, Il2CppCompilerConfiguration.Release);
+                    PlayerSettings.SetManagedStrippingLevel(target, ManagedStrippingLevel.Minimal);
+                }
+                Build(folder + "/Ilhado.exe", BuildOptions.None);
+            }
+            finally
+            {
+                PlayerSettings.SetScriptingBackend(target, usual);
+                PlayerSettings.SetManagedStrippingLevel(target, trimmed);
+                AssetDatabase.SaveAssets();
+            }
+        }
+
         static void Build(string destination, BuildOptions options)
         {
             if (Resources.Load<GameObject>("Vulto") == null) VultoBuilder.Run();
