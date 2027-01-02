@@ -46,7 +46,7 @@ def peca_tundra(f):
 def plano(b, pts, e, semente):
     a, c, d = (Vector(q) for q in pts[:3])
     if (c - a).cross(d - a).y < 0: pts = [pts[1], pts[0], pts[3], pts[2]]
-    agua(b, *pts, e, seed=semente)
+    agua(b, *pts, e, seed=semente, detalhe=False)
 
 
 def duas_aguas(c, xo, xi, xr, z0, z1, y, alto, e, fora=0.45, dentro=0.0, frente=0.55, fundo=0.55, semente=3):
@@ -124,3 +124,12 @@ def escada_de_ferro(b, x, z, yaw, y0, y1, cor='CharStrap'):
 
 estilos['tc_pinho'] = dict(estilos['tabua_verde'], quina_cor='PlasterCream', moldura='PlasterCream')
 estilos['cine_fora'] = dict(estilos['tabua_azul'], base='LabTeal', tons=('LabTeal',), tabuas=('LabTeal', 'LabTeal', 'AirlinerTeal'), mata='LabTeal', quina_cor='PlasterCream', moldura='PlasterCream', vao='LabTeal')
+
+
+def neve_no_pe(o, trechos, base=0.0):
+    def faz():
+        for i, (x0, z0, x1, z1) in enumerate(trechos):
+            n = max(2, round(math.hypot(x1 - x0, z1 - z0) / 0.9))
+            pts = [(x0 + (x1 - x0) * k / n, base, z0 + (z1 - z0) * k / n) for k in range(n + 1)]
+            lombada(bloco('neve_pe'), pts, 0.5, 0.2 + 0.09 * (i % 3), i + 2, passo=0.7, treme=0.45)
+    o.depois.append(faz)

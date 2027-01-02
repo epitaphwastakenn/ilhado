@@ -176,6 +176,8 @@ def fachada(o, c):
     for x, z, n in ((14.47, -9.9, 'pilha_lenha'), (-14.47, 0.9 - 3.6, 'pilha_lenha')): o.poe(n, x, z, 90 if x > 0 else -90, y=0.06)
     o.poe('caixote', -14.55, -10.3, 4, y=0.06), o.poe('barril', 14.55, 2.9, 0, y=0.06), o.poe('caixote', 14.58, -3.9, 88, y=0.06)
     letreiro(c, 'CINE NEVASCA', 0, 7.1, -11.96, 180, 9.6, 1.7, 'CastleBanner', 'PlasterCream', 'O INVERNO PASSA, O FILME NÃO', False, 'PlasterCream')
+    o.item(None, 'tcm_letreiro_cine', -10.15, 4.0, 10.012, 0, corpo=c, livre='letreiro em balanço preso na fachada, acima da cabeça')
+    depois(c, lambda b: [b.marca('luz', 'TorchGlow', -10.15 + s * 1.3, 7.2, 11.2, 0, 9, 1.4, 1.5) for s in (-1, 1)])
     for x in (-6.2, 6.2): o.item(None, 'est_cartaz_filme', x, 1.1, 9.86, 0, corpo=c, semente=1 if x < 0 else 3, livre='cartaz preso na parede da entrada')
     o.item(None, 'est_cartaz_filme', -12.8, 1.1, 9.86, 0, corpo=c, semente=2, livre='cartaz preso na parede da entrada')
 
@@ -389,7 +391,9 @@ def pf_cinema():
     cima(o, s)
     clube(o, s)
     cova_das_salas(o, c, -14.5, 1.1)
+    neve_no_pe(o, [(14.34, -8.6, 14.34, -4.9), (14.34, -3.0, 14.34, 2.2), (14.34, 4.9, 14.34, 9.4), (-14.34, -9.3, -14.34, -4.2), (-14.34, -1.5, -14.34, 3.9), (-14.34, 4.9, -14.34, 9.4)], 0.06)
+    neve_no_pe(o, [(-13.4, 10.12, -11.4, 10.12), (11.0, 10.12, 13.6, 10.12), (7.6, 10.12, 9.8, 10.12)])
     tudo_aceso(o)
-    neva(o, 0.3, corrimaos=False, comp=0.2)
+    neva(o, 0.42, corrimaos=False, comp=0.2)
     o.vistas += [('rua', (6, 1.8, 28), (0, 7, 0)), ('esquina', (-22, 5, 26), (0, 6, 0)), ('entrada', (3.5, 1.7, 17), (0, 3.2, 9)), ('fundos', (18, 6, -24), (0, 5, 0)), ('telhado', (14, 24, 22), (0, 9, 0)), ('sala_cine', (1.0, 1.8, 3.2), (-0.6, 2.4, -8)), ('do_balcao', (-3.2, 6.0, 3.2), (0.5, 3, -8)), ('do_palco', (0.6, 1.9, -7.4), (0, 2.4, 3))]
     o.termina()

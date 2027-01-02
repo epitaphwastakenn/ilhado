@@ -287,7 +287,7 @@ def penteadeira(p, rng, i):
     tor(p, [(0.09, 0.78), (0.085, 0.82), (0.02, 0.84), (0.02, 0.98)], 'Leather', 12, (0.62, 0, 0.0)), p.bola((0.62, 1.03, 0.0), 0.1, ('BlossomYellow', 'BarkDark')[i], 2, treme=0.12)
 
 
-@fino('tcm_letreiro_hotel', 9.90, 0.50, 1.50, 'letreiro de telhado HOTEL ALPINO, dos dois lados, com a última letra caída', centra='', frente=0.0, fora=True, solido=[(-4.9, 0, -0.15, 4.9, 1.4, 0.15)], luz=(0, 0.7, 0.9), brilho=('Fire', 16.0, 2.2))
+@fino('tcm_letreiro_hotel', 9.90, 0.50, 1.50, 'letreiro de telhado HOTEL ALPINO, dos dois lados, com a última letra caída', centra='', frente=0.0, fora=True, solido=[(-4.9, 0, -0.15, 4.9, 1.4, 0.15)])
 def letreiroHotel(p, rng, i):
     for y in (0.1, 1.24): cx(p, -4.9, y, -0.05, 4.9, y + 0.07, 0.05, ferro, 0)
     for q in range(9): cx(p, -4.85 + q * 1.2, 0, -0.045, -4.78 + q * 1.2, 1.31, 0.045, ferro, 0)
@@ -299,7 +299,7 @@ def letreiroHotel(p, rng, i):
             with p.frame(0, 0, 0, lado), p.frame(4.4 - q * 0.8, 0.71, 0, 0, 0, 17 if apagada else 0): letreiro(p, letra, (0, -0.07 if apagada else 0, 0.14), 1.02, 'CrabShell' if apagada else 'HotSpark', 'CrabRed', 0.095, 'k' if apagada else 'g', largura=0.74, gordo=0.02)
 
 
-@fino('tcm_letreiro_cine', 1.30, 1.62, 6.40, 'letreiro em pé do cinema, aceso dos dois lados; preso à parede em -z', onde='parede', centra='', solido=[(-0.2, 0, 0, 0.2, 6.3, 1.55)], fora=True, luz=(0, 3.2, 1.9), brilho=('TorchGlow', 14.0, 2.0))
+@fino('tcm_letreiro_cine', 1.30, 1.62, 6.40, 'letreiro em pé do cinema, aceso dos dois lados; preso à parede em -z', onde='parede', centra='', solido=[(-0.2, 0, 0, 0.2, 6.3, 1.55)], fora=True)
 def letreiroCine(p, rng, i):
     cont = [(0.3, 0.3), (1.3, 0.3), (1.5, 0.5), (1.5, 5.6), (0.9, 6.35), (0.3, 5.6)]
     p.prisma(cont, 'x', -0.15, 0.15, 'LabTeal')

@@ -123,13 +123,14 @@ def telhados(o, c):
                     if xr == 0 or True: b.k.viga((xr, a - 0.24, zz + passo), (xr + s * larg, y - 0.24, zz + passo), 0.22, 0.07, 'WoodDark', 0)
                     if xr: b.k.viga((xr, a - 0.24, zz + passo), (xr - s * larg, y - 0.24, zz + passo), 0.22, 0.07, 'WoodDark', 0)
     depois(c, paredes_do_alto)
-    o.poe('tcm_letreiro_hotel', 0, 8.4, 0, y=17.0, livre='letreiro de telhado apoiado nos postes de ferro', cor='Fire')
+    o.poe('tcm_letreiro_hotel', 0, 8.4, 0, y=17.0, livre='letreiro de telhado apoiado nos postes de ferro')
 
     def postes(b):
+        b.marca('luz', 'HotSpark', 0, 17.5, 10.0, 0, 16, 2.0, 1.5)
         for x in (-3.65, -1.25, 1.15, 3.55):
             pe = telha_centro(x) + 0.07
             for dz in (0.0,): b.k.tijolo(x - 0.05, pe, 8.35, x + 0.05, 17.05, 8.45, 'CharStrap')
-            b.k.tube((x, 16.9, 8.38), (x, pe, 7.0), 0.035, None, 5, 'CharStrap')
+            if abs(x) > 2: b.k.tube((x, 16.9, 8.38), (x, pe, 7.0), 0.035, None, 5, 'CharStrap')
         for y in (16.2,): b.k.tijolo(-1.25, y, 8.36, 1.15, y + 0.06, 8.44, 'CharStrap')
         for x0, x1 in ((-3.65, -1.25), (3.55, 1.15)): b.k.viga((x0, telha_centro(x0) + 0.4, 8.4), (x1, 16.9, 8.4), 0.06, 0.06, 'CharStrap', 0)
     depois(c, postes)
@@ -143,7 +144,7 @@ def fachada(o, c):
         for x in (-1.9, 1.9):
             b.k.tube((x, 3.05, 10.95), (x, 2.9, 11.85), 0.03, None, 5, 'CharStrap')
             b.k.tube((x, 3.5, 10.97), (x, 2.92, 11.8), 0.02, None, 5, 'CharStrap')
-        b.k.quad((-2.1, 2.93, 11.9), (2.1, 2.93, 11.9), (2.1, 3.08, 10.95), (-2.1, 3.08, 10.95), 'LabTeal')
+        b.k.quad((-2.1, 2.93, 11.9), (2.1, 2.93, 11.9), (2.1, 3.08, 10.95), (-2.1, 3.08, 10.95), 'CastleBannerDark')
         b.k.quad((2.1, 2.88, 11.9), (-2.1, 2.88, 11.9), (-2.1, 3.03, 10.95), (2.1, 3.03, 10.95), 'WoodDark')
         b.k.quad((-2.1, 2.88, 11.9), (2.1, 2.88, 11.9), (2.1, 2.93, 11.9), (-2.1, 2.93, 11.9), 'AgedGold')
         for s in (-1, 1):
@@ -390,7 +391,8 @@ def pf_hotel():
     terreo(o, s)
     quartos(o, s)
     familia(o, s)
+    neve_no_pe(o, [(14.7, -9.8, 14.7, -1.0), (14.7, 0.4, 14.7, 7.0), (-14.7, -9.6, -14.7, -3.0), (-14.7, -1.4, -14.7, 7.0), (-13.9, -11.35, -11.5, -11.35), (-2.9, -11.35, 1.6, -11.35), (7.3, 8.66, 8.2, 8.66), (-6.6, 8.66, -3.9, 8.66), (4.0, 8.66, 6.9, 8.66), (-9.4, 8.66, -7.2, 8.66)])
     tudo_aceso(o)
-    neva(o, 0.3)
+    neva(o, 0.42)
     o.vistas += [('rua', (7, 1.8, 30), (0, 8, 0)), ('esquina', (-24, 6, 26), (0, 7, 0)), ('entrada', (2.5, 1.7, 17), (0, 2.8, 9)), ('fundos', (16, 5, -26), (0, 7, 0)), ('telhado', (12, 22, 24), (0, 14, 0))]
     o.termina()

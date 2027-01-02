@@ -250,7 +250,8 @@ def pf_mercado():
     baixo(o, s)
     cima(o, s)
     o.excecao('VAO', 5.66, 8.45, -2.3, 14, 'beiral da nave por cima da fileira de janelas altas; a parede está logo atrás')
+    neve_no_pe(o, [(14.64, -6.0, 14.64, 0.6), (14.64, 2.0, 14.64, 9.6), (-14.64, -6.6, -14.64, 2.2), (-14.64, 3.4, -14.64, 9.6), (-13.6, 11.02, -11.0, 11.02), (-8.4, 11.02, -5.6, 11.02), (5.4, 11.02, 8.0, 11.02), (10.6, 11.02, 13.8, 11.02)])
     tudo_aceso(o)
-    neva(o, 0.3, muros=False)
+    neva(o, 0.42, muros=False)
     o.vistas += [('rua', (6, 1.8, 28), (0, 6, 0)), ('esquina', (-22, 6, 25), (0, 6, 0)), ('entrada', (3, 1.7, 17), (0, 3.4, 9)), ('fundos', (18, 6, -24), (0, 5, 0)), ('telhado', (-14, 24, 22), (0, 8, 0)), ('do_mezanino', (12.8, 5.3, 9.4), (4, 2, -3))]
     o.termina()
