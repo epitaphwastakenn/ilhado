@@ -594,20 +594,13 @@ def mansao_tunel():
 
     def fora():
         b = bloco('pedras')
-        for i, (x, z, r) in enumerate(((-3.3, 17.5, 1.3), (-4.9, 17.45, 1.15), (-6.4, 17.3, 1.0), (5.8, 17.5, 1.35), (7.4, 17.4, 1.1), (8.8, 17.2, 0.9), (-7.2, 14.4, 1.2), (9.4, 13.6, 1.3), (-2.8, 2.4, 1.1), (6.4, 1.8, 1.2), (1.8, -2.0, 0.9), (-10.6, 15.8, 0.7), (-12.4, 11.0, 0.9), (-11.6, 4.6, 0.6), (-9.0, -0.6, 0.85), (12.6, 16.4, 0.8), (14.6, 9.4, 0.7), (13.0, 2.8, 0.95), (8.6, -3.6, 0.6), (-11.8, 18.6, 0.45), (11.4, 20.2, 0.5), (-8.2, 21.0, 0.4))):
+        for i, (x, z, r) in enumerate(((-3.3, 17.5, 1.3), (-4.9, 17.45, 1.15), (-6.4, 17.3, 1.0), (5.8, 17.5, 1.35), (7.4, 17.4, 1.1), (8.8, 17.2, 0.9), (-7.2, 14.4, 1.2), (9.4, 13.6, 1.3), (-2.8, 2.4, 1.1), (6.4, 1.8, 1.2), (1.8, -2.0, 0.9), (-9.6, 11.0, 0.9), (11.4, 9.4, 0.8), (-7.6, 5.0, 0.7))):
             y = min(morro.altura(x + a, z + e) if z + e < face else 0.0 for a in (-r, 0, r) for e in (-r, 0, r)) if z < 16.5 else 0.8 - r * 1.3
             pinta = b.k.tri
             b.k.tri = lambda p, q, w, cor, *m: pinta(p, q, w, 'Snow' if cor == 'MossRock' else cor, *m)
             penedo(b, (x, y + r * 0.3, z), (r * 1.3, r, r * 1.05), 300 + i, i * 35, ('RockMid',), 28, 0.5)
             del b.k.tri
-        for i, (x, z, r, h) in enumerate(((-4.0, 18.9, 1.3, 0.55), (6.4, 18.9, 1.4, 0.6), (-7.6, 18.2, 1.2, 0.45), (9.8, 17.6, 1.1, 0.4))): monte_neve(b, x, 0, z, r, h, i + 3, 1.4, i * 40)
-        rng = random.Random(12)
-        meio_ = lambda z: 1.2 + 0.9 * math.sin((z - face) * 0.33)
-        zs = [face + 0.05 + q * 0.8 for q in range(13)]
-        bordas = [(meio_(z) - 1.35 - rng.uniform(0, 0.35) + 0.05 * q, meio_(z) + 1.35 + rng.uniform(0, 0.35) - 0.05 * q) for q, z in enumerate(zs)]
-        for (a0, a1), (d0, d1), z0, z1 in zip(bordas, bordas[1:], zs, zs[1:]):
-            m0, m1 = (a0 + a1) / 2, (d0 + d1) / 2
-            for p0, p1, q0, q1, cor in ((a0, m0 - 0.5, d0, m1 - 0.5, 'SnowShadow'), (m0 - 0.5, m0 + 0.5, m1 - 0.5, m1 + 0.5, 'SnowMid'), (m0 + 0.5, a1, m1 + 0.5, d1, 'SnowShadow')): b.d.quad((p0, 0.03, z0), (q0, 0.03, z1), (q1, 0.03, z1), (p1, 0.03, z0), cor)
+        for i, (x, z, r, h) in enumerate(((-4.0, 18.3, 1.3, 0.5), (6.4, 18.3, 1.4, 0.55), (-7.6, 17.8, 1.1, 0.4), (9.4, 17.4, 1.0, 0.35))): monte_neve(b, x, 0, z, r, h, i + 3, 1.4, i * 40)
         beira = [(x_ * 0.25 - 0.3, 3.44 + 0.02 * (x_ % 3), face + 0.42) for x_ in range(13)]
         pingentes(bloco('verde_gelo'), beira[1], beira[-2], 0.42, 3.0)
     o.depois.append(fora)
