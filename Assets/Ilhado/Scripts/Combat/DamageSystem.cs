@@ -308,6 +308,7 @@ namespace Ilhado
         {
             if (!Game.isServer || radius <= 0f) return;
             if (broadcast) FireSystem.ServerBlast(center, radius, structureDamage, template);
+            if (SecretVault.instance != null) SecretVault.instance.ServerBlastVault(center, radius, structureDamage, template);
             Physics.SyncTransforms();
             BlastScratch scratch = ScratchAt(explodeDepth);
             explodeDepth++;

@@ -208,8 +208,17 @@ namespace Ilhado
                     place.y = GetHeight(place.x, place.z);
                     Seat(inner, place, facing);
                 }
+                else if (biome == Biome.Tundra && inner.pits.Length > 0 && inner.earth.Length > 0) DigCellar(inner, place, facing);
                 SeatChildren(inner, place, facing, poi, depth + 1);
             }
+        }
+
+        void DigCellar(AbismoSet set, Vector3 place, float yaw)
+        {
+            float reach = 0f;
+            for (int i = 0; i < set.pits.Length; i++) reach = Mathf.Max(reach, new Vector2(set.pits[i].position.x, set.pits[i].position.z).magnitude + new Vector2(set.pits[i].size.x, set.pits[i].size.z).magnitude + set.pits[i].size.y);
+            var cellar = new PoiSite { yaw = yaw, info = new PoiInfo { position = place } };
+            EachZoneVertex(cellar, reach + step, (index, x, z, distance) => Dig(index, set.ReliefAt(x, z), true));
         }
 
         void Seat(AbismoSet set, Vector3 place, float yaw)

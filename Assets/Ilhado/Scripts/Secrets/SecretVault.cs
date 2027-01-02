@@ -84,11 +84,13 @@ namespace Ilhado
                 Game.save.restored += Restore;
                 subscribedSave = true;
             }
+            SpawnVault();
             if (Game.worldReady) OnWorldReady();
         }
 
         public override void OnNetworkDespawn()
         {
+            DespawnVault();
             states.OnListChanged -= OnStateChanged;
             bulletin.OnValueChanged -= OnBulletinChanged;
             placed.OnListChanged -= OnPlacedChanged;
@@ -116,6 +118,7 @@ namespace Ilhado
                 for (int i = 0; i < SecretSpots.doors.Count; i++) states.Add(0);
             }
             Raise();
+            ReadyVault();
         }
 
         void Demolish()
@@ -228,6 +231,7 @@ namespace Ilhado
                 if (local != null) PrepareNear(eye);
             }
             if (!IsServer) return;
+            TickVault(Time.deltaTime);
             tickTimer -= Time.deltaTime;
             if (tickTimer > 0f) return;
             tickTimer = 1f;

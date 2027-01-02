@@ -120,6 +120,11 @@ ILHA/posto_mare_alta LUGAR_ilha_postos.py posto_mare_alta
 ILHA/posto_estrada LUGAR_ilha_postos.py posto_estrada
 ILHA/posto_ze LUGAR_ilha_ze.py posto_ze
 ILHA/balneario LUGAR_ilha_balneario.py balneario
+# TUNDRA: adega, cofre e tunel da Villa Bellacorte (T_COFRE)
+TUNDRA/mansao_adega LUGAR_tundra_mansao_adega.py mansao_adega
+TUNDRA/mansao_tunel LUGAR_tundra_mansao_adega.py mansao_tunel
+TUNDRA/cofre_porta LUGAR_tundra_mansao_adega.py cofre_porta
+TUNDRA/cofre_volante LUGAR_tundra_mansao_adega.py cofre_volante
 TUNDRA/pf_hospital LUGAR_tundra_pf_publicos.py pf_hospital
 TUNDRA/pf_delegacia LUGAR_tundra_pf_publicos.py pf_delegacia
 TUNDRA/pf_prefeitura LUGAR_tundra_pf_publicos.py pf_prefeitura
