@@ -444,7 +444,7 @@ def farolete(o):
         k.pol([(0.42, 8.74, -0.012), (0.72, 8.89, -0.012), (0.42, 9.04, -0.012)][::-1], 'MetalDark')
         b.casco([(math.sin(math.tau * i / 8) * 1.8, y, math.cos(math.tau * i / 8) * 1.8) for i in range(8) for y in (6.42, 7.4)])
     depois(c, lanterna_)
-    depois(c, lambda b: [b.k.pol([(u, y, z) for u, y in ((7.2, 0.0), (8.42, 0.0), (7.2, 0.72))[::s_]], 'PlankDark') for z, s_ in ((-0.782, 1), (-2.418, -1))] + [b.k.tijolo(7.5, -1.0, -2.46, 8.5, -0.3, -0.74, 'WoodDark', sem='t')])
+    depois(c, lambda b: [b.k.pol([(u, y, z) for u, y in ((7.2, 0.0), (8.42, 0.0), (7.2, 0.72))[::s_]], 'PlankDark') for z, s_ in ((-0.782, 1), (-2.418, -1))] + [b.k.tijolo(7.3, -0.76, -0.9, 8.5, 0.14, -0.806, 'WoodDark')])
     farol(o, -17.0, deque + 4.95, -47.0, 160, 9)
     palafita(o, c, -3.0, 3.0, -3.0, 3.0)
     beiraDeque(o, [(-20.9, -42.1), (-20.9, -51.1), (-6.9, -51.1), (-6.9, -45.4)], deque)
@@ -674,7 +674,7 @@ def baleeira(o):
                 y1, sai, dobra = min(2.68, y + h), rng.uniform(0.3, 0.62), rng.uniform(0.08, 0.34)
                 base, ponta = x + lado * 0.03, x + lado * (0.05 + sai)
                 cor = 'TimberRed' if y1 < 0.95 else 'Soot'
-                meio = [(base + lado * rng.uniform(0.0, 0.05), y + rng.uniform(0.02, 0.07), -2.63 - dobra), (ponta, y, -2.615), (ponta, y1 - 0.015, -2.615), (base + lado * rng.uniform(0.02, 0.12), y1 - rng.uniform(0.03, 0.12), -2.63 - dobra * rng.uniform(0.5, 1.2))]
+                meio = [(base + lado * rng.uniform(0.0, 0.05), y + rng.uniform(0.02, 0.07), -2.63 - dobra), (ponta, y, -2.58), (ponta, y1 - 0.015, -2.58), (base + lado * rng.uniform(0.02, 0.12), y1 - rng.uniform(0.03, 0.12), -2.63 - dobra * rng.uniform(0.5, 1.2))]
                 placa(k, meio if lado > 0 else meio[::-1], 0.03, cor)
                 y = y1
             for q in range(5):
@@ -683,6 +683,8 @@ def baleeira(o):
         for x0, x1, desce in ((2.28, 3.2, 0.12), (3.25, 4.5, 0.16)): placa(k, [(x0, 2.6, -2.62), (x0 + 0.1, 2.6 - desce * 0.3, -2.8), (x1 - 0.14, 2.6 - desce * 0.3, -2.84), (x1, 2.6, -2.62), (x1, 2.9, -2.57), (x0, 2.9, -2.57)], 0.03, 'Soot')
     depois(c, bojo)
     m = c.mundo(9.0, 3.49, 0)
+    o.ponta_livre(-40.72, 2.67, 6.31)
+    o.excecao('CAMINHO', -39.9, -0.1, 5.1, 1.0, 'a trilha acaba na boca do casco e o piso seguinte é o do porão')
     o.poe('gd_harpao', m[0], m[2], 330, y=m[1], livre='na proa da baleeira, convés desenhado à mão')
     p.poe('cama_palha', -5.2, -1.7, 90)
     p.encosta('barril', 'l', 1.6)
@@ -831,9 +833,8 @@ def terraFria(o):
     chao.trilha([(0, 7), (0, 2)], 4.0, 'estrada_terra', nome='descida do cais')
     chao.trilha([(5, 11), (17, 9), (28, 14), (31, 19.4), (34.3, 19.4)], 2.8, 'estrada_terra', curva=5, solta=(1,), nome='caminho do estaleiro')
     chao.trilha([(16, 3), (17, 9)], 2.4, 'estrada_terra', nome='atalho da fábrica')
-    chao.trilha([(-5, 11), (-17, 8), (-30, 6.4), (-35.4, 8.0), (-39.0, 6.0)], 2.6, 'estrada_terra', curva=5, ponta='redonda', solta=(1,), nome='caminho da baleeira')
+    chao.trilha([(-5, 11), (-17, 8), (-30, 6.4), (-35.4, 8.1), (-40.35, 5.3)], 2.6, 'estrada_terra', curva=5, solta=(1,), nome='caminho da baleeira')
     chao.trilha([(-2, 24), (-12, 24), (-25, 24.6), (-33, 24.4), (-33, 30)], 2.4, 'estrada_terra', curva=3, ponta='redonda', solta=(1,), nome='caminho dos secadores')
-    chao.chega(-39.8, 5.5, 2.0)
     igreja = next(c for c in o.corpos if c.nome == 'igreja')
     dono = next(c for c in o.corpos if c.nome == 'capitao')
     chao.liga(igreja, 'atrio', 'n', 0)
@@ -842,7 +843,7 @@ def terraFria(o):
     o.poe('fogueira', 0, 13.0, 0)
     for x, z, g in ((0, 16.4, 180), (-3.3, 12.0, 80), (3.3, 12.0, -80)): o.poe('banco', x, z, g)
     o.poe('p_ancora', -7.0, 17.6, 150)
-    for i, (x, z) in enumerate(((-46.0, 18.0), (-48.0, 33.5), (-43.6, 40.6), (-24.0, 48.6), (-30.4, 42.8), (14.6, 46.6), (40.8, 31.0), (39.8, 37.4), (47.4, 29.6), (16.6, 21.4), (-10.2, 20.0))): o.poe('gd_pinheiro', x, z, i * 67, semente=i % 3)
+    for i, (x, z) in enumerate(((-46.0, 18.0), (-48.0, 33.5), (-43.6, 40.6), (-24.0, 48.6), (-30.4, 42.8), (14.6, 46.6), (40.8, 31.0), (39.8, 37.4), (47.4, 29.6), (16.6, 21.4), (-12.6, 20.4))): o.poe('gd_pinheiro', x, z, i * 67, semente=i % 3)
     o.poe('gd_boneco_neve', 6.6, 17.4, 205)
     for i, z in enumerate((19.0, 28.2, 32.3, 36.4)):
         o.poe('gd_secador', -29.0, z, 0, semente=i % 2)
