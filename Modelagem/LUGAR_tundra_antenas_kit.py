@@ -166,6 +166,30 @@ def duna(b, x, z, rx, rz, h, yaw=0, semente=1, casa=None, n=26, m=8):
         b.casco(pts + [Vector((p.x, -0.3, p.z)) for p in pts])
 
 
+def pe_de_neve(b, pontos, portas=(), semente=1, alto=0.34, largo=1.0, passo=0.7, y=0.0):
+    linha = []
+    for (x0, z0), (x1, z1) in zip(pontos, pontos[1:] + pontos[:1]):
+        L = math.hypot(x1 - x0, z1 - z0)
+        n = max(1, round(L / passo))
+        linha += [((x0 + (x1 - x0) * i / n, z0 + (z1 - z0) * i / n), ((z1 - z0) / L, -(x1 - x0) / L)) for i in range(n)]
+    gira = sum(a[0][0] * c[0][1] - c[0][0] * a[0][1] for a, c in zip(linha, linha[1:] + linha[:1]))
+    lado, m = (1 if gira > 0 else -1), len(linha)
+    verts, faces, some = [], [], []
+    for i, ((x, z), n0) in enumerate(linha):
+        n1 = linha[i - 1][1]
+        d = Vector((n0[0] + n1[0], 0, n0[1] + n1[1])).normalized() * lado * (1.3 if abs(n0[0] * n1[0] + n0[1] * n1[1]) < 0.5 else 1.0)
+        k = min([1.0] + [max(0.0, min(1.0, (math.hypot(x - px, z - pz) - r) / 0.9)) for px, pz, r in portas])
+        onda_ = ruido(x * 0.45 + semente, z * 0.45, semente * 0.7)
+        h, w = alto * (1 + 0.9 * onda_) * k, largo * (1 + 0.7 * ruido(x * 0.3 + 7, z * 0.3, semente)) * (0.3 + 0.7 * k)
+        some.append(k <= 0)
+        for s, f in ((-0.08, 1.0), (0.22 * w, 0.72), (0.55 * w, 0.3), (w, 0.0)): verts.append((x + d.x * s, y + h * f - (0.06 if f == 0 else 0), z + d.z * s))
+    for i in range(m):
+        j = (i + 1) % m
+        if some[i] and some[j]: continue
+        for k in range(3): faces.append((i * 4 + k, j * 4 + k, j * 4 + k + 1, i * 4 + k + 1))
+    solta(b.k, b.mat, verts, faces if lado < 0 else [q[::-1] for q in faces], 'Snow')
+
+
 def cabo(b, p, q, cai=0.6, r=0.03, cor='CharStrap', n=10, camada='k', lados=5):
     p, q = Vector(p), Vector(q)
     pts = [p.lerp(q, i / n) - Vector((0, 4 * cai * (i / n) * (1 - i / n), 0)) for i in range(n + 1)]

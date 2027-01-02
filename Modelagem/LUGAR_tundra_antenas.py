@@ -205,7 +205,7 @@ def pivo(o, c):
     s.encosta('painel_eletrico', 's', -18.2)
     s.encosta('rack_servidor', 'l', -23.3)
     s.encosta('rack_servidor', 'l', -25.4, semente=1)
-    luzes(s, (-25.8, -25.4), (-18.4, -25.4), (-22, -30.3), alcance=9.5)
+    luzes(s, (-25.8, -25.4), (-18.4, -25.4), (-22, -29.9), alcance=9.5, forca=1.3)
     s.caixa_saque('ferramentas', 'n', -25.4)
     s.saque(-25.4, -24.0, 'Tools')
     s.saque(-18.0, -23.0, 'Office')
@@ -321,7 +321,7 @@ def central(o):
     facha(p, 'estante_aco', 202.5)
     facha(p, 'estante_aco', 225, semente=1)
     o.caixa(p, 'ferramentas', *dir_(315, 6.2), 135)
-    luzes(p, (0, 3.0), (0, -3.0), alcance=9, forca=1.6)
+    luzes(p, (0, 3.4), (0, -3.4), (-4.2, 0), (4.2, 0), alcance=8, forca=1.5)
     p.saque(1.4, 1.6, 'Tools')
     p.posto(0, 0.6, 90, 'guarda', 8)
 
@@ -415,7 +415,7 @@ def garfo(b):
                     b.k.tube((u, 0.66, -0.22), (u, 0.66, 0.22), 0.36, None, 16, 'SteelGrayLight')
                     b.k.tube((u, 0.66, -0.36), (u, 0.66, 0.36), 0.12, None, 10, 'SteelGrayDark')
                     for s in (-1, 1): b.k.tijolo(u - 0.2, 0.5, s * 0.42 - 0.07, u + 0.2, 0.96, s * 0.42 + 0.07, 'SteelGrayDark')
-                b.solido(-1.62, 0.3, -0.62, 1.62, 1.6, 0.62)
+                b.solido(-1.62, 0.3, -0.62, 1.62, 2.6, 0.62)
             viga(perna(sx, sz, 0), perna(sx, sz, 1), 0.62)
         for f in (0.28, 0.58): viga(perna(sx, -1, f), perna(sx, 1, f), 0.4, 'EyeWhite')
         for f0, f1 in ((0.0, 0.28), (0.28, 0.58)): fino(perna(sx, -1, f0), perna(sx, 1, f1)), fino(perna(sx, 1, f0), perna(sx, -1, f1))
@@ -596,6 +596,18 @@ def paredesDeFora(o, c):
     o.depois.append(faz)
 
 
+def peDaNeve(o):
+    def faz():
+        b = bloco('neve_pe')
+        pe_de_neve(b, [(27.65, 0.65), (27.65, 9.35), (42.95, 9.35), (42.95, -9.75), (31.6, -9.75), (31.6, 0.65)], [(29.8, 9.35, 1.3), (38.0, 9.35, 1.8), (37.3, -9.75, 1.3)], 3)
+        pe_de_neve(b, [(-27.95, -31.35), (-27.95, -20.85), (-16.05, -20.85), (-16.05, -31.35)], [(-18.2, -20.85, 1.3), (-26.2, -31.35, 1.3)], 5)
+        volta = [(centro[0] + math.sin(math.tau * (i + 0.5) / 16) * 7.7, centro[1] + math.cos(math.tau * (i + 0.5) / 16) * 7.7) for i in range(16)]
+        pe_de_neve(b, volta, [(centro[0], centro[1] + 7.55, 1.9), (centro[0] + 7.55, centro[1], 1.4)], 8)
+        for i, d in enumerate(((-47.0, 0.4, 4.6, 1.8, 0.42, 0), (-50.6, 8.0, 1.6, 4.2, 0.42, 0), (-33.0, 13.4, 3.0, 1.5, 0.4, 0))): duna(b, *d, semente=i + 2)
+        for i, d in enumerate(((-13.0, 50.0, 7.0, 4.0, 1.3, 20), (17.0, 47.0, 6.0, 4.2, 1.1, -30), (52.0, -4.0, 4.0, 7.0, 1.4, 10), (-7.0, -47.0, 8.0, 4.4, 1.5, 0), (-45.0, 34.0, 5.4, 3.8, 1.2, 40), (-45.0, -20.0, 5.0, 7.4, 1.5, 15), (54.0, -30.0, 3.6, 6.0, 1.2, 0))): duna(b, *d, semente=i + 11)
+    o.depois.append(faz)
+
+
 def patio(o):
     chao = Chao(o, raio=3.0)
     chao.rua([(0, 66), (0, 52), (4, 40), (4, 30)], 5.0, 'brita', curva=9)
@@ -648,12 +660,13 @@ def rede_aurora():
     subida(o)
     mastros(o)
     paredesDeFora(o, c)
+    peDaNeve(o)
     patio(o)
     solta(o)
     sitio(o, 'nivelado', 66, 22)
     ronda(o, *[(x, 0.06, z) for x, z in ((0, 62), (0, 52), (4, 40), (4, 28), (-10, 29.5), (-22, 28.5), (17, 22), (24, 19.5))])
     for x, z, w, d, cor in ((4, 7.6, 15, 15, 'EyeWhite'), (-40, 7, 20.7, 12.7, 'AirlinerOrange'), (37.3, 0, 11, 19, 'AirlinerOrange'), (-22, -26, 30, 26, 'EyeWhite')): o.ponto(None, 'marca', cor, x, 0, z, 0, w, 1 if w == 15 else 0, d)
-    for x, z in ((-46.3, 7.7), (-38.2, 14.7), (-31.8, 10.5)): o.excecao('CHAO', x, 0.9, z, 1.5, 'módulo polar sobre estacas, de propósito: a neve passa por baixo')
+    for x, z in ((-46.3, 7.7), (-38.2, 14.7), (-31.8, 10.5)): o.excecao('CHAO', x, 0.9, z, 4.0, 'módulo polar sobre estacas, de propósito: a neve passa por baixo')
     o.excecao('VAO', 31.05, 3.75, 8.59, 2.0, 'laje baixa da escada encostada no beiral mais alto da casa do gerador, como puxadinho')
     o.alcance = 74
     o.vistas += [('chegada', (3, 1.9, 70), (-6, 14, -10), 20), ('praca', (11, 1.8, 38), (-16, 12, -20), 18), ('passarela', (-22, passarelaY + 1.7, -1.0), (-22, 22, -30), 17), ('vista', (-23.6, passarelaY + 1.7, -1.0), (20, 6, 60), 17), ('embaixo', (-8, 1.8, -12), (-22, 16, -26), 17), ('mastros', (13, 1.8, -10), (34, 16, -36), 18), ('alto', (62, 46, 60), (-2, 4, -8), 22), ('costas', (-52, 14, -58), (-20, 14, -20), 20), ('longe', (110, 26, 120), (0, 16, 0), 40)]

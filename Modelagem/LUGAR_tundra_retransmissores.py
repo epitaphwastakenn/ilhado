@@ -105,6 +105,7 @@ def norte():
         b = bloco('dunas')
         casa = (-8.8, -0.4, -6.6, 0.2)
         for d in ((-10.4, -3.4, 4.4, 6.0, 3.3, 0), (-5.6, -8.0, 6.6, 3.6, 2.7, 0), (-9.6, 2.2, 4.4, 4.0, 2.2, 30), (11.4, -7.6, 3.4, 4.0, 1.3, 20), (-5.9, 2.8, 2.6, 2.2, 1.0, 0)): duna(b, *d, semente=round(d[0] * 3), casa=casa)
+        pe_de_neve(b, [(-8.95, -6.75), (-8.95, 0.35), (-4.35, 0.35), (-4.35, 2.8), (-0.85, 2.8), (-0.85, 0.35), (-0.25, 0.35), (-0.25, -6.75)], [(-2.6, 2.8, 1.3)], 4)
     o.depois.append(neve)
     chao = acesso(o, [(-2.6, 8.0), (-2.6, 2.86)])
     chao.chega(-2.6, 2.86, 1.2)
@@ -112,6 +113,8 @@ def norte():
     o.poe('ant_monte', -5.4, 9.6, 20, semente=1)
     o.poe('ant_monte', 2.4, 9.4, 100, semente=0)
     o.poe('ant_placa', 3.0, 13.0, 0, semente=0)
+    o.poe('poste_luz', -4.4, 11.2, 90)
+    refletores(o, c, (3.15, 2.6, 5.81, 0), alcance=8, forca=1.1)
     for x, z, i in ((11.0, 8.0, 0), (-12.6, 9.6, 1)): o.poe('tu_pinheiro', x, z, x * 30, semente=i)
     fecha_lugar(o, [('subida', (12, 2, 6), (5, 6, -4), 18), ('alto', (5.0, 11.5, -2.4), (-6, 1, 10), 17)])
 
@@ -180,7 +183,11 @@ def lago():
                 an = ancora(b, x + u, z + k, 0.9)
                 d_ = Vector((u, 0, k)).normalized() * 0.25
                 estai(b, (x + d_.x, 16.6, z + d_.z), an)
-    o.depois.append(fora_)
+    def neve():
+        b = bloco('neve_pe')
+        pe_de_neve(b, [(math.sin(math.tau * (i + 0.5) / 16) * 5.1, -3.0 + math.cos(math.tau * (i + 0.5) / 16) * 5.1) for i in range(16)], [(0.0, 2.0, 1.3)], 6)
+        for i, d in enumerate(((-9.6, -3.0, 3.6, 5.0, 1.2, 10), (8.6, -6.0, 3.4, 4.6, 1.0, -20))): duna(b, *d, semente=i + 3)
+    o.depois += [fora_, neve]
     x, z = dir_(200, 4.2)
     o.ponto(None, 'gancho', 'aurora_luz', x, 17.06, z - 3.0, 0, 0)
     acesso(o, [(0, 6), (0, 2.05)]).chega(0, 2.05, 1.2)
@@ -239,6 +246,7 @@ def serra():
         b = bloco('hastes')
         for x, z, h, lados_ in ((-8.6, -7.4, 19.0, (0, 200, 290)), (8.4, -3.6, 15.0, (30, 100, 200))):
             mastro_simples(b, x, z, h, lados_)
+        for i, d in enumerate(((-3.4, -6.8, 4.0, 1.8, 0.5, 0), (-10.0, -1.0, 2.6, 4.0, 1.1, 10), (9.4, -7.4, 3.4, 2.8, 1.0, 20), (1.0, 0.0, 2.6, 1.8, 0.45, 0))): duna(b, *d, semente=i + 5)
         cabo(b, (-8.35, 14.4, -7.15), (8.15, 13.6, -3.85), 0.8, 0.03, 'CharStrap')
         cabo(b, (-8.35, 11.0, -7.15), (-4.72, alto + 2.6, -5.8), 0.5, 0.03, 'CharStrap')
     o.depois.append(fora_)
@@ -248,6 +256,8 @@ def serra():
     chao.chega(4.1, 8.45, 1.2)
     for x, z, y_, i in ((-3.4, 9.4, 20, 0), (8.6, 7.4, 100, 1), (-6.4, -0.6, 90, 2)): o.poe('ant_monte', x, z, y_, semente=i)
     o.poe('ant_placa', -4.0, 12.6, 20, semente=1)
+    o.poe('poste_luz', 7.4, 11.6, -90)
+    refletores(o, c, (-1.25, alto + 2.5, 3.36, 0), alcance=8, forca=1.1)
     for x, z, i in ((11.6, 9.0, 1), (-12.0, 10.0, 0)): o.poe('tu_pinheiro', x, z, x * 30, semente=i)
     fecha_lugar(o, [('varanda', (5.0, alto + 1.7, 1.0), (-2, alto + 1, -4), 17), ('embaixo', (-7, 1.6, 2), (2, 2, -6), 17)])
 
