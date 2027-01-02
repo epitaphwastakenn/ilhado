@@ -299,7 +299,7 @@ namespace Ilhado
 
         void ShowPoi(PoiMark mark, PoiInfo poi, float x, float width)
         {
-            if (mark.kind != poi.kind || !mark.shown) mark.diamond.color = MapIntel.KindColor(poi.kind);
+            mark.diamond.color = MapIntel.KindColor(poi);
             mark.kind = poi.kind;
             mark.wanted = true;
             UiKit.Move(mark.rect, ref mark.place, new Vector2(x, -2f));

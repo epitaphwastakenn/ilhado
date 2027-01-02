@@ -40,6 +40,7 @@ namespace Ilhado
         readonly RoadNetwork network;
         readonly System.Func<float, float, float> ground;
         readonly Biome biome;
+        readonly bool pieced;
         readonly int seed;
         readonly List<Vector2> centers = new List<Vector2>();
         readonly List<Vector2> rights = new List<Vector2>();
@@ -55,6 +56,7 @@ namespace Ilhado
             this.ground = ground;
             this.seed = seed;
             biome = network.biome;
+            pieced = network.pieced;
         }
 
         static Vector2 Right(Vector2 direction) => new Vector2(direction.y, -direction.x);
@@ -362,7 +364,7 @@ namespace Ilhado
             Quad(c0, d0, c1, d1, Swatch.SnowMid);
         }
 
-        bool Gated(RoadLine line, bool start) => biome == Biome.Island && line.site < 0 && (start ? line.startSite >= 0 && line.startTip == RoadTip.Flush : line.endSite >= 0 && line.endTip == RoadTip.Flush);
+        bool Gated(RoadLine line, bool start) => pieced && line.site < 0 && (start ? line.startSite >= 0 && line.startTip == RoadTip.Flush : line.endSite >= 0 && line.endTip == RoadTip.Flush);
 
         float Bold(RoadLine line, float s)
         {

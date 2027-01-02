@@ -1413,7 +1413,23 @@ namespace Ilhado
             for (int i = 0; i < sites.Count; i++)
             {
                 if ((sites[i].info.kind == PoiKind.Airfield || WideZone(sites[i].info.kind) || sites[i].piece.Length > 0 && !Roadless(sites[i])) && !Reached(i)) Insist(i);
+                if (settings.biome == Biome.Tundra && sites[i].piece.Length > 0 && !FixedYaw(sites[i]) && !Roadless(sites[i]) && !Reached(i)) Swing(i);
             }
+        }
+
+        void Swing(int index)
+        {
+            PoiSite site = sites[index];
+            float before = site.yaw;
+            int told = warnings.Count;
+            for (int turn = 1; turn < 12 && !Reached(index); turn++)
+            {
+                site.yaw = before + (turn % 2 == 0 ? -1f : 1f) * ((turn + 1) / 2) * 30f;
+                ports.RemoveAll(port => port.site == index);
+                Insist(index);
+            }
+            if (!Reached(index)) site.yaw = before;
+            else warnings.RemoveRange(Mathf.Max(0, told - 1), warnings.Count - Mathf.Max(0, told - 1));
         }
 
         bool Reached(int site)

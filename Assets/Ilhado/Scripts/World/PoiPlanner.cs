@@ -22,6 +22,8 @@ namespace Ilhado
         public float shore;
         public bool lake;
         public bool frozen;
+        public bool beach;
+        public float carved;
         public readonly List<Vector2> gates = new List<Vector2>();
         public float blend;
 
@@ -91,6 +93,7 @@ namespace Ilhado
             settings = planSettings;
             terrain = heights;
             network.Clear(settings.biome);
+            network.pieced = Tidy();
             if (rules == null || heights == null) return;
             PoiRule[] extra = PoiCatalog.Extra(settings.biome, settings.generation);
             if (extra.Length > 0)

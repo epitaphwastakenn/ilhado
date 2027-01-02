@@ -20,6 +20,9 @@ namespace Ilhado
         const float gateTaper = 8f;
         const float narrowest = 1.6f;
         const float hookTurn = 62f;
+        const float carvedBlend = 34f;
+        const float wadeDepth = 1.4f;
+        const int wadeSpots = 8;
 
         static Vector2 Heading(float yaw) => new Vector2(Mathf.Sin(yaw * Mathf.Deg2Rad), Mathf.Cos(yaw * Mathf.Deg2Rad));
 
@@ -98,6 +101,8 @@ namespace Ilhado
             float sum = 0f;
             int count = 0;
             int rings = Mathf.Max(3, Mathf.CeilToInt(radius / 16f));
+            int wet = 0;
+            int spare = settings.biome == Biome.Tundra && radius > 88f ? wadeSpots : 0;
             for (int ring = 0; ring <= rings; ring++)
             {
                 float reach = (radius + 4f) * ring / rings;
@@ -106,7 +111,11 @@ namespace Ilhado
                 {
                     float angle = ringAngles[k] + ring * 0.11f;
                     float height = terrain.GetHeight(center.x + Mathf.Cos(angle) * reach, center.y + Mathf.Sin(angle) * reach);
-                    if (height < dry) return false;
+                    if (height < dry)
+                    {
+                        if (++wet > spare || height < sea - wadeDepth) return false;
+                        height = dry;
+                    }
                     minimum = Mathf.Min(minimum, height);
                     maximum = Mathf.Max(maximum, height);
                     sum += height;
@@ -116,7 +125,7 @@ namespace Ilhado
             }
             probe.relief = maximum - minimum;
             probe.level = follows ? terrain.GetHeight(center.x, center.y) : Mathf.Max(sum / count, dry + 0.3f);
-            probe.score = probe.relief * 0.9f;
+            probe.score = probe.relief * 0.9f + wet * 4f;
             return true;
         }
 
@@ -236,7 +245,7 @@ namespace Ilhado
             return quay + 60f;
         }
 
-        static bool FixedYaw(PoiSite site) => site.set.shores.Length > 0 || site.set.sloped;
+        static bool FixedYaw(PoiSite site) => site.set.shores.Length > 0 || site.set.sloped || site.beach;
 
         bool Stuck(List<PoiSite> layout, PoiSite site, bool every, bool any)
         {
@@ -293,6 +302,7 @@ namespace Ilhado
             site.piece = set.label;
             if (set.shores.Length > 0) site.yaw = Mathf.Atan2(site.water.x, site.water.y) * Mathf.Rad2Deg - set.shores[0].yaw;
             else if (set.sloped) site.yaw = Mathf.Atan2(site.water.x, site.water.y) * Mathf.Rad2Deg - set.seats[0].yaw;
+            else if (site.beach) site.yaw = Mathf.Atan2(-site.water.x, -site.water.y) * Mathf.Rad2Deg;
         }
 
         Vector2 GateOf(PoiSite site, int gate, out Vector2 foot, out Vector2 outward)
@@ -398,15 +408,17 @@ namespace Ilhado
             line.startFlat = depth + 2f;
             line.startTip = Paved(site, port.gate) ? RoadTip.Flush : RoadTip.Yard;
             line.startWidth = site.set.gates.Length > 0 && site.set.gates[port.gate].size.x > 1f ? site.set.gates[port.gate].size.x : 0f;
-            if (settings.biome != Biome.Island) return;
+            if (!Tidy()) return;
             float floor = Gauge(site, port.gate);
             if (floor > narrowest) line.startWidth = line.startWidth > 0f ? Mathf.Min(line.startWidth, floor) : Mathf.Min(line.width, floor);
             line.narrow = depth + gateTaper;
         }
 
+        bool Tidy() => settings.biome == Biome.Island || PieceCatalog.Themed(settings.biome, settings.generation);
+
         void Unhook(Port port, RoadLine line, int main, ref RoadJoint joint)
         {
-            if (settings.biome != Biome.Island || sites[port.site].piece.Length == 0 || line.length > hookReach) return;
+            if (!Tidy() || sites[port.site].piece.Length == 0 || line.length > hookReach) return;
             float turn = 0f;
             for (float s = 3f; s < line.length - 1f; s += 2f) turn += Vector2.Angle(line.Direction(s - 2f), line.Direction(s));
             if (turn < hookTurn) return;
@@ -478,6 +490,7 @@ namespace Ilhado
             float flat = set.seats.Length > 0 && set.seats[0].size.x > 1f ? set.seats[0].size.x : radius * 0.97f;
             float blend = set.seats.Length > 0 && set.seats[0].size.y > 0.5f ? set.seats[0].size.y : Mathf.Clamp(radius * 0.2f, 10f, 22f);
             var patch = new TerrainPatch { center = site.center, flatRadius = flat, blend = blend, height = site.level - TerrainGenerator.pieceSettle, flatten = true, style = GroundStyle.None };
+            if (site.carved > flat * 0.12f) patch.blend = Mathf.Clamp(site.carved * 0.9f, blend, carvedBlend);
             if (set.sloped)
             {
                 patch.rise = Into(site.forward, set.slope.x, set.slope.y);

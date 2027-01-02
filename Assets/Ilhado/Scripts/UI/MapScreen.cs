@@ -359,9 +359,9 @@ namespace Ilhado
             for (int i = 0; i < list.Count; i++)
             {
                 PoiInfo poi = list[i];
-                string name = string.IsNullOrEmpty(poi.name) ? MapIntel.KindName(poi.kind) : poi.name;
+                string name = string.IsNullOrEmpty(poi.name) ? MapIntel.KindName(poi) : poi.name;
                 float size = MarkerSize(poi.kind);
-                Marker marker = CreateMarker(poiLayer, MapIcons.circleSprite, size, MapIntel.KindColor(poi.kind), MapIntel.KindGlyph(poi.kind), name);
+                Marker marker = CreateMarker(poiLayer, MapIcons.circleSprite, size, MapIntel.KindColor(poi), MapIntel.KindGlyph(poi), name);
                 marker.world = poi.position;
                 marker.labelZoom = MapIntel.KindLabelZoom(poi.kind);
                 marker.rect.gameObject.SetActive(true);
@@ -394,17 +394,17 @@ namespace Ilhado
             rect.pivot = new Vector2(0.5f, 1f);
             rect.sizeDelta = new Vector2(0f, 48f);
             rect.anchoredPosition = new Vector2(0f, -index * 52f);
-            Image icon = UiKit.Panel(rect, "Icone", MapIntel.KindColor(poi.kind), false);
+            Image icon = UiKit.Panel(rect, "Icone", MapIntel.KindColor(poi), false);
             icon.sprite = MapIcons.circleSprite;
             UiKit.Place(icon.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(10f, 0f), new Vector2(26f, 26f));
-            TextMeshProUGUI mark = UiKit.Label(icon.rectTransform, "Simbolo", MapIntel.KindGlyph(poi.kind), UiTheme.tinySize, new Color(0.08f, 0.08f, 0.1f, 1f), TextAlignmentOptions.Midline);
+            TextMeshProUGUI mark = UiKit.Label(icon.rectTransform, "Simbolo", MapIntel.KindGlyph(poi), UiTheme.tinySize, new Color(0.08f, 0.08f, 0.1f, 1f), TextAlignmentOptions.Midline);
             mark.fontStyle = FontStyles.Bold;
             UiKit.Stretch(mark.rectTransform);
             TextMeshProUGUI title = InventoryUi.Text(rect, name, UiTheme.smallSize, UiTheme.text, new Vector2(46f, -4f), new Vector2(300f, 22f));
             title.fontStyle = FontStyles.Bold;
             title.textWrappingMode = TextWrappingModes.NoWrap;
             title.overflowMode = TextOverflowModes.Ellipsis;
-            TextMeshProUGUI kind = InventoryUi.Text(rect, MapIntel.KindName(poi.kind), UiTheme.tinySize, UiTheme.textDim, new Vector2(46f, -26f), new Vector2(300f, 20f));
+            TextMeshProUGUI kind = InventoryUi.Text(rect, MapIntel.KindName(poi), UiTheme.tinySize, UiTheme.textDim, new Vector2(46f, -26f), new Vector2(300f, 20f));
             kind.textWrappingMode = TextWrappingModes.NoWrap;
             TextMeshProUGUI distance = UiKit.Label(rect, "Distancia", "", UiTheme.smallSize, UiTheme.textDim, TextAlignmentOptions.Right);
             distance.textWrappingMode = TextWrappingModes.NoWrap;

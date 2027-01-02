@@ -155,6 +155,7 @@ namespace Ilhado
         readonly Dictionary<long, List<Vector2Int>> cells = new Dictionary<long, List<Vector2Int>>();
 
         public Biome biome { get; private set; }
+        public bool pieced;
         public float totalLength { get; private set; }
 
         public void Clear(Biome world)

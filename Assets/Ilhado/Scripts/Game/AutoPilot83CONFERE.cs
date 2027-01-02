@@ -99,9 +99,44 @@ namespace Ilhado
                 if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) continue;
                 yield return new WaitForSeconds(0.6f);
                 pilot.DroneShot("aerea_" + seed, new Vector3(0f, skyHeight, -1f), Vector3.zero, 58f, 3000f);
+                if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-chegadas") >= 0) yield return Arrivals(pilot, seed);
             }
             pilot.Note(bad == 0 ? "ILHA TUDO CERTO" : $"ILHA {bad} problemas");
             pilot.Leave();
+        }
+
+        static IEnumerator Arrivals(AutoPilot pilot, int seed)
+        {
+            AutoPilot7ZONAS.SetClock(System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-noite") >= 0, 0.45f);
+            string[] wanted = Option("-chegadas", string.Empty).Split(',', System.StringSplitOptions.RemoveEmptyEntries);
+            foreach (PoiSite site in Game.pois.siteList.ToArray())
+            {
+                string name = site.piece.Length > 0 ? site.piece : site.info.kind.ToString();
+                if (wanted.Length > 0 && !wanted.Any(one => name.StartsWith(one))) continue;
+                Vector3 heart = site.info.position;
+                float radius = site.info.radius;
+                Vector2 way = site.gates.Count > 0 ? (site.gates[0] - site.center).normalized : site.forward;
+                foreach (RoadLine line in Game.pois.roadNetwork.lines)
+                {
+                    if (line.site >= 0 || line.startSite != site.info.index && line.endSite != site.info.index) continue;
+                    Vector2 foot = line.PointAt(line.startSite == site.info.index ? Mathf.Min(line.length, 34f) : Mathf.Max(0f, line.length - 34f), out _);
+                    Vector2 door = line.PointAt(line.startSite == site.info.index ? Mathf.Min(line.length, 3f) : Mathf.Max(0f, line.length - 3f), out _);
+                    yield return Snap(pilot, $"s{seed}_{name}_estrada", Above(foot, 2.1f), Above(door, 1.6f), 66f);
+                    break;
+                }
+                Vector2 off = site.center + way * (radius * 1.35f) + new Vector2(way.y, -way.x) * (radius * 0.9f);
+                yield return Snap(pilot, $"s{seed}_{name}_alto", new Vector3(off.x, heart.y + radius * 1.05f + 8f, off.y), heart, 60f);
+            }
+        }
+
+        static Vector3 Above(Vector2 point, float raise) => new Vector3(point.x, Game.terrain.GetHeight(point.x, point.y) + raise, point.y);
+
+        static IEnumerator Snap(AutoPilot pilot, string name, Vector3 from, Vector3 to, float field)
+        {
+            Game.localPlayer.ServerTeleport(from + Vector3.up * 0.2f, 0f);
+            yield return new WaitForSeconds(0.9f);
+            pilot.DroneShot(name, from, to, field, 1600f);
+            yield return null;
         }
 
         static int Judge(AutoPilot pilot, bool fast)
@@ -153,14 +188,17 @@ namespace Ilhado
             var spots = new List<LootSpot>();
             if (!fast)
             {
+                var ghosts = new SortedSet<string>();
                 foreach (AbismoPost post in AbismoPlaces.posts)
                 {
                     posts++;
                     bool stands = Physics.Raycast(post.position + Vector3.up * 1.2f, Vector3.down, out RaycastHit hit, 3f, Layers.groundMask, QueryTriggerInteraction.Ignore) && !Physics.CheckCapsule(hit.point + Vector3.up * 0.5f, hit.point + Vector3.up * 1.5f, 0.3f, Layers.groundMask, QueryTriggerInteraction.Ignore);
-                    if (stands && Game.enemies.PrefabFor(post.enemyId) != null) continue;
+                    if (Game.enemies.PrefabFor(post.enemyId) == null) ghosts.Add(post.enemyId);
+                    if (stands) continue;
                     lost++;
-                    faults.Add($"posto sem chão ou inimigo {post.enemyId} em {sites[post.poi].info.name} {AbismoLocal(sites[post.poi], post.position):0.0}");
+                    faults.Add($"posto sem chão ou apertado {post.enemyId} em {sites[post.poi].info.name} {AbismoLocal(sites[post.poi], post.position):0.0}");
                 }
+                if (ghosts.Count > 0) pilot.Note("  inimigos que esta build não tem: " + string.Join(" ", ghosts));
                 PoiLootSpots.Collect(pois, terrain, terrain.seed, spots);
                 float edge = terrain.boundaryRadius - 1f;
                 foreach (var beyond in spots.Select(one => (one.poiIndex, one.position)).Concat(pois.crateSpots.Select(one => (one.poiIndex, one.position))).Concat(pois.doorways.Select(one => (one.poiIndex, one.position))).Where(one => new Vector2(one.position.x, one.position.z).magnitude > edge).GroupBy(one => one.poiIndex))
@@ -177,6 +215,7 @@ namespace Ilhado
                 pilot.Note($"  SAQUE caixas {pois.crateSpots.Count}: " + string.Join(" ", pois.crateSpots.GroupBy(one => pois.CrateTableId(one)).OrderByDescending(one => one.Count()).Select(one => $"{one.Key}={one.Count()}")));
                 pilot.Note("  por lugar " + string.Join(" | ", sites.Where(one => one.piece.Length > 0).Select(one => $"{one.piece} {spots.Count(spot => spot.poiIndex == one.info.index)}+{pois.crateSpots.Count(crate => crate.poiIndex == one.info.index)}")));
             }
+            foreach (string warning in pois.planWarnings) if (warning.Contains("estrada")) pilot.Note("  ESTRADA " + warning);
             foreach (string fault in faults) pilot.Note("  PROBLEMA " + fault);
             return faults.Count + (fast ? 0 : AutoPilot84CHAO.Judge(pilot));
         }
@@ -199,12 +238,15 @@ namespace Ilhado
             return height < low ? low - height : height > high ? height - high : 0f;
         }
 
+        static bool Lidded(PoiSite site, Vector2 point) => Physics.Raycast(new Vector3(point.x, site.level + 90f, point.y), Vector3.down, out RaycastHit lid, 200f, Layers.groundMask, QueryTriggerInteraction.Ignore) && lid.point.y > site.level - 1.2f;
+
         static void Ground(PoiSite site, TerrainGenerator terrain, List<string> faults)
         {
             AbismoSet set = site.set;
             int wet = 0;
             int cave = 0;
             int open = 0;
+            Vector2 hole = Vector2.zero;
             float worst = 0f;
             for (int ring = 1; ring <= 4; ring++)
             {
@@ -217,15 +259,17 @@ namespace Ilhado
                     if (set.shores.Length > 0) continue;
                     if (terrain.IsDug(point.x, point.y))
                     {
-                        if (!terrain.EarthOver(point.x, point.y)) open++;
+                        if (terrain.EarthOver(point.x, point.y) || Lidded(site, point)) continue;
+                        open++;
+                        hole = local;
                         continue;
                     }
                     float height = terrain.GetHeight(point.x, point.y);
-                    if (height < terrain.seaLevel + 0.4f && set.ReliefAt(local.x, local.y) > -0.5f) wet++;
+                    if (height < terrain.seaLevel + 0.4f && set.ReliefAt(local.x, local.y) > -0.5f && !(set.pits.Length > 0 && Lidded(site, point))) wet++;
                     if (!set.follows || set.sloped) worst = Mathf.Max(worst, Off(set, local, height - site.level));
                 }
             }
-            if (open > 0) faults.Add($"{site.info.name}: cova sem morro por cima em {open} pontos");
+            if (open > 0) faults.Add($"{site.info.name}: cova sem morro por cima em {open} pontos, um em ({hole.x:0.0}, {hole.y:0.0})");
             if (cave > 0) faults.Add($"{site.info.name} em cima de caverna");
             if (wet > 0) faults.Add($"{site.info.name} com chão na água");
             if (worst > 0.9f && set.pieces.Length == 0) faults.Add($"{site.info.name}: chão {worst:0.0} m fora do desenho");

@@ -5,6 +5,8 @@ namespace Ilhado
 {
     public static class MapIntel
     {
+        static readonly Color familyColor = new Color(0.86f, 0.3f, 0.5f, 1f);
+
         public static bool TryGetBoss(out Vector3 position, out string name)
         {
             position = Vector3.zero;
@@ -30,6 +32,34 @@ namespace Ilhado
                 default: return "Altar em desafio";
             }
         }
+
+        static string PieceOf(PoiInfo poi)
+        {
+            if (Game.pois == null || poi.index < 0 || poi.index >= Game.pois.siteList.Count || Game.terrain == null || Game.terrain.biome != Biome.Tundra) return string.Empty;
+            return Game.pois.siteList[poi.index].piece ?? string.Empty;
+        }
+
+        public static string KindName(PoiInfo poi)
+        {
+            string piece = PieceOf(poi);
+            if (piece.StartsWith("retransmissor")) return "Antena retransmissora";
+            switch (piece)
+            {
+                case "mansao": return "Mansão da Família";
+                case "rede_aurora": return "Central de antenas";
+                case "estacao_polar": return "Estação de pesquisa com pista";
+                case "vale_branco": return "Estação de esqui";
+                case "vila_geada": return "Vila de pescadores";
+                case "mercado_neve": return "Mercado";
+                case "serraria_neve": return "Serraria";
+                case "torre_vigia_neve": return "Torre de vigia";
+                default: return KindName(poi.kind);
+            }
+        }
+
+        public static string KindGlyph(PoiInfo poi) => PieceOf(poi) == "mansao" ? KindGlyph(PoiKind.Castle) : KindGlyph(poi.kind);
+
+        public static Color KindColor(PoiInfo poi) => PieceOf(poi) == "mansao" ? familyColor : KindColor(poi.kind);
 
         public static string KindName(PoiKind kind)
         {

@@ -291,8 +291,8 @@ namespace Ilhado
             for (int i = 0; i < count; i++)
             {
                 PoiInfo poi = pois[i];
-                Blip blip = BlipAt(places, i, MapIcons.circleSprite, 15f, MapIntel.KindColor(poi.kind), MapIntel.KindGlyph(poi.kind));
-                Style(blip, MapIntel.KindColor(poi.kind), MapIntel.KindGlyph(poi.kind));
+                Blip blip = BlipAt(places, i, MapIcons.circleSprite, 15f, MapIntel.KindColor(poi), MapIntel.KindGlyph(poi));
+                Style(blip, MapIntel.KindColor(poi), MapIntel.KindGlyph(poi));
                 Place(blip, poi.position, false, out _);
             }
             HideFrom(places, count);

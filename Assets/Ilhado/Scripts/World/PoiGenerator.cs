@@ -339,7 +339,7 @@ namespace Ilhado
                 CreateGarrison(site);
                 if (site.piece.Length > 0)
                 {
-                    CreatePatrol(site, i);
+                    if (!site.rule.wish.family) CreatePatrol(site, i);
                     continue;
                 }
                 if (site.info.kind == PoiKind.Military) CreateCamp(site.info.position, 22f, map.militaryEnemies, 8);
