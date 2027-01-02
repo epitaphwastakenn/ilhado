@@ -129,7 +129,12 @@ estilos['cine_fora'] = dict(estilos['tabua_azul'], base='LabTeal', tons=('LabTea
 def neve_no_pe(o, trechos, base=0.0):
     def faz():
         for i, (x0, z0, x1, z1) in enumerate(trechos):
-            n = max(2, round(math.hypot(x1 - x0, z1 - z0) / 0.9))
-            pts = [(x0 + (x1 - x0) * k / n, base, z0 + (z1 - z0) * k / n) for k in range(n + 1)]
-            lombada(bloco('neve_pe'), pts, 0.5, 0.2 + 0.09 * (i % 3), i + 2, passo=0.7, treme=0.45)
+            L, lado = math.hypot(x1 - x0, z1 - z0), abs(z1 - z0) > abs(x1 - x0)
+            x, z = (x0 + x1) / 2, (z0 + z1) / 2
+            if lado: x -= math.copysign(0.22, x)
+            else: z -= math.copysign(0.22, z)
+            partes = max(1, round(L / 3.2))
+            for k in range(partes):
+                d = (k + 0.5) / partes - 0.5
+                monte_neve(bloco('neve_pe'), x + (x1 - x0) * d, base, z + (z1 - z0) * d, 0.46, 0.34 + 0.1 * ((i + k) % 3), i * 5 + k, L / partes / 0.92 * 1.12, 90 if lado else 0)
     o.depois.append(faz)
