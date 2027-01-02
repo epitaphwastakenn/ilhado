@@ -321,7 +321,7 @@ def sofaVeludo(p, rng, i=0):
     travesseiro(p, (0.74, 0.6, 0.02), 0.4, 0.14, 0.4, 'CharFur', (-10, -70, 0), 6, vies=ouroEscuro)
 
 
-@cid('mesa_nogueira', 2.05, 1.02, 1.2, 'mesa de escritorio do chefe: nogueira, couro verde, abajur, telefone, charuto e papeis; quem trabalha fica em -z', tampos=[(0.79, -0.55, 0.35, -0.1, 0.35)], luz=(-0.72, 1.08, -0.1), fundo=True, brilho=('TorchGlow', 5.0, 1.4))
+@cid('mesa_nogueira', 2.05, 1.02, 1.2, 'mesa de escritorio do chefe: nogueira, couro verde, abajur, telefone, charuto e papeis; quem trabalha fica em -z', tampos=[(0.797, -0.55, -0.26, 0.04, 0.36)], luz=(-0.72, 1.08, -0.1), fundo=True, brilho=('TorchGlow', 5.0, 1.4))
 def mesaNogueira(p, rng, i=0):
     for s in (-1, 1):
         a, b = sorted((s * 0.42, s * 0.94))
