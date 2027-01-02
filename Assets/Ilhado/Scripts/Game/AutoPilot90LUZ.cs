@@ -207,6 +207,8 @@ namespace Ilhado
                 float began = Time.realtimeSinceStartup;
                 while (Time.realtimeSinceStartup - began < seconds)
                 {
+                    QualitySettings.vSyncCount = 0;
+                    Application.targetFrameRate = -1;
                     Place(player, Vector3.Lerp(route.from, route.to, (Time.realtimeSinceStartup - began) / seconds), route.look);
                     FrameTimingManager.CaptureFrameTimings();
                     yield return null;

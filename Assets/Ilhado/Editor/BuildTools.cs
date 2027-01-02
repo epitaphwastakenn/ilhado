@@ -180,6 +180,7 @@ namespace Ilhado.EditorTools
             try
             {
                 PlayerSettings.SetScriptingBackend(target, backend);
+                PlayerSettings.enableFrameTimingStats = true;
                 if (backend == ScriptingImplementation.IL2CPP)
                 {
                     PlayerSettings.SetIl2CppCompilerConfiguration(target, Il2CppCompilerConfiguration.Release);
