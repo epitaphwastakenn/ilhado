@@ -21,6 +21,7 @@ Shader "Ilhado/Palette"
             #pragma target 3.5
             #pragma vertex PaletteVert
             #pragma fragment PaletteFrag
+            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl"
             #pragma shader_feature_local_fragment _EMISSION
             #pragma multi_compile_instancing
             #pragma multi_compile_fragment _ LOD_FADE_CROSSFADE _VISTA_FADE
@@ -46,6 +47,7 @@ Shader "Ilhado/Palette"
             #pragma target 3.5
             #pragma vertex PaletteShadowVert
             #pragma fragment PaletteShadowFrag
+            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl"
             #pragma multi_compile_instancing
             #pragma multi_compile_fragment _ LOD_FADE_CROSSFADE _VISTA_FADE
             #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
@@ -64,6 +66,7 @@ Shader "Ilhado/Palette"
             #pragma target 3.5
             #pragma vertex PaletteDepthVert
             #pragma fragment PaletteDepthFrag
+            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl"
             #pragma multi_compile_instancing
             #pragma multi_compile_fragment _ LOD_FADE_CROSSFADE _VISTA_FADE
             #include "Palette.hlsl"

@@ -26,6 +26,8 @@ Shader "Ilhado/TownMatter"
             #pragma target 3.5
             #pragma vertex MatterVert
             #pragma fragment MatterFrag
+            #pragma multi_compile_instancing
+            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl"
             #pragma multi_compile_fragment _ LOD_FADE_CROSSFADE
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
@@ -50,6 +52,8 @@ Shader "Ilhado/TownMatter"
             #pragma target 3.5
             #pragma vertex MatterShadowVert
             #pragma fragment MatterShadowFrag
+            #pragma multi_compile_instancing
+            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl"
             #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
             #define MATTER_PACKED
             #include "AbismoMatter.hlsl"
@@ -67,6 +71,8 @@ Shader "Ilhado/TownMatter"
             #pragma target 3.5
             #pragma vertex MatterDepthVert
             #pragma fragment MatterDepthFrag
+            #pragma multi_compile_instancing
+            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl"
             #pragma multi_compile_fragment _ LOD_FADE_CROSSFADE
             #define MATTER_PACKED
             #include "AbismoMatter.hlsl"

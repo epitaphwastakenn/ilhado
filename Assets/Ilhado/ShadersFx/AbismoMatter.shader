@@ -26,6 +26,8 @@ Shader "Ilhado/AbismoMatter"
             #pragma target 3.5
             #pragma vertex MatterVert
             #pragma fragment MatterFrag
+            #pragma multi_compile_instancing
+            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl"
             #pragma multi_compile_fragment _ _VISTA_FADE
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
@@ -49,6 +51,8 @@ Shader "Ilhado/AbismoMatter"
             #pragma target 3.5
             #pragma vertex MatterShadowVert
             #pragma fragment MatterShadowFrag
+            #pragma multi_compile_instancing
+            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl"
             #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
             #include "AbismoMatter.hlsl"
             ENDHLSL
@@ -65,6 +69,8 @@ Shader "Ilhado/AbismoMatter"
             #pragma target 3.5
             #pragma vertex MatterDepthVert
             #pragma fragment MatterDepthFrag
+            #pragma multi_compile_instancing
+            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl"
             #pragma multi_compile_fragment _ _VISTA_FADE
             #include "AbismoMatter.hlsl"
             ENDHLSL

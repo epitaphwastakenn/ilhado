@@ -34,6 +34,7 @@ struct MatterInput
     #endif
     float2 uv : TEXCOORD0;
     float4 trait : COLOR;
+    UNITY_VERTEX_INPUT_INSTANCE_ID
 };
 
 struct MatterVaryings
@@ -44,6 +45,13 @@ struct MatterVaryings
     float4 plan : TEXCOORD2;
     half3 color : TEXCOORD3;
     nointerpolation half2 trait : TEXCOORD4;
+    UNITY_VERTEX_INPUT_INSTANCE_ID
+};
+
+struct MatterFlat
+{
+    float4 positionCS : SV_POSITION;
+    UNITY_VERTEX_INPUT_INSTANCE_ID
 };
 
 #if defined(MATTER_PACKED)
@@ -70,6 +78,8 @@ float2 MatterPlan(float3 place, float4 facing, uint4 trait, out half tone, out h
 MatterVaryings MatterVert(MatterInput v)
 {
     MatterVaryings o;
+    UNITY_SETUP_INSTANCE_ID(v);
+    UNITY_TRANSFER_INSTANCE_ID(v, o);
     o.positionWS = TransformObjectToWorld(v.positionOS.xyz);
     o.positionCS = TransformWorldToHClip(o.positionWS);
     half3 normal = half3(TransformObjectToWorldNormal(v.normalOS.xyz));
@@ -92,6 +102,7 @@ MatterVaryings MatterVert(MatterInput v)
 
 half4 MatterFrag(MatterVaryings i) : SV_Target
 {
+    UNITY_SETUP_INSTANCE_ID(i);
     VistaDither(i.positionCS);
     half3 face = normalize(i.normalWS.xyz);
     half4 detail = SAMPLE_TEXTURE2D_ARRAY(_Detail, sampler_Detail, i.plan.xy, i.trait.x);
@@ -121,6 +132,7 @@ float3 _LightPosition;
 
 float4 MatterShadowVert(MatterInput v) : SV_POSITION
 {
+    UNITY_SETUP_INSTANCE_ID(v);
     float3 positionWS = ShadeShrink(TransformObjectToWorld(v.positionOS.xyz));
     float3 normalWS = TransformObjectToWorldNormal(v.normalOS.xyz);
     #if defined(_CASTING_PUNCTUAL_LIGHT_SHADOW)
@@ -136,15 +148,20 @@ half4 MatterShadowFrag(float4 positionCS : SV_POSITION) : SV_Target
     return 0.0;
 }
 
-float4 MatterDepthVert(MatterInput v) : SV_POSITION
+MatterFlat MatterDepthVert(MatterInput v)
 {
-    return TransformWorldToHClip(TransformObjectToWorld(v.positionOS.xyz));
+    MatterFlat o;
+    UNITY_SETUP_INSTANCE_ID(v);
+    UNITY_TRANSFER_INSTANCE_ID(v, o);
+    o.positionCS = TransformWorldToHClip(TransformObjectToWorld(v.positionOS.xyz));
+    return o;
 }
 
-half4 MatterDepthFrag(float4 positionCS : SV_POSITION) : SV_Target
+half4 MatterDepthFrag(MatterFlat i) : SV_Target
 {
-    VistaDither(positionCS);
-    return positionCS.z;
+    UNITY_SETUP_INSTANCE_ID(i);
+    VistaDither(i.positionCS);
+    return i.positionCS.z;
 }
 
 #endif

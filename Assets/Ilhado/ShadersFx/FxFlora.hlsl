@@ -46,6 +46,7 @@ struct FloraVaryings
     float4 coat : TEXCOORD4;
     float4 grain : TEXCOORD5;
     float3 spot : TEXCOORD6;
+    UNITY_VERTEX_INPUT_INSTANCE_ID
 };
 
 half3 FloraBark(half3 albedo, float4 grain)
@@ -147,6 +148,7 @@ FloraVaryings FloraVert(FloraInput v)
 {
     FloraVaryings o;
     UNITY_SETUP_INSTANCE_ID(v);
+    UNITY_TRANSFER_INSTANCE_ID(v, o);
     o.positionWS = FloraPosition(v.positionOS.xyz, v.color, o.burn);
     o.normalWS = half3(TransformObjectToWorldNormal(v.normalOS));
     o.positionCS = TransformWorldToHClip(o.positionWS);
@@ -159,6 +161,7 @@ FloraVaryings FloraVert(FloraInput v)
 
 half4 FloraFrag(FloraVaryings i, bool outside : SV_IsFrontFace) : SV_Target
 {
+    UNITY_SETUP_INSTANCE_ID(i);
     VistaDither(i.positionCS);
     half blaze;
     half burnt = FloraBurnt(i.positionWS, i.burn, blaze);
@@ -189,6 +192,7 @@ FloraVaryings FloraShadowVert(FloraInput v)
 {
     FloraVaryings o;
     UNITY_SETUP_INSTANCE_ID(v);
+    UNITY_TRANSFER_INSTANCE_ID(v, o);
     o.positionWS = ShadeShrink(FloraPosition(v.positionOS.xyz, v.color, o.burn));
     o.normalWS = half3(TransformObjectToWorldNormal(v.normalOS));
     #if defined(_CASTING_PUNCTUAL_LIGHT_SHADOW)
@@ -206,6 +210,7 @@ FloraVaryings FloraShadowVert(FloraInput v)
 
 half4 FloraShadowFrag(FloraVaryings i) : SV_Target
 {
+    UNITY_SETUP_INSTANCE_ID(i);
     half blaze;
     FloraBurnt(i.positionWS, i.burn, blaze);
     return 0.0;
@@ -213,6 +218,7 @@ half4 FloraShadowFrag(FloraVaryings i) : SV_Target
 
 half4 FloraDepthFrag(FloraVaryings i) : SV_Target
 {
+    UNITY_SETUP_INSTANCE_ID(i);
     VistaDither(i.positionCS);
     half blaze;
     FloraBurnt(i.positionWS, i.burn, blaze);
