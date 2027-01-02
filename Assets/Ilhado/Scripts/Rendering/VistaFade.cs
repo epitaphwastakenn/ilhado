@@ -17,6 +17,8 @@ namespace Ilhado
         {
             public Renderer renderer;
             public Material plain;
+            public Material[] before;
+            public Material[] during;
             public float share;
             public bool showing;
             public bool flip;
@@ -29,6 +31,9 @@ namespace Ilhado
         static readonly List<Change> changes = new List<Change>(64);
         static readonly Dictionary<Renderer, Change> busy = new Dictionary<Renderer, Change>();
         static readonly Dictionary<Material, Material> twins = new Dictionary<Material, Material>();
+        const string litName = "Universal Render Pipeline/Lit";
+
+        static readonly int baseMapId = Shader.PropertyToID("_BaseMap");
         static readonly int baseColorId = Shader.PropertyToID("_BaseColor");
         static readonly int emissionId = Shader.PropertyToID("_EmissionColor");
         static MaterialPropertyBlock block;
@@ -36,9 +41,12 @@ namespace Ilhado
         static int lastFrame;
         static bool jumped = true;
 
+        public static bool former { get; private set; }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
         {
+            former = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-vistaAntes") >= 0;
             came.Clear();
             entering.Clear();
             changes.Clear();
@@ -52,6 +60,7 @@ namespace Ilhado
 
         public static void Soften(LODGroup group)
         {
+            if (former) return;
             group.fadeMode = LODFadeMode.CrossFade;
             group.animateCrossFading = true;
         }
@@ -60,6 +69,15 @@ namespace Ilhado
 
         public static bool Shown(Renderer renderer) => busy.TryGetValue(renderer, out Change change) ? change.showing : renderer.enabled;
 
+        static Shader paletteShader
+        {
+            get
+            {
+                Material ground = Game.terrain != null ? Game.terrain.terrainMaterial : null;
+                return ground != null && ground.shader.keywordSpace.FindKeyword(keyword).isValid ? ground.shader : null;
+            }
+        }
+
         static Material TwinOf(Material plain)
         {
             if (plain == null) return null;
@@ -67,6 +85,13 @@ namespace Ilhado
             if (plain.shader.keywordSpace.FindKeyword(keyword).isValid)
             {
                 twin = new Material(plain) { name = plain.name + " Sumindo" };
+                twin.EnableKeyword(keyword);
+            }
+            else if (plain.shader.name == litName && plain.renderQueue < 2500 && plain.HasProperty(baseMapId) && paletteShader != null)
+            {
+                twin = new Material(paletteShader) { name = plain.name + " Sumindo" };
+                twin.SetTexture(baseMapId, plain.GetTexture(baseMapId));
+                twin.SetColor(baseColorId, plain.GetColor(baseColorId));
                 twin.EnableKeyword(keyword);
             }
             twins[plain] = twin;
@@ -82,15 +107,25 @@ namespace Ilhado
             }
             if (renderer.enabled == shown) return;
             Material plain = renderer.sharedMaterial;
-            Material twin = jumped || !Markable(renderer) ? null : TwinOf(plain);
-            bool lamp = !jumped && twin == null && plain != null && plain.HasProperty(emissionId) && plain.renderQueue < 2500 && !renderer.HasPropertyBlock();
+            Material twin = jumped || former || !Markable(renderer) ? null : TwinOf(plain);
+            bool lamp = !jumped && !former && twin == null && plain != null && plain.HasProperty(emissionId) && plain.renderQueue < 2500 && !renderer.HasPropertyBlock();
             if (twin == null && !lamp)
             {
                 renderer.enabled = shown;
                 return;
             }
             var change = new Change { renderer = renderer, plain = plain, share = shown ? 0f : 1f, showing = shown, flip = flip, lamp = lamp };
-            if (twin != null) renderer.sharedMaterial = twin;
+            if (twin != null)
+            {
+                change.before = renderer.sharedMaterials;
+                change.during = new Material[change.before.Length];
+                for (int i = 0; i < change.before.Length; i++)
+                {
+                    Material other = TwinOf(change.before[i]);
+                    change.during[i] = other != null ? other : change.before[i];
+                }
+                renderer.sharedMaterials = change.during;
+            }
             renderer.enabled = true;
             changes.Add(change);
             busy[renderer] = change;
@@ -109,7 +144,7 @@ namespace Ilhado
 
         public static void Enter(GameObject root)
         {
-            if (SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null) entering.Add(root);
+            if (!former && SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null) entering.Add(root);
         }
 
         static void Begin(GameObject root)
@@ -148,7 +183,7 @@ namespace Ilhado
             if (change.lamp) change.renderer.SetPropertyBlock(null);
             else
             {
-                if (change.renderer.sharedMaterial == TwinOf(change.plain)) change.renderer.sharedMaterial = change.plain;
+                if (change.renderer.sharedMaterial == change.during[0]) change.renderer.sharedMaterials = change.before;
                 Mark(change.renderer, 0u);
             }
         }

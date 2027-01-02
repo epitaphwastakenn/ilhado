@@ -251,7 +251,7 @@ namespace Ilhado
 
         static bool Watched(Renderer one)
         {
-            if (one is ParticleSystemRenderer || one is TrailRenderer || one is LineRenderer || one.transform.root.name == "[Pools]") return false;
+            if (one is ParticleSystemRenderer || one is TrailRenderer || one is LineRenderer || one.transform.root.name == "[Pools]" || one.transform.root.name == "Clima(Clone)") return false;
             int layer = one.gameObject.layer;
             return layer != Layers.viewModel && layer != Layers.ui && layer != Layers.stage && !one.transform.IsChildOf(player.transform);
         }
@@ -283,7 +283,7 @@ namespace Ilhado
                 if (!seen.Add(one) || !Watched(one)) continue;
                 things.Add(new Thing { renderer = one, place = one.transform, name = Called(one.transform), layer = one.gameObject.layer, loose = !grouped.Contains(one), lively = one is SkinnedMeshRenderer });
             }
-            foreach (Light one in Object.FindObjectsByType<Light>(FindObjectsInactive.Include)) if (one.type != LightType.Directional && seen.Add(one)) glows.Add(new Glow { light = one });
+            foreach (Light one in Object.FindObjectsByType<Light>(FindObjectsInactive.Include)) if (one.type != LightType.Directional && !one.transform.root.name.StartsWith("MuzzleFlash") && one.transform.root.name != "[Pools]" && seen.Add(one)) glows.Add(new Glow { light = one });
         }
 
         static int LevelOf(Cluster one)

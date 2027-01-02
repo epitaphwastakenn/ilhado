@@ -935,7 +935,7 @@ namespace Ilhado
             var group = holder.AddComponent<LODGroup>();
             group.localReferencePoint = Vector3.zero;
             group.size = size;
-            group.SetLODs(new[] { new LOD(Mathf.Clamp(size / (0.839f * Mathf.Clamp(size * detailPerSize, detailShortest, detailLongest)), 0.01f, 0.9f), new Renderer[] { meshRenderer }) });
+            group.SetLODs(new[] { new LOD(VistaFade.former ? 0.09f : Mathf.Clamp(size / (0.839f * Mathf.Clamp(size * detailPerSize, detailShortest, detailLongest)), 0.01f, 0.9f), new Renderer[] { meshRenderer }) });
             VistaFade.Soften(group);
         }
 

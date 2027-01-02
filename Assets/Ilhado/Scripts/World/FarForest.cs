@@ -216,7 +216,12 @@ namespace Ilhado
             {
                 Chunk chunk = chunks[i];
                 bool hidden = chunk.region != null && chunk.region.far;
-                if (!hidden && chunk.nearest > 0f)
+                if (!hidden && VistaFade.former)
+                {
+                    float limitOld = handover * span * referenceViewSpan / assumedLodBias;
+                    hidden = (chunk.middle - eye).sqrMagnitude < limitOld * limitOld;
+                }
+                else if (!hidden && chunk.nearest > 0f)
                 {
                     float limitNear = chunk.nearest * reachNow * handing - chunk.radius;
                     hidden = limitNear > 0f && (chunk.middle - eye).sqrMagnitude < limitNear * limitNear;

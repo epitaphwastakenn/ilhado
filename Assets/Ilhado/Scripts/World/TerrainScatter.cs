@@ -609,7 +609,7 @@ namespace Ilhado
         {
             if (softened.TryGetValue(prefab, out float last) && (!handed || last > 0f)) return last;
             last = 0f;
-            if (prefab.TryGetComponent(out LODGroup group))
+            if (!VistaFade.former && prefab.TryGetComponent(out LODGroup group))
             {
                 VistaFade.Soften(group);
                 LOD[] steps = group.GetLODs();

@@ -81,7 +81,7 @@ namespace Ilhado
                 {
                     Mesh mesh = shown.GetComponent<MeshFilter>().sharedMesh;
                     shells.Add(shown);
-                    if (mesh.isReadable && mesh.subMeshCount == 1 && mesh.GetIndexCount(0) > shellAbove * 3 && !cuts.ContainsKey(mesh))
+                    if (!VistaFade.former && mesh.isReadable && mesh.subMeshCount == 1 && mesh.GetIndexCount(0) > shellAbove * 3 && !cuts.ContainsKey(mesh))
                     {
                         Vector3[] spots = mesh.vertices;
                         int[] corners = mesh.triangles;
