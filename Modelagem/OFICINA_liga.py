@@ -38,6 +38,7 @@ class Cena:
             self.nomes.append(q.nome)
             minha.append(proprias is None or onde < proprias)
         self.info, self.cores = info or {}, list(cores)
+        self.corpos = [q for q in partes if q.campos[0] == 'solido' and len(q.tris)]
         T, C, Q = np.concatenate(T), np.concatenate(C), np.concatenate(Q)
         n = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0])
         A = np.linalg.norm(n, axis=1)
@@ -287,6 +288,16 @@ def amostras(T, A, passo=0.05, teto=12):
     return q, T[q, 0] + (T[q, 1] - T[q, 0]) * a[:, None] + (T[q, 2] - T[q, 0]) * b[:, None], A[q] / n[q]
 
 
+def em_solido(c, E):
+    from OFICINA_confere import planos
+    if not hasattr(c, 'solidos'): c.solidos = [(q.pontos.min(axis=0), q.pontos.max(axis=0), *planos(q)) for q in c.corpos]
+    preso = np.zeros(len(E), bool)
+    for lo, hi, n, d in c.solidos:
+        m = np.where(~preso & np.all((E > lo) & (E < hi), axis=1))[0]
+        if len(m): preso[m] = np.all(E[m] @ n.T < d - 0.02, axis=1)
+    return preso
+
+
 def olho_vale(c, E):
     ok = np.zeros(len(E), bool)
     k, t = c.malha.raios(E, np.tile((0, -2.1, 0), (len(E), 1)))
@@ -304,6 +315,7 @@ def olho_vale(c, E):
         ok[ok] = ~(np.isfinite(k) & morro)
     ok[ok] = ~np.isfinite(c.malha.perto(E[ok], 0.3)[0])
     ok[ok] = ~c.malha.dentro(E[ok])
+    ok[ok] = ~em_solido(c, E[ok])
     q, m = np.where(ok)[0], len(rosa_ventos)
     if len(q):
         D = np.tile(rosa_ventos * 30, (len(q), 1))
