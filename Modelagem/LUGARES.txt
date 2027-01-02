@@ -134,3 +134,5 @@ TUNDRA/vale_branco LUGAR_tundra_vale.py vale_branco
 TUNDRA/pf_hotel LUGAR_tundra_pf_comercio.py pf_hotel
 TUNDRA/pf_mercado LUGAR_tundra_pf_comercio.py pf_mercado
 TUNDRA/pf_cinema LUGAR_tundra_pf_comercio.py pf_cinema
+# TUNDRA: cassino da Villa Bellacorte (T_CASSINO)
+TUNDRA/mansao_cassino LUGAR_tundra_mansao_cassino.py mansao_cassino
