@@ -173,6 +173,27 @@ namespace Ilhado
             }
         }
 
+        public bool TryDecorPart(Renderer shown, Vector3 eye, out Bounds part)
+        {
+            part = default;
+            if (farForest != null && farForest.TryPart(shown, eye, out part)) return true;
+            foreach (KeyValuePair<List<CombineInstance>, GameObject> pair in decorHolders)
+            {
+                if (pair.Value != shown.gameObject) continue;
+                float closest = float.MaxValue;
+                foreach (CombineInstance one in pair.Key)
+                {
+                    Vector3 place = one.transform.MultiplyPoint3x4(one.mesh.bounds.center);
+                    float away = (place - eye).sqrMagnitude;
+                    if (away >= closest) continue;
+                    closest = away;
+                    part = new Bounds(place, one.mesh.bounds.size * one.transform.lossyScale.y);
+                }
+                return true;
+            }
+            return false;
+        }
+
         static float LooseRank(Matrix4x4 matrix)
         {
             float roll = Mathf.Sin(matrix.m03 * 12.9898f + matrix.m23 * 78.233f) * 43758.547f;

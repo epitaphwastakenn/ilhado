@@ -190,6 +190,23 @@ namespace Ilhado
             }
         }
 
+        public bool TryPart(Renderer shown, Vector3 eye, out Bounds part)
+        {
+            part = default;
+            Chunk chunk = chunks.Find(one => one.renderer == shown);
+            if (chunk == null) return false;
+            float closest = float.MaxValue;
+            foreach (CombineInstance one in chunk.instances)
+            {
+                Vector3 place = one.transform.MultiplyPoint3x4(one.mesh.bounds.center);
+                float away = (place - eye).sqrMagnitude;
+                if (away >= closest) continue;
+                closest = away;
+                part = new Bounds(place, one.mesh.bounds.size * one.transform.lossyScale.y);
+            }
+            return true;
+        }
+
         static int Signature(Chunk chunk)
         {
             int signature = 17;
