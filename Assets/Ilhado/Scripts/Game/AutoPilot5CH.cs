@@ -58,6 +58,7 @@ namespace Ilhado
             AutoPilot.RegisterMode("lookNet", RunNet);
             AutoPilot76CABECA.Register();
             AutoPilot85TESOURO.Register();
+            AutoPilot87COFRE.Register();
             AutoPilot86PESCA.Register();
             AutoPilot88FAMILIA.Register();
             AutoPilot88SINAL.Register();

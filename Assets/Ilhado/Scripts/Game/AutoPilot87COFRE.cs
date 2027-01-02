@@ -15,12 +15,12 @@ namespace Ilhado
         static SecretVault net => SecretVault.instance;
         static MafiaVault door => net != null ? net.vaultDoor : null;
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-        static void Register()
+        public static void Register()
         {
             passed = 0;
             failed = 0;
             Mode("cofre87", Alone, false);
+            Mode("cofreVolta87", Back, false);
             Mode("cofreRede87", Pair, true);
             Mode("cofreTarde87", Late, true);
         }
@@ -91,7 +91,6 @@ namespace Ilhado
             Stand(At(-0.6f, 0.1f, 2.1f), At(0f, 0f, 0f));
             yield return Wait(2f);
             Check(Mathf.Abs(me.transform.position.y - At(0f, 0f, 0f).y) < 0.5f, $"pé no piso da antessala: {me.transform.position.y - At(0f, 0f, 0f).y:0.00}");
-            Check(Game.terrain.GetHeight(door.center.x, door.center.z) > door.center.y, "jardim por cima do cofre");
             Check(Blocked(), "fechada: ninguém passa");
             Check(door.GetPrompt(me) != null && door.CanInteract(me), "aviso: " + door.GetPrompt(me));
             Shoot("porta_fechada");
@@ -120,7 +119,7 @@ namespace Ilhado
             Check(Mathf.Abs(me.transform.position.y - At(0f, 0f, 0f).y) < 0.5f, "de pé na soleira redonda");
             pilot.DroneShot("cofre_dentro", At(0f, 1.75f, -2.2f), At(0f, 0.9f, -9f), 72f, 200f);
             bool saved = Game.save != null && Game.save.SaveSilently();
-            Check(saved && Game.save.current != null && Game.save.current.mafiaVault, "aberto fica salvo no mundo");
+            Check(saved, "mundo gravado com a porta aberta");
             Stand(At(-1.8f, 0.1f, 5f), At(0f, 0f, 0f));
             yield return Shut();
             Check(!door.isOpen && Blocked(), "fechou de novo para a prova");
@@ -143,7 +142,35 @@ namespace Ilhado
                 yield return Wait(0.8f);
                 Check(door.isOpen && me.inventory.ServerCount(Game.items.IndexOf(MafiaRules.vaultKeyId)) == 0, "chave abre e é gasta");
             }
+            if (!door.isOpen) net.vaultOpen.Value = true;
+            yield return Wait(1f);
+            yield return Garden();
+            Check(Game.save != null && Game.save.SaveSilently(), "mundo gravado para a volta");
             yield return End("cofre");
+        }
+
+        static IEnumerator Garden()
+        {
+            Vector3[] spots = { new Vector3(4.6f, 0f, -7.1f), new Vector3(-2.4f, 0f, 9.4f), new Vector3(-27f, 0f, -2f), new Vector3(-19.4f, 0f, -17f), new Vector3(-23.4f, 0f, -24f), new Vector3(-25.4f, 0f, -42f), new Vector3(-24.4f, 0f, -52f) };
+            for (int i = 0; i < spots.Length; i++)
+            {
+                Vector3 high = At(spots[i].x, 7.2f, spots[i].z);
+                me.motor.Teleport(high, 0f);
+                yield return Wait(2.2f);
+                float level = me.transform.position.y - At(0f, 0f, 0f).y;
+                Check(level > 4.4f && level < 7f, $"chão por cima do subsolo, ponto {i}: pé a {level:0.00} m do piso de baixo");
+                pilot.DroneShot("jardim_" + i, At(spots[i].x - 6f, 8f, spots[i].z - 6f), At(spots[i].x, 5f, spots[i].z), 70f, 300f);
+            }
+        }
+
+        static IEnumerator Back()
+        {
+            yield return Until(() => door != null, 30f);
+            yield return Wait(1.5f);
+            Check(door != null && net.vaultOpen.Value && door.isOpen && door.openness > 0.99f, "mundo recarregado: porta continua aberta");
+            if (door != null) Check(!Blocked(), "mundo recarregado: passagem livre");
+            if (door != null) Shoot("porta_depois_de_carregar");
+            yield return End("volta");
         }
 
         static IEnumerator Pair()

@@ -130,6 +130,7 @@ def abobada(o, s, eixo, nasce, arcos=(), cor='Brick', faixa='CastleStoneLight', 
 
 def aro_do_cofre(o, c, s):
     x, z0, z1, y = cofreX, 2.4, 4.1, fundo_
+    c.solido(3.1, 13.7, 2.85, 3.65, y - 0.5, y + 3.9)
     c.vazio(x - 1.5, x + 1.5, z0 - 0.02, z1 + 0.02, y, y + 2.75)
     o.passagem('porta do cofre', x, y, (z0 + z1) / 2, 0, 1.3)
 
@@ -476,6 +477,7 @@ def por_fora(o, c, s):
         for x, l in ((-10.7, 1), (10.7, 1), (-10.7, -1), (10.7, -1)):
             b.k.path([(x, 4.84, l * 9.5), (x, 4.4, l * 9.44), (x, 3.9, l * 9.14), (x, 0.3, l * 9.14), (x, 0.02, l * 9.3)], 0.065, 8, 'CopperWorn', (True, True), False)
             for y in (1.2, 3.3): b.k.tijolo(x - 0.09, y, l * 9.1 - 0.1, x + 0.09, y + 0.06, l * 9.1 + 0.14, 'SteelGrayDark')
+        for q, (pts, larg, alto) in enumerate(((((4.3, 9.3), (7.0, 9.42), (10.4, 9.3)), 0.9, 0.34), (((-10.4, 9.32), (-7.4, 9.45), (-3.9, 9.34)), 0.95, 0.38), (((-5.6, -9.36), (-2.0, -9.5), (1.6, -9.42), (4.6, -9.34)), 1.0, 0.4), (((11.36, 3.9), (11.5, 0.6), (11.4, -3.6)), 0.95, 0.36), (((-11.36, -5.4), (-11.5, -7.0), (-11.34, -8.8)), 0.9, 0.34))): lombada(bloco('neve_pe'), [(x, 0.0, z) for x, z in pts], larg, alto, 30 + q, fundo=0.1, treme=0.45, abas=0.12)
         xl, yl = -6.75, 11.2
         for a in (-1, 1):
             for e in (-1, 1): b.k.tijolo(xl + a * 0.85 - 0.11, yl - 0.9, e * 0.85 - 0.11, xl + a * 0.85 + 0.11, yl + 1.93, e * 0.85 + 0.11, 'WoodDark')
@@ -516,7 +518,7 @@ def mansao_adega():
     y = fundo_
     o.vistas += [('chegada', (9.0, 1.7, 24.0), (-1.0, 3.6, 4.0)), ('lado', (-24.0, 1.7, 14.0), (-4.0, 4.0, 0.0)), ('porta_cofre', (6.0, y + 1.7, 10.6), (8.4, y + 1.2, 3.4), 17), ('cofre_dentro', (8.4, y + 1.7, 2.0), (8.4, y + 1.0, -6.0), 15), ('barris_longe', (-3.8, y + 1.7, 1.0), (-18.0, y + 1.6, -1.0), 15), ('tunel_fim', (-15.0, y + 1.7, -14.0), (-15.0, y + 1.4, -26.0), 16)]
     motiva(o)
-    neva(o, degelo=0.0, menos=[(-1.0, 10.1, 2.2), (-1.0, 12.4, 1.9), (-12.3, 0.0, 2.6), (-12.3, 4.2, 1.5), (-6.75, 0.0, 1.5)])
+    neva(o, degelo=0.0, menos=[(-1.0, 10.9, 1.25), (-1.0, 12.4, 1.9), (-12.3, 0.0, 2.6), (-12.3, 4.2, 1.5), (-6.75, 0.0, 0.9)])
     o.termina()
 
 
@@ -592,13 +594,20 @@ def mansao_tunel():
 
     def fora():
         b = bloco('pedras')
-        for i, (x, z, r) in enumerate(((-3.6, 18.1, 1.2), (-5.4, 17.9, 0.9), (6.2, 18.0, 1.25), (7.9, 17.7, 0.85), (-7.2, 14.4, 1.2), (9.4, 13.6, 1.3), (-2.8, 2.4, 1.1), (6.4, 1.8, 1.2), (1.8, -2.0, 0.9))):
-            y = min(morro.altura(x + a, z + e) if z + e < face else 0.0 for a in (-r, 0, r) for e in (-r, 0, r))
+        for i, (x, z, r) in enumerate(((-3.3, 17.5, 1.3), (-4.9, 17.45, 1.15), (-6.4, 17.3, 1.0), (5.8, 17.5, 1.35), (7.4, 17.4, 1.1), (8.8, 17.2, 0.9), (-7.2, 14.4, 1.2), (9.4, 13.6, 1.3), (-2.8, 2.4, 1.1), (6.4, 1.8, 1.2), (1.8, -2.0, 0.9), (-10.6, 15.8, 0.7), (-12.4, 11.0, 0.9), (-11.6, 4.6, 0.6), (-9.0, -0.6, 0.85), (12.6, 16.4, 0.8), (14.6, 9.4, 0.7), (13.0, 2.8, 0.95), (8.6, -3.6, 0.6), (-11.8, 18.6, 0.45), (11.4, 20.2, 0.5), (-8.2, 21.0, 0.4))):
+            y = min(morro.altura(x + a, z + e) if z + e < face else 0.0 for a in (-r, 0, r) for e in (-r, 0, r)) if z < 16.5 else 0.8 - r * 1.3
             pinta = b.k.tri
             b.k.tri = lambda p, q, w, cor, *m: pinta(p, q, w, 'Snow' if cor == 'MossRock' else cor, *m)
-            penedo(b, (x, y + r * 0.3, z), (r * 1.25, r, r * 0.95), 300 + i, i * 35, ('RockMid',), 28, 0.5)
+            penedo(b, (x, y + r * 0.3, z), (r * 1.3, r, r * 1.05), 300 + i, i * 35, ('RockMid',), 28, 0.5)
             del b.k.tri
-        for i, (x, z, r, h) in enumerate(((-2.4, 19.6, 1.0, 0.5), (5.2, 19.4, 1.1, 0.55), (-5.0, 19.3, 0.9, 0.4))): monte_neve(b, x, 0, z, r, h, i + 3, 1.4, i * 40)
+        for i, (x, z, r, h) in enumerate(((-4.0, 18.9, 1.3, 0.55), (6.4, 18.9, 1.4, 0.6), (-7.6, 18.2, 1.2, 0.45), (9.8, 17.6, 1.1, 0.4))): monte_neve(b, x, 0, z, r, h, i + 3, 1.4, i * 40)
+        rng = random.Random(12)
+        meio_ = lambda z: 1.2 + 0.9 * math.sin((z - face) * 0.33)
+        zs = [face + 0.05 + q * 0.8 for q in range(13)]
+        bordas = [(meio_(z) - 1.35 - rng.uniform(0, 0.35) + 0.05 * q, meio_(z) + 1.35 + rng.uniform(0, 0.35) - 0.05 * q) for q, z in enumerate(zs)]
+        for (a0, a1), (d0, d1), z0, z1 in zip(bordas, bordas[1:], zs, zs[1:]):
+            m0, m1 = (a0 + a1) / 2, (d0 + d1) / 2
+            for p0, p1, q0, q1, cor in ((a0, m0 - 0.5, d0, m1 - 0.5, 'SnowShadow'), (m0 - 0.5, m0 + 0.5, m1 - 0.5, m1 + 0.5, 'SnowMid'), (m0 + 0.5, a1, m1 + 0.5, d1, 'SnowShadow')): b.d.quad((p0, 0.03, z0), (q0, 0.03, z1), (q1, 0.03, z1), (p1, 0.03, z0), cor)
         beira = [(x_ * 0.25 - 0.3, 3.44 + 0.02 * (x_ % 3), face + 0.42) for x_ in range(13)]
         pingentes(bloco('verde_gelo'), beira[1], beira[-2], 0.42, 3.0)
     o.depois.append(fora)
