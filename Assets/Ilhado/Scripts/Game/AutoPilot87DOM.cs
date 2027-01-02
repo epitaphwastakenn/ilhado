@@ -163,6 +163,9 @@ namespace Ilhado
                 End(pilot);
                 yield break;
             }
+            dom.wantedRefuge = "dom_sacada";
+            dom.ServerSit(At(0f, 0f), Yaw());
+            yield return new WaitForSeconds(0.9f);
             Portrait(pilot, dom, "01_sentado", 28f, 0.75f, 3.9f, 1f);
             Portrait(pilot, dom, "02_rosto", 12f, 0.02f, 1.25f, 1.42f);
             Portrait(pilot, dom, "03_lado", 88f, 0.4f, 3.6f, 0.9f);
@@ -188,8 +191,9 @@ namespace Ilhado
             yield return Shoot(pilot, dom, EnemyBehaviourDom.smoking, 1.2f, "13_fumaca", 30f, 6f);
             yield return Shoot(pilot, dom, EnemyBehaviourDom.fleeing, 0.7f, "14_foge", 60f);
             yield return Shoot(pilot, dom, EnemyBehaviourDom.drawing, 0.35f, "15_casaco", 40f);
-            Put(player, 0f, 5f);
-            if (!house) player.ServerTeleport(dom.transform.position + dom.transform.forward * 3f, dom.transform.eulerAngles.y + 180f);
+            player.ServerTeleport(dom.transform.position + dom.transform.forward * 2f + Vector3.up * 0.1f, dom.transform.eulerAngles.y + 180f);
+            yield return new WaitForSeconds(1f);
+            Portrait(pilot, dom, "15b_sacada", 35f, 0.7f, 4.4f, 1f, 50f);
             yield return Shoot(pilot, dom, EnemyBehaviourDom.slashWind, 0.35f, "16_espada_arma", 30f);
             yield return Shoot(pilot, dom, EnemyBehaviourDom.slashing, 0.05f, "17_espada", 40f);
             yield return Shoot(pilot, dom, EnemyBehaviourDom.lungeWind, 0.5f, "18_estocada_arma", 60f);

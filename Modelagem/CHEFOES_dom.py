@@ -34,7 +34,11 @@ def limb(p, side_x):
 
 def body_skin(p):
     y = p[:, 1]
-    up, low = gente.torso_skin(p), gente.leg_skin(p)
+    q = np.abs(p) * (1, 1, 1)
+    q[:, 0], q[:, 1:] = np.maximum(np.abs(p[:, 0]), 1e-3), p[:, 1:]
+    one, share = gente.leg_skin(q), gente.smooth(-0.035, 0.035, p[:, 0])
+    low = {part + side: one[part + 'R'] * (share if side == 'R' else 1 - share) for part in ('Leg', 'Shin', 'Foot') for side in 'LR'}
+    up = gente.torso_skin(p)
     t = gente.smooth(0.6, 0.86, y)
     return {b: up.get(b, 0) * t + low.get(b, 0) * (1 - t) for b in set(up) | set(low)}
 
@@ -531,16 +535,19 @@ def collar():
         ring.append((math.sin(r) * (0.21 + 0.1 * math.sin(math.radians(a))), 1.4 - 0.05 * math.sin(math.radians(a)) - 0.12 * t ** 4, math.cos(r) * 0.17 - 0.015))
     c.chain(ring, [0.082, 0.082, 0.084, 0.088, 0.092, 0.092, 0.088, 0.078, 0.055], k=0.03, both=True)
     end = np.array(ring[-1])
-    c.chain([end, (0.2, 1.17, 0.215), (0.225, 1.05, 0.25)], [0.055, 0.056, 0.034], k=0.03, both=True)
+    low, tip = front(plain, 0.222, 1.17, 0.03)[0], front(plain, 0.245, 1.05, 0.03)[0]
+    c.chain([end, low, tip], [0.055, 0.056, 0.034], k=0.03, both=True)
     out = c.mesh(1250, 'White')
     rng = np.random.default_rng(4)
     tufts = Pile()
     normals = c.gradient(out.points)
     outer = np.nonzero((normals[:, 1] > -0.5) & (c.value(out.points) < 0.02))[0]
-    for i in rng.choice(outer, 150, replace=False):
+    for i in rng.choice(outer, 190, replace=False):
         q, n = out.points[i], normals[i]
         way = unit(n * 0.8 + np.array((0, -0.75, 0)) + rng.normal(0, 0.25, 3))
-        tufts.spike(q - n * 0.012, q + way * rng.uniform(0.032, 0.056), rng.uniform(0.012, 0.018), 'White', 'Torso', 4, steps=1, blunt=0.05)
+        reach = q + way * rng.uniform(0.032, 0.056)
+        if plain.value(np.stack([q, reach])).min() < 0.016: continue
+        tufts.spike(q - n * 0.012, reach, rng.uniform(0.012, 0.018), 'White', 'Torso', 4, steps=1, blunt=0.05)
     out.join(tufts)
 
     def tone(p, n):
@@ -554,9 +561,9 @@ def collar():
 
 def build():
     s = Studio('dom_bellacorte')
-    for made, skin in ((trousers(), body_skin), (shoes(), gente.leg_skin), (torso(), gente.torso_skin), (blazer(), hem_skin), (lapels(), hem_skin), (trimmings(), gente.torso_skin), (sleeves(), gente.arm_skin), (cuffs(), gente.arm_skin)): s.add('Corpo', *made, skin=skin)
+    for made, skin in ((trousers(), body_skin), (shoes(), gente.leg_skin), (torso(), gente.torso_skin), (blazer(), hem_skin), (lapels(), hem_skin), (trimmings(), gente.torso_skin), (sleeves(), gente.arm_skin), (cuffs(), gente.arm_skin)): s.add('Corpo', *made, skin=skin, shade=0.45)
     skin, tone, ring, jewel = hands()
-    s.add('Corpo', skin, tone, skin=hand_skin, density=1.3)
+    s.add('Corpo', skin, tone, skin=hand_skin, density=1.3, shade=0.4)
     s.add('Corpo', ring, jewel, skin=bone_skin('FingersL'), density=1.6)
     s.add('Cabeca', *face(), 'Head', (0, 1.4, 0), density=1.7)
     s.add('Cabeca', *hair(), 'Head', (0, 1.4, 0), density=1.2)

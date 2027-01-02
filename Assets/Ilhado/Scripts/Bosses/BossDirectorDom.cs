@@ -77,8 +77,15 @@ namespace Ilhado
             }
             AddRandom(items, ItemCategory.Mod, Rarity.Epic, 1, false);
             AddRandom(items, ItemCategory.Ammo, Rarity.Relic, 2, true);
-            Vector3 at = mind.transform.position + mind.transform.forward * 0.9f;
-            if (Physics.Linecast(mind.transform.position + Vector3.up, at + Vector3.up, Layers.groundMask, QueryTriggerInteraction.Ignore)) at = mind.transform.position;
+            Vector3 at = mind.transform.position;
+            for (int i = 0; i < 8; i++)
+            {
+                Vector3 side = mind.transform.position + Quaternion.Euler(0f, mind.transform.eulerAngles.y + 90f + i * 45f, 0f) * Vector3.forward * 1.9f;
+                if (Physics.CheckSphere(side + Vector3.up * 0.9f, 0.6f, Layers.groundMask, QueryTriggerInteraction.Ignore) || !Physics.Raycast(side + Vector3.up, Vector3.down, 1.6f, Layers.groundMask, QueryTriggerInteraction.Ignore)) continue;
+                if (Physics.Linecast(mind.transform.position + Vector3.up, side + Vector3.up, Layers.groundMask, QueryTriggerInteraction.Ignore)) continue;
+                at = side;
+                break;
+            }
             BossChest chest = lootBuffer.Count > 0 ? BossChest.ServerSpawn(ChestPrefab(), at, mind.transform.eulerAngles.y + 180f, "Baú do Dom", lootBuffer) : null;
             for (int i = 0; chest == null && i < lootBuffer.Count; i++) WorldItem.ServerSpawn(lootBuffer[i], at + new Vector3(Random.Range(-0.7f, 0.7f), 0.5f, Random.Range(-0.7f, 0.7f)));
             lootBuffer.Clear();

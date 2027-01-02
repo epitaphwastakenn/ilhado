@@ -120,9 +120,9 @@ namespace Ilhado.EditorTools
 
         static GameObject DomSmoke()
         {
-            GameObject root = Burst("DomFumaca", 6.2f, 34, 1.5f, 2.6f, Swatch.Smoke, Swatch.White, -0.015f, 85f, 1.6f);
+            GameObject root = Burst("DomFumaca", 6.2f, 46, 1.9f, 2.9f, Swatch.Smoke, Swatch.White, -0.03f, 52f, 1.7f);
             GameObject low = BuildKit.NewObject("Rente", root.transform);
-            ConfigureBurst(BuildKit.AddBurstParticles(low, particle, 22, 5.4f, 2.4f, 1.9f), Swatch.Smoke, Swatch.White, 0f, 88f, 0.8f);
+            ConfigureBurst(BuildKit.AddBurstParticles(low, particle, 30, 5.8f, 2.2f, 2.3f), Swatch.Smoke, Swatch.White, -0.01f, 80f, 1.2f);
             return SaveVfx(root, 6.6f);
         }
 

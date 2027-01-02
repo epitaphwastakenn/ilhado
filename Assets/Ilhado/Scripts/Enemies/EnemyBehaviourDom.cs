@@ -72,10 +72,12 @@ namespace Ilhado
         public bool isFighting => enemy != null && enemy.isAlive && phase.Value > talking;
         public override bool isBusy => true;
         public override bool plainBody => true;
+        public override bool passesPlayers => phase.Value == lunging;
         public bool tableDown => (marks.Value & tableMark) != 0;
         public bool coatOff => (marks.Value & coatMark) != 0;
         public int helperCount => helpers.Count;
         public int unstuckCount { get; private set; }
+        public string wantedRefuge { get; set; }
         public PlayerAgent foe => prey;
         Vector3 seatPoint => new Vector3(seat.Value.x, seat.Value.y, seat.Value.z);
         Vector3 seatFront => Quaternion.Euler(0f, seat.Value.w, 0f) * Vector3.forward;

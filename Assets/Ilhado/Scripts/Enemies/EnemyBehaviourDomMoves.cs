@@ -350,6 +350,7 @@ namespace Ilhado
                     if (hook.tag != tag || (hook.position - seatPoint).sqrMagnitude > 70f * 70f) continue;
                     float value = Random.Range(0f, 25f);
                     if (Alive(prey)) value += Mathf.Min(20f, Vector3.Distance(hook.position, prey.transform.position));
+                    if (tag == wantedRefuge) value += 100f;
                     if (value <= best) continue;
                     best = value;
                     goal = hook.position;
