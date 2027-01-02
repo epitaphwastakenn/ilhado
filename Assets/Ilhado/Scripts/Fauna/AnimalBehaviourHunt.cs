@@ -82,7 +82,7 @@ namespace Ilhado
             prey = other;
             watchedFor = 0f;
             hasGoal = false;
-            bitesLeft = 3;
+            bitesLeft = other == null && kind.damage >= 30f ? 2 : 3;
             chaseStart = transform.position;
             Enter(AnimalState.Stalk);
         }

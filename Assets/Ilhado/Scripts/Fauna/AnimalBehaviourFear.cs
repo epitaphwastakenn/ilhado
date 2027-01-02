@@ -17,6 +17,9 @@ namespace Ilhado
         float trust;
         float zigzag;
         float zigzagAt;
+        Vector3 liftSpot;
+        float liftAt;
+        float liftUntil;
 
         protected float AlertRange(PlayerAgent player, float distance, Vector3 position)
         {
@@ -39,6 +42,7 @@ namespace Ilhado
                 panicAt = 0f;
                 ServerScare(panicFrom, panicSeconds);
             }
+            LiftHead();
             minded = null;
             closeness = 9f;
             if (isTamed || state == AnimalState.Attack) return;
@@ -136,6 +140,29 @@ namespace Ilhado
             Enter(AnimalState.Alert);
             hasGoal = false;
             patience = Random.Range(3.5f, 6.5f);
+            liftUntil = 0f;
+            if (minded == null || herd == null) return;
+            for (int i = 0; i < herd.members.Count; i++) if (herd.members[i] != this) herd.members[i].Notice(minded.transform.position, transform.position);
+        }
+
+        void Notice(Vector3 threat, Vector3 friend)
+        {
+            if (!isCalm || state == AnimalState.Sleep || state == AnimalState.Alert || liftAt > 0f || Time.time < peaceUntil) return;
+            float gap = Planar(friend, transform.position);
+            if (gap > 16f) return;
+            liftSpot = threat;
+            liftAt = Time.time + Random.Range(0.15f, 0.5f) + gap * 0.04f;
+        }
+
+        void LiftHead()
+        {
+            if (liftAt <= 0f || Time.time < liftAt) return;
+            liftAt = 0f;
+            if (!isCalm) return;
+            hasGoal = false;
+            patience = 9f;
+            liftUntil = Time.time + Random.Range(2f, 4f);
+            Enter(AnimalState.Alert);
         }
 
         void BeginCurious()
@@ -148,6 +175,11 @@ namespace Ilhado
         Vector3 StayAlert(Vector3 position)
         {
             if (minded != null) enemy.Face(minded.transform.position - position);
+            if (minded == null && Time.time < liftUntil)
+            {
+                enemy.Face(liftSpot - position);
+                return Vector3.zero;
+            }
             if (minded == null && phaseClock > 1.5f || closeness > 1.3f && phaseClock > 2f)
             {
                 peaceUntil = Time.time + Random.Range(2f, 5f);

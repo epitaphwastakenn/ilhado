@@ -180,7 +180,7 @@ namespace Ilhado
             TerrainGenerator terrain = Game.terrain;
             if (terrain == null || !terrain.isGenerated) return false;
             float water = terrain.WaterLevelAt(position.x, position.z);
-            float wade = enemy.height * 0.75f;
+            float wade = AnimalRoster.WaterlineOf(kind, enemy.height);
             if (terrain.GetHeight(position.x, position.z) > water - wade - 0.1f || position.y > water + 0.4f) return false;
             Vector3 velocity = Vector3.MoveTowards(Flat(enemy.velocity), Flat(desired) * 0.7f, 5f * dt);
             velocity.y = Mathf.Clamp((water - wade - position.y) * 3f, -2.5f, 2.5f);

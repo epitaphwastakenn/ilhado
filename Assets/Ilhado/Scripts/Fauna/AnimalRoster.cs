@@ -61,6 +61,17 @@ namespace Ilhado
 
         public static bool Hunts(string hunter, string prey) => Array.IndexOf(PreyOf(hunter), prey) >= 0;
 
+        public static float WaterlineOf(AnimalKind kind, float height)
+        {
+            switch (kind.id)
+            {
+                case "capivara": return 0.43f;
+                case "jacare": return 0.262f;
+                case "urso_polar": return 1f;
+                default: return height * 0.72f;
+            }
+        }
+
         public static bool Scavenges(string id) => id == "hiena" || id == "raposa_artica" || id == "urso_pardo" || id == "urso_polar";
 
         public static bool IsSea(AnimalKind kind) => kind.home == AnimalHome.OpenSea || kind.home == AnimalHome.Deep || kind.home == AnimalHome.Shallows;
