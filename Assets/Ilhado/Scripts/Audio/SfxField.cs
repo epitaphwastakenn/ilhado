@@ -369,7 +369,7 @@ namespace Ilhado
                 case SfxId.VolcanoBomb: return new SfxSettings { volume = 0.95f, pitchVariance = 0.05f, minInterval = 0.04f, maxVoices = 4, priority = 6, maxDistance = 420f, standIn = SfxId.Explosion };
                 case SfxId.LavaLoop: return new SfxSettings { volume = 0.7f, priority = 5, maxDistance = 42f, standIn = SfxId.FireCrackle };
                 case SfxId.ReelClick: return new SfxSettings { volume = 0.45f, pitchVariance = 0.03f, maxVoices = 6, priority = 4, maxDistance = 12f, standIn = SfxId.GeigerTick };
-                default: return new SfxSettings();
+                default: return SfxFauna.SettingsOf(id);
             }
         }
 
