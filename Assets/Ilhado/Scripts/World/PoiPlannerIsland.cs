@@ -32,16 +32,26 @@ namespace Ilhado
         const float spreadBonus = 4.5f;
         const float shoreCost = 26f;
         const float zoneSkirt = 22f;
+        const float zoneSqueezed = 12f;
+        const float dugLevel = 3.4f;
+        const float squeezed = 4.5f;
         const float crestReach = 46f;
         const float moveLeast = 22f;
-        const int snowLayouts = 9;
+        const int snowLayouts = 10;
+        const int barrenLayouts = 5;
+        const int mostLaps = 48;
+        const int lapsGood = 3;
+        const int vital = 4;
+        const int snowTries = 12;
+        const int barrenTries = 4;
         const int mostMoves = 9;
-        const int snowGood = 8;
+        const int snowGood = 10;
         const float servedCost = 900f;
-        const int packTries = 140;
+        const int packStarts = 2;
+        const int packSteps = 260;
+        const int packGuesses = 14;
         const float packRadius = 44f;
         const float heavyRadius = 66f;
-        const int packEnough = 14;
         const int movesEach = 4;
         static readonly float[] stages = { 1f, 0.75f, 0.5f, 0.3f };
 
@@ -73,23 +83,33 @@ namespace Ilhado
             bool snowy = settings.biome == Biome.Tundra;
             int turns = snowy ? snowLayouts : layoutsPerStage;
             int wanted = snowy ? snowGood : goodLayouts;
-            for (int s = 0; s < stages.Length && good == 0; s++)
+            for (int s = 0; s < (snowy ? 1 : stages.Length) && good == 0; s++)
             {
-                for (int turn = 0; turn < turns && good < wanted; turn++)
+                for (int turn = 0; turn < turns && good < wanted && (!snowy || good > 0 || turn < barrenLayouts); turn++)
                 {
                     var random = new System.Random(WorldNoise.Combine(settings.seed, 52361 + s * 97 + turn));
-                    List<PoiSite> layout = Arrange(lots, snowy ? Pack(lots, stages[s], turn, random) : null, stages[s], turn, random, out int missing, out float cost);
+                    List<PoiSite> layout = Arrange(lots, snowy ? Pack(lots, stages[s], turn, random, packStarts, out _) : null, stages[s], turn, random, out int missing, out float cost);
                     if (missing == 0) good++;
                     else Order(lots);
                     plans.Add((layout, missing, cost));
                 }
+            }
+            for (int lap = 0; snowy && lap < mostLaps && good < lapsGood; lap++)
+            {
+                var random = new System.Random(WorldNoise.Combine(settings.seed, 90017 + lap * 911));
+                Dictionary<Lot, Spot> packed = Pack(lots, 0.05f, lap % 6, random, 1, out bool whole);
+                if (!whole && (good > 0 || lap % 8 != 7)) continue;
+                Order(lots);
+                List<PoiSite> layout = Arrange(lots, packed, 0.05f, lap % 6, random, out int missing, out float cost);
+                if (missing == 0) good++;
+                plans.Add((layout, missing, cost));
             }
             plans.Sort((a, b) => a.missing != b.missing ? a.missing.CompareTo(b.missing) : a.cost.CompareTo(b.cost));
             long fitted = watch.ElapsedMilliseconds;
             int tries = 0;
             int chosen = 0;
             int least = int.MaxValue;
-            for (int k = 0; k < Mathf.Min(plans.Count, least >= (settings.biome == Biome.Island ? 4 : 1) ? roadTries + 5 : roadTries) && least > 0; k++)
+            for (int k = 0; k < Mathf.Min(plans.Count, settings.biome == Biome.Tundra ? plans[0].missing > 0 ? barrenTries : snowTries : least >= 4 ? roadTries + 5 : roadTries) && least > 0; k++)
             {
                 tries++;
                 int faults = Connect(plans[k].layout) + plans[k].missing * 9;
@@ -132,7 +152,7 @@ namespace Ilhado
                     if ((point - before.center).sqrMagnitude < moveLeast * moveLeast) continue;
                     float score = lot.spots[s].score + (float)random.NextDouble() * 14f - lot.spots[s].probe.level * lot.wish.high - point.y * lot.wish.north;
                     if (score >= limit || !Roomy(layout, lot, point, 0.3f, ref score) || score >= limit) continue;
-                    if (!Roadless(before) && !Served(point, lot.radius) || OnRoad(point, lot.radius) || (lot.set.shores.Length > 0 || lot.set.sloped || lot.spots[s].probe.lake) && Stuck(layout, Raise(lot, lot.spots[s], 0, random), false, true)) continue;
+                    if (!Roadless(before) && !Served(point, lot.radius) || OnRoad(point, lot.radius, Roadless(before)) || (lot.set.shores.Length > 0 || lot.set.sloped || lot.spots[s].probe.lake) && Stuck(layout, Raise(lot, lot.spots[s], 0, random), false, true)) continue;
                     limit = score;
                     pick = s;
                 }
@@ -160,12 +180,12 @@ namespace Ilhado
             return fine >= 4;
         }
 
-        bool OnRoad(Vector2 point, float radius)
+        bool OnRoad(Vector2 point, float radius, bool every)
         {
             for (int l = 0; l < network.lines.Count; l++)
             {
                 RoadLine line = network.lines[l];
-                if (line.site >= 0 || line.kind == RoadClass.Track) continue;
+                if (line.site >= 0 || !every && line.kind == RoadClass.Track) continue;
                 for (int k = 0; k < line.points.Length; k += 3) if ((line.points[k] - point).sqrMagnitude < radius * radius) return true;
             }
             return false;
@@ -196,6 +216,7 @@ namespace Ilhado
             {
                 PoiSite site = layout[i];
                 site.info.index = i;
+                if (settings.biome == Biome.Tundra) site.yaw = site.raisedYaw;
                 site.seed = WorldNoise.Combine(settings.seed, 7001 + i * 131 + (int)site.info.kind);
                 sites.Add(site);
             }
@@ -204,7 +225,7 @@ namespace Ilhado
             for (int i = 0; i < sites.Count; i++)
             {
                 if (sites[i].piece.Length == 0 || Roadless(sites[i])) continue;
-                faults += sites[i].gates.Count == 0 ? sites[i].info.kind == PoiKind.Cabin ? 2 : 4 : Mathf.Max(0, Gates(sites[i]) - sites[i].gates.Count);
+                faults += sites[i].gates.Count == 0 ? sites[i].info.kind == PoiKind.Cabin ? 2 : 4 : Mathf.Max(0, Gates(sites[i]) - sites[i].gates.Count) * (settings.biome == Biome.Tundra ? 2 : 1);
             }
             for (int l = 0; l < network.lines.Count; l++) if (network.lines[l].site < 0 && Tramples(network.lines[l])) faults += 5;
             return faults;
@@ -262,6 +283,7 @@ namespace Ilhado
                         float score = probe.score + (built ? 0f : Preference(lot.rule.kind, point) + Lowland(lot.rule.kind, probe.level));
                         if (cut > 0f) score = probe.relief * 0.4f;
                         else if (built) score += Mathf.Max(0f, probe.relief - radius * 0.1f) * 1.4f;
+                        if (built && !coast && settings.biome == Biome.Tundra && lot.set.pits.Length > 0 && probe.level < sea + dugLevel) score += shoreCost;
                         if (lot.wish.inland > 0f && Coastal(point, radius, lot.wish.inland)) score += shoreCost;
                         var spot = new Spot { point = point, probe = probe, score = score };
                         if ((coast || lakeside || built && lot.set.sloped) && Stuck(none, Raise(lot, spot, 0, still), false, true)) continue;
@@ -317,42 +339,78 @@ namespace Ilhado
 
         static void Order(List<Lot> lots) => lots.Sort((a, b) => a.rank != b.rank ? b.rank.CompareTo(a.rank) : string.CompareOrdinal(a.rule.names[0], b.rule.names[0]));
 
-        Dictionary<Lot, Spot> Pack(List<Lot> lots, float strict, int turn, System.Random random)
+        Dictionary<Lot, Spot> Pack(List<Lot> lots, float strict, int turn, System.Random random, int starts, out bool whole)
         {
-            List<Lot> large = lots.FindAll(lot => lot.radius >= packRadius || lot.rule.kind == PoiKind.BossArena);
+            List<Lot> large = lots.FindAll(lot => lot.radius >= packRadius || lot.rule.kind == PoiKind.BossArena || !(lot.set is null) && lot.wish.lake > 0f && lot.set.shores.Length == 0);
             Dictionary<Lot, Spot> best = null;
             float least = float.MaxValue;
-            int whole = 0;
-            for (int k = 0; k < packTries && whole < packEnough; k++)
+            for (int k = 0; k < starts; k++)
             {
-                var chosen = new Dictionary<Lot, Spot>();
-                var layout = new List<PoiSite>();
-                float cost = 0f;
-                for (int i = large.Count - 1; i > 0 && k > 2; i--)
-                {
-                    int j = random.Next(i + 1);
-                    (large[i], large[j]) = (large[j], large[i]);
-                }
-                for (int i = 0; i < large.Count; i++)
-                {
-                    Lot lot = large[i];
-                    int pick = Pick(layout, lot, k < packTries / 2 || k % 2 == 0 ? strict : 0.05f, turn + k / 4, random, out _);
-                    if (pick < 0)
-                    {
-                        cost += 1000f + lot.radius * 10f;
-                        continue;
-                    }
-                    Spot spot = lot.spots[pick];
-                    cost += spot.score - spot.probe.level * lot.wish.high;
-                    chosen[lot] = spot;
-                    layout.Add(Raise(lot, spot, layout.Count, random));
-                }
-                if (chosen.Count == large.Count) whole++;
+                Dictionary<Lot, Spot> chosen = Juggle(large, strict, turn + k * 2, random, out float cost);
                 if (cost >= least) continue;
                 least = cost;
                 best = chosen;
             }
+            whole = best != null && best.Count == large.Count;
             return best;
+        }
+
+        Dictionary<Lot, Spot> Juggle(List<Lot> large, float strict, int turn, System.Random random, out float cost)
+        {
+            var chosen = new Dictionary<Lot, Spot>();
+            var holders = new List<Lot>();
+            var layout = new List<PoiSite>();
+            var waiting = new List<Lot>(large);
+            var alone = new List<PoiSite> { null };
+            var clash = new List<int>();
+            var fewest = new List<int>();
+            for (int step = 0; step < packSteps && waiting.Count > 0; step++)
+            {
+                Lot lot = waiting[0];
+                waiting.RemoveAt(0);
+                if (lot.spots.Count == 0) continue;
+                float tight = step < packSteps / 3 ? strict : 0.05f;
+                int pick = Pick(layout, lot, tight, turn, random, out _);
+                if (pick < 0)
+                {
+                    float lightest = float.MaxValue;
+                    for (int t = 0; t < packGuesses; t++)
+                    {
+                        int guess = random.Next(lot.spots.Count);
+                        PoiSite trial = Raise(lot, lot.spots[guess], 0, random);
+                        float weight = lot.spots[guess].score * 0.4f - lot.spots[guess].probe.level * lot.wish.high * 0.4f;
+                        clash.Clear();
+                        for (int i = 0; i < layout.Count; i++)
+                        {
+                            alone[0] = layout[i];
+                            float ignored = 0f;
+                            if (Roomy(alone, lot, trial.center, 0.05f, ref ignored) && (lot.set is null || !FixedYaw(trial) || !Stuck(alone, trial, false, true))) continue;
+                            clash.Add(i);
+                            weight += layout[i].info.radius;
+                        }
+                        if (weight >= lightest) continue;
+                        lightest = weight;
+                        pick = guess;
+                        fewest.Clear();
+                        fewest.AddRange(clash);
+                    }
+                    for (int i = fewest.Count - 1; i >= 0; i--)
+                    {
+                        Lot evicted = holders[fewest[i]];
+                        holders.RemoveAt(fewest[i]);
+                        layout.RemoveAt(fewest[i]);
+                        chosen.Remove(evicted);
+                        waiting.Add(evicted);
+                    }
+                }
+                chosen[lot] = lot.spots[pick];
+                holders.Add(lot);
+                layout.Add(Raise(lot, lot.spots[pick], layout.Count, random));
+            }
+            cost = 0f;
+            for (int i = 0; i < waiting.Count; i++) cost += 1000f + waiting[i].radius * 10f;
+            foreach (KeyValuePair<Lot, Spot> pair in chosen) cost += pair.Value.score - pair.Value.probe.level * pair.Key.wish.high;
+            return chosen;
         }
 
         List<PoiSite> Arrange(List<Lot> lots, Dictionary<Lot, Spot> packed, float strict, int turn, System.Random random, out int missing, out float cost)
@@ -384,7 +442,7 @@ namespace Ilhado
 
                 if (pick < 0)
                 {
-                    missing++;
+                    missing += settings.biome == Biome.Tundra && (lot.radius >= heavyRadius || lot.wish.group != null) ? vital : 1;
                     cost += lot.radius;
                     lot.rank += 45f;
                     continue;
@@ -423,6 +481,7 @@ namespace Ilhado
             site.carved = lot.wish.cut > 0f ? probe.relief : 0f;
             site.beach = !(lot.set is null) && probe.lake;
             if (!(lot.set is null)) Fit(site, lot.set);
+            site.raisedYaw = site.yaw;
             return site;
         }
 
@@ -435,8 +494,8 @@ namespace Ilhado
                 PoiSite other = layout[i];
                 float away = Vector2.Distance(other.center, point);
                 float gap = away - other.info.radius - lot.radius;
-                if (gap < Mathf.Max(lot.radius < 24f ? strict < 0.1f ? 6f : strict < 0.4f ? 8f : 14f : strict < 0.1f ? 8f : strict < 0.4f ? 12f : 20f, Breath(kind, other.info.kind) * strict) || away < Apart(kind, other.info.kind) * strict) return false;
-                if (settings.biome == Biome.Tundra && gap < zoneSkirt && (kind == PoiKind.DeadZone || other.info.kind == PoiKind.DeadZone)) return false;
+                if (gap < Mathf.Max(lot.radius < 24f ? strict < 0.1f ? 6f : strict < 0.4f ? 8f : 14f : strict < 0.1f ? settings.biome == Biome.Tundra ? squeezed : 8f : strict < 0.4f ? 12f : 20f, Breath(kind, other.info.kind) * strict) || away < Apart(kind, other.info.kind) * strict) return false;
+                if (settings.biome == Biome.Tundra && gap < (strict < 0.06f ? zoneSqueezed : zoneSkirt) && (kind == PoiKind.DeadZone || other.info.kind == PoiKind.DeadZone)) return false;
                 nearest = Mathf.Min(nearest, gap);
                 if (Shuts(other, point, lot.radius)) return false;
                 if (lot.rule.fitted && other.rule.fitted && other.layout == lot.rule.layouts[0] && away < 280f * strict) return false;

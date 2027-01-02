@@ -98,11 +98,29 @@ namespace Ilhado
                 bad += Judge(pilot, fast);
                 if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) continue;
                 yield return new WaitForSeconds(0.6f);
+                Afloat(pilot);
                 pilot.DroneShot("aerea_" + seed, new Vector3(0f, skyHeight, -1f), Vector3.zero, 58f, 3000f);
-                if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-chegadas") >= 0) yield return Arrivals(pilot, seed);
+                if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-chegadas") >= 0 && Option("-chegadaSemente", word) == word) yield return Arrivals(pilot, seed);
             }
             pilot.Note(bad == 0 ? "ILHA TUDO CERTO" : $"ILHA {bad} problemas");
             pilot.Leave();
+        }
+
+        static void Afloat(AutoPilot pilot)
+        {
+            foreach (Renderer one in Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+            {
+                Bounds box = one.bounds;
+                if (!one.enabled || box.size.x < 16f || box.size.z < 16f || box.size.x > 90f || box.size.z > 90f || box.max.y < Game.terrain.seaLevel || Game.terrain.GetHeight(box.center.x, box.center.z) > Game.terrain.seaLevel - 1f) continue;
+                Transform top = one.transform;
+                string path = top.name;
+                while (top.parent != null && path.Length < 120)
+                {
+                    top = top.parent;
+                    path = top.name + "/" + path;
+                }
+                pilot.Note($"  NO MAR {path} material {(one.sharedMaterial != null ? one.sharedMaterial.name : "nenhum")} em {box.center:0} tamanho {box.size:0}");
+            }
         }
 
         static IEnumerator Arrivals(AutoPilot pilot, int seed)

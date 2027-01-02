@@ -24,6 +24,7 @@ namespace Ilhado
         public bool frozen;
         public bool beach;
         public float carved;
+        public float raisedYaw;
         public readonly List<Vector2> gates = new List<Vector2>();
         public float blend;
 
@@ -67,6 +68,7 @@ namespace Ilhado
         public const float arenaKeepOut = 160f;
         const float wideZoneRelief = 22f;
         const float wideZonePond = 10f;
+        const float snowZonePond = 24f;
         const float wideZoneLevel = 5.6f;
         static readonly float[] ringAngles = BuildRing(16);
 
@@ -414,7 +416,7 @@ namespace Ilhado
             probe = new Probe();
             TerrainShape shape = terrain.shape;
             if (kind == PoiKind.FishingCamp) return EvaluateShore(radius, center, reliefLimit, out probe);
-            if (shape != null && shape.pondCount > 0 && shape.InPond(center.x, center.y, WideZone(kind) ? radius - wideZonePond : radius + 6f)) return false;
+            if (shape != null && shape.pondCount > 0 && shape.InPond(center.x, center.y, WideZone(kind) ? radius - (PieceCatalog.Themed(settings.biome, settings.generation) && settings.biome == Biome.Tundra ? snowZonePond : wideZonePond) : radius + 6f)) return false;
             if (shape != null && settings.biome == Biome.Cavern && shape.NearStream(center.x, center.y, radius + 9f)) return false;
             if (pass < 2 && shape != null && settings.biome == Biome.Desert && shape.InCanyon(center.x, center.y)) return false;
             if (shape != null)

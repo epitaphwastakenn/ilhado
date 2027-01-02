@@ -22,6 +22,8 @@ namespace Ilhado
         const float deepestCut = 7f;
 
         readonly RoadNetwork network;
+        const float gateRoom = 9f;
+
         readonly IReadOnlyList<RoadGuard> guards;
         readonly bool soft;
         float[] weight;
@@ -251,6 +253,13 @@ namespace Ilhado
             return surface;
         }
 
+        bool Strays(RoadLine line, int site, float x, float z)
+        {
+            if (!network.pieced || network.biome != Biome.Tundra) return false;
+            line.Nearest(new Vector2(x, z), out float at, 60f);
+            return (site != line.startSite || at > line.startFlat + gateRoom) && (site != line.endSite || line.length - at > line.endFlat + gateRoom);
+        }
+
         void StampLine(RoadLine line, int verts, float step, float origin)
         {
             touched.Clear();
@@ -334,12 +343,13 @@ namespace Ilhado
             for (int i = 0; i < guards.Count; i++)
             {
                 RoadGuard guard = guards[i];
-                if (guard.site == line.startSite || guard.site == line.endSite || guard.site == line.site) continue;
+                bool own = guard.site == line.startSite || guard.site == line.endSite;
+                if (guard.site == line.site || own && !network.pieced) continue;
                 float dx = guard.center.x - x;
                 float dz = guard.center.y - z;
                 float outer = guard.radius + 3.5f;
                 float distance = dx * dx + dz * dz;
-                if (distance >= outer * outer) continue;
+                if (distance >= outer * outer || own && !Strays(line, guard.site, x, z)) continue;
                 result = Mathf.Min(result, TerrainShape.SmoothStep01((Mathf.Sqrt(distance) - guard.radius) / 3.5f));
             }
             return result;

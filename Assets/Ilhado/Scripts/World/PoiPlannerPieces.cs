@@ -21,8 +21,9 @@ namespace Ilhado
         const float narrowest = 1.6f;
         const float hookTurn = 62f;
         const float carvedBlend = 34f;
-        const float wadeDepth = 1.4f;
-        const int wadeSpots = 8;
+        const float wadeDepth = 1.6f;
+        const float lakeBite = 16f;
+        const int wadeSpots = 16;
 
         static Vector2 Heading(float yaw) => new Vector2(Mathf.Sin(yaw * Mathf.Deg2Rad), Mathf.Cos(yaw * Mathf.Deg2Rad));
 
@@ -39,13 +40,15 @@ namespace Ilhado
             TerrainShape shape = terrain.shape;
             if (shape != null)
             {
-                if (shape.pondCount > 0 && shape.InPond(center.x, center.y, radius + 6f)) return false;
+                if (shape.pondCount > 0 && shape.InPond(center.x, center.y, settings.biome == Biome.Tundra && radius > 88f ? radius - lakeBite : radius + 6f)) return false;
                 if (pass < 2 && settings.biome == Biome.Desert && shape.InCanyon(center.x, center.y)) return false;
                 shape.Sample(center.x, center.y, out TerrainTraits traits);
                 if (traits.volcanic > 0.5f) return false;
             }
             if (set.sloped) return EvaluateSlope(set, radius, center, pass, out probe);
-            return EvaluateGround(set.follows, radius, center, reliefLimit, pass, out probe);
+            if (!EvaluateGround(set.follows, radius, center, reliefLimit, pass, out probe)) return false;
+            if (settings.biome == Biome.Tundra && radius > 88f && shape != null && shape.pondCount > 0) probe.score += Mathf.Max(0f, radius + 8f - shape.PondEdgeDistance(center.x, center.y)) * 1.4f;
+            return true;
         }
 
         bool EvaluateSlope(AbismoSet set, float radius, Vector2 center, int pass, out Probe probe)
