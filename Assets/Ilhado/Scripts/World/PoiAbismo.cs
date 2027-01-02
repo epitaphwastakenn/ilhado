@@ -242,6 +242,7 @@ namespace Ilhado
                 case "policia": return "crate_police";
                 case "ferramentas": return "crate_tools";
                 case "arsenal": return "crate_armory";
+                case "familia": return "crate_familia";
                 case "tesouro": return DenLoot.chest;
                 case "tesouro_final": return DenLoot.hoard;
                 default: return null;

@@ -324,6 +324,7 @@ namespace Ilhado
                 canvas.slide = 0f;
             }
             if (wear.shirt >= 0) PaintSleeveCloth(wear, sleeve == viewSleeve);
+            CoatArm(wear, sleeve == viewSleeve);
             CoverArm(wear, sleeve == viewSleeve);
         }
 

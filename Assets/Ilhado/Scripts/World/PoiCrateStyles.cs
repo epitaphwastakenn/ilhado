@@ -31,6 +31,7 @@ namespace Ilhado
         const int wallMask = solidMask | (1 << Layers.pane);
         const float lowHeight = 0.78f;
         const string nobleTable = "crate_nobre";
+        const string familyTable = "crate_familia";
         const string castleTable = "crate_castelo";
         const string mineTable = "crate_mina";
         const string villageTable = "crate_vila";
@@ -39,6 +40,7 @@ namespace Ilhado
         {
             if (spot.table == nobleTable) return CrateStyle.Altar;
             if (spot.table == DenLoot.hoard) return CrateStyle.Altar;
+            if (spot.table == familyTable) return CrateStyle.Wood;
             if (spot.table == castleTable || spot.table == DenLoot.chest) return CrateStyle.Old;
             if (spot.table == mineTable) return CrateStyle.Wood;
             PoiKind kind = sites[spot.poiIndex].info.kind;
@@ -62,7 +64,7 @@ namespace Ilhado
             return !outside && (tag == LootTag.Armory || tag == LootTag.Police) ? CrateStyle.Military : style;
         }
 
-        public static string TitleOf(PoiCrateSpot spot) => spot.table == nobleTable ? "Baú nobre" : spot.table == castleTable ? "Baú do castelo" : spot.table == DenLoot.hoard ? "Tesouro da gruta" : spot.table == DenLoot.chest ? "Baú esquecido" : null;
+        public static string TitleOf(PoiCrateSpot spot) => spot.table == nobleTable ? "Baú nobre" : spot.table == castleTable ? "Baú do castelo" : spot.table == familyTable ? "Caixa da Família" : spot.table == DenLoot.hoard ? "Tesouro da gruta" : spot.table == DenLoot.chest ? "Baú esquecido" : null;
 
         static CrateStyle ChooseCommon(PoiGenerator pois, PoiCrateSpot spot, IReadOnlyList<PoiSite> sites, PoiKind kind)
         {

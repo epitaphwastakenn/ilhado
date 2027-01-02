@@ -9,6 +9,8 @@ namespace Ilhado
         public string[] pieces;
         public ModEffect[] half;
         public ModEffect[] whole;
+        public string halfNote;
+        public string wholeNote;
     }
 
     public static class ClothingSets
@@ -55,7 +57,9 @@ namespace Ilhado
                 name = "Família Bellacorte",
                 pieces = new[] { MafiaRules.hatId, MafiaRules.shirtId, MafiaRules.coatId, MafiaRules.pantsId },
                 half = new ModEffect[0],
-                whole = new ModEffect[0]
+                whole = new ModEffect[0],
+                halfNote = "Vende 15% mais caro em qualquer comerciante",
+                wholeNote = "Matar jogador nunca tira reputação\nOs capangas acham que você é da Família\nA polícia vive no seu rastro"
             }
         };
 

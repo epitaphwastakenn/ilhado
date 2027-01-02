@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Ilhado
 {
-    public static class ClothWeave
+    public static partial class ClothWeave
     {
         static readonly Vector3 sand = new Vector3(196f, 180f, 138f);
         static readonly Vector3 leaf = new Vector3(40f, 128f, 92f);

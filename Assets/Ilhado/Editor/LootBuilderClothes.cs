@@ -99,6 +99,7 @@ namespace Ilhado.EditorTools
                     break;
             }
             Armors(t, map.id, kind);
+            FamilyWardrobe(t, map.id, kind);
             return t;
         }
 

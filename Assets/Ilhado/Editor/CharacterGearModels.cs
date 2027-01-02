@@ -21,7 +21,7 @@ namespace Ilhado.EditorTools
         static readonly string[] masks = { "balaclava", "mascara_ladrao", "mascara_solda" };
         static readonly string[] packs = { "mochila_pequena", "mochila_militar", "mochila_viagem", "mochila_paraquedas", "mochila_assalto", "saco_ladrao", "mochila_escolar", "cesto_vime", "bolsa_tiracolo" };
 
-        static readonly string[] castHats = { "capuz_arcanista", "capacete_artilheiro" };
+        static readonly string[] castHats = { "capuz_arcanista", "capacete_artilheiro", MafiaRules.hatId };
 
         public static readonly string[] items = Joined(hats, glasses, new[] { "bandana" }, masks, packs, castHats);
 

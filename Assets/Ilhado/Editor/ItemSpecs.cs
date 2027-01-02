@@ -130,6 +130,7 @@ namespace Ilhado.EditorTools
         {
             List<ItemSpec> all = Base();
             all.AddRange(CastSpecs.All());
+            all.AddRange(FamilySpecs.All());
             return all;
         }
 

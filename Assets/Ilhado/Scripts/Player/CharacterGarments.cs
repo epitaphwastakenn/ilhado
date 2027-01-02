@@ -9,7 +9,8 @@ namespace Ilhado
         Floral,
         Camo,
         Tartan,
-        Mail
+        Mail,
+        Pinstripe
     }
 
     public struct BodyCover
@@ -81,7 +82,7 @@ namespace Ilhado
 
         public static ClothPattern ShirtPattern(int shirt) => HasExtra(extraShirts, shirt, out ExtraFit fit) ? fit.pattern : shirt < 0 || shirt >= shirtPatterns.Length ? ClothPattern.Plain : shirtPatterns[shirt];
 
-        public static ClothPattern PantsPattern(int pants) => pants == 3 ? ClothPattern.Camo : pants == kilt ? ClothPattern.Tartan : ClothPattern.Plain;
+        public static ClothPattern PantsPattern(int pants) => pants == 3 ? ClothPattern.Camo : pants == kilt ? ClothPattern.Tartan : pants == familyPants ? ClothPattern.Pinstripe : ClothPattern.Plain;
 
         public static bool IsArmBone(int bone) => bone >= 6 && bone <= 11 || bone == 18 || bone == 19 || bone >= 22 && bone <= 31;
 
@@ -91,7 +92,7 @@ namespace Ilhado
 
         static bool TopSleeve(int top) => top > 0 && CharacterLibrary.Has(CharacterPartGroup.ViewSleeveRight, top);
 
-        public static bool BareWrists(in CharacterWear wear) => ShowsWrist(wear.shirt) && !JacketSleeve(wear.cosmeticJacket) && !TopSleeve(wear.cosmeticTop);
+        public static bool BareWrists(in CharacterWear wear) => !WearsCoat(wear) && ShowsWrist(wear.shirt) && !JacketSleeve(wear.cosmeticJacket) && !TopSleeve(wear.cosmeticTop);
 
         public static bool ShowsNeck(in CharacterWear wear)
         {
@@ -158,6 +159,7 @@ namespace Ilhado
                 cover.Chest(1f, extra ? fit.front : At(frontCovers, wear.shirt), extra ? fit.back : At(backCovers, wear.shirt));
                 if (wear.shirt != poncho) cover.arm = Under(SleeveEnd(wear.shirt));
             }
+            if (WearsCoat(wear)) cover.arm = Under(0f);
             if (wear.cosmeticTop > 0)
             {
                 ClothFit top = CosmeticFits.Top(wear.cosmeticTop);

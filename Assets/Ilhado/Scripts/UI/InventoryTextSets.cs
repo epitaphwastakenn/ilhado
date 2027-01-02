@@ -22,15 +22,16 @@ namespace Ilhado
             int worn = equipment != null ? ClothingSets.Worn(set, equipment) : 0;
             sb.Append("<b><color=").Append(accentHex).Append(">Conjunto: ").Append(set.name).Append("</color></b>\n");
             sb.Append("<color=").Append(worn > 0 ? goodHex : dimHex).Append('>').Append(worn).Append(" de ").Append(set.pieces.Length).Append(worn == 1 ? " peça vestida" : " peças vestidas").Append("</color>\n");
-            AppendBonus(sb, set.half, ClothingSets.halfPieces, worn);
-            AppendBonus(sb, set.whole, set.pieces.Length, worn);
+            AppendBonus(sb, set.half, set.halfNote, ClothingSets.halfPieces, worn);
+            AppendBonus(sb, set.whole, set.wholeNote, set.pieces.Length, worn);
         }
 
-        static void AppendBonus(StringBuilder sb, ModEffect[] bonus, int needed, int worn)
+        static void AppendBonus(StringBuilder sb, ModEffect[] bonus, string note, int needed, int worn)
         {
             bool active = worn >= needed;
             sb.Append("<color=").Append(active ? goodHex : fadedHex).Append('>').Append(active ? "<b>" : string.Empty).Append("Com ").Append(needed).Append(" peças").Append(active ? "</b>" : string.Empty).Append("<indent=30%>");
             for (int i = 0; i < bonus.Length; i++) sb.Append(i > 0 ? "\n" : string.Empty).Append(Effect(bonus[i]));
+            if (!string.IsNullOrEmpty(note)) sb.Append(bonus.Length > 0 ? "\n" : string.Empty).Append(note);
             sb.Append("</indent></color>\n");
         }
 

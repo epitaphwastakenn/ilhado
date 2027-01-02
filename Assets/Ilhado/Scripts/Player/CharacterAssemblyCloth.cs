@@ -23,13 +23,15 @@ namespace Ilhado
             int first = indexCount;
             if (wear.cosmeticTop > 0) AddFirst(CharacterGarments.SnugTop(wear), CharacterPartGroup.CosmeticTopSnug, CharacterPartGroup.CosmeticTop, wear.cosmeticTop);
             else Add(CharacterPartGroup.Shirt, CharacterGarments.ShirtPiece(wear, geared));
-            if (wear.cosmeticTop == 0 && wear.cosmeticJacket == 0 && wear.backpack < 0 && wear.tuckTop <= 0f) Add(CharacterPartGroup.Shirt, CharacterGarments.CapePiece(wear.shirt));
+            if (wear.cosmeticTop == 0 && wear.cosmeticJacket == 0 && wear.backpack < 0 && wear.tuckTop <= 0f && !CharacterGarments.WearsCoat(wear)) Add(CharacterPartGroup.Shirt, CharacterGarments.CapePiece(wear.shirt));
+            if (CharacterGarments.WearsCoat(wear)) UnderCoat(start, first, wear);
             if (wear.cosmeticJacket > 0) CutTop(start, first, CosmeticFits.Jacket(wear.cosmeticJacket), CharacterGarments.JacketSleeve(wear.cosmeticJacket));
             start = vertexCount;
             first = indexCount;
             if (wear.cosmeticPants > 0) AddFirst(CharacterGarments.UnderHem(wear), CharacterPartGroup.CosmeticPantsSnug, CharacterPartGroup.CosmeticPants, wear.cosmeticPants);
             else Add(CharacterPartGroup.Pants, CharacterGarments.PantsPiece(wear, geared));
             if (CharacterGarments.Sweeps(wear)) Squeeze(start, CharacterGarments.arcanistHem, 0.88f);
+            if (CharacterGarments.WearsCoat(wear)) Squeeze(start, CharacterGarments.coatHem, 0.94f);
             if (wear.cosmeticJacket > 0) CutWaist(start, first, CosmeticFits.Jacket(wear.cosmeticJacket));
             if (wear.cosmeticJacket > 0 && wear.cosmeticPants > 0 && CosmeticFits.Pants(wear.cosmeticPants).loose) Squeeze(start, CosmeticFits.Jacket(wear.cosmeticJacket).low);
             start = vertexCount;
@@ -152,6 +154,7 @@ namespace Ilhado
         {
             CharacterPartGroup sleeve = right ? CharacterPartGroup.ViewSleeveRight : CharacterPartGroup.ViewSleeveLeft;
             if (CharacterLibrary.Has(sleeve, CharacterGarments.JacketView(wear.cosmeticJacket))) Add(sleeve, CharacterGarments.JacketView(wear.cosmeticJacket));
+            else if (AddCoatCuff(wear, right)) return;
             else if (wear.cosmeticTop > 0 && CharacterLibrary.Has(sleeve, wear.cosmeticTop)) Add(sleeve, wear.cosmeticTop);
             else if (!CharacterGarments.ShowsWrist(wear.shirt)) Add(right ? CharacterPartGroup.ViewCuffRight : CharacterPartGroup.ViewCuffLeft, wear.shirt);
             else Add(right ? CharacterPartGroup.ViewWristRight : CharacterPartGroup.ViewWristLeft, profile[right ? Trait.WristRight : Trait.WristLeft]);
