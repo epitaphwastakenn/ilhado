@@ -526,6 +526,8 @@ namespace Ilhado
             Check(herd > 0 && inside == herd, $"rebanho preso depois de 30 s: {inside} de {herd}");
         }
 
+        static Vector3 farmAim;
+
         static IEnumerator Grip(string id, int amount = 1, ushort data = 0)
         {
             player.inventory.ServerClear();
@@ -544,13 +546,20 @@ namespace Ilhado
         static IEnumerator Face(StructurePiece piece, float away, float height = 0.5f)
         {
             Vector3 feet = Ground(piece.place + piece.transform.forward * away);
-            yield return Stand(feet + Vector3.up * 0.05f, piece.place + Vector3.up * height);
+            farmAim = piece.place + Vector3.up * height;
+            yield return Stand(feet + Vector3.up * 0.05f, farmAim);
+            Ray look = player.AimRay();
+            pilot.Note($"mira em {piece.pieceId}: desvio {Vector3.Angle(look.direction, farmAim - look.origin):0} graus, inclinação {look.direction.y:0.00}, trava {UiFocus.gameplayBlocked}");
         }
 
         static IEnumerator Press(string wanted)
         {
             float asked = Time.time;
-            while (Time.time - asked < 3f && (player.interactor.currentPrompt == null || !player.interactor.currentPrompt.Contains(wanted))) yield return null;
+            while (Time.time - asked < 3f && (player.interactor.currentPrompt == null || !player.interactor.currentPrompt.Contains(wanted)))
+            {
+                AutoPilot5ST.Aim(player, farmAim);
+                yield return null;
+            }
             string seen = player.interactor.currentPrompt;
             if (seen == null || !seen.Contains(wanted))
             {
