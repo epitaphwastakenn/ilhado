@@ -8,13 +8,14 @@ rente, folga, minimo, voltas = 0.0055, 0.0065, 0.0015, 2
 camadas = ('k', 'd', 'm', 'g', 'mg')
 
 
-def colhe(blocos):
+def colhe(blocos, letras=()):
     faces, T, C, F, cores = [], [], [], [], {}
     for b in blocos.values():
         if b.nome.startswith(('filme_', 'verde', 'lod_', 'chama_')): continue
         for tag, k in b.kits.items():
             if tag not in camadas or not k.bm.is_valid: continue
             for f in k.bm.faces:
+                if f in letras: continue
                 v = [tuple(q.co) for q in f.verts]
                 tom = cores.setdefault(k.slots[f.material_index], len(cores))
                 for i in range(1, len(v) - 1):
@@ -66,10 +67,43 @@ def acha(T, C):
     return vistos
 
 
+def frases_de(blocos):
+    from OFICINA_nome import letras_de, letras_de_prop
+    import ABISMO_marcenaria, ZM_molde
+    from ABISMO_base import postos_
+    return letras_de(blocos, ABISMO_marcenaria, ZM_molde) + letras_de_prop(blocos, ZM_molde, postos_)
+
+
+def solta_letras(frases, blocos, letras):
+    faces, T, _, _ = colhe(blocos, letras)
+    if not len(T): return
+    arvore, soltas = BVHTree.FromPolygons(T.reshape(-1, 3).tolist(), np.arange(len(T) * 3).reshape(-1, 3).tolist()), 0
+    for texto, grupo, *_ in frases:
+        normais, fundos, amostras = {}, [], 0
+        for k, f in grupo:
+            f.normal_update()
+            n, area, meio = f.normal.copy(), f.calc_area(), f.calc_center_median()
+            for v in f.verts: normais[v] = normais.get(v, Vector()) + n * area
+            for q in [meio] + [v.co * 0.9 + meio * 0.1 for v in f.verts]:
+                amostras += 1
+                _, face, _, longe = arvore.ray_cast(q + n * 0.03, -n, 0.05)
+                if longe is None or face.dot(n) < 0.9: continue
+                alto = 0.03 - longe
+                if -0.004 < alto < 0.014: fundos.append(alto)
+        if not fundos or len(fundos) < amostras * 0.2: continue
+        passo = max(fundos) + folga
+        for v, n in normais.items():
+            if n.length > 1e-12: v.co += n.normalized() * passo
+        soltas += 1
+    if soltas: print('LETRAS: %d de %d textos tirados de dentro da placa' % (soltas, len(frases)))
+
+
 def descola(o, blocos):
     t0, mexidas = time.time(), 0
+    frases = frases_de(blocos)
+    letras = {f for _, grupo, *_ in frases for _, f in grupo}
     for _ in range(voltas):
-        faces, T, C, F = colhe(blocos)
+        faces, T, C, F = colhe(blocos, letras)
         if not len(T): return
         pares = acha(T, C)
         if not pares: break
@@ -100,3 +134,4 @@ def descola(o, blocos):
             for v, (h, n) in passos.items(): v.co = [a + h * b for a, b in zip(v.co, n)]
             mexidas += len(lista)
     if mexidas: print('DESCOLA: %d faces afastadas da de baixo, %.1f s' % (mexidas, time.time() - t0))
+    solta_letras(frases, blocos, letras)
