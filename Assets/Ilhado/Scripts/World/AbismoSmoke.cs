@@ -9,6 +9,8 @@ namespace Ilhado
         const float reach = 170f;
         const float glance = 0.5f;
         const float perSecond = 2.4f;
+        const float flakesPerSecond = 34f;
+        const float flakeReach = 60f;
 
         struct Flue
         {
@@ -54,6 +56,13 @@ namespace Ilhado
             {
                 Flue flue = flues[i];
                 if (flue.share <= 0f) continue;
+                if (flue.rise < 0f)
+                {
+                    flue.debt += flakesPerSecond * flue.share * Mathf.Min(dt, 0.1f);
+                    for (; flue.debt >= 1f; flue.debt -= 1f) Flake(flue, wind);
+                    flues[i] = flue;
+                    continue;
+                }
                 flue.debt += perSecond * flue.share * dt;
                 if (flue.debt >= 1f)
                 {
@@ -68,6 +77,16 @@ namespace Ilhado
             }
         }
 
+        void Flake(Flue flue, Vector3 wind)
+        {
+            Vector2 spread = Random.insideUnitCircle * flue.size;
+            float speed = Random.Range(0.7f, 1.2f);
+            var flake = new ParticleSystem.EmitParams { position = flue.mouth + new Vector3(spread.x, 0f, spread.y), startLifetime = -flue.rise / speed, startSize = Random.Range(0.045f, 0.1f), rotation = Random.Range(0f, 360f), applyShapeToPosition = false };
+            flake.velocity = new Vector3(wind.x * 0.3f + Random.Range(-0.12f, 0.12f), -speed, wind.z * 0.3f + Random.Range(-0.12f, 0.12f));
+            flake.startColor = new Color(0.92f, 0.96f, 1f, 0.95f);
+            puffs.Emit(flake, 1);
+        }
+
         void Measure()
         {
             Camera view = Game.localPlayer != null && Game.localPlayer.cameraRig != null ? Game.localPlayer.cameraRig.worldCamera : Camera.main;
@@ -76,7 +95,8 @@ namespace Ilhado
             {
                 Flue flue = flues[i];
                 float away = view != null ? Vector3.Distance(view.transform.position, flue.mouth) : float.MaxValue;
-                flue.share = away > reach ? 0f : scale * Mathf.Lerp(1f, 0.45f, away / reach);
+                float limit = flue.rise < 0f ? flakeReach : reach;
+                flue.share = away > limit ? 0f : scale * Mathf.Lerp(1f, 0.45f, away / limit);
                 flues[i] = flue;
             }
         }

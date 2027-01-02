@@ -126,6 +126,11 @@ TUNDRA/sitio_do_alce LUGAR_tundra_fazendas.py sitio_do_alce
 TUNDRA/fazenda_boreal LUGAR_tundra_fazendas.py fazenda_boreal
 # TUNDRA: Sao Nicolau (T_NICOLAU)
 TUNDRA/sao_nicolau LUGAR_tundra_nicolau.py sao_nicolau
+# TUNDRA: beira da estrada (T_ESTRADA)
+TUNDRA/posto_aurora LUGAR_tundra_estrada.py posto_aurora
+TUNDRA/posto_fim LUGAR_tundra_estrada.py posto_fim
+TUNDRA/cabana_nina LUGAR_tundra_estrada.py cabana_nina
+TUNDRA/mercado_neve LUGAR_tundra_estrada.py mercado_neve
 TUNDRA/mansao LUGAR_tundra_mansao.py mansao
 # TUNDRA: estacao polar (T_ESTACAO)
 TUNDRA/estacao_polar LUGAR_tundra_estacao.py estacao_polar
