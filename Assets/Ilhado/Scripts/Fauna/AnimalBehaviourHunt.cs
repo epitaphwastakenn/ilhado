@@ -41,8 +41,8 @@ namespace Ilhado
 
         bool TryHunt(Vector3 position)
         {
-            if (!isCalm || Time.time < huntWait || hunger < 0.45f || state == AnimalState.Sleep) return false;
-            huntWait = Time.time + 2.5f;
+            if (!isCalm && state != AnimalState.Alert || Time.time < huntWait || hunger < 0.45f || state == AnimalState.Sleep) return false;
+            huntWait = Time.time + 0.8f;
             string[] menu = AnimalRoster.PreyOf(kind.id);
             if (menu.Length > 0)
             {
@@ -68,13 +68,15 @@ namespace Ilhado
                 BeginFeast(meat);
                 return true;
             }
-            if (kind.damage <= 0f || minded == null || closeness > 1f || !AnimalSystem.ServerMayHunt(minded, this)) return false;
+            if (kind.damage <= 0f || minded == null || closeness > 1f && !Smells(minded, position) || !AnimalSystem.ServerMayHunt(minded, this)) return false;
             BeginStalk(minded, null);
             AnimalSystem.ServerMarkHunt(minded, herd);
             if (herd == null) return true;
             for (int i = 0; i < herd.members.Count; i++) if (herd.members[i] != this && herd.members[i].isCalm) herd.members[i].BeginStalk(minded, null);
             return true;
         }
+
+        bool Smells(PlayerAgent player, Vector3 position) => Planar(player.transform.position, position) < kind.alert * 0.85f && Spots(player, position);
 
         void BeginStalk(PlayerAgent player, AnimalBehaviour other)
         {

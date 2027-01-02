@@ -66,7 +66,7 @@ namespace Ilhado
         {
             if (Time.time < until) return;
             bool night = Game.world != null && Game.world.isNight && !Game.terrain.hasCeiling;
-            float leash = mind.isTamed ? 5f : 38f;
+            float leash = mind.isTamed ? 5f : 28f;
             Vector3 position = mind.transform.position;
             if (!AnimalRoster.IsActive(mind.kind, night) || night && mind.kind.hours == AnimalHours.Any && Random.value < 0.55f)
             {

@@ -14,7 +14,7 @@ namespace Ilhado
             if (herd == null) return Vector3.zero;
             if (herd.leader == this) herd.Plan(this);
             if (state == AnimalState.Sleep && herd.activity != AnimalState.Sleep && phaseClock > 2f) holdUntil = Mathf.Min(holdUntil, Time.time + Random.Range(0f, 3f));
-            bool strayed = herd.leader != this && herd.leader != null && Planar(herd.leader.transform.position, position) > herd.spread + 11f;
+            bool strayed = herd.leader != this && herd.leader != null && Planar(herd.leader.transform.position, position) > herd.spread + 7f;
             if (strayed && state != AnimalState.Sleep && Time.time < holdUntil && phaseClock > 1.5f) holdUntil = Time.time;
             if (strayed && hasGoal && Planar(goal, herd.spot) > herd.spread + 4f) hasGoal = false;
             if (Time.time < holdUntil && state != AnimalState.Roam) return Vector3.zero;
@@ -90,6 +90,13 @@ namespace Ilhado
             if (kind.id != "suricato" || herd.members.Count < 2) return false;
             for (int i = 0; i < herd.members.Count; i++) if (herd.members[i] != this && herd.members[i].state == AnimalState.Watch) return Random.value < 0.15f;
             return true;
+        }
+
+        public string Describe()
+        {
+            float lead = herd != null && herd.leader != null ? Planar(herd.leader.transform.position, transform.position) : -1f;
+            float spot = herd != null ? Planar(herd.spot, transform.position) : -1f;
+            return $"{id} {state} {phaseClock:0.0}s lider={lead:0} alvo={spot:0} ({herd?.activity}) meta={(hasGoal ? Planar(goal, transform.position) : -1f):0} espera={holdUntil - Time.time:0.0} perto={closeness:0.00} visto={minded != null} fome={hunger:0.0} caca={huntWait - Time.time:0.0} parede={enemy.stopsAtWall} vel={enemy.planarSpeed:0.0} clima={Weather.kind}/{Weather.visionScale:0.0}";
         }
 
         protected void Hold(AnimalState next, float least, float most)

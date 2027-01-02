@@ -24,6 +24,7 @@ namespace Ilhado
             AutoPilot.RegisterMode("faunaFotos", (pilot, player, t) => Begin(pilot, t, () => Photos(pilot, player)));
             AutoPilot.RegisterMode("faunaCena", (pilot, player, t) => Begin(pilot, t, () => Scenes(pilot, player)));
             AutoPilot.RegisterMode("faunaAtos", (pilot, player, t) => Begin(pilot, t, () => Acts(pilot, player)));
+            AutoPilot.RegisterMode("faunaCaca", (pilot, player, t) => Begin(pilot, t, () => Chases(pilot, player)));
             AutoPilot.RegisterMode("faunaRede", (pilot, player, t) => Begin(pilot, t, () => Share(pilot, player)));
             AutoPilot.ShareMode("faunaRede");
         }
@@ -92,6 +93,21 @@ namespace Ilhado
             pilot.Leave();
         }
 
+        static IEnumerator Chases(AutoPilot pilot, PlayerAgent player)
+        {
+            Start(pilot, player);
+            AnimalSystem.directing = false;
+            int map = Mathf.Clamp(pilot.mapNumber, 0, 2);
+            Vector3 flat = AutoPilot6BICHOS.FlatSpot(16f);
+            yield return Move(player, At(flat, 0f, -30f), flat);
+            yield return new WaitForSeconds(4f);
+            for (int i = 0; i < 3; i++) yield return Ambush(pilot, player, flat, huntsOf[map][0]);
+            if (map == 0) yield return Special(pilot, player, flat);
+            Clear();
+            pilot.Note($"resultado faunaCaca mapa {map}: {failures} falhas");
+            pilot.Leave();
+        }
+
         static IEnumerator Calm(AutoPilot pilot, PlayerAgent player, Vector3 flat, int map)
         {
             Clear();
@@ -114,6 +130,7 @@ namespace Ilhado
             }
             Check(pilot, herd.members.Count == 4 && seen.Count >= 3, $"bando de {shyOf[map]} vivendo: {herd.members.Count} bichos, estados {string.Join(", ", seen)}, lider andou {walked:0.0} m");
             float wide = herd.members.Count > 1 ? herd.members.Max(a => herd.members.Max(b => AutoPilot6BICHOS.FlatGap(a.transform.position, b.transform.position))) : 99f;
+            if (wide >= 30f) foreach (AnimalBehaviour animal in herd.members) pilot.Note("   " + animal.Describe());
             Check(pilot, wide < 30f, $"bando junto: {wide:0.0} m de ponta a ponta");
             Check(pilot, Game.enemies.active.All(enemy => enemy == null || !enemy.isAnimal) && Game.enemies.aliveCount <= Game.enemies.active.Count && (Game.enemies.FindNearest(before, 30f, null)?.isAnimal ?? false) == false, $"bicho fora da conta de inimigos ({enemies} inimigos antes, {Game.enemies.aliveCount} depois, {AnimalSystem.Count()} bichos)");
         }
@@ -229,8 +246,14 @@ namespace Ilhado
             bool chased = false;
             float lowest = health;
             float end = Time.time + 40f;
+            float told = 0f;
             while (Time.time < end && !(chased && beast.hunting == null))
             {
+                if (!stalked && Time.time > told)
+                {
+                    told = Time.time + 6f;
+                    pilot.Note($"   a {Vector3.Distance(beast.transform.position, player.transform.position):0} m: {beast.Describe()} podeCacar={AnimalSystem.ServerMayHunt(player, beast)}");
+                }
                 stalked |= beast.state == AnimalState.Stalk;
                 chased |= beast.state == AnimalState.Chase;
                 lowest = Mathf.Min(lowest, player.vitals.health.Value);
