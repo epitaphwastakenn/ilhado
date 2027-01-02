@@ -40,6 +40,10 @@ namespace Ilhado.EditorTools
             public readonly List<int> triangles = new List<int>();
         }
 
+        static string recipe;
+        static bool reuse;
+        static int kept;
+
         public static void Run()
         {
             BuildKit.EnsureFolder(AssetPaths.root + "/Resources");
@@ -48,10 +52,14 @@ namespace Ilhado.EditorTools
             GameObject draft = Draft();
             ParticleSystem smoke = Smoke();
             stale.Clear();
+            kept = 0;
+            recipe = Recipe();
+            reuse = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-semCache") < 0;
             foreach (Biome map in maps) Shelve(map, AbismoLibrary.FolderFor(map), AbismoLibrary.PathFor(map), draft, smoke, matter);
             Shelve(Biome.Island, AbismoLibrary.seaFolder, AbismoLibrary.seaPath, draft, smoke, matter);
             if (stale.Count > 0) AssetDatabase.DeleteAssets(stale.ToArray(), new List<string>());
             AssetDatabase.SaveAssets();
+            Debug.Log($"[Builder] Lugares aproveitados sem refazer: {kept}");
         }
 
         static void Shelve(Biome map, string folder, string name, GameObject draft, ParticleSystem smoke, Material matter)
@@ -92,13 +100,54 @@ namespace Ilhado.EditorTools
         {
             try
             {
-                return BuildPiece(id, mirrored);
+                string saved = mirrored ? id + AbismoLibrary.mirrorSuffix : id;
+                string prefab = prefabFolder + "/" + saved + ".prefab";
+                string record = "Library/PecasProntas/" + Path.GetFileName(prefabFolder) + "/" + saved + ".txt";
+                string mark = Mark(BlenderModel.folder + "/" + modelFolder + "/" + id + ".bytes");
+                if (reuse && File.Exists(record) && File.ReadAllText(record) == mark && File.Exists(prefab) && Directory.Exists(meshFolder + "/" + saved))
+                {
+                    var ready = AssetDatabase.LoadAssetAtPath<GameObject>(prefab);
+                    if (ready != null)
+                    {
+                        kept++;
+                        return ready;
+                    }
+                }
+                if (File.Exists(record)) File.Delete(record);
+                GameObject piece = BuildPiece(id, mirrored);
+                Directory.CreateDirectory(Path.GetDirectoryName(record));
+                if (piece != null) File.WriteAllText(record, mark);
+                return piece;
             }
             catch (System.Exception error)
             {
                 Debug.LogException(error);
                 Debug.LogError("[Builder] Abismo: a peça " + id + " falhou e ficou de fora.");
                 return null;
+            }
+        }
+
+        static string Mark(string file)
+        {
+            using (var mixer = System.Security.Cryptography.MD5.Create()) return System.BitConverter.ToString(mixer.ComputeHash(File.ReadAllBytes(file))) + recipe;
+        }
+
+        static string Recipe()
+        {
+            string[] heads = { "Abismo", "Piece", "PoiAbismo", "Blender", "BuildKit", "AssetPaths", "Palette", "Swatch" };
+            string[] scripts = Directory.GetFiles(AssetPaths.root, "*.cs", SearchOption.AllDirectories);
+            System.Array.Sort(scripts, string.CompareOrdinal);
+            using (var mixer = System.Security.Cryptography.MD5.Create())
+            {
+                foreach (string script in scripts)
+                {
+                    string title = Path.GetFileName(script);
+                    if (!System.Array.Exists(heads, head => title.StartsWith(head))) continue;
+                    byte[] text = File.ReadAllBytes(script);
+                    mixer.TransformBlock(text, 0, text.Length, null, 0);
+                }
+                mixer.TransformFinalBlock(new byte[0], 0, 0);
+                return System.BitConverter.ToString(mixer.Hash);
             }
         }
 
