@@ -166,13 +166,13 @@ def desenha_marmore(k, u0, u1, y0, y1, livre, e, rng, lugar):
         v0, v1 = y0 + 0.3 + h * j, y0 + 0.3 + h * (j + 1)
         for a, c in vagas(livre, v0, v1, 1.5):
             k.almofada(a + 0.008, c - 0.008, v0 + 0.008, v1 - 0.008, 0, 0.02, 0.012, 1, rng.choice(e['tons']))
-            for _ in range(2):
-                p, q, w = Vector((rng.uniform(a + 0.05, c - 0.05), v0 + 0.04)), Vector((rng.uniform(a + 0.05, c - 0.05), v1 - 0.04)), rng.uniform(0.006, 0.016)
-                pts = [p.lerp(q, t / 5) + Vector((rng.uniform(-0.09, 0.09) if 0 < t < 5 else 0, 0)) for t in range(6)]
-                for t, (r, s) in enumerate(zip(pts, pts[1:])):
-                    f0, f1 = w * (0.4 + (t % 3) * 0.4), w * (0.4 + ((t + 1) % 3) * 0.4)
-                    x = lambda q: max(a + 0.022, min(c - 0.022, q))
-                    k.quad((x(r.x - f0), r.y, 0.027), (x(r.x + f0) + 0.001, r.y, 0.027), (x(s.x + f1) + 0.001, s.y, 0.027), (x(s.x - f1), s.y, 0.027), e['veio'])
+            if c - a < 0.5 or rng.random() < 0.35: continue
+            u0_, lado, n_ = rng.uniform(a + 0.12, c - 0.12), rng.choice((-1, 1)), 9
+            fase, sobe = rng.uniform(0, 6), rng.uniform(0.45, 0.8) * (v1 - v0)
+            base_ = rng.uniform(v0 + 0.05, v1 - 0.05 - sobe)
+            pts = [(u0_ + lado * (c - a) * 0.5 * i / n_ + 0.03 * math.sin(i * 0.8 + fase), base_ + sobe * i / n_, 0.0075 * math.sin(math.pi * (i + 0.15) / (n_ + 0.3))) for i in range(n_ + 1)]
+            pts = [q for q in pts if a + 0.03 < q[0] < c - 0.03]
+            for (ua, va, wa), (ub, vb, wb) in zip(pts, pts[1:]): k.quad((ua - wa, va, 0.027), (ua + wa, va, 0.027), (ub + wb, vb, 0.027), (ub - wb, vb, 0.027), e['veio'])
     regua(k, livre, y1 - 0.2, y1 - 0.02, 0.08, e['base'], 0.05)
     regua(k, livre, y1 - 0.235, y1 - 0.21, 0.025, 'AgedGold', 0.006)
 
@@ -237,13 +237,13 @@ madeira = dict(topo='WoodDark', moldura='WoodDark', vao='WoodDark', fiada=0.3, p
 estilosDoFrio = {
     'tora': dict(madeira, base='BarkLight', tons=('LogLight',), toras=('LogLight', 'BarkLight', 'LogLight'), desenho=desenha_tora, oitao=oitao_tora, folga_vao=0.14, moldura='WoodDark'),
     'tora_escura': dict(madeira, base='RootDark', tons=('RoofShingle',), toras=('RoofShingle', 'RoofShingleDark', 'WoodDark'), desenho=desenha_tora, oitao=oitao_tora, folga_vao=0.14, moldura='LogLight')}
-for nome, base, tabuas, mata, quina in (('vermelha', 'TimberRedDark', ('TimberRed', 'TimberRed', 'HullRed'), 'TimberRed', 'PlasterWhite'), ('amarela', 'PlasterOchre', ('PlasterOchre',), 'PlasterOchre', 'PlasterWhite'), ('branca', 'PlasterCream', ('PlasterWhite', 'PlasterWhite', 'PlasterCream'), 'PlasterWhite', 'WoodDark'), ('azul', 'RoofBlue', ('RoofBlue', 'RoofBlue', 'BossReserved05'), 'RoofBlue', 'PlasterWhite'), ('verde', 'PaintGreen', ('PaintGreen', 'PaintGreen', 'RoofGreen'), 'PaintGreen', 'PlasterWhite'), ('escura', 'RootDark', ('RoofShingleDark', 'WoodDark', 'RoofShingleDark'), 'RootDark', 'WoodDark')):
+for nome, base, tabuas, mata, quina in (('vermelha', 'TimberRedDark', ('TimberRed', 'TimberRed', 'HullRed'), 'TimberRed', 'PlasterWhite'), ('amarela', 'PlasterOchre', ('PlasterOchre',), 'PlasterOchre', 'PlasterWhite'), ('branca', 'PlasterWhite', ('PlasterWhite',), 'PlasterWhite', 'WoodDark'), ('azul', 'RoofBlue', ('RoofBlue', 'RoofBlue', 'BossReserved05'), 'RoofBlue', 'PlasterWhite'), ('verde', 'PaintGreen', ('PaintGreen', 'PaintGreen', 'RoofGreen'), 'PaintGreen', 'PlasterWhite'), ('escura', 'RootDark', ('RoofShingleDark', 'WoodDark', 'RoofShingleDark'), 'RootDark', 'WoodDark')):
     estilosDoFrio['tabua_' + nome] = dict(madeira, base=base, tons=tabuas, tabuas=tabuas, mata=mata, quina_cor=quina, moldura=quina, desenho=desenha_tabuado, oitao=oitao_tabuado, folga_vao=0.13)
 estilosDoFrio['pedra_neve'] = dict(estilos['castelo'], verga_neve=True)
 estilosDoFrio['pedra_escura_neve'] = dict(estilos['fundacao'], verga_neve=True)
-nobre = dict(topo='WoodDark', moldura='WoodDark', vao='WoodDark', fiada=0.5, pedra=(1.0, 2.0), tinta=0.0, relevo=0.0, alto=0.02, raros=('WoodDark',), pe='RootDark', almofada='WoodDark', folga_vao=0.2)
-estilosDoFrio['nogueira'] = dict(nobre, base='RoofShingleDark', tons=('WoodDark',), desenho=desenha_nogueira)
-estilosDoFrio['vinho'] = dict(nobre, base='BossReserved04', tons=('BossReserved04',), flor='Blood', desenho=desenha_vinho, baixo=('RoofShingleDark', 1.05))
+nobre = dict(topo='WoodDark', moldura='WoodDark', vao='WoodDark', fiada=0.5, pedra=(1.0, 2.0), tinta=0.0, relevo=0.0, alto=0.02, raros=('WoodDark',), pe='CharLeatherDark', almofada='DesertVarnish', folga_vao=0.2)
+estilosDoFrio['nogueira'] = dict(nobre, base='CharLeatherDark', tons=('DesertVarnish',), desenho=desenha_nogueira)
+estilosDoFrio['vinho'] = dict(nobre, base='BossReserved04', tons=('BossReserved04',), flor='Blood', desenho=desenha_vinho, baixo=('CharLeatherDark', 1.05))
 estilosDoFrio['marmore'] = dict(nobre, base='CharLace', tons=('CharLace', 'EyeWhite', 'CharLace'), veio='WinterShade', pe='CharStrap', moldura='AgedGold', vao='CharLace', topo='CharLace', desenho=desenha_marmore)
 estilosDoFrio['marmore_negro'] = dict(estilosDoFrio['marmore'], base='CharStrap', tons=('CharStrap', 'EyeBlack', 'CharStrap'), veio='AgedGoldDark', pe='EyeBlack', vao='CharStrap', topo='CharStrap')
 rede = dict(topo='SteelGrayDark', moldura='SteelGrayDark', vao='SteelGrayDark', fiada=1.2, pedra=(1.0, 2.0), tinta=0.0, relevo=0.0, alto=0.02, raros=('Airliner',), desenho=desenha_modulo, folga_vao=0.2, quina_cor='SteelGrayDark')

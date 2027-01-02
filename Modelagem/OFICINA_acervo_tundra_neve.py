@@ -8,6 +8,7 @@ import numpy as np
 __all__ = ['neva', 'neve_telhados', 'neve_muros', 'neve_guardas', 'neve_peitoris', 'neve_topo', 'neve_em', 'monte_neve', 'beira_neve', 'pingentes', 'lombada', 'bolo_neve', 'gelinho', 'marca_limpa']
 
 limpos = []
+corNeve = 'Snow'
 
 
 def marca_limpa(x, z, r): limpos.append((x, z, r))
@@ -41,7 +42,7 @@ def vira_cima(verts, faces):
     return faces if soma >= 0 else [q[::-1] for q in faces]
 
 
-def lombada(b, pts, larg, alto=0.14, semente=1, em='k', fundo=0.03, passo=0.45, treme=0.25, cor='Snow', abas=0.03, pontas=True):
+def lombada(b, pts, larg, alto=0.14, semente=1, em='k', fundo=0.03, passo=0.45, treme=0.25, cor=corNeve, abas=0.03, pontas=True):
     pts = [Vector(q) for q in pts]
     linha, falta = [pts[0]], 0
     for a, c in zip(pts, pts[1:]):
@@ -74,7 +75,7 @@ def lombada(b, pts, larg, alto=0.14, semente=1, em='k', fundo=0.03, passo=0.45, 
 def neve_topo(b, pts, larg, alto=0.14, semente=1, **op): return lombada(b, pts, larg, alto, semente, **op)
 
 
-def bolo_neve(b, x, y, z, w, d, alto=0.14, yaw=0, semente=1, em='k', redondo=False, sag=0.0, aba=0.02, n=20, fundo=0.02, cor='Snow'):
+def bolo_neve(b, x, y, z, w, d, alto=0.14, yaw=0, semente=1, em='k', redondo=False, sag=0.0, aba=0.02, n=20, fundo=0.02, cor=corNeve):
     rng = random.Random(semente * 37 + 5)
     c, s = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
     exp = 1.0 if redondo else 0.42
@@ -120,7 +121,7 @@ def monte_neve(b, x, y, z, r=0.9, h=0.6, semente=1, estica=1.0, yaw=0, em='k', n
     faces = [(i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j) for i in range(len(linhas) - 1) for j in range(n)]
     faces += [((len(linhas) - 1) * n + j, (len(linhas) - 1) * n + (j + 1) % n, len(verts) - 1) for j in range(n)] + [tuple(range(n))]
     kit, mat = camada_de(b, em)
-    solta(kit, mat, verts, faces, 'Snow', True)
+    solta(kit, mat, verts, faces, corNeve, True)
     for i in range(max(3, round(r * 6))):
         a, f = rng.uniform(0, math.tau), rng.uniform(0.75, 1.15)
         u, v, t = math.cos(a) * r * estica * f, math.sin(a) * r * f, rng.uniform(0.05, 0.12) * (0.6 + r * 0.4)
@@ -128,7 +129,7 @@ def monte_neve(b, x, y, z, r=0.9, h=0.6, semente=1, estica=1.0, yaw=0, em='k', n
         torrao(kit, mat, px, solo(px, pz) + (t * 0.3 if f > 1 else h * 0.25), pz, t, rng)
 
 
-def torrao(kit, mat, x, y, z, r, rng, cor='Snow'):
+def torrao(kit, mat, x, y, z, r, rng, cor=corNeve):
     linhas = [[(x + math.cos(math.tau * (i + 0.5 * k) / 5) * r * f * rng.uniform(0.85, 1.1), y + r * h, z + math.sin(math.tau * (i + 0.5 * k) / 5) * r * f * rng.uniform(0.85, 1.1)) for i in range(5)] for k, (f, h) in enumerate(((0.7, -0.75), (1.0, -0.05), (0.62, 0.6)))]
     verts = [q for l in linhas for q in l]
     faces = [(k * 5 + i, k * 5 + (i + 1) % 5, k * 5 + 5 + (i + 1) % 5, k * 5 + 5 + i) for k in range(2) for i in range(5)] + [(4, 3, 2, 1, 0), (10, 11, 12, 13, 14)]
@@ -168,7 +169,7 @@ def beira_neve(b, pts, dist=1.4, larg=0.8, alto=0.45, lados=(-1, 1), semente=1, 
             k = len(m)
             verts = [v for l in linhas for v in l]
             faces = [(i * k + j, i * k + (j + 1) % k, (i + 1) * k + (j + 1) % k, (i + 1) * k + j) for i in range(len(linhas) - 1) for j in range(k)] + [tuple(range(k)), tuple(range((len(linhas) - 1) * k, len(linhas) * k))]
-            solta(kit, mat, verts, faces, 'Snow', True)
+            solta(kit, mat, verts, faces, corNeve, True)
             for c, s in t[1:-1]:
                 if rng.random() < 0.5:
                     r, q = rng.uniform(0.05, 0.12), c - s * larg * rng.uniform(0.42, 0.62)
@@ -347,7 +348,7 @@ def agua_neve(b, bg, pol, n, aguas, o, grossura, gelo, degelo, semente, comp):
         for k in q:
             if not any((verts[k] - verts[w]).length < 1e-4 for w in ids): ids.append(k)
         if len(ids) > 2: limpa.append(tuple(ids))
-    solta(b.k, b.mat, verts, limpa, lambda q: 'SnowShadow' if frozenset(q) in fundo else 'Snow')
+    solta(b.k, b.mat, verts, limpa, lambda q: 'SnowShadow' if frozenset(q) in fundo else corNeve)
     if gelo > 0 and lados[0][0] == 'livre':
         e, rng = lados[0][1], random.Random(semente * 3 + round(p0.x * 5 + p0.z * 7))
         a, c = p0 + e * 0.07 - Vector((0, 0.05, 0)), p1 + e * 0.07 - Vector((0, 0.05, 0))
