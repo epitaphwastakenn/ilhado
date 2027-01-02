@@ -301,6 +301,7 @@ def mobilia_hospital_pf(o, c):
 
 def fachada_hospital_pf(o, c):
     c.borda_l = 14.05
+    festa(c, 10.26, 2.72)
     fora_em(c, letreiro('SANATÓRIO', 5.0, 0.8, 'PaintGreen', 'EyeWhite', 'EyeWhite', nome='pf_letreiro_hospital'), 'n', 0, 6.98, 7.46)
     quinas(c, 'EyeWhite', ('n', 7.45, (-4.85, 4.85), 4.05, 7.5), ('n', 7.45, (-13.85, -5.3, 5.3, 13.85), 0.5, 3.74), ('s', -11.05, (-13.85, 13.85), 0.5, 7.5), ('o', -14.05, (-10.85, 3.65), 0.5, 7.5), ('l', 14.05, (-10.85, 3.65), 0.5, 7.5), ('n', 10.25, (-2.45, 2.45), 0.2, 3.5))
     chamine_fora(c, 'l', -5.2, 13.1, cor='CastleStoneLight')
@@ -317,9 +318,9 @@ def fachada_hospital_pf(o, c):
     def faz():
         with c.quadro():
             b = c.b
-            for x in (-1.6, 1.6): arandela(b, x, 2.75, 10.26, 0, 12, 1.7)
+            for x in (-1.6, 1.6): arandela(b, x, 2.75, 10.26, 0, 11, 0.9)
             arandela(b, 7.3, 2.95, -11.06, 180, 7, 0.35)
-            luz(b, 0, 8.3, 9.0, 'TorchGlow', 7, 1.3)
+            luz(b, 0, 7.7, 10.0, 'TorchGlow', 8, 1.5)
             for m, h in ((0.62, 0.2), (0.2, 0.62)): b.k.tijolo(-m, 9.2 - h, 7.45, m, 9.2 + h, 7.53, 'CactusDark')
     o.depois.append(faz)
     o.vistas += [('chegada', (-11, 1.75, 27), (0, 5, 3), 20), ('fundos', (13, 1.75, -24), (0, 5, -6), 20), ('terraco', (-13.4, 5.7, 7.0), (-4, 5.4, 3), 16), ('gelo', (-1.0, -1.9, -4.6), (-8, -2.4, -0.6), 16)]
@@ -572,6 +573,7 @@ def mobilia_delegacia_pf(o, c):
 
 def fachada_delegacia_pf(o, c):
     c.borda_l = 12.85
+    festa(c, 9.46, 2.72)
     fora_em(c, letreiro('DELEGACIA', 4.6, 0.8, 'BossReserved02', 'EyeWhite', 'AgedGold', nome='pf_letreiro_delegacia'), 'n', 0, 7.0, 6.66)
     fora_em(c, letreiro('GARAGEM', 2.2, 0.42, 'BossReserved02', 'EyeWhite', 'AgedGold', nome='pf_letreiro_garagem'), 'n', 9.3, 3.12, 6.66)
     quinas(c, 'CastleStoneLight', ('n', 6.65, (-6.05, 6.05), 4.05, 7.5), ('n', 6.65, (-12.65, 6.6, 12.65), 0.5, 3.74), ('s', -10.85, (-12.65, 6.05), 0.5, 3.74), ('s', -10.85, (-6.05, 6.05), 4.05, 7.5), ('n', 9.45, (-2.45, 2.45), 0.2, 3.5), ('l', 12.85, (-9.25, 0.25), 0.5, 7.5))
@@ -593,7 +595,7 @@ def fachada_delegacia_pf(o, c):
             b = c.b
             for x in (-1.6, 1.6): arandela(b, x, 2.75, 9.46, 0, 12, 1.7)
             arandela(b, -9.0, 2.95, -10.86, 180, 7, 0.35)
-            luz(b, 0, 7.9, 8.2, 'TorchGlow', 7, 1.3)
+            luz(b, 0, 7.5, 9.2, 'TorchGlow', 8, 1.5)
             for x in (6.75, 11.85): arandela(b, x, 2.95, 6.66)
     o.depois.append(faz)
     o.vistas += [('chegada', (-13, 1.75, 26), (0, 5, 3), 20), ('fundos', (15, 1.75, -24), (0, 5, -6), 20), ('terraco', (-7.0, 5.8, 5.8), (-10, 4.6, -6), 16), ('mural', (-2.4, 5.7, 2.6), (-2.4, 5.7, 0), 18)]
@@ -817,6 +819,7 @@ def mobilia_prefeitura_pf(o, c):
 
 def fachada_prefeitura_pf(o, c):
     c.borda_l = 14.05
+    festa(c, 10.26, 2.92)
     for l, u, b in (('n', 0, 10.26), ('l', 6.8, 3.06), ('o', 6.8, -3.06)): fora_em(c, 'pf_relogio_torre', l, u, 8.55, b)
     fora_em(c, letreiro('PREFEITURA', 4.4, 0.7, 'TrinitMid', 'EyeWhite', 'AgedGold', nome='pf_letreiro_prefeitura'), 'n', 0, 3.45, 10.26)
     quinas(c, 'EyeWhite', ('n', 3.85, (-13.85, -6.0, 6.0, 13.85), 0.55, 7.9), ('s', -11.05, (-13.85, -6.0, 6.0, 13.85), 0.55, 7.9), ('o', -14.05, (-10.85, 3.65), 0.55, 7.9), ('l', 14.05, (-10.85, 3.65), 0.55, 7.9), ('n', 10.25, (-2.85, 2.85), 0.55, 14.7), ('l', 3.05, (10.05,), 0.55, 14.7), ('o', -3.05, (10.05,), 0.55, 14.7))

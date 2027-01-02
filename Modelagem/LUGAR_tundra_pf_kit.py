@@ -4,10 +4,13 @@ from ABISMO_base import aguas_feitas, de_telhado, pisos
 from OFICINA_corpo import cor_piso, borda_piso
 from OFICINA_acervo_tundra_neve import neva, monte_neve, pingentes, bolo_neve, lombada
 
-from OFICINA_acervo_tundra_estilo import estilosDoFrio
+from OFICINA_acervo_tundra_estilo import estilosDoFrio, desenha_tabuado
 import OFICINA_acervo_tundra
 
 liso = dict(descasca=False, relevo=0.0, tinta=0.0)
+
+
+def tabuado_sem_quina(k, u0, u1, y0, y1, livre, e, rng, lugar): desenha_tabuado(k, u0, u1, y0, y1, livre, e, rng, (*lugar[:4], False, *lugar[5:]))
 
 
 def pinta(nome, de, base, **muda): estilos[nome] = dict(dict(estilos[de], base=base, tons=(base,), raros=(base,), vao=base, **liso), **muda)
@@ -16,7 +19,7 @@ def pinta(nome, de, base, **muda): estilos[nome] = dict(dict(estilos[de], base=b
 pinta('pf_branco', 'civ_creme', 'MushroomCream', moldura='PaintGreen', topo='SnowShadow')
 pinta('pf_vermelho', 'civ_creme', 'TimberRed', moldura='EyeWhite', topo='SnowShadow')
 pinta('pf_tijolo', 'tijolo', 'Brick', moldura='CastleStoneLight', topo='CastleStone')
-for nome_, base_, quina_, moldura_ in (('pf_branco', 'MushroomCream', 'EyeWhite', 'PaintGreen'), ('pf_vermelho', 'TimberRed', 'EyeWhite', 'EyeWhite')): estilos[nome_ + '_tabua'] = dict(estilosDoFrio['tabua_vermelha'], base=base_, tons=(base_,), tabuas=(base_,), mata=base_, quina_cor=quina_, moldura=moldura_, topo='SnowShadow', vao=base_, passo=0.42)
+for nome_, base_, quina_, moldura_ in (('pf_branco', 'MushroomCream', 'EyeWhite', 'PaintGreen'), ('pf_vermelho', 'TimberRed', 'EyeWhite', 'EyeWhite')): estilos[nome_ + '_tabua'] = dict(estilosDoFrio['tabua_vermelha'], base=base_, tons=(base_,), tabuas=(base_,), mata=base_, quina_cor=quina_, moldura=moldura_, topo='SnowShadow', vao=base_, passo=0.42, desenho=tabuado_sem_quina)
 estilos['pf_pedra'] = dict(estilos['sala'], tinta=0.3, relevo=0.24, alto=0.05, moldura='CastleStoneLight', topo='CastleStoneLight', descasca=False)
 estilos['pf_pedra_clara'] = dict(estilos['nobre'], tons=('CastleStone', 'FloorTile', 'StoneDust'), tinta=0.34, relevo=0.24, alto=0.05, moldura='PaintGreen', topo='CastleStoneLight', descasca=False)
 pinta('pf_lambri', 'civ_creme', 'WoodDark', moldura='WoodLight')
