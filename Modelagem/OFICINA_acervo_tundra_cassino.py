@@ -1030,7 +1030,7 @@ def posterGala(p, rng, i):
     p.texto(('A casa sempre agradece', 'Traga dinheiro, leve lembrança', 'Saúde, enquanto há')[i], (0, 1.13, 0.0275), 0.036, marfim, largura=0.7)
 
 
-@fino('cs_marquise', 9.28, 2.96, 1.02, 'marquise acesa da porta do cassino, com letreiro nas três faces; base a 3,2 m', onde='parede', fora=True, familia='tundra', luz=(0, -0.3, 1.5), brilho=('LureGlow', 11.0, 2.6), centra='')
+@fino('cs_marquise', 9.28, 2.96, 1.2, 'marquise acesa da porta do cassino, com letreiro nas três faces; base a 3,2 m', onde='parede', fora=True, familia='tundra', luz=(0, -0.3, 1.5), brilho=('LureGlow', 11.0, 2.6), centra='')
 def marquiseCassino(p, rng, i):
     p.fundo = True
     w, d = 4.5, 2.8
@@ -1038,6 +1038,7 @@ def marquiseCassino(p, rng, i):
     p.aneis([corpo_(0.1, 0.06), corpo_(0.0, 0.12), corpo_(0.0, 0.92), corpo_(0.12, 1.0)], nogueira)
     p.aneis([corpo_(-0.05, 0.1), corpo_(-0.09, 0.13), corpo_(-0.09, 0.19), corpo_(-0.03, 0.22)], ouro), p.aneis([corpo_(-0.03, 0.84), corpo_(-0.09, 0.87), corpo_(-0.09, 0.94), corpo_(-0.03, 0.97)], ouro)
     p.aneis([[(x, y, z) for x, y, z in corpo_(0.14, 0.03)], [(x, y, z) for x, y, z in corpo_(0.14, 0.062)]], 'BossReserved04')
+    p.aneis([corpo_(0.16, 0.99), corpo_(0.13, 1.07), corpo_(0.22, 1.15), corpo_(0.6, 1.2)], 'Snow', liso=True)
     faces_ = [((-w, d * 0.72), (-w * 0.72, d)), ((-w * 0.72, d), (w * 0.72, d)), ((w * 0.72, d), (w, d * 0.72)), ((-w, 0.0), (-w, d * 0.72)), ((w, d * 0.72), (w, 0.0))]
     for k, (a, b) in enumerate(faces_):
         L = math.dist(a, b)

@@ -299,7 +299,7 @@ def servico(o, s):
     k = s['contagem']
     k.poe('cs_contagem', -7.32, -8.6, 0), k.poe('cs_cadeira', -7.32, -7.55, 180)
     k.encosta('cofre_grande', 's', -8.9), k.caixa_saque('familia', 's', -5.72)
-    k.teto('cs_pendente', -7.4, -8.7), k.saque(-9.1, -8.5, 'Gold', 0.35), k.saque(-7.3, -9.9, 'Gold', 0.35)
+    k.teto('cs_pendente', -7.4, -8.7), k.saque(-9.1, -8.5, 'Gold', 0.35), k.saque(-5.5, -9.2, 'Gold', 0.35)
     k.encosta('arquivo_aco', 'n', -8.05), k.encosta('arquivo_aco', 'n', -5.35, semente=1), k.encosta('civ_estante', 'n', -6.65), k.poe('cs_passadeira', -7.32, -8.4, 90)
     k.encosta('com_quadro', 'l', -9.7, 1.5, semente=4), k.encosta('cs_poster', 'o', -8.75, 1.45, semente=1)
     b = s['caixa']
@@ -322,9 +322,9 @@ def andarAlto(o, s):
         a.poe('cs_poquer', x, -8.6, 0, semente=n)
         for u, v, y in ((-0.6, -1.08, 0), (0.6, -1.08, 0), (-0.6, 1.08, 180), (0.6, 1.08, 180), ((-1.64, 0, 90) if n else (1.64, 0, -90))): a.poe('cs_cadeira', x + u, -8.6 + v, y, semente=1 - n)
         a.teto('cs_pendente', x, -8.6)
-    a.poe('cs_champanhe', -1.4, -9.3, 0), a.encosta('com_quadro', 'l', -8.6, 1.2, semente=2)
+    a.poe('cs_champanhe', -0.65, -10.4, 0), a.encosta('com_quadro', 'l', -8.6, 1.2, semente=2)
     a.luz(-1.4, 2.8, -8.6, 'LureGlow', 9, 1.6)
-    a.saque(-1.4, -10.2, 'Bar', 0.4), a.saque(3.0, -10.2, 'Gold', 0.35)
+    a.saque(-1.4, -9.5, 'Bar', 0.4), a.saque(3.0, -10.2, 'Gold', 0.35)
     g = s['gerencia']
     g.lareira('o', -8.6, 14.0, 'lareira_nobre')
     m = g.poe('escrivaninha', -9.6, -9.0, 0)
@@ -372,6 +372,11 @@ def cassino():
         o.item(None, 'cs_letreiro', 0, cima + 1.04, 9.0, 0, corpo=c, livre='letreiro de pé em cima da mureta do terraço')
         for i, x in enumerate((-12.9, 9.75)): o.item(None, 'cs_poster', x, 2.02, 9.3, 0, i, corpo=c, livre='cartaz na fachada, acima da base de pedra')
     neva(o, 0.42, 0.5, 0.12, menos=((0, 12.5, 4.6), (2.4, -12.3, 4.6), *[(x + d, 1.8, 0.6) for x in (-10.4, -3.5, 3.5, 10.4) for d in (-1.35, 1.35)]))
+    def pe():
+        b = bloco('verde_neve_pe')
+        for i, pts in enumerate((((-15.3, 9.5), (-4.7, 9.5)), ((4.7, 9.5), (15.3, 9.5)), ((15.2, 9.4), (15.2, -11.3)), ((15.2, -11.4), (7.6, -11.4)), ((-0.7, -11.4), (-15.2, -11.4)), ((-15.2, -11.3), (-15.2, 0.2)), ((-15.2, 3.9), (-15.2, 9.4)))):
+            beira_neve(b, pts, -0.12, 1.15, 0.5, (-1,), 5 + i, vaos=((10.1, -11.9, 0.7), (-12.5, -11.9, 0.7)))
+    o.depois.append(pe)
     o.vistas += [('frente', (3, 2.4, 29), (0, 5.6, 5), 20), ('quina', (25, 3.2, 22), (4, 5.4, 2), 20), ('leste', (34, 7, -9), (6, 5.2, 0), 20), ('oeste', (-31, 6, 16), (-4, 5.2, 0), 20), ('fundos', (-16, 6, -30), (0, 5.2, -6), 20), ('porta', (3.6, 2.2, 17.5), (-0.6, 3.6, 9), 16), ('servico', (8.5, 2.6, -18), (2.4, 2.6, -11), 14), ('mezanino', (-13.2, 7.1, 3.9), (4, 2.6, -1.5), 14), ('salao', (-4.4, 2.9, 1.6), (8, 2.4, -1.0), 14), ('palco', (4.6, 3.2, 1.6), (14, 3.2, -0.9), 14), ('bar', (1.4, 2.8, -1.8), (8, 2.2, -5.6), 12), ('escadaria', (3.2, 2.9, -2.6), (-11, 3.8, -0.2), 14), ('guiche', (-1.0, 2.8, -2.6), (-2.5, 2.5, -6.4), 12), ('galeria', (9.0, 7.1, -4.4), (-4, 6.6, -6.0), 12), ('escadinha', (14.0, 7.0, -7.0), (9.0, 4.6, -9.6), 12), ('soteta', (13.9, 2.8, -9.9), (9.5, 2.9, -10.0), 12), ('empena', (26, 9, -2), (15, 9, -3), 16), ('contagem', (-5.6, 2.9, -7.2), (-8.4, 2.0, -10.0), 12)]
     o.termina()
 
