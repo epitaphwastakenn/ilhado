@@ -564,6 +564,27 @@ def mansao_tunel():
     paredao(o, float(esquerdo), float(largo), face, topo, (((-0.7, 3.1), (0.06, 3.41)),), 5, tons=pedra_fria)
     o.depois.append(lambda: setattr(OFICINA_gruta.PeleDaFachada, 'cor', velha))
 
+    def saia():
+        b = bloco('encosta_da_boca')
+        volta = []
+        for q in range(49):
+            ang = math.radians(-100 + 200 * q / 48)
+            px, pz = morro.beira(1.2 + math.sin(ang) * 60, 6.9 + math.cos(ang) * 60)
+            if pz > face + 0.3: px, pz = 1.2 + (px - 1.2) * (face + 0.3 - 6.9) / (pz - 6.9), face + 0.3
+            volta.append((px, pz))
+        aneis_ = []
+        for longe_, y in ((-0.5, -0.1), (1.6, -0.34), (4.5, -2.2), (9.0, -6.5)):
+            anel = []
+            for px, pz in volta:
+                d = math.hypot(px - 1.2, pz - 6.9)
+                anel.append(Vector((px + (px - 1.2) / d * longe_, y, pz + (pz - 6.9) / d * longe_)))
+            aneis_.append(anel)
+        for dentro_a, fora_a in zip(aneis_, aneis_[1:]):
+            for q in range(48):
+                p = [dentro_a[q], fora_a[q], fora_a[q + 1], dentro_a[q + 1]]
+                b.t.quad(*(p if (p[1] - p[0]).cross(p[2] - p[0]).y > 0 else p[::-1]), 'MeadowGrass')
+    o.depois.append(saia)
+
     def costas():
         k, z = bloco('paredao').k, face - 0.03
         xs = linhas([-0.7, 3.1], float(esquerdo), float(largo), 0.8)

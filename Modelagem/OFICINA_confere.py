@@ -156,7 +156,7 @@ class Mapa:
                 I, J = I.ravel(), J.ravel()
                 if not len(I): continue
                 x, z = self.x0 + I * passo, self.z0 + J * passo
-                ok = np.ones(len(I), bool)
+                ok = (I >= 0) & (I < self.nx) & (J >= 0) & (J < self.nz)
                 s = np.sign(n[1])
                 for k in range(3):
                     u, v = q[k], q[(k + 1) % 3]
