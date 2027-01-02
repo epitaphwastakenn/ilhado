@@ -63,6 +63,11 @@ namespace Ilhado
                     return true;
                 }
             }
+            if (AnimalRoster.Scavenges(kind.id) && hunger > 0.5f && AnimalSystem.TryCarcass(position, 70f, out Vector3 meat))
+            {
+                BeginFeast(meat);
+                return true;
+            }
             if (kind.damage <= 0f || minded == null || closeness > 1f || !AnimalSystem.ServerMayHunt(minded, this)) return false;
             BeginStalk(minded, null);
             AnimalSystem.ServerMarkHunt(minded, herd);
@@ -186,6 +191,15 @@ namespace Ilhado
                 Enter(AnimalState.Attack);
                 return Vector3.zero;
             }
+            if (kind.id == "cascavel")
+            {
+                quarry = null;
+                prey = null;
+                bitesLeft = 0;
+                patience = 1.2f;
+                Enter(AnimalState.Warn);
+                return Vector3.zero;
+            }
             if (phaseClock < 0.45f) return Vector3.zero;
             Vector3 lead = prey != null ? Flat(prey.enemyBody.velocity) * 0.25f : Vector3.zero;
             if (distance < 5f) return Course(position, (offset + lead).normalized, kind.run, dt, distance);
@@ -262,8 +276,16 @@ namespace Ilhado
                 return Vector3.zero;
             }
             Vector3 offset = Flat(carcass - position);
+            float distance = offset.magnitude;
+            if (distance > kind.length * 0.5f + 0.5f)
+            {
+                carcassUntil += dt;
+                if (phaseClock < 25f) return Go(position, carcass, distance > 8f ? kind.run * 0.45f : kind.walk, dt);
+                Hold(AnimalState.Idle, 1f, 3f);
+                return Vector3.zero;
+            }
             enemy.Face(offset);
-            return offset.magnitude > enemy.radius + 0.6f ? offset.normalized * kind.walk : Vector3.zero;
+            return Vector3.zero;
         }
     }
 }

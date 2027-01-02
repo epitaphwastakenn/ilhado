@@ -65,7 +65,7 @@ namespace Ilhado
             trust = Mathf.MoveTowards(trust, quiet ? 1f : 0f, quiet ? 0.012f : 0.006f);
             if (state == AnimalState.Chase || state == AnimalState.Stalk || state == AnimalState.Feed && closeness > 0.5f) return;
             if (SenseHunter(position)) return;
-            if (kind.temper == AnimalTemper.Hunter && !isYoung && TryHunt(position)) return;
+            if ((kind.temper == AnimalTemper.Hunter || AnimalRoster.Scavenges(kind.id) || AnimalRoster.PreyOf(kind.id).Length > 0) && !isYoung && TryHunt(position)) return;
             if (minded == null || closeness > 1f) return;
             React(position, gap);
         }
@@ -77,7 +77,7 @@ namespace Ilhado
             for (int i = 0; i < around.Count; i++)
             {
                 AnimalBehaviour other = around[i];
-                if (other.kind.temper != AnimalTemper.Hunter || !AnimalRoster.Hunts(other.kind.id, kind.id) || other.state == AnimalState.Sleep || other.state == AnimalState.Feed) continue;
+                if (other.kind.temper != AnimalTemper.Hunter && other.state != AnimalState.Chase && other.state != AnimalState.Stalk || !AnimalRoster.Hunts(other.kind.id, kind.id) || other.state == AnimalState.Sleep || other.state == AnimalState.Feed) continue;
                 float reach = other.state == AnimalState.Chase ? 17f : other.state == AnimalState.Stalk ? 6f : 11f;
                 if (Planar(other.transform.position, position) > reach) continue;
                 ServerScare(other.transform.position, 6f);

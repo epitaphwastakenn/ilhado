@@ -27,7 +27,7 @@ namespace Ilhado
             else if (state == AnimalState.Attack) clip = "atacar";
             else if (state == AnimalState.Ball && pace > 0.7f && body.Has("rola")) clip = "rola";
             else if (state == AnimalState.Stalk && pace > 0.15f) clip = "espreitar";
-            else if (pace > 0.3f && state != AnimalState.Ball && state != AnimalState.Warn) clip = pace > 2.6f && pace < 7f && body.Has("trotar") ? "trotar" : null;
+            else if (pace > 0.3f && state != AnimalState.Ball && state != AnimalState.Warn) clip = null;
             else clip = OutlookClip() ?? Perform(dt);
             if (state != AnimalState.Fly) landing = false;
             if (pace > 0.3f && clip != act) actWait = 0f;

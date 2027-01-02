@@ -210,6 +210,8 @@ namespace Ilhado
 
         public static void ServerCoolHunt(PlayerAgent player, float seconds) => hunted[player.OwnerClientId] = new Hunted { until = Time.time + seconds };
 
+        public static void ServerForgetHunts() => hunted.Clear();
+
         void TickVehicles()
         {
             vehicleTimer -= Time.deltaTime;

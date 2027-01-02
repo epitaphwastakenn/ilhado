@@ -71,6 +71,8 @@ namespace Ilhado
             { "foca.Idle", ",abanar,latir" },
             { "leao_marinho.Idle", ",latir,levantar" },
             { "pinguim.Idle", ",cantar" },
+            { "lobo_guara.Idle", ",,pinote" },
+            { "lobo_guara.Alert", ",avisar" },
             { "cavalo.Alert", "" }
         };
 
@@ -108,6 +110,9 @@ namespace Ilhado
                 case "javali": return 0.57f;
                 case "jacare": return 0.45f;
                 case "leao_marinho": return 0.49f;
+                case "orix": return 0.52f;
+                case "cascavel": return 0.4f;
+                case "tamandua": return 0.38f;
                 default: return 0.47f;
             }
         }

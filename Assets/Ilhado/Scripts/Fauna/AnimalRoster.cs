@@ -36,14 +36,13 @@ namespace Ilhado
     {
         static readonly Dictionary<string, string[]> preyOf = new Dictionary<string, string[]>
         {
-            { "onca", new[] { "capivara", "tatu", "macaco", "javali" } },
+            { "onca", new[] { "capivara", "tatu", "macaco", "javali", "tamandua" } },
             { "jacare", new[] { "capivara" } },
             { "urso_polar", new[] { "foca", "pinguim" } },
             { "raposa_artica", new[] { "lebre_artica" } },
             { "coruja_neve", new[] { "lebre_artica" } },
             { "hiena", new[] { "orix", "suricato", "feneco" } },
-            { "feneco", new[] { "lagarto_sol" } },
-            { "cascavel", new[] { "suricato" } }
+            { "feneco", new[] { "lagarto_sol" } }
         };
 
         static readonly Dictionary<string, string> looks = new Dictionary<string, string>
@@ -61,6 +60,8 @@ namespace Ilhado
         public static string[] PreyOf(string id) => id != null && preyOf.TryGetValue(id, out string[] prey) ? prey : none;
 
         public static bool Hunts(string hunter, string prey) => Array.IndexOf(PreyOf(hunter), prey) >= 0;
+
+        public static bool Scavenges(string id) => id == "hiena" || id == "raposa_artica" || id == "urso_pardo" || id == "urso_polar";
 
         public static bool IsSea(AnimalKind kind) => kind.home == AnimalHome.OpenSea || kind.home == AnimalHome.Deep || kind.home == AnimalHome.Shallows;
 

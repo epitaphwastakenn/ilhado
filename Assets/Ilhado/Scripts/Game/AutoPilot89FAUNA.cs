@@ -22,6 +22,7 @@ namespace Ilhado
             AutoPilot.RegisterMode("faunaProva", (pilot, player, t) => Begin(pilot, t, () => Prove(pilot, player)));
             AutoPilot.RegisterMode("faunaPovo", (pilot, player, t) => Begin(pilot, t, () => People(pilot, player)));
             AutoPilot.RegisterMode("faunaFotos", (pilot, player, t) => Begin(pilot, t, () => Photos(pilot, player)));
+            AutoPilot.RegisterMode("faunaCena", (pilot, player, t) => Begin(pilot, t, () => Scenes(pilot, player)));
             AutoPilot.RegisterMode("faunaRede", (pilot, player, t) => Begin(pilot, t, () => Share(pilot, player)));
             AutoPilot.ShareMode("faunaRede");
         }
@@ -219,6 +220,7 @@ namespace Ilhado
             yield return Move(player, spot, At(flat, 0f, -30f));
             AnimalBehaviour beast = AnimalSystem.ServerSpawn(hunter, At(flat, 0f, 16f), 180f);
             if (beast == null) yield break;
+            AnimalSystem.ServerForgetHunts();
             beast.ServerStarve();
             player.vitals.godMode = false;
             float health = player.vitals.health.Value;
@@ -413,6 +415,57 @@ namespace Ilhado
                     pilot.DroneShot(id + "_" + label, middle + new Vector3(0.35f, 0.32f, -1f) * (size * 1.5f + 0.5f), middle, 45f, 400f);
                     yield return new WaitForSeconds(0.3f);
                 }
+            }
+            Clear();
+            pilot.Leave();
+        }
+
+        static bool TryHome(AnimalKind kind, System.Random random, out Vector3 spot)
+        {
+            spot = Vector3.zero;
+            for (int i = 0; i < 6000; i++)
+            {
+                float angle = (float)random.NextDouble() * Mathf.PI * 2f;
+                float reach = Mathf.Sqrt((float)random.NextDouble()) * Game.terrain.islandRadius;
+                spot = AutoPilot6BICHOS.Ground(new Vector3(Mathf.Cos(angle) * reach, 0f, Mathf.Sin(angle) * reach));
+                if (!AnimalSystem.HomeAt(spot.x, spot.z, kind.home) || Game.pois.IsInsidePoi(spot, 15f) || Deadzone.Contains(spot, 20f)) continue;
+                if (kind.home != AnimalHome.Forest || Game.terrain.ForestAt(spot.x, spot.z) < 0.7f) return true;
+            }
+            return false;
+        }
+
+        static IEnumerator Scenes(AutoPilot pilot, PlayerAgent player)
+        {
+            Start(pilot, player);
+            AnimalSystem.directing = false;
+            string[] args = System.Environment.GetCommandLineArgs();
+            int at = System.Array.IndexOf(args, "-bichos");
+            string[] chosen = at >= 0 ? args[at + 1].Split(',') : null;
+            var random = new System.Random(11);
+            foreach (AnimalKind kind in AnimalBook.all)
+            {
+                if (!AnimalBook.LivesIn(kind, pilot.mapNumber) || AnimalRoster.IsSea(kind) || chosen != null && System.Array.IndexOf(chosen, kind.id) < 0) continue;
+                Clear();
+                if (!TryHome(kind, random, out Vector3 spot))
+                {
+                    pilot.Note("sem casa para " + kind.id);
+                    continue;
+                }
+                AutoPilot6BICHOS.SetClock(kind.hours == AnimalHours.Night, kind.hours == AnimalHours.Night ? 0.12f : 0.32f);
+                yield return Move(player, At(spot, 0f, -46f), spot);
+                yield return new WaitForSeconds(4f);
+                AnimalHerd herd = AnimalSystem.ServerSpawnHerd(kind.id, spot, kind.herd.y);
+                yield return new WaitForSeconds(13f);
+                for (int shot = 0; shot < 2 && herd.leader != null; shot++)
+                {
+                    Vector3 middle = herd.leader.transform.position + Vector3.up * (kind.height * 0.6f);
+                    float away = kind.length * 1.6f + Mathf.Sqrt(herd.members.Count) * kind.length * 1.1f + 0.6f;
+                    Vector3 eye = middle + Quaternion.Euler(0f, 35f + shot * 120f, 0f) * new Vector3(0f, 0.32f, -1f) * away;
+                    eye.y = Mathf.Max(eye.y, Game.terrain.GetHeight(eye.x, eye.z) + 0.4f);
+                    pilot.DroneShot(kind.id + "_cena" + shot, eye, middle, 50f, 600f);
+                    yield return new WaitForSeconds(3.5f);
+                }
+                pilot.Note($"{kind.id} em {spot:0}: {string.Join(", ", herd.members.Select(a => a.id + "=" + a.state))}");
             }
             Clear();
             pilot.Leave();

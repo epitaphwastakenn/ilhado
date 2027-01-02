@@ -307,6 +307,7 @@ namespace Ilhado
         )
         {
             if (!Game.isServer || radius <= 0f) return;
+            AnimalSystem.ReportNoise(center, 60f + radius * 6f);
             if (broadcast) FireSystem.ServerBlast(center, radius, structureDamage, template);
             if (SecretVault.instance != null) SecretVault.instance.ServerBlastVault(center, radius, structureDamage, template);
             Physics.SyncTransforms();

@@ -142,6 +142,7 @@ namespace Ilhado
             new AnimalKind { id = "tubarao_martelo", name = "Tubarão-Martelo", map = desertMap, home = AnimalHome.OpenSea, second = AnimalHome.Deep, temper = AnimalTemper.Hunter, herd = new Vector2Int(1, 3), health = 260f, damage = 30f, walk = 3f, run = 9f, height = 0.9f, length = 3.4f, alert = 24f, meat = 5, hide = 3, extra = "dente_tubarao", swims = true },
             new AnimalKind { id = "jamanta", name = "Jamanta", map = desertMap, home = AnimalHome.OpenSea, temper = AnimalTemper.Calm, herd = new Vector2Int(1, 3), health = 260f, walk = 2.2f, run = 6f, height = 0.6f, length = 4f, meat = 0, swims = true },
             new AnimalKind { id = "peixe_boi", name = "Peixe-Boi", map = desertMap, home = AnimalHome.Shallows, temper = AnimalTemper.Calm, herd = new Vector2Int(1, 3), health = 260f, walk = 0.9f, run = 3f, height = 1f, length = 2.9f, alert = 3f, meat = 0, swims = true },
+            new AnimalKind { id = "peixe_lua", name = "Peixe-Lua", map = islandMap, home = AnimalHome.OpenSea, second = AnimalHome.Deep, temper = AnimalTemper.Calm, herd = new Vector2Int(1, 2), share = 0.5f, health = 160f, walk = 0.5f, run = 1.4f, height = 2.6f, length = 2.2f, meat = 0, swims = true },
             new AnimalKind { id = "enguia_lume", name = "Enguia-Lume", map = caveMap, home = AnimalHome.Deep, temper = AnimalTemper.Guard, herd = new Vector2Int(1, 2), health = 140f, damage = 22f, walk = 1.6f, run = 6f, height = 0.4f, length = 3.6f, alert = 6f, extra = "gosma_lume", swims = true }
         };
 
