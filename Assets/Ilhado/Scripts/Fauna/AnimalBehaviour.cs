@@ -14,7 +14,6 @@ namespace Ilhado
         public const byte pennedTrait = 4;
         public const byte productTrait = 8;
         public const byte carryingTrait = 16;
-        const float attackHold = 0.9f;
 
         static readonly float[] courseAngles = { 0f, 28f, -28f, 56f, -56f, 88f, -88f, 125f, -125f, 180f };
         protected static readonly List<AnimalBehaviour> around = new List<AnimalBehaviour>(32);
@@ -24,8 +23,6 @@ namespace Ilhado
         public NetworkVariable<FixedString32Bytes> petName = new NetworkVariable<FixedString32Bytes>();
 
         public bool standIn;
-        public SfxId scareSound = SfxId.EnemyGrowl;
-        public SfxId strikeSound = SfxId.EnemyAttack;
 
         protected BeastBody body;
         protected float holdUntil;
@@ -36,8 +33,9 @@ namespace Ilhado
         float courseTimer;
         Vector3 courseShown;
         float courseSide = 1f;
-        string shownClip;
-        float shownHold;
+        float callAt;
+        float hurtAt;
+        bool mourned;
         AnimalKind book;
         bool young;
         bool bookRead;
@@ -274,17 +272,16 @@ namespace Ilhado
             return Vector3.ClampMagnitude(push, 1f) * (kind.walk * 1.2f);
         }
 
-        protected virtual string OutlookClip() => AnimalRoster.ClipOf(state);
-
-        protected virtual bool movesInPlace => state == AnimalState.Attack || state == AnimalState.Fly || state == AnimalState.Swim || state == AnimalState.Ball || state == AnimalState.Warn;
+        protected virtual string OutlookClip() => null;
 
         protected bool floating => swims && Game.worldReady && transform.position.y < Game.terrain.WaterLevelAt(transform.position.x, transform.position.z) - enemy.height * 0.55f;
 
         protected override void ShowPhase(byte value)
         {
             AnimalState next = (AnimalState)value;
-            if (next == AnimalState.Warn || next == AnimalState.Chase) Cry(scareSound, 1f);
-            if (next == AnimalState.Attack) Cry(strikeSound, 0.8f);
+            if (next == AnimalState.Warn || next == AnimalState.Chase) Cry(AnimalMood.Alert, 1f);
+            else if (next == AnimalState.Attack) Cry(AnimalMood.Attack, 1f);
+            else if (next == AnimalState.Flee && Random.value < 0.5f || next == AnimalState.Alert && Random.value < 0.35f) Cry(AnimalMood.Alert, 0.7f);
         }
 
         public Transform Bone(string boneName)
@@ -295,40 +292,44 @@ namespace Ilhado
             return null;
         }
 
-        protected void Cry(SfxId sound, float volume)
+        protected void Cry(AnimalMood mood, float volume)
         {
-            if (!look.muted) Sfx.PlayAt(sound, enemy.center, volume, look.voicePitch * Random.Range(0.94f, 1.06f), 45f);
+            if (look.muted || !LocalNear(70f)) return;
+            AnimalVoice.Play(id, mood, enemy.center, isYoung, volume);
+            callAt = Time.time + AnimalVoice.NextCall(id);
+        }
+
+        void Speak()
+        {
+            if (look.isDead)
+            {
+                if (!mourned) Cry(AnimalMood.Death, 1f);
+                mourned = true;
+                return;
+            }
+            mourned = false;
+            if (look.hurt01 > 0.6f && Time.time > hurtAt)
+            {
+                hurtAt = Time.time + 0.9f;
+                Cry(AnimalMood.Hurt, 1f);
+            }
+            if (callAt <= 0f) callAt = Time.time + AnimalVoice.NextCall(id) * Random.Range(0.3f, 1f);
+            if (Time.time < callAt) return;
+            if (isCalm && state != AnimalState.Sleep && state != AnimalState.Alert) Cry(AnimalMood.Calm, 0.8f);
+            else callAt = Time.time + 5f;
         }
 
         protected override void Animate(float dt)
         {
             TendLook(dt);
+            Speak();
             if (body == null) return;
             if (look.isDead)
             {
                 body.Fall(dt);
                 return;
             }
-            float pace = look.planarVelocity.magnitude;
-            string clip = floating ? "nadar" : OutlookClip();
-            bool stalking = clip == "espreitar";
-            if (clip != null && !floating && !movesInPlace && !stalking && pace > 0.3f) clip = null;
-            if (stalking && pace < 0.15f && !body.Has(clip)) clip = null;
-            if (clip != null && !body.Has(clip)) clip = AnimalRoster.FallbackOf(clip);
-            if (clip != null && !body.Has(clip)) clip = null;
-            shownHold -= dt;
-            bool again = clip != null && clip == shownClip && state == AnimalState.Attack && phaseAge < dt * 1.5f;
-            if (clip != shownClip || again)
-            {
-                if (shownHold <= 0f || clip == "atacar" || clip == null)
-                {
-                    if (clip == "atacar") body.PlayFor(clip, attackHold, 0.08f);
-                    else if (clip != null) body.Play(clip, 0.28f, Random.Range(0.92f, 1.08f));
-                    else body.Stop(0.25f);
-                    shownClip = clip;
-                    shownHold = 0.25f;
-                }
-            }
+            Act(dt);
             body.gazeWeight = Mathf.MoveTowards(body.gazeWeight, Attention(), dt * 2.5f);
             body.Tick(dt);
         }

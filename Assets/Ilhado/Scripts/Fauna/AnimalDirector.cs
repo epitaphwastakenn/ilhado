@@ -106,7 +106,7 @@ namespace Ilhado
 
         public static void ServerBury(AnimalBehaviour animal)
         {
-            if (instance != null && animal.isWild && animal.herd != null && animal.herd.members.Count <= 1) instance.graves.Add(new Grave { id = animal.id, position = animal.herd.home, until = Time.time + 260f });
+            if (instance != null && animal.isWild && animal.herd != null && animal.herd.members.Count <= 1) instance.graves.Add(new Grave { id = animal.kind.id, position = animal.herd.home, until = Time.time + 260f });
         }
 
         bool Populate(PlayerAgent player, int room)
@@ -124,7 +124,7 @@ namespace Ilhado
                 int size = Mathf.Min(room, Random.Range(kind.herd.x, kind.herd.y + 1));
                 if (size < Mathf.Min(kind.herd.x, 3)) continue;
                 var herd = new AnimalHerd(spot);
-                for (int i = 0; i < size; i++) orders.Enqueue(new Order { id = kind.id, position = Beside(spot, kind, i), herd = herd });
+                for (int i = 0; i < size; i++) orders.Enqueue(new Order { id = AnimalRoster.MemberOf(kind, i, size), position = Beside(spot, kind, i), herd = herd });
                 return true;
             }
             return false;
@@ -198,7 +198,7 @@ namespace Ilhado
             for (int i = 0; i < animals.Count; i++)
             {
                 AnimalBehaviour animal = animals[i];
-                if (animal == null || animal.id != id || animal.herd == null || animal.herd.leader != animal) continue;
+                if (animal == null || animal.kind == null || animal.kind.id != id || animal.herd == null || animal.herd.leader != animal) continue;
                 count++;
                 gap = Mathf.Min(gap, (animal.transform.position - spot).magnitude);
             }

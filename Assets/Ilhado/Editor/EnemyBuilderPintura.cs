@@ -49,7 +49,7 @@ namespace Ilhado.EditorTools
         static bool IsSeaSkin(string file)
         {
             AnimalKind kind = AnimalBook.Find(file);
-            return kind != null && kind.swims;
+            return kind != null && AnimalRoster.IsSea(kind);
         }
 
         static Texture2D SkinPicture(string path, bool clear)

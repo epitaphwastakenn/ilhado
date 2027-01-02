@@ -13,7 +13,7 @@ namespace Ilhado
         float eatAt;
         GameObject shown;
 
-        public bool isCarrying => !held.isEmpty;
+        public bool hasLoot => !held.isEmpty;
 
         public override void OnNetworkSpawn()
         {
@@ -36,7 +36,7 @@ namespace Ilhado
             shown = null;
             ItemDefinition definition = item != 0 && Game.items != null ? Game.items.Get(item) : null;
             if (definition == null || definition.mesh == null) return;
-            Transform hand = body != null ? body.Bone("maoD") ?? body.Bone("boca") ?? body.Bone("cabeca") : look.visual;
+            Transform hand = body != null ? body.Bone("mao") ?? body.Bone("boca") ?? body.Bone("cabeca") : look.visual;
             if (hand == null) return;
             shown = new GameObject("Roubo") { layer = Layers.enemy };
             shown.transform.SetParent(hand, false);
@@ -50,7 +50,7 @@ namespace Ilhado
 
         protected override Vector3 ServerLive(float dt, Vector3 position)
         {
-            if (isCarrying)
+            if (hasLoot)
             {
                 PlayerAgent near = NearestPlayer(position, 2.6f);
                 if (near != null && phaseClock > 1f)
@@ -67,7 +67,7 @@ namespace Ilhado
                 }
             }
             if (state == AnimalState.Steal) return Sneak(dt, position);
-            if (!isCarrying && isCalm && state != AnimalState.Sleep && Time.time > stealAt && !isTamed)
+            if (!hasLoot && isCalm && state != AnimalState.Sleep && Time.time > stealAt && !isTamed)
             {
                 stealAt = Time.time + 3f;
                 wanted = FindFood(position);
@@ -128,7 +128,6 @@ namespace Ilhado
             ServerMark(carryingTrait, true);
             stealAt = Time.time + 90f;
             eatAt = Time.time + 14f;
-            CryRpc(scareSound, 1f, look.voicePitch * 1.15f);
             PlayerAgent near = NearestPlayer(position, 40f);
             ServerScare(near != null ? near.transform.position : position - enemy.facing, 7f);
             return Vector3.zero;
@@ -136,7 +135,7 @@ namespace Ilhado
 
         void DropLoot()
         {
-            if (!isCarrying) return;
+            if (!hasLoot) return;
             WorldItem.ServerSpawn(held, transform.position + Vector3.up * 0.4f);
             held = default;
             loot.Value = 0;

@@ -46,7 +46,17 @@ namespace Ilhado
             { "cascavel", new[] { "suricato" } }
         };
 
+        static readonly Dictionary<string, string> looks = new Dictionary<string, string>
+        {
+            { "rena_femea", "rena" },
+            { "leao_marinho_macho", "leao_marinho" },
+            { "foca_filhote", "foca" },
+            { "pinguim_filhote", "pinguim" }
+        };
+
         static readonly string[] none = new string[0];
+
+        public static IEnumerable<KeyValuePair<string, string>> variants => looks;
 
         public static string[] PreyOf(string id) => id != null && preyOf.TryGetValue(id, out string[] prey) ? prey : none;
 
@@ -73,6 +83,11 @@ namespace Ilhado
             young = false;
             AnimalKind kind = AnimalBook.Find(id);
             if (kind != null || string.IsNullOrEmpty(id)) return kind;
+            if (looks.TryGetValue(id, out string main))
+            {
+                young = id.EndsWith("_filhote");
+                return AnimalBook.Find(main);
+            }
             IReadOnlyList<AnimalKind> all = AnimalBook.all;
             for (int i = 0; i < all.Count; i++)
             {
@@ -93,42 +108,28 @@ namespace Ilhado
                 case "pintinho": return "Pintinho";
                 case "potro": return "Potro";
                 case "camelinho": return "Camelinho";
+                case "rena_femea": return "Rena";
+                case "leao_marinho_macho": return "Leão-Marinho";
+                case "foca_filhote": return "Filhote de Foca";
+                case "pinguim_filhote": return "Filhote de Pinguim";
                 default: return AnimalBook.Find(id)?.name ?? id;
             }
         }
 
+        public static string MemberOf(AnimalKind kind, int index, int size)
+        {
+            string id = kind.id;
+            switch (kind.id)
+            {
+                case "rena": id = index % 4 == 0 ? "rena" : "rena_femea"; break;
+                case "leao_marinho": id = index == 0 ? "leao_marinho_macho" : kind.id; break;
+                case "foca":
+                case "pinguim": id = index > 1 && index % 4 == 3 ? kind.id + "_filhote" : kind.id; break;
+                default: if (!string.IsNullOrEmpty(kind.young) && size > 1 && index == size - 1 && UnityEngine.Random.value < 0.4f) id = kind.young; break;
+            }
+            return id == kind.id || AnimalSystem.Exists(id) ? id : kind.id;
+        }
+
         public static bool IsActive(AnimalKind kind, bool night) => kind.hours == AnimalHours.Any || kind.hours == AnimalHours.Night == night;
-
-        public static string ClipOf(AnimalState state)
-        {
-            switch (state)
-            {
-                case AnimalState.Graze:
-                case AnimalState.Feed: return "comer";
-                case AnimalState.Drink: return "beber";
-                case AnimalState.Rest: return "descansar";
-                case AnimalState.Sleep: return "dormir";
-                case AnimalState.Watch: return "vigiar";
-                case AnimalState.Warn: return "avisar";
-                case AnimalState.Attack: return "atacar";
-                case AnimalState.Ball: return "bola";
-                case AnimalState.Swim: return "nadar";
-                case AnimalState.Fly: return "voar";
-                case AnimalState.Stalk: return "espreitar";
-                default: return null;
-            }
-        }
-
-        public static string FallbackOf(string clip)
-        {
-            switch (clip)
-            {
-                case "beber": return "comer";
-                case "dormir":
-                case "bola": return "descansar";
-                case "avisar": return "atacar";
-                default: return null;
-            }
-        }
     }
 }

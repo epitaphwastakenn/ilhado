@@ -128,7 +128,6 @@ namespace Ilhado
                 return;
             }
             Vector3 far = transform.position + Quaternion.Euler(0f, Random.Range(-35f, 35f), 0f) * away * Random.Range(30f, 48f);
-            Cry(scareSound, 0.9f);
             if (soars) circleUntil = Time.time + Random.Range(20f, 40f);
             TakeOff(Spot(far));
             if (herd != null && !herd.isScared) herd.Startle(this, from, seconds);
@@ -183,7 +182,7 @@ namespace Ilhado
             AnimalSystem.Query(position, 34f, around);
             for (int i = 0; i < around.Count; i++)
             {
-                if (around[i].isTamed || System.Array.IndexOf(menu, around[i].id) < 0) continue;
+                if (around[i].isTamed || System.Array.IndexOf(menu, around[i].kind.id) < 0) continue;
                 prey = around[i];
                 TakeOff(prey.transform.position);
                 diving = true;
@@ -268,8 +267,6 @@ namespace Ilhado
             if (Flat(flight).sqrMagnitude > 0.2f) enemy.Face(flight);
             return true;
         }
-
-        protected override string OutlookClip() => state == AnimalState.Perch ? "pousar" : base.OutlookClip();
 
         protected override void OnHurt(PlayerAgent attacker, DamageInfo info, float amount) => ServerScare(attacker != null ? attacker.transform.position : info.point, 6f);
 

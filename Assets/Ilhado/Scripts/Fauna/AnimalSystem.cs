@@ -142,7 +142,7 @@ namespace Ilhado
             var herd = new AnimalHerd(center);
             AnimalKind kind = AnimalRoster.KindOf(id, out _);
             if (kind == null) return herd;
-            for (int i = 0; i < count; i++) ServerSpawn(id, Beside(center, kind, i), -1f, herd);
+            for (int i = 0; i < count; i++) ServerSpawn(id == kind.id ? AnimalRoster.MemberOf(kind, i, count) : id, Beside(center, kind, i), -1f, herd);
             return herd;
         }
 
@@ -199,6 +199,7 @@ namespace Ilhado
         public static bool ServerMayHunt(PlayerAgent player, AnimalBehaviour hunter)
         {
             if (player == null || !player.isAlive || player.vitals == null || player.seat != null && player.seat.isSeated) return false;
+            if (Game.world != null && Game.world.day.Value <= 1 && !Game.world.isNight && !allowStandIns) return false;
             Vector3 feet = player.transform.position;
             if (Game.pois != null && (Game.pois.IsSafeZone(feet) || Game.pois.IsInsidePoi(feet, 6f))) return false;
             if (Game.building != null && Game.building.IsBuiltNear(feet, 9f) || BossBase.IsFighting(player)) return false;

@@ -85,6 +85,7 @@ namespace Ilhado.EditorTools
                 Build(kind.id, kind, false);
                 if (!string.IsNullOrEmpty(kind.young) && AnimalRoster.KindOf(kind.young, out _) == kind) Build(kind.young, kind, true);
             }
+            foreach (KeyValuePair<string, string> look in AnimalRoster.variants) if (HasModel(look.Key)) Build(look.Key, AnimalRoster.KindOf(look.Key, out bool cub), cub);
             Debug.Log($"[Bichos] {ready} com modelo, {standIns} substitutos");
 
             void Build(string id, AnimalKind kind, bool young)
@@ -130,8 +131,8 @@ namespace Ilhado.EditorTools
             string file = borrowed ? kind.id : id;
             Beast beast = modelled ? AddBeast(enemy, file, true, faunaFolder, borrowed ? faunaMeshes + "/Filhote" : faunaMeshes) : null;
             if (beast == null) AddDummy(enemy, id, tall, length);
-            else if (borrowed) beast.visual.localScale = Vector3.one * size;
-            enemy.isAnimal = true;
+            if (beast != null) foreach (string part in new[] { "Sela", "Cabresto" }) if (beast.skins.TryGetValue(part, out Renderer gear)) gear.gameObject.SetActive(false);
+            if (borrowed) beast.visual.localScale = Vector3.one * size;
             Body(enemy, id, AnimalRoster.NameOf(id), kind.health * (young ? 0.45f : 1f), kind.run * (young ? 0.85f : 1f), young ? 0f : kind.damage);
             Melee(enemy, length * 0.5f + 0.75f, 0.42f, 1.1f, 0f, Mathf.Clamp(length * 1.6f, 0.5f, 5f));
             enemy.coinMin = enemy.coinMax = 0;
@@ -149,22 +150,32 @@ namespace Ilhado.EditorTools
             if (kind.id == "arraia") Poison(enemy, 2f, 5f);
             if (kind.id == "agua_viva") Poison(enemy, 1.5f, 4f);
             EnemyAnimator look = Look(enemy, 0f, Mathf.Max(0.3f, length * 0.7f), 0f, Mathf.Clamp(tall, 0.25f, 1.6f));
-            bool fierce = kind.temper == AnimalTemper.Guard || kind.temper == AnimalTemper.Hunter;
-            string[] voice = tweaks.Get("voz");
-            SfxId call = TrySound(voice, 1, out SfxId named) ? named : fierce && length > 1.3f ? SfxId.BearHuff : SfxId.EnemyGrowl;
-            float pitch = voice != null && voice.Length > 2 ? ReadNumbers(voice, 2)[0] : Mathf.Lerp(1.7f, 0.85f, Mathf.InverseLerp(0.3f, 2.4f, length));
-            Sounds(look, call, pitch, voice != null && voice.Length > 3 ? ReadNumbers(voice, 3)[0] : 16f, SfxId.EnemyAttack, TrySound(tweaks.Get("morte"), 1, out SfxId last) ? last : SfxId.Kill);
-            look.idleVoice = voice != null;
+            Sounds(look, AnimalVoice.SoundOf(id, AnimalMood.Calm, young) ?? SfxId.EnemyGrowl, 1f, 30f, SfxId.EnemyAttack, SfxId.Kill);
+            look.idleVoice = false;
             look.ownDeath = beast != null;
             Effects(enemy, hit, puff);
             Shape(enemy, beast, kind, tall, length, tweaks);
             if (beast != null) Tune(beast, kind, tall, length, tweaks, borrowed ? size : 1f);
             var animal = (AnimalBehaviour)enemy.gameObject.AddComponent(AnimalRoster.TypeOf(kind));
             animal.standIn = beast == null;
-            animal.scareSound = TrySound(tweaks.Get("susto"), 1, out SfxId scare) ? scare : kind.flies ? SfxId.CrowFlurry : call;
-            animal.strikeSound = TrySound(tweaks.Get("ataque"), 1, out SfxId strike) ? strike : SfxId.EnemyAttack;
+            if (beast != null) typeof(AnimalBehaviour).GetField("coats")?.SetValue(animal, Coats(beast, file));
             SaveEnemy(enemy, "Fauna_" + id);
             return beast != null;
+        }
+
+        static Material[] Coats(Beast beast, string file)
+        {
+            Material plain = beast.skins["Corpo"].sharedMaterial;
+            var coats = new List<Material> { plain };
+            for (int i = 2; i < 6; i++)
+            {
+                string path = BlenderModel.folder + "/" + faunaFolder + "/" + file + "_v" + i + ".png";
+                if (!File.Exists(path)) continue;
+                var coat = new Material(plain) { name = file + "_Pele" + i };
+                coat.SetTexture("_BaseMap", SkinPicture(path, false));
+                coats.Add(BuildKit.SaveAsset(coat, paintedSkins + "/" + coat.name + ".mat"));
+            }
+            return coats.Count > 1 ? coats.ToArray() : new Material[0];
         }
 
         static void Poison(Enemy enemy, float dps, float seconds)
@@ -249,9 +260,10 @@ namespace Ilhado.EditorTools
             bool legless = kind.flies || AnimalRoster.IsSea(kind) || kind.id == "cascavel" || kind.id == "caracol_musgo";
             bool hoofed = kind.id == "vaca" || kind.id == "cavalo" || kind.id == "camelo" || kind.id == "rena" || kind.id == "orix" || kind.id == "ovelha" || kind.id == "porco" || kind.id == "javali";
             string[] foot = tweaks.Get("pisada");
-            SfxId sound = TrySound(foot, 1, out SfxId named) ? named : hoofed ? SfxId.StepHard : SfxId.StepPaw;
-            float volume = foot != null && foot.Length > 2 ? ReadNumbers(foot, 2)[0] : Mathf.Lerp(0.12f, 0.5f, Mathf.InverseLerp(0.3f, 1.8f, tall));
-            float pitch = foot != null && foot.Length > 3 ? ReadNumbers(foot, 3)[0] : Mathf.Lerp(1.4f, 0.8f, Mathf.InverseLerp(0.3f, 1.8f, tall));
+            AnimalVoiceSet voice = AnimalVoice.Find(kind.id);
+            SfxId sound = TrySound(foot, 1, out SfxId named) ? named : voice != null && voice.step.HasValue ? voice.step.Value : hoofed ? SfxId.StepHard : SfxId.StepPaw;
+            float volume = foot != null && foot.Length > 2 ? ReadNumbers(foot, 2)[0] : (voice != null ? voice.stepVolume : 1f) * Mathf.Lerp(0.2f, 0.55f, Mathf.InverseLerp(0.3f, 1.8f, tall));
+            float pitch = foot != null && foot.Length > 3 ? ReadNumbers(foot, 3)[0] : voice != null ? voice.stepTone * (tall < kind.height * 0.8f ? 1.3f : 1f) : Mathf.Lerp(1.4f, 0.8f, Mathf.InverseLerp(0.3f, 1.8f, tall));
             Steps(body, sound, volume, pitch, 0f, tweaks.Numbers("passos", legless ? new float[0] : new[] { 0f, 0.25f, 0.5f, 0.75f }), tweaks.Numbers("passosCorrida", legless ? new float[0] : new[] { 0f, 0.12f, 0.5f, 0.62f }));
             var sways = new List<BeastBody.Sway>();
             foreach (string[] entry in tweaks.All("balanco"))

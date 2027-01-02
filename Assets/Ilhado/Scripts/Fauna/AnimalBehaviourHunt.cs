@@ -4,9 +4,6 @@ namespace Ilhado
 {
     public partial class AnimalBehaviour
     {
-        const float strikeMark = 0.42f;
-        const float strikeSeconds = 0.95f;
-
         protected PlayerAgent quarry;
         protected AnimalBehaviour prey;
         protected float huntWait;
@@ -36,6 +33,12 @@ namespace Ilhado
             if (state != AnimalState.Attack) Enter(AnimalState.Chase);
         }
 
+        public void ServerStarve()
+        {
+            hunger = 1f;
+            huntWait = 0f;
+        }
+
         bool TryHunt(Vector3 position)
         {
             if (!isCalm || Time.time < huntWait || hunger < 0.45f || state == AnimalState.Sleep) return false;
@@ -50,7 +53,7 @@ namespace Ilhado
                 {
                     AnimalBehaviour other = around[i];
                     float distance = Planar(other.transform.position, position);
-                    if (other.isTamed || distance >= near || System.Array.IndexOf(menu, other.id) < 0) continue;
+                    if (other.isTamed || distance >= near || System.Array.IndexOf(menu, other.kind.id) < 0) continue;
                     near = distance;
                     best = other;
                 }

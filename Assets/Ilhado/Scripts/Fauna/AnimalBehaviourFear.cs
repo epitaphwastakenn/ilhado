@@ -41,7 +41,12 @@ namespace Ilhado
             }
             minded = null;
             closeness = 9f;
-            if (isTamed || state == AnimalState.Flee || state == AnimalState.Attack) return;
+            if (isTamed || state == AnimalState.Attack) return;
+            if (state == AnimalState.Flee)
+            {
+                if (kind.id == "tatu" && NearestPlayer(position, 2.6f) != null) Curl(5f);
+                return;
+            }
             float gap = 0f;
             for (int i = 0; i < Game.players.Count; i++)
             {
@@ -51,7 +56,7 @@ namespace Ilhado
                 if (distance > 70f) continue;
                 float range = AlertRange(player, distance, position);
                 if (range <= 0f || distance / range >= closeness) continue;
-                if (distance < range * 1.1f && distance > 3f && !enemy.Reaches(player)) continue;
+                if (distance < range * 1.1f && distance > 3f && !Spots(player, position)) continue;
                 closeness = distance / range;
                 minded = player;
                 gap = distance;
@@ -72,7 +77,7 @@ namespace Ilhado
             for (int i = 0; i < around.Count; i++)
             {
                 AnimalBehaviour other = around[i];
-                if (other.kind.temper != AnimalTemper.Hunter || !AnimalRoster.Hunts(other.id, kind.id) || other.state == AnimalState.Sleep || other.state == AnimalState.Feed) continue;
+                if (other.kind.temper != AnimalTemper.Hunter || !AnimalRoster.Hunts(other.kind.id, kind.id) || other.state == AnimalState.Sleep || other.state == AnimalState.Feed) continue;
                 float reach = other.state == AnimalState.Chase ? 17f : other.state == AnimalState.Stalk ? 6f : 11f;
                 if (Planar(other.transform.position, position) > reach) continue;
                 ServerScare(other.transform.position, 6f);
@@ -84,10 +89,9 @@ namespace Ilhado
         protected virtual void React(Vector3 position, float gap)
         {
             bool charging = Game.enemies.TraceOf(minded).running && closeness < 0.8f;
-            if (kind.id == "tatu" && (closeness < 0.4f || charging && gap < 5f))
+            if (kind.id == "tatu" && (gap < 3f || closeness < 0.4f || charging && gap < 5f))
             {
-                Enter(AnimalState.Ball);
-                holdUntil = Time.time + 5f;
+                Curl(5f);
                 return;
             }
             switch (kind.temper)
@@ -109,6 +113,22 @@ namespace Ilhado
                     if (isCalm && state != AnimalState.Alert && Time.time > peaceUntil) BeginAlert();
                     return;
             }
+        }
+
+        static bool Blocked(Vector3 from, Vector3 to) => Physics.Linecast(from, to, Layers.worldMask | Layers.structureMask | Layers.defaultMask, QueryTriggerInteraction.Ignore);
+
+        protected bool Spots(PlayerAgent player, Vector3 position)
+        {
+            Vector3 eye = position + Vector3.up * Mathf.Max(0.55f, enemy.height * 0.95f);
+            Vector3 feet = player.transform.position;
+            return !Blocked(eye, feet + Vector3.up * 1.1f) || !Blocked(eye, feet + Vector3.up * 1.6f);
+        }
+
+        void Curl(float seconds)
+        {
+            hasGoal = false;
+            Enter(AnimalState.Ball);
+            holdUntil = Time.time + seconds;
         }
 
         void BeginAlert()
@@ -287,8 +307,7 @@ namespace Ilhado
             Vector3 from = attacker != null ? attacker.transform.position : info.point - info.direction * 3f;
             if (kind.id == "tatu")
             {
-                Enter(AnimalState.Ball);
-                holdUntil = Time.time + 6f;
+                Curl(6f);
                 return;
             }
             float left = (enemy.health.Value - amount) / Mathf.Max(1f, enemy.healthMax.Value);

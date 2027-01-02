@@ -4,7 +4,16 @@ namespace Ilhado
 {
     public partial class Enemy
     {
-        public bool isAnimal;
+        byte animalKnown;
+
+        public bool isAnimal
+        {
+            get
+            {
+                if (animalKnown == 0) animalKnown = TryGetComponent(out AnimalBehaviour _) ? (byte)1 : (byte)2;
+                return animalKnown == 1;
+            }
+        }
 
         bool roamsFree => animal != null && animal.isTamed;
 
