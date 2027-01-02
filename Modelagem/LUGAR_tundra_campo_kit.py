@@ -445,6 +445,7 @@ def chao_batido(o, pts, cor='Gravel', semente=1, **muda): return chao_de(o).prac
 def rastros(o, *linhas):
     for pts, bitola in linhas:
         lisos = [Vector((x, 0, z)) for x, z in pts]
+        for _ in range(3): lisos = [lisos[0]] + [q for a, c in zip(lisos, lisos[1:]) for q in (a.lerp(c, 0.25), a.lerp(c, 0.75))] + [lisos[-1]]
         for s in (-1, 1):
             lado = []
             for i, p in enumerate(lisos):
@@ -459,3 +460,58 @@ def arandela(c, x, y, z, yaw, alcance=9.0, forca=1.0):
             desenha(b, 'tc_arandela', 0, 0, 0, 0)
             b.marca('luz', 'TorchGlow', 0, 0.0, 1.3, 0, alcance, min(forca, 1.1), 1.5)
     depois(c, faz)
+
+
+def dentro_de_casa(o, p, folga):
+    for c in o.corpos:
+        v = c.volta @ p
+        for s in c.salas.values():
+            if s.y + c.y0 > 1.2 or s.y < -0.5 or s.ceu: continue
+            if c.polar and math.hypot(v.x, v.z) < (s.caixa[3] + c.te) * math.cos(math.pi / c.n) + folga: return True
+            if not c.polar and s.caixa[0] - c.te - folga < v.x < s.caixa[1] + c.te + folga and s.caixa[2] - c.te - folga < v.z < s.caixa[3] + c.te + folga: return True
+    return False
+
+
+def pe_de_neve(o, alto=0.34, largo=0.95):
+    def linhas(c):
+        for s in c.salas.values():
+            if s.ceu or s.y + c.y0 > 1.2 or s.y < -0.5: continue
+            if c.polar:
+                r = (s.caixa[3] + c.te) / 1.0
+                cantos = [(math.sin(math.radians(360 * (i + 0.5) / c.n)) * r, math.cos(math.radians(360 * (i + 0.5) / c.n)) * r) for i in range(c.n)]
+            else:
+                x0, x1, z0, z1 = s.caixa[0] - c.te, s.caixa[1] + c.te, s.caixa[2] - c.te, s.caixa[3] + c.te
+                cantos = [(x0, z1), (x1, z1), (x1, z0), (x0, z0)]
+            for a, d in zip(cantos, cantos[1:] + cantos[:1]): yield a, d
+
+    def faz():
+        for c in o.corpos:
+            portas = [Vector(c.mundo(f['frente'][0], 0, f['frente'][1])) for f in c.furadas if f['passagem'] and f['lo'] < 1.2]
+            larguras = [f['w'] / 2 + 0.55 for f in c.furadas if f['passagem'] and f['lo'] < 1.2]
+            for a, d in linhas(c):
+                a, d = Vector(c.mundo(a[0], 0, a[1])), Vector(c.mundo(d[0], 0, d[1]))
+                a.y = d.y = 0
+                L = (d - a).length
+                rumo = (d - a).normalized()
+                fora = Vector((-rumo.z, 0, rumo.x))
+                if dentro_de_casa(o, (a + d) / 2 + fora * 0.3, 0.0): fora = -fora
+                m = max(2, round((L + 0.7) / 0.5))
+                trechos, atual = [], []
+                for i in range(m + 1):
+                    q = a + rumo * (-0.35 + (L + 0.7) * i / m)
+                    livre_ = not pisado(o, q.x + fora.x * 0.5, q.z + fora.z * 0.5, 0.3) and not dentro_de_casa(o, q + fora * 0.35, -0.02) and all(Vector((p.x - q.x, 0, p.z - q.z)).length > w for p, w in zip(portas, larguras))
+                    if livre_: atual.append(q)
+                    else:
+                        if len(atual) > 2: trechos.append(atual)
+                        atual = []
+                if len(atual) > 2: trechos.append(atual)
+                for trecho in trechos:
+                    grade, n = [], len(trecho)
+                    for i, q in enumerate(trecho):
+                        ponta = min(1.0, (min(i, n - 1 - i) + 0.05) / 2.2) ** 0.7
+                        h = alto * ponta * (1 + 0.75 * noise.noise(Vector((q.x * 0.42, 5.0, q.z * 0.42))))
+                        g = largo * (0.45 + 0.55 * ponta) * (1 + 0.55 * noise.noise(Vector((q.x * 0.33, 8.0, q.z * 0.33))))
+                        y = o.terreno(q.x, q.z)
+                        grade.append([q + fora * u * g + Vector((0, y + h * v - 0.05, 0)) for u, v in ((-0.06, 0), (-0.06, 1.0), (0.14, 0.97), (0.38, 0.68), (0.68, 0.3), (1.0, 0))])
+                    malhaLisa(bloco('pe_%d_%d' % (round(trecho[0].x / 24), round(trecho[0].z / 24))).k, Matrix(), grade, 'Snow')
+    o.depois.append(faz)
