@@ -181,6 +181,13 @@ def esqui(p, x, z, giro, tomba, cor, cor2, comp=1.75):
         p.bloco(-0.043, 1.15, 0.008, 0.043, 1.3, 0.021, cor2)
 
 
+@fino('erm_esqui_solto', 0.5, 2.0, 0.2, 'esqui largado na neve com o bastão ao lado', fora=True, variantes=2, solido=None)
+def esquiSolto(p, rng, i):
+    c = (('HullRed', 'EyeWhite'), ('AirlinerTeal', 'AirlinerOrange'))[i]
+    with p.frame(0, 0.035, -0.9, 0, 88): esqui(p, 0, 0, 0, 0, *c)
+    with p.frame(0.24, 0.03, -0.6, 14, 89): bastao(p, 0, 0, 0, 0)
+
+
 def bastao(p, x, z, giro, tomba, comp=1.3):
     with p.frame(x, -0.1, z, giro, tomba, 0):
         p.cano([(0, 0, 0), (0, comp, 0)], 0.011, 'SteelGrayLight', 7)

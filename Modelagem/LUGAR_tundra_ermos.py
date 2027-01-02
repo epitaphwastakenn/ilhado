@@ -2,6 +2,7 @@ from LUGAR_ilha_mato_kit import *
 import OFICINA_acervo_forma as jardim
 import OFICINA_acervo_tundra_ermos as gelo
 from OFICINA_acervo_forma_casa import suaveFina
+from ABISMO_natureza import ruido
 from OFICINA_acervo_tundra_ermos import alisa, almofadaNeve, bloco_gelo, cristalGelo, pedraGelo, tomGelo
 from OFICINA_acervo_tundra_neve import beira_neve, neva, pingentes
 
@@ -26,6 +27,21 @@ def rodeia(q, m, aro, k, quina, cor):
         j = (i + 1) % len(q)
         k.pol([q[i], q[j], d[j], d[i]], quina)
     k.pol(d, cor)
+
+
+def deriva(b, o, x, z, r, h, semente=1, estica=1.0, yaw=0, n=16):
+    onda_ = [1 + 0.09 * math.sin(2 * math.tau * i / n + semente) + 0.06 * math.sin(3 * math.tau * i / n + semente * 2.3) for i in range(n)]
+    c, s = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+    aneis = []
+    for q, v in ((1.1, -1), (1.0, 0.0), (0.84, 0.34), (0.6, 0.7), (0.33, 0.93), (0.1, 1.0)):
+        anel = []
+        for i in range(n):
+            a = math.tau * i / n
+            u, w = math.cos(a) * r * estica * q * onda_[i], math.sin(a) * r * q * onda_[i]
+            px, pz = x + u * c + w * s, z - u * s + w * c
+            anel.append((px, o.terreno(px, pz) + (v * h if v >= 0 else -0.1 - 0.015 * (semente % 9)), pz))
+        aneis.append(anel)
+    alisa(b.k, b.k.rings(aneis, lambda i, k: 'SnowMid' if i < 1 else 'Snow', (True, True), smooth=True))
 
 
 def duna(b, x, y, z, r, h, semente=1, estica=1.0, yaw=0, n=16):
@@ -120,6 +136,245 @@ def penhasco(o, c, caixa, bocas, pele=PeleGelo, semente=1, raio=(3.0, 2.6), quin
 def cava_gelo(o, s, raio=(2.0, 1.8), quina=1.0, semente=None, livres=()): escava(o, s, raio, quina, 0.2, 0.2, 0.95, tons=('IceDark', 'Ice'), brita_=0.0, baixo=0.22, pele=PeleGelo, solo=neveSuja, semente=semente, livres=livres)
 
 
+pedraFria = ('SlateDark', 'RockDark', 'WolfGray', 'SlateDark')
+
+
+def perto_de(pts, x, z):
+    melhor, total = (1e9, 0.0), 0.0
+    comp = sum(math.hypot(c[0] - a[0], c[1] - a[1]) for a, c in zip(pts, pts[1:]))
+    for (x0, z0), (x1, z1) in zip(pts, pts[1:]):
+        dx, dz = x1 - x0, z1 - z0
+        L2 = math.hypot(dx, dz)
+        s = min(1.0, max(0.0, ((x - x0) * dx + (z - z0) * dz) / (L2 * L2)))
+        d = math.hypot(x - x0 - dx * s, z - z0 - dz * s)
+        if d < melhor[0]: melhor = (d, (total + s * L2) / comp)
+        total += L2
+    return melhor
+
+
+class Encosta:
+    def __init__(self, o, cx, cz, alto, raio, ganho, semente, planos, canais, cumes=()):
+        self.cumes = cumes
+        self.o, self.cx, self.cz, self.alto, self.raio, self.ganho, self.semente, self.planos, self.canais = o, cx, cz, alto, raio, ganho, semente, planos, canais
+        solo = o.terreno
+        o.terreno = lambda x, z: solo(x, z) + self.altura(x, z)
+
+    def dist(self, x, z):
+        a = math.atan2(x - self.cx, z - self.cz)
+        frente, lado, fundo = self.raio
+        f = math.cos(a)
+        r = lado + ((frente if f > 0 else fundo) - lado) * f * f
+        return math.hypot(x - self.cx, z - self.cz) / (r * (1 + 0.1 * ruido(math.cos(a) * 1.7 + self.semente, math.sin(a) * 1.7, 0.3)))
+
+    def cheia(self, x, z):
+        d = self.dist(x, z)
+        if d >= 1: return 0.0
+        k = suave((1 - d) * self.ganho)
+        pico = sum(h * math.exp(-((x - mx) / rx) ** 2 - ((z - mz) / rz) ** 2) for mx, mz, rx, rz, h in self.cumes)
+        return max(0.0, self.alto * k + k * (pico + 1.1 * ruido(x * 0.14 + self.semente, z * 0.14, 1.7) + 0.55 * ruido(x * 0.38, z * 0.38, self.semente)) + 0.25 * (1 - k) * min(1, 6 * (1 - d)) * ruido(x * 0.5, 2.2, z * 0.5))
+
+    def dentro(self, x, z): return all((z if eixo else x) <= p + 1e-4 for eixo, p in self.planos)
+
+    def vale(self, x, z):
+        f = 1.0
+        for pts, w0, w1, ladeira_ in self.canais:
+            d, s = perto_de(pts, x, z)
+            f *= suave((d - (w0 + (w1 - w0) * s) * (1 + 0.16 * ruido(x * 0.4, self.semente, z * 0.4))) / ladeira_)
+        return f
+
+    def altura(self, x, z): return self.cheia(x, z) * (1.0 if self.dentro(x, z) else self.vale(x, z))
+
+    def confere(self):
+        for c in self.o.corpos:
+            for s in c.salas.values():
+                topo = s.y + s.h + s.op['cobre'] + 0.12
+                x0, x1, z0, z1 = s.caixa
+                for x in np.linspace(x0 - c.te, x1 + c.te, 9):
+                    for z in np.linspace(z0 - c.te, z1 + c.te, 9):
+                        if self.cheia(x + c.x, z + c.z) < topo: return self.o.erro('MORRO BAIXO: o teto de', s.nome, 'sai em (%.1f %.1f): teto %.2f, morro %.2f' % (x + c.x, z + c.z, topo, self.cheia(x + c.x, z + c.z)))
+
+    def eixo(self, qual, a, d, passo):
+        fixos = sorted({a, d} | {p for e, p in self.planos if e == qual})
+        return [q for q in linhas(fixos, a, d, passo)], fixos
+
+    def desenha(self, nome='encosta', passo=1.15, alcance=19.7):
+        def faz():
+            b, rng = bloco(nome), random.Random(self.semente)
+            X, fx = self.eixo(0, -alcance, alcance, passo)
+            Z, fz = self.eixo(1, -alcance, alcance, passo)
+            pos = {}
+            for i, x in enumerate(X):
+                for j, z in enumerate(Z):
+                    preso = any(abs(x - q) < 0.01 for q in fx) or any(abs(z - q) < 0.01 for q in fz)
+                    pos[i, j] = (x, z) if preso else (x + rng.uniform(-0.24, 0.24) * passo, z + rng.uniform(-0.24, 0.24) * passo)
+            self.linhasX = X
+
+            def vert(i, j, dentro_):
+                x, z = pos[i, j]
+                h = self.cheia(x, z) * (1.0 if dentro_ else self.vale(x, z))
+                return Vector((x, h - 0.16 * (1 - suave(h / 0.3)), z)), h
+            for i in range(len(X) - 1):
+                for j in range(len(Z) - 1):
+                    lado = self.dentro((X[i] + X[i + 1]) / 2, (Z[j] + Z[j + 1]) / 2)
+                    q = [vert(*w, lado) for w in ((i, j), (i, j + 1), (i + 1, j + 1), (i + 1, j))]
+                    for t in (((0, 1, 2), (0, 2, 3)) if (i + j) % 2 else ((1, 2, 3), (1, 3, 0))):
+                        if max(q[w][1] for w in t) < 0.01: continue
+                        b.t.tri(*(q[w][0] for w in t), 'Snow')
+                        if self.planos and lado and min(q[w][1] for w in t) > 2.5: b.k.tri(*(q[w][0] - Vector((0, 0.2, 0)) for w in t[::-1]), 'SlateDark')
+        self.o.depois.append(faz)
+        self.confere()
+
+    def rosto(self, eixo, p, u0, u1, boca, semente, relevo_, nome):
+        o, (b0, b1, by) = self.o, boca
+        ponto_ = (lambda u, y, w: Vector((u, y, p + w))) if eixo else (lambda u, y, w: Vector((p + w, y, u)))
+        por = (lambda u: (u, p)) if eixo else (lambda u: (p, u))
+        topo = lambda u: self.cheia(*por(u))
+        pe = lambda u: self.cheia(*por(u)) * self.vale(*por(u))
+
+        def faz():
+            b = bloco(nome)
+            pele = PeleNeve((u0, u1, -0.6, 9.0, p - 3, p) if eixo else (p - 3, p, -0.6, 9.0, u0, u1), (0.6, 0.6), 0.3, 0.3, 0.2, 0.55, -1, semente, pedraFria)
+            pele.bocas.append((bool(eixo), (b0, b1), (0.04, by), (p - 0.01, p + 0.01)))
+            U = linhas([b0, b1], u0, u1, 0.52)
+            joelho = by + 0.2
+            V = linhas([by], -0.5, joelho, 0.52) + [joelho + 1.0 * q / 9 for q in range(1, 10)]
+            g = {}
+            for i, u in enumerate(U):
+                alto = self.borda(eixo, p, u)
+                for j, v in enumerate(V):
+                    real = v if v <= joelho else joelho + (v - joelho) * max(0.0, alto - joelho)
+                    real = min(real, alto)
+                    perto = math.hypot(max(0, b0 - u, u - b1), max(0, real - by))
+                    m = suave(perto / 0.8)
+                    sai = 0.16 + 0.34 * max(0.0, ruido(u * 0.5, real * 0.5, semente) + 0.4) + 0.26 * ruido(u * 1.3, real * 1.3, semente + 4) + relevo_(u, real)
+                    sai = 0.04 * min(1.0, (alto - real) / 0.3) + max(0.02, sai) * m * suave((alto - real) / 0.8) * suave((alto - pe(u)) / 1.6)
+                    q = ponto_(u, real, sai)
+                    if m < 1: q += pele.desvia(tuple(ponto_(u, real, 0))) * (1 - m)
+                    g[i, j] = q
+            vira = eixo
+            for i in range(len(U) - 1):
+                for j in range(len(V) - 1):
+                    mu, mv = (U[i] + U[i + 1]) / 2, (V[j] + V[j + 1]) / 2
+                    if b0 < mu < b1 and mv < by: continue
+                    q = [g[i, j], g[i + 1, j], g[i + 1, j + 1], g[i, j + 1]]
+                    for t in (((0, 1, 2), (0, 2, 3)) if (i + j) % 2 else ((1, 2, 3), (1, 3, 0))):
+                        a, d, e = (q[w] for w in t)
+                        n = (d - a).cross(e - a)
+                        if n.length < 2e-4: continue
+                        n.normalize()
+                        if not vira: a, d, n = d, a, -n
+                        recuo = Vector((0, 0, -0.11)) if eixo else Vector((-0.11, 0, 0))
+                        b.k.tri(d + recuo, a + recuo, e + recuo, 'SlateDark')
+                        meio = (a + d + e) / 3
+                        v = ruido(meio.x * 0.24 + 3, meio.y * 0.3, meio.z * 0.24) + 0.25 * n.y
+                        b.k.tri(a, d, e, 'Snow' if n.y > 0.5 else pedraFria[0 if v < 0.02 else 1 if v < 0.34 else 2])
+            cortes = sorted({u0, u1, b0, b1})
+            for a, d in zip(cortes, cortes[1:]):
+                n = max(1, round((d - a) / 1.3))
+                for i in range(n):
+                    q0, q1 = a + (d - a) * i / n, a + (d - a) * (i + 1) / n
+                    base = by if b0 <= (q0 + q1) / 2 <= b1 else -0.5
+                    t0, t1 = topo(q0) - 0.1, topo(q1) - 0.1
+                    if max(t0, t1) < base + 0.2: continue
+                    b.casco([ponto_(u, y, w) for u, t in ((q0, t0), (q1, t1)) for y in (base, max(base + 0.05, t)) for w in (-0.3, 0.24)])
+        o.depois.append(faz)
+
+    def borda(self, eixo, p, u):
+        L = self.eixo(1 - eixo if eixo == 0 else 0, -19.7, 19.7, 1.15)[0]
+        k = max(0, min(len(L) - 2, next((i - 1 for i, q in enumerate(L) if q >= u), len(L) - 2)))
+        a, d = L[k], L[k + 1]
+        h = lambda v: self.cheia(v, p) if eixo else self.cheia(p, v)
+        s = (u - a) / (d - a)
+        return h(a) * (1 - s) + h(d) * s
+
+    def aflora(self, n, semente, porte=(0.8, 2.1), menos=(), nome='aflora'):
+        def faz():
+            rng, feitos, voltas = random.Random(semente), 0, 0
+            while feitos < n and voltas < n * 30:
+                voltas += 1
+                a, d = rng.uniform(0, math.tau), rng.uniform(4.0, 17.5)
+                x, z = self.cx + math.sin(a) * d, self.cz + math.cos(a) * d
+                h = self.altura(x, z)
+                r = rng.uniform(*porte)
+                cai = math.hypot(self.altura(x + 0.6, z) - self.altura(x - 0.6, z), self.altura(x, z + 0.6) - self.altura(x, z - 0.6)) / 1.2
+                if h < 0.3 or math.hypot(x, z) > 18.6 - r or not self.dentro(x, z) and self.vale(x, z) < 0.75 or rng.random() > 0.25 + cai or any(math.hypot(x - q[0], z - q[1]) < q[2] + r for q in menos): continue
+                pedregulho(bloco('%s_%d' % (nome, feitos // 7)), (x, h - r * 0.22, z), (r * rng.uniform(0.9, 1.35), r * rng.uniform(0.55, 0.85), r * rng.uniform(0.8, 1.15)), semente * 50 + voltas, 20, (rng.uniform(0, 360), rng.uniform(-14, 14), 0), pedraFria[feitos % 3:feitos % 3 + 2], True, 'k', 2, h - r * 1.5)
+                feitos += 1
+        self.o.depois.append(faz)
+
+
+class Bacia(Encosta):
+    def __init__(self, o, montes_, livre, semente):
+        self.montes_, self.livre = montes_, livre
+        super().__init__(o, 0, 0, 1, (19, 19, 19), 1, semente, (), ())
+
+    def cheia(self, x, z):
+        r = math.hypot(x, z)
+        f = self.livre(x, z) * (1 - suave((r - 15.5) / 3.4))
+        if f <= 0: return 0.0
+        h = sum(alto * math.exp(-((x - mx) / rx) ** 2 - ((z - mz) / rz) ** 2) for mx, mz, rx, rz, alto in self.montes_)
+        h = h * (1 + 0.35 * ruido(x * 0.2 + self.semente, z * 0.2, 0.7)) + 0.12 * ruido(x * 0.5, 1.3, z * 0.5) - 0.12
+        return max(0.0, h * f)
+
+    def dentro(self, x, z): return True
+
+    def confere(self): pass
+
+
+def lingua(o, pts, w0, w1, y0=0.05, y1=0.115, semente=1, nome='lingua'):
+    def faz():
+        b, rng = bloco(nome), random.Random(semente)
+        curva = suaveFina([(x, 0, z) for x, z in pts], 4)
+        n, linhas_ = len(curva), []
+        for i, q in enumerate(curva):
+            s = i / (n - 1)
+            d = curva[min(n - 1, i + 1)] - curva[max(0, i - 1)]
+            lado = Vector((d.z, 0, -d.x)).normalized()
+            w = (w0 + (w1 - w0) * s) * (1 if i < n - 1 else 0.55)
+            linhas_.append([q + lado * (w * v * (1 + (0.14 * math.sin(i * 1.9 + semente) if v < 0 else 0.14 * math.sin(i * 2.3 + 1 + semente)) * (abs(v) > 0.9))) + Vector((0, (y0 + (y1 - y0) * min(1, s * 1.6)) + 0.02 * math.sin(i * 1.3 + v * 4) * (abs(v) < 0.9) - 0.07 * (abs(v) > 0.9), 0)) for v in (-1, -0.72, -0.3, 0.1, 0.5, 0.78, 1)])
+        for i in range(n - 1):
+            for j in range(6):
+                q = [linhas_[i][j], linhas_[i + 1][j], linhas_[i + 1][j + 1], linhas_[i][j + 1]]
+                if (q[1] - q[0]).cross(q[2] - q[0]).y < 0: q = q[::-1]
+                b.d.quad(*q, 'SnowMid' if (i * 3 + j) % 5 else 'SnowShadow')
+    o.depois.append(faz)
+
+
+def pegadas_de(o, pts, passo=1.15, escala=1.25, y=0.05, nome='pegadas'):
+    def faz():
+        b = bloco(nome)
+        curva = suaveFina([(x, 0, z) for x, z in pts], 8)
+        anda, pe = 0.0, 1
+        for a, c in zip(curva, curva[1:]):
+            anda += (c - a).length
+            if anda < passo: continue
+            anda, pe, d = 0.0, -pe, (c - a).normalized()
+            x, z = c.x + d.z * 0.36 * pe, c.z - d.x * 0.36 * pe
+            with b.frame(x, y + 0.045 if z < 12.4 else 0.03, z, math.degrees(math.atan2(d.x, d.z)) + 8 * pe, 0, 0, escala):
+                b.d.pol([(math.sin(math.tau * k / 14) * (0.21 + 0.07 * math.cos(math.tau * k / 14)), 0.012, math.cos(math.tau * k / 14) * 0.42) for k in range(14)], 'BossReserved00')
+                for k in range(4): b.d.pol([(-0.24 + k * 0.16 + math.sin(math.tau * j / 8) * 0.07, 0.012, 0.56 - 0.03 * abs(k - 1.5) + math.cos(math.tau * j / 8) * 0.09) for j in range(8)], 'BossReserved00')
+    o.depois.append(faz)
+
+
+def arrasto(o, pts, w=0.75, semente=3):
+    def faz():
+        b = bloco('arrasto')
+        curva = suaveFina([(x, 0, z) for x, z in pts], 5)
+        for i in range(len(curva) - 1):
+            a, c = curva[i], curva[i + 1]
+            d = (c - a).normalized()
+            lado = Vector((d.z, 0, -d.x))
+            f0, f1 = w * (1 + 0.14 * math.sin(i * 1.7)), w * (1 + 0.14 * math.sin(i * 1.7 + 1.7))
+            q = [a - lado * f0, c - lado * f1, c + lado * f1, a + lado * f0]
+            q = [v + Vector((0, 0.148 if v.z < 12.4 else 0.03, 0)) for v in q]
+            if (q[1] - q[0]).cross(q[2] - q[0]).y < 0: q = q[::-1]
+            b.d.quad(*q, 'BossReserved00')
+        for s in (-1, 1):
+            beira_ = [curva[i] + Vector(((curva[min(len(curva) - 1, i + 1)] - curva[max(0, i - 1)]).normalized().z, 0, -(curva[min(len(curva) - 1, i + 1)] - curva[max(0, i - 1)]).normalized().x)) * s * w * 1.12 + Vector((0, 0.02, 0)) for i in range(len(curva))]
+            b.d.path(beira_, [0.05 + 0.09 * abs(math.sin(i * 1.3 + s + semente)) for i in range(len(beira_))], 6, 'Snow', (True, True), True)
+    o.depois.append(faz)
+
+
 def pisa(o, pts, w=1.8, solta=(), monte=True, vaos=()):
     chao_de(o).calcada(pts, w, 'terra', curva=3.0, solta=solta, nome='trilha_neve', tons=('SnowShadow',))
     if monte: o.depois.append(lambda: beira_neve(bloco('beira_neve'), pts, w / 2 + 0.12, 0.75, 0.34, vaos=vaos))
@@ -137,7 +392,7 @@ def montes(o, *lista):
     lista = [(*recolhe(o, x, z, r * 1.3), r, h) for x, z, r, h in lista]
 
     def faz():
-        for i, (x, z, r, h) in enumerate(lista): duna(bloco('montes_%d' % (i // 4)), x, o.terreno(x, z), z, r, h, 11 + i, 1.0 + 0.25 * (i % 3), i * 47)
+        for i, (x, z, r, h) in enumerate(lista): deriva(bloco('montes_%d' % (i // 4)), o, x, z, r, h, 11 + i, 1.0 + 0.25 * (i % 3), i * 47)
     o.depois.append(faz)
 
 
@@ -146,8 +401,9 @@ def lascas(o, *lista, nome='lascas'):
         for i, (x, z, r, h, tomba_) in enumerate(lista):
             b = bloco('%s_%d' % (nome, i // 6))
             a = i * 2.4
-            pts = cristalGelo(b.k, (x, -0.5, z), (x + math.sin(a) * tomba_, h, z + math.cos(a) * tomba_), r, 5 + i, 5 + i % 3)
-            duna(b, x + 0.25 * r, 0, z + 0.3 * r, r * 1.9, r * 0.6, 7 + i, 1.2, i * 70, 10)
+            y = o.terreno(x, z)
+            pts = cristalGelo(b.k, (x, y - 0.6, z), (x + math.sin(a) * tomba_, y + h, z + math.cos(a) * tomba_), r, 5 + i, 5 + i % 3)
+            deriva(b, o, x + 0.25 * r, z + 0.3 * r, r * 1.9, r * 0.6, 7 + i, 1.2, i * 70, 10)
             if h > 0.7: b.casco(pts)
     o.depois.append(faz)
 
@@ -155,7 +411,7 @@ def lascas(o, *lista, nome='lascas'):
 def cacos(o, *lista):
     def faz():
         for i, (x, z, r) in enumerate(lista):
-            vs = pedraGelo(bloco('cacos_%d' % (i // 6)).k, (x, r * 0.32, z), (r, r * 0.72, r * 0.85), 60 + i)
+            vs = pedraGelo(bloco('cacos_%d' % (i // 6)).k, (x, o.terreno(x, z) + r * 0.2, z), (r, r * 0.72, r * 0.85), 60 + i)
             if r > 0.5: bloco('cacos_%d' % (i // 6)).casco(vs)
     o.depois.append(faz)
 
@@ -176,7 +432,7 @@ def secas(o, *itens):
     itens = [(*recolhe(o, x, z, h * 0.55), h, tomba_) for x, z, h, tomba_ in itens]
 
     def faz():
-        for i, (x, z, h, tomba_) in enumerate(itens): arvore_morta(bloco('seca_%d' % (i // 3)), x, -0.3, z, h, 0.2 + h * 0.018, 30 + i, tomba_)
+        for i, (x, z, h, tomba_) in enumerate(itens): arvore_morta(bloco('seca_%d' % (i // 3)), x, o.terreno(x, z) - 0.35, z, h, 0.2 + h * 0.018, 30 + i, tomba_)
     o.depois.append(faz)
 
 
@@ -746,26 +1002,42 @@ def raizama(b, topo, n, semente, evita=()):
 @predio
 def ninho_neve_a():
     o = Obra('ninho_neve_a', 'TUNDRA/')
-    c = o.corpo('toca', 0, -4.6, fora='erm_rocha', te=0.9)
-    op = dict(piso='batido', parede='erm_rocha', teto='SlateDark', cobre=0.9)
+    c = o.corpo('toca', 0, -2.6, fora='erm_rocha', te=0.9)
+    op = dict(piso='batido', parede='erm_rocha', teto='SlateDark', cobre=0.5)
     sala = c.sala('covil', -4.4, 3.4, -5.0, 2.8, 0.06, 3.6, **op)
     cria = c.sala('ninhada', 4.6, 8.0, -4.2, 2.8, 0.06, 3.0, **op)
     c.abre('covil', 'fora', 'n', -0.6, 3.0, 2.9, 'vao')
     c.abre('covil', 'ninhada', 'l', -2.4, 2.0, 2.6, 'vao')
     c.abre('ninhada', 'fora', 'n', 6.3, 1.8, 2.6, 'vao')
     for s, raio, quina in ((sala, (2.4, 1.6), 1.0), (cria, (1.0, 0.6), 0.6)): escava(o, s, raio, quina, 0.2, 0.18, 0.8, tons=('SlateDark', 'RockDark'), brita_=0.25, baixo=0.22, solo=('Soil', 'AshBark'))
-    penhasco(o, c, (-7.6, 9.6, -0.3, 6.6, -7.6, 3.72), ((1, (-2.12, 0.92), (0.04, 3.0), 3.72), (1, (5.38, 7.22), (0.04, 2.7), 3.72)), PeleNeve, 7, (3.2, 2.6), 1.8, 0.7, 0.45, 1.25, ('SlateDark', 'RockDark'))
+    serra = Encosta(o, 1.4, -4.0, 6.7, (15.6, 16.2, 14.2), 1.75, 7, ((1, 1.1),), (([(-0.6, 1.1), (-0.3, 6.0), (0, 11.0), (0, 20.0)], 1.9, 4.6, 2.9), ([(6.3, 1.1), (5.4, 4.6), (2.6, 9.0), (0.4, 13.0)], 1.3, 2.4, 2.3)), ((-3.6, -7.0, 4.0, 3.6, 1.7), (0.2, -3.6, 3.0, 2.6, 0.9), (8.4, -1.0, 3.0, 3.4, -1.1)))
+    serra.desenha()
+    beiral_ = lambda u, y: 0.9 * suave((y - 2.9) / 1.4) * (0.6 + 0.5 * ruido(u * 0.7, 3.3, 1.0))
+    serra.rosto(1, 1.1, -7.0, 3.7, (-2.12, 0.92, 2.96), 7, beiral_, 'rosto_a')
+    serra.rosto(1, 1.1, 3.1, 10.6, (5.38, 7.22, 2.66), 7, beiral_, 'rosto_b')
+    serra.aflora(26, 11, (0.7, 1.9), ((0.2, -4.4, 2.6),))
 
     def arvore():
         b = bloco('arvore_mae')
-        with b.frame(0.2, 0, -6.2):
-            arvore_morta(b, 0, 5.4, 0, 12.0, 1.35, 12, 2.6, 12)
-            raizama(b, ((0.4, 8.2), (1.6, 7.2), (3.4, 6.95), (5.6, 6.1), (7.6, 3.6), (8.8, 1.2), (9.8, -0.5)), 11, 4, ((352, 20), (50, 15)))
-        for i, (x0, x1) in enumerate(((-2.7, -2.3), (1.5, 1.2))): b.k.path(suaveFina([(x0, 6.9, -3.0), (x0 * 1.1, 6.2, -0.9), (x0 * 1.12, 4.2, -0.35), (x1 * 1.15, 2.0, -0.2), (x1 * 1.3, -0.4, 0.3)], 3), [0.62 - 0.032 * q for q in range(13)], 8, 'TreantBark', (True, True), True)
-        for i in range(7): b.d.path([(-2.0 + i * 0.52, 3.9, -0.55), (-2.05 + i * 0.52, 3.2, -0.35), (-2.0 + i * 0.52 + 0.1 * (i % 3 - 1), 2.75 - 0.18 * (i % 3), -0.45)], [0.06, 0.04, 0.012], 5, 'TreantBark', (True, True), True)
+        pe = serra.altura(0.2, -4.4)
+        arvore_morta(b, 0.2, pe - 1.3, -4.4, 11.0, 1.35, 12, 2.6, 12)
+        rng = random.Random(4)
+        for i in range(10):
+            a = math.radians(62 + i * 26.5 + rng.uniform(-7, 7))
+            pts = [Vector((0.2 + math.sin(a) * 0.5, pe + 1.5, -4.4 + math.cos(a) * 0.5))]
+            fim = rng.uniform(5.5, 8.6)
+            for q in range(1, 8):
+                d, g = 0.5 + fim * q / 7, a + 0.16 * math.sin(q * 1.1 + i)
+                x, z = 0.2 + math.sin(g) * d, -4.4 + math.cos(g) * d
+                pts.append(Vector((x, serra.altura(x, z) + (0.5 if q == 1 else 0.16 * (1 - q / 7) + 0.12 * (q % 2)) - 0.5 * (q == 7), z)))
+            curva = suaveFina(pts, 3)
+            r = rng.uniform(0.32, 0.46)
+            b.k.path(curva, [r * float(np.interp(q / (len(curva) - 1), (0, 0.2, 0.5, 0.8, 1), (1.8, 1.25, 0.9, 0.55, 0.16))) for q in range(len(curva))], 8, 'TreantBark', (True, True), True)
+        for i, (x0, x1) in enumerate(((-2.7, -2.3), (1.5, 1.2))): b.k.path(suaveFina([(0.2 + x0 * 0.25, pe + 1.2, -3.9), (x0 * 0.7, serra.cheia(x0 * 0.7, -1.6) - 0.12, -1.6), (x0 * 0.9, serra.cheia(x0 * 0.9, 0.0) - 0.16, 0.0), (x0 * 1.05, serra.cheia(x0 * 1.05, 1.0) - 0.15, 1.3), (x0 * 1.14, 3.9, 2.25), (x1 * 1.15, 1.9, 1.95), (x1 * 1.35, -0.4, 2.5)], 3), [0.66 - 0.024 * q for q in range(19)], 8, 'TreantBark', (True, True), True)
+        for i in range(7): b.d.path([(-2.0 + i * 0.45, 4.3, 1.5), (-2.05 + i * 0.45, 3.3, 1.85), (-2.0 + i * 0.45 + 0.1 * (i % 3 - 1), 2.95 - 0.22 * (i % 3), 1.75)], [0.06, 0.04, 0.012], 5, 'TreantBark', (True, True), True)
     o.depois.append(arvore)
-    rochedos(o, (-8.2, 1.4, -5.6, 2.8, 2.9, 3.6), (-6.4, 1.1, -1.6, 2.0, 2.2, 1.9), (10.0, 1.3, -7.4, 2.5, 2.8, 3.4), (9.4, 1.0, -2.2, 1.7, 1.9, 1.7), (-3.8, 1.5, -12.0, 3.4, 3.4, 2.2), (4.2, 1.6, -12.2, 3.6, 3.6, 2.2), (-4.0, 6.0, -7.8, 3.2, 1.9, 3.0), (4.8, 5.8, -8.2, 3.0, 1.7, 2.6))
-    ossos(o, ('cranio_a', 4.4, 3.4, -30, 0.5), ('costela_a', -6.6, 5.6, 40, 0.42), ('ossinhos_a', -3.0, -6.8, 0, 1.0, 0.09), ('ossinhos_a', 1.6, -5.4, 60, 1.0, 0.09), ('ossinhos_a', 3.6, 6.8, 20, 1.1), ('vertebra_a', -4.6, 2.8, 70, 0.6), ('costela_b', 9.4, 4.4, -50, 0.4), ('ossinhos_a', -1.0, 7.4, 90, 1.2))
+    rochedos(o, (-4.3, 0.1, 4.3, 0.9, 0.7, 0.8), (3.2, 0.1, 4.0, 1.0, 0.9, 0.9), (-5.2, 0.0, 6.4, 0.6, 0.5, 0.7), (8.4, 0.1, 4.2, 0.9, 0.7, 0.8), tons=('SlateDark', 'CavernRock'))
+    ossos(o, ('cranio_a', 2.4, 7.2, -30, 0.5), ('costela_a', -4.4, 10.2, 40, 0.42), ('ossinhos_a', -3.0, -4.8, 0, 1.0, 0.09), ('ossinhos_a', 1.6, -3.4, 60, 1.0, 0.09), ('vertebra_a', -2.6, 5.4, 70, 0.6), ('ossinhos_a', -1.0, 8.6, 90, 1.2))
 
     def cama_de_bicho(b, x, y, z, r, semente):
         rng = random.Random(semente)
@@ -776,59 +1048,82 @@ def ninho_neve_a():
 
     def camas():
         b = bloco('camas')
-        for i, (x, z, r) in enumerate(((-2.8, -8.2, 0.9), (1.8, -7.8, 0.8), (5.8, -8.1, 0.75))): cama_de_bicho(b, x, 0.08, z, r, i + 2)
-        for x, z in ((-2.0, -7.0), (2.2, -5.0)): luz(b, x, 2.0, z, 'TorchGlow', 7, 1.1)
+        for i, (x, z, r) in enumerate(((-2.8, -6.2, 0.9), (1.8, -5.8, 0.8), (5.8, -6.1, 0.75))): cama_de_bicho(b, x, 0.08, z, r, i + 2)
+        for x, z in ((-2.0, -5.0), (2.2, -3.0)): luz(b, x, 2.0, z, 'TorchGlow', 7, 1.1)
     o.depois.append(camas)
     sala.poe('erm_treno', -3.3, -1.0, 8, semente=0)
     sala.poe('lampiao', -0.6, -3.2)
     sala.poe('mato_roupas', -3.4, 1.9, 0, semente=2)
     cria.luz(6.4, 1.9, -2.4, 'TorchGlow', 7, 1.4)
     o.caixa(cria, 'roupas', 7.45, -2.5, -90)
-    o.caixa(None, 'ferramentas', -9.8, 2.8, 100)
-    o.caixa(None, 'mercado', 10.6, 0.6, -80)
+    o.caixa(None, 'ferramentas', -4.6, 13.2, 150)
+    o.caixa(None, 'mercado', 5.0, 8.4, -150)
     sala.saque(-1.2, -3.8, 'Camp')
     sala.saque(2.0, -3.6, 'Hunting')
     cria.saque(6.5, -2.2, 'Clothing')
     sala.posto(-0.8, -1.4, 0, 'bicho', 11)
-    bicharada(o, (-6.4, 7.6), (6.4, 7.0), (0.4, 5.6), (-10.6, -1.0))
-    for q in ((-4.4, 5.0), (4.8, 5.2), (-9.6, 7.0), (10.4, 6.6), (1.6, 10.4), (-12.0, -4.0)): achado(o, 'Camp', *q)
-    quem_tentou(o, 7.6, 11.6, -20, 1)
-    limpo(o, -0.6, 3.6, 5.6, 4.0, 25)
-    montes(o, (-10.8, -8.4, 1.8, 1.1), (11.8, -5.6, 1.7, 1.0), (-8.4, 11.2, 1.3, 0.7), (13.2, 5.0, 1.2, 0.6))
-    secas(o, (-13.6, 6.2, 5.8, 0.8), (13.8, -10.4, 6.4, -0.5))
+    bicharada(o, (-2.4, 10.6), (3.0, 10.4), (0.0, 6.4), (5.6, 4.4))
+    for q in ((-2.0, 7.4), (5.4, 6.2), (-7.4, 14.2), (1.0, 10.0), (1.6, 12.4), (11.4, 12.6)): achado(o, 'Camp', *q)
+    quem_tentou(o, 8.6, 13.6, -24, 1)
+    lingua(o, [(0, 12.6), (-0.3, 8.0), (-0.6, 4.0), (-0.7, 0.2), (-0.5, -1.9)], 1.7, 1.25, semente=4, nome='lingua_a')
+    lingua(o, [(2.6, 8.8), (5.2, 5.0), (6.3, 2.0), (6.3, -0.9)], 0.95, 0.8, semente=6, nome='lingua_b')
+    montes(o, (-9.4, 11.2, 1.6, 0.8), (13.6, 8.0, 1.5, 0.7), (-12.8, 8.4, 1.3, 0.6))
+    secas(o, (-10.6, 4.4, 5.6, 0.8), (12.4, -8.4, 5.4, -0.5))
     placas_no_poste(o, -2.8, 13.8, 10, (('VOLTE', 'PlankLight', 'HullRed', -6), ('ELES OUVEM', 'PlankDark', 'Bone', 5)))
-    pisa(o, [(0, 15.8), (0.2, 11.0), (-0.6, 5.0)], 1.8, monte=False)
-    for x, z in ((-3, -5), (2, -7), (7, -6)): tronco(o, x, z, 4)
+    pisa(o, [(0, 15.8), (0.1, 11.8)], 2.2, monte=False, solta=(1,))
+    for x, z in ((-3, -5), (2, -7), (7, -6), (-9, -4), (11, -3), (-7, 3), (2, -12)): tronco(o, x, z, 4)
     mapa(o, 'SlateDark', 1, -6, 18, 13)
-    sitio(o, 'nivelado', 18, 8)
+    sitio(o, 'nivelado', 19, 9)
     portao(o, 0, 15.8, 0, 4)
-    o.vistas += [('chegada', (5, 1.8, 16.5), (0, 4, -4)), ('longe', (-26, 6, 38), (0, 5, -4)), ('boca', (0.4, 1.75, 4.2), (-0.8, 1.6, -5)), ('fundo', (2.0, 1.75, -2.6), (-3.2, 1.0, -9), 15), ('treno', (-2.6, 1.8, -6.4), (2, 0.6, -5.2))]
+    o.vistas += [('longe60', (16, 5, 60), (0, 4, 0)), ('chegada', (5, 1.9, 20), (0.6, 4, 0)), ('boca', (0.2, 1.75, 7.0), (-0.6, 2.4, 0)), ('lado', (24, 5, 10), (4, 3, -2)), ('costas', (-19, 6, -22), (0, 4, -4)), ('fundo', (2.0, 1.75, -0.6), (-3.2, 1.0, -7), 15)]
     o.termina()
 
 
 @predio
 def ninho_neve_b():
     o = Obra('ninho_neve_b', 'TUNDRA/')
-    c = o.corpo('caverna', 0, -4.4, fora='erm_rocha', te=1.1)
-    op = dict(piso='batido', parede='erm_rocha', teto='SlateDark', cobre=1.1)
+    c = o.corpo('caverna', 0, -2.0, fora='erm_rocha', te=0.9)
+    op = dict(piso='batido', parede='erm_rocha', teto='SlateDark', cobre=0.6)
     salao = c.sala('salao', -5.6, 5.0, -4.6, 3.6, 0.06, 5.2, **op)
     toca = c.sala('tesouro', -3.6, 2.6, -9.4, -5.8, 0.06, 3.5, **op)
     c.abre('salao', 'fora', 'n', 0, 4.4, 4.0, 'vao')
     c.abre('salao', 'tesouro', 's', 0.8, 2.4, 2.8, 'vao')
     c.abre('salao', 'fora', 'l', -1.6, 2.0, 2.7, 'vao')
-    escava(o, salao, (3.0, 2.6), 1.2, 0.24, 0.24, 1.0, tons=('SlateDark', 'RockDark'), brita_=0.2, baixo=0.24, solo=neveSuja)
-    escava(o, toca, (1.7, 1.3), 0.8, 0.2, 0.18, 0.85, tons=('SlateDark', 'RockDark'), brita_=0.2, baixo=0.22, solo=neveSuja)
-    penhasco(o, c, (-9.2, 6.12, -0.3, 9.6, -11.4, 4.72), ((1, (-2.22, 2.22), (0.04, 4.1), 4.72), (0, (-2.62, -0.58), (0.04, 2.8), 6.12)), PeleNeve, 9, (3.8, 4.4), 2.0, 0.8, 0.5, 1.35, ('SlateDark', 'RockDark'))
+    escava(o, salao, (3.0, 2.6), 1.2, 0.24, 0.24, 1.0, tons=('SlateDark', 'RockDark'), brita_=0.3, baixo=0.24, solo=('AshBark', 'Soil'))
+    escava(o, toca, (1.7, 1.3), 0.8, 0.2, 0.18, 0.85, tons=('SlateDark', 'RockDark'), brita_=0.3, baixo=0.22, solo=('AshBark', 'Soil'))
+    serra = Encosta(o, -0.2, -3.5, 8.5, (16.6, 17.0, 15.2), 1.62, 9, ((1, 2.5), (0, 5.9)), (([(0, 2.5), (0.3, 7.0), (0, 12.0), (0, 20.0)], 2.5, 5.2, 3.3), ([(5.9, -3.6), (10.0, -3.3), (14.5, -2.0), (20.0, 0.4)], 1.5, 3.2, 2.5)), ((-3.4, -3.4, 4.2, 4.4, 2.9), (3.8, -8.4, 3.4, 3.2, 1.5), (4.2, 1.6, 2.6, 2.4, -0.9)))
+    serra.desenha()
+    monte_ = lambda u, y, cu, cy, ru, ry: math.exp(-((u - cu) / ru) ** 2 - ((y - cy) / ry) ** 2)
 
-    def bocarra(b):
-        z = 4.72
-        for i, (x, h) in enumerate(((-1.95, 1.5), (-1.35, 1.05), (-0.7, 0.8), (-0.05, 0.62), (0.6, 0.85), (1.25, 1.1), (1.9, 1.45))): cristalGelo(b.k, (x, 4.6, z + 0.2), (x * 1.02, 4.12 - h * 0.9, z + 0.25), 0.27 - 0.012 * abs(i - 3), 21 + i, 6, tons=('Ice', 'GlacierIce', 'GlacierIce', 'LumeWhite'))
-        for s in (-1, 1):
-            b.casco(cristalGelo(b.k, (s * 2.75, -0.5, z + 0.5), (s * 2.6, 1.9, z + 0.7), 0.4, 31 + s, 6))
-            pedraGelo(b.k, (s * 1.75, 6.25, z + 0.55), (0.72, 0.5, 0.45), 35 + s, tons=('LumeBlueDeep', 'LumeBlue', 'LumeCyan', 'LumeCyan'), neve=2)
-            luz(b, s * 1.75, 6.2, z + 1.3, 'LumeCyan', 5, 1.4)
-            with b.frame(s * 1.75, 6.95, z + 0.55, 0, 0, s * 14): almofadaNeve(b.k, 0, -0.1, 0, 2.0, 0.9, 0.36, 0.35, 6 + s)
-    depois(c, bocarra)
+    def feicao(u, y):
+        testa = 1.15 * monte_(y, 0, 7.3 + 0.13 * u + 0.3 * ruido(u * 0.9, 1.0, 4.0), 0, 0.62, 1) * suave((4.6 - abs(u + 0.3)) / 2.0) * (0.75 + 0.6 * ruido(u * 0.8, 5.0, 2.0))
+        nariz = 0.5 * monte_(u, y, 0.1, 5.7, 0.55, 1.0)
+        cheio = 0.95 * suave((y - 4.15) / 0.75) + testa + nariz
+        olho = max(monte_(u, y, -2.0, 6.25, 0.85, 0.6), 0.97 * monte_(u, y, 1.75, 5.95, 0.68, 0.5))
+        return cheio - 3.0 * suave(olho * 1.7 - 0.35)
+    serra.rosto(1, 2.5, -8.0, 5.9, (-2.22, 2.22, 4.06), 9, feicao, 'rosto')
+    serra.rosto(0, 5.9, -8.4, 2.5, (-4.62, -2.58, 2.76), 12, lambda u, y: 0.6 * suave((y - 2.8) / 1.2), 'rosto_lado')
+    serra.aflora(30, 5, (0.8, 2.2), ((0, 2.5, 3.5), (5.9, -3.6, 2.0)))
+
+    def boca():
+        b, rng = bloco('boca'), random.Random(3)
+        for u, r, h, w in ((-2.05, 0.2, 1.05, 0.5), (-1.72, 0.13, 0.5, 0.35), (-1.28, 0.26, 1.6, 0.75), (-1.02, 0.1, 0.35, 0.6), (-0.62, 0.17, 0.8, 0.45), (-0.36, 0.09, 0.3, 0.8), (0.5, 0.12, 0.45, 0.55), (0.98, 0.24, 0.24, 0.7), (1.38, 0.15, 0.7, 0.4), (1.86, 0.2, 1.0, 0.7), (2.08, 0.12, 0.6, 0.45)): cristalGelo(b.k, (u, 5.0, 2.5 + w), (u + rng.uniform(-0.05, 0.05), 4.25 - h, 2.5 + w + rng.uniform(-0.05, 0.05)), r, 21 + round(u * 7), 5 + round(u * 3) % 2, tons=('IceDark', 'Ice', 'Ice', 'GlacierIce'))
+        cristalGelo(b.k, (1.0, 0.24, 4.3), (1.9, 0.14, 5.1), 0.22, 44, 6, tons=('IceDark', 'Ice', 'Ice', 'GlacierIce'))
+        for i, (x, z, r) in enumerate(((0.75, 4.15, 0.16), (1.55, 4.3, 0.1), (1.75, 5.5, 0.16), (1.2, 5.0, 0.08))): pedraGelo(b.k, (x, 0.1 + r * 0.4, z), (r, r * 0.7, r), 90 + i, 9)
+        for i, (u, y, r, n) in enumerate(((-2.0, 6.15, 0.42, 5), (1.75, 5.86, 0.32, 4))):
+            for q in range(n):
+                a = math.tau * q / n + i
+                d = r * (0.25 + 0.5 * (q % 2))
+                cristalGelo(b.g, (u + math.cos(a) * d, y + math.sin(a) * d * 0.55 - 0.08, 2.46), (u + math.cos(a) * d * 1.3, y + math.sin(a) * d * 0.7 - 0.03 * (q % 3), 2.5 + 0.3 + 0.16 * (q % 3)), 0.13 + 0.05 * (q % 2), 60 + i * 9 + q, 5, tons=('BossReserved07', 'LumeBlue', 'LumeBlue', 'LumeCyan'), quina='LumeCyan')
+            luz(b, u, y, 2.5 + 0.62, 'LumeBlue', 3.0, 1.5, 0.1, 0.25)
+        for i, (x, z, r) in enumerate(((-3.3, 4.2, 0.95), (3.5, 4.6, 1.15), (-4.5, 6.1, 0.7), (4.4, 6.6, 0.6), (-2.9, 5.6, 0.42), (3.0, 6.0, 0.36), (2.5, 3.9, 0.34), (8.2, -6.0, 0.8), (9.0, -1.2, 0.7), (7.2, -5.4, 0.4))): pedregulho(b, (x, o.terreno(x, z) + r * 0.15, z), (r * 1.15, r * 0.8, r), 730 + i, 20, (i * 50, 8, 0), pedraFria[i % 3:i % 3 + 2], True, 'k', 2, o.terreno(x, z) - r)
+        for i, (x, r, sobe) in enumerate(((-5.4, 0.9, 0.0), (-3.5, 1.3, 0.1), (-1.2, 0.8, 0.0), (0.9, 1.0, 0.05), (3.1, 0.75, 0.0), (4.6, 1.2, 0.0))): pedregulho(b, (x, serra.cheia(x, 2.2) + sobe * r, 2.5 - 0.1 * r), (r * 1.3, r * 0.62, r * 0.8), 760 + i, 20, (i * 37, 6, 0), pedraFria[i % 2:i % 2 + 2], True, 'k', 2, None)
+        for i, (x, z, r, h) in enumerate(((-3.9, 4.9, 1.3, 0.6), (4.1, 5.5, 1.4, 0.65))): deriva(b, o, x, z, r, h, 50 + i, 1.4, i * 40, 14)
+    o.depois.append(boca)
+    lingua(o, [(0.1, 13.0), (0.2, 9.0), (0.0, 5.4), (0.0, 2.4), (-0.3, 0.3), (-0.1, -1.0)], 2.3, 1.9, semente=2, nome='lingua')
+    lingua(o, [(14.0, -2.2), (10.0, -3.3), (7.0, -3.6), (4.4, -3.5)], 1.3, 0.9, semente=5, nome='lingua_lado')
+    pegadas_de(o, [(4.6, 19.0), (1.8, 14.5), (0.9, 9.5), (0.7, 5.0), (0.3, 1.8)], y=0.12)
+    arrasto(o, [(-5.6, 18.4), (-3.0, 14.6), (-1.5, 10.0), (-0.9, 6.4), (-0.8, 3.6)])
 
     def colecao():
         b = bloco('colecao')
@@ -859,35 +1154,23 @@ def ninho_neve_b():
     salao.saque(0.8, 0.4, 'Camp')
     salao.saque(-2.6, 2.4, 'Bedroom')
     salao.posto(0.8, -0.6, 0, 'bicho', 13)
-    o.caixa(None, 'mercado', -8.6, 5.8, 130)
-    o.caixa(None, 'ferramentas', 10.8, -7.0, -90)
-    bicharada(o, (-6.4, 6.6), (6.4, 6.0), (0.2, 7.6), (10.0, -2.0))
-    for q in ((-3.8, 4.4), (4.6, 4.2), (-9.4, 9.0), (10.4, 5.2), (1.4, 11.4), (12.6, -4.4)): achado(o, 'Camp', *q)
+    o.caixa(None, 'mercado', -3.6, 12.6, 150)
+    o.caixa(None, 'ferramentas', 13.6, -1.0, -120)
+    bicharada(o, (-1.6, 9.6), (2.4, 11.6), (0.2, 6.4), (11.6, -2.9))
+    for q in ((-2.2, 7.4), (2.8, 8.0), (-6.4, 13.6), (9.4, -3.4), (1.4, 12.4), (-9.6, 13.4)): achado(o, 'Camp', *q)
 
-    rochedos(o, (-9.6, 1.5, -6.0, 2.4, 3.2, 3.6), (7.8, 1.3, -1.6, 2.0, 2.4, 1.9), (7.8, 1.5, -11.0, 2.4, 2.9, 2.6), (-3.0, 1.8, -15.0, 3.8, 3.8, 1.9), (-4.2, 8.8, -8.6, 3.4, 2.4, 3.2), (2.2, 9.0, -9.2, 3.0, 2.9, 3.0))
-
-    def pegadas():
-        b = bloco('pegadas')
-        for i in range(9):
-            t = i / 8
-            x, z = 0.5 + 0.55 * (-1) ** i + 1.6 * math.sin(t * 2.4), 2.2 + 11.0 * t
-            with b.frame(x, 0.052, z, 180 + 12 * math.cos(t * 2.4) + 8 * (-1) ** i):
-                b.d.pol([(math.sin(math.tau * k / 14) * (0.21 + 0.07 * math.cos(math.tau * k / 14)), 0.012, math.cos(math.tau * k / 14) * 0.42) for k in range(14)], 'BossReserved00')
-                for k in range(4): b.d.pol([(-0.24 + k * 0.16 + math.sin(math.tau * j / 8) * 0.07, 0.012, 0.56 - 0.03 * abs(k - 1.5) + math.cos(math.tau * j / 8) * 0.09) for j in range(8)], 'BossReserved00')
-    o.depois.append(pegadas)
-    limpo(o, 0.0, 4.8, 5.2, 3.6, 25)
-    coloca(o, ('erm_placa', 3.0, 8.6, -20, {'semente': 1}), ('erm_boneco_neve', -4.6, 9.4, 160, {'semente': 0}), ('erm_boneco_neve', -5.8, 8.2, 150, {'semente': 2}))
-    quem_tentou(o, 8.4, 11.0, -20, 2)
-    lascas(o, (-10.6, 1.6, 0.7, 2.6, -0.8), (-11.4, 3.2, 0.45, 1.5, 0.5), (9.0, 1.8, 0.6, 2.0, 0.7))
-    montes(o, (-12.0, -8.0, 1.8, 1.1), (10.6, -11.0, 1.7, 1.0), (-11.8, 8.6, 1.3, 0.7))
-    secas(o, (-14.2, 2.4, 6.2, 0.7), (14.4, 3.4, 5.4, -0.6))
-    pisa(o, [(0, 15.8), (0.6, 11.0), (0.0, 6.0)], 1.8, monte=False)
+    coloca(o, ('erm_placa', 3.4, 13.0, -20, {'semente': 1}), ('erm_esqui_solto', 1.9, 9.8, 64, {'semente': 0}))
+    tomba(o, 'erm_treno', -2.3, 10.9, 200, 4, 74, 0.34, semente=1)
+    quem_tentou(o, 8.6, 14.2, -24, 2)
+    montes(o, (-9.8, 11.4, 1.7, 0.8), (6.4, 9.6, 1.5, 0.8), (14.4, -6.2, 1.6, 0.8), (-5.0, 9.2, 1.2, 0.6), (15.6, 3.4, 1.5, 0.7))
+    secas(o, (-10.8, 6.4, 6.0, 0.9), (10.4, 5.4, 5.0, -0.7), (-3.4, -13.2, 5.0, 0.8))
+    pisa(o, [(0, 15.8), (0.2, 12.4)], 2.4, monte=False, solta=(1,))
     placas_no_poste(o, -2.6, 13.6, 10, (('NÃO É URSO', 'PlankLight', 'HullRed', -4),))
-    for x, z in ((-3, -5), (2, -7), (0, -11)): tronco(o, x, z, 4)
+    for x, z in ((-3, -5), (2, -7), (0, -11), (-9, -4), (9, -9), (-8, 4), (8, 5), (-7, -11), (12, 2)): tronco(o, x, z, 4)
     mapa(o, 'SlateDark', -1, -6, 17, 16)
-    sitio(o, 'nivelado', 18, 8)
+    sitio(o, 'nivelado', 19, 9)
     portao(o, 0, 15.8, 0, 4)
-    o.vistas += [('chegada', (4.5, 1.8, 16.5), (-0.6, 4, -3)), ('longe', (-26, 7, 38), (0, 4, -4)), ('cara', (0, 1.8, 10.0), (0, 4.0, 0)), ('sala', (2.0, 1.9, -2.0), (-4.0, 1.4, -7.6), 15), ('tesouro', (1.6, 1.8, -10.6), (-2.6, 1.0, -13.2), 15)]
+    o.vistas += [('longe60', (16, 5, 60), (0, 3.6, 0)), ('chegada', (4.5, 1.9, 21), (-0.4, 4, 0)), ('cara', (0.8, 1.8, 11.4), (-0.2, 4.2, 2)), ('perto', (-1.4, 1.75, 6.4), (1.2, 5.0, 2.4)), ('dentro', (0.4, 1.75, 4.6), (-0.6, 1.5, -5)), ('lado', (26, 5, 8), (4, 2.5, -3)), ('costas', (-20, 6, -24), (0, 3, -4)), ('sala', (2.0, 1.9, 0.4), (-4.0, 1.4, -5.2), 15), ('tesouro', (1.6, 1.8, -8.2), (-2.6, 1.0, -10.8), 15)]
     o.termina()
 
 
@@ -896,7 +1179,9 @@ def ninho_neve_c():
     o = Obra('ninho_neve_c', 'TUNDRA/')
     X, Z, RX, RZ = -0.4, -2.6, 9.4, 7.8
     n = 36
-    onda_ = [1 + 0.05 * math.sin(2 * math.tau * i / n + 1) + 0.045 * math.sin(3 * math.tau * i / n + 2.3) + 0.02 * math.sin(7 * math.tau * i / n) for i in range(n)]
+    onda_ = [0.97 + 0.085 * math.sin(2 * math.tau * i / n + 1) + 0.07 * math.sin(3 * math.tau * i / n + 2.3) + 0.045 * math.sin(5 * math.tau * i / n + 0.6) for i in range(n)]
+    margem = lambda x, z: math.hypot((x - X) / RX, (z - Z) / RZ) / (0.97 + 0.085 * math.sin(2 * math.atan2((x - X) / RX, (z - Z) / RZ) + 1) + 0.07 * math.sin(3 * math.atan2((x - X) / RX, (z - Z) / RZ) + 2.3) + 0.045 * math.sin(5 * math.atan2((x - X) / RX, (z - Z) / RZ) + 0.6))
+    Bacia(o, ((-10.5, -10.0, 6.0, 4.6, 3.6), (0.5, -14.6, 8.0, 4.2, 4.2), (11.5, -9.6, 5.4, 5.6, 3.4), (14.6, 0.6, 3.6, 6.0, 2.0), (-14.6, -1.2, 3.6, 6.4, 2.6)), lambda x, z: suave((margem(x, z) - 1.13) / 0.42) * suave((7.5 - z) / 4.0), 4).desenha('vale', 1.3)
     volta = lambda f, y: [(X + math.sin(math.tau * i / n) * RX * f * onda_[i], y, Z + math.cos(math.tau * i / n) * RZ * f * onda_[i]) for i in range(n)]
     o.cova(X, Z, 4.6, 3.6, -3.0, 4.6)
     firme = o.cheio
@@ -905,10 +1190,13 @@ def ninho_neve_c():
     def lagoa():
         b = bloco('lagoa')
         rng = random.Random(4)
-        aneis = [volta(1.2, -0.12), volta(1.1, 0.07), volta(1.0, 0.1), volta(0.97, 0.0), volta(0.9, -0.5), volta(0.74, -1.35), volta(0.5, -1.9), volta(0.2, -2.05)]
-        cores = ('Snow', 'Snow', 'SnowMid', 'GlacierIce', 'Ice', 'IceDark', 'BossReserved07')
+        solta_ = lambda f, y, k: [Vector(q) + Vector((0, max(0.0, 0.05 + k * ruido(q[0] * 0.7, 4.4, q[2] * 0.7)), 0)) for q in volta(f, y)]
+        aneis = [volta(1.24, -0.45), solta_(1.15, 0.03, 0.5), solta_(1.06, 0.07, 0.45), volta(0.985, 0.075), volta(0.965, 0.0), *([(X + (x - X) * (1 + 0.2 * ruido(x * 0.3, i * 0.7, z * 0.3)), y, Z + (z - Z) * (1 + 0.2 * ruido(x * 0.3, i * 0.7, z * 0.3))) for x, y, z in volta(f, h)] for i, (f, h) in enumerate(((0.88, -0.42), (0.77, -0.95), (0.65, -1.45), (0.5, -1.8), (0.33, -2.0), (0.15, -2.06))))]
+        cores = ('Snow', 'Snow', 'Snow', 'GlacierIce', 'GlacierIce', 'Ice', 'Ice', 'IceDark', 'IceDark', 'BossReserved07')
         for i, (a, d) in enumerate(zip(aneis, aneis[1:])):
-            for k in range(n): b.k.quad(a[k], a[(k + 1) % n], d[(k + 1) % n], d[k], cores[i])
+            for k in range(n):
+                b.k.quad(a[k], a[(k + 1) % n], d[(k + 1) % n], d[k], cores[i])
+                b.k.quad(*[Vector(q) - Vector((0, 0.07, 0)) for q in (d[k], d[(k + 1) % n], a[(k + 1) % n], a[k])], 'IceDark')
         b.k.pol(aneis[-1], 'BossReserved07')
         capa = volta(0.978, 0.045)
         b.v.pol(capa, 'Ice')
@@ -947,8 +1235,10 @@ def ninho_neve_c():
                 a = (alto[i] * (1 - f) + alto[i + 1] * f)
                 u = Vector((0, 1, 0)) if i < 7 else Vector((0.75, 0.3, 0.55)).normalized()
                 e = q + u * a * 0.86
+                alta = 0.45 + 0.75 * abs(math.sin(i * 2.3 + f * 5))
+                if (i * 2 + round(f * 2)) % 5 == 3 or e.y > -0.5 and i < 9: continue
                 if e.y > -0.3 and i < 7: continue
-                b.k.hull([e - t * 0.24, e + t * 0.24, e + Vector((0.06, 0, 0.06)), e - Vector((0.06, 0, 0.06)), e + u * (0.42 if i < 7 else 0.34) - t * 0.2], 'Ice' if i > 6 else 'BossReserved01')
+                b.k.hull([e - t * 0.24, e + t * 0.24, e + Vector((0.06, 0, 0.06)), e - Vector((0.06, 0, 0.06)), e + u * (0.42 if i < 7 else 0.34) * alta - t * 0.26], 'BossReserved01' if i > 6 else 'BossReserved05')
         cab, r = espinha[0], Vector((-0.86, 0, -0.5)).normalized()
         s = Vector((-r.z, 0, r.x))
         pt = lambda f, l, h: cab + r * f + s * l + Vector((0, h, 0))
@@ -979,8 +1269,27 @@ def ninho_neve_c():
                 e = 0.27 * (1 - s) ** 0.75 + 0.035
                 eixo = ponta + vao * (l * 2.35 * s ** 0.95) + grosso * (0.85 * s * s - 0.1 * s)
                 secoes.append([eixo + corda_ * (frente + (tras - frente) * c) + grosso * (e * h) for c, h in ((0.0, 0.0), (0.1, 0.62), (0.34, 1.0), (0.68, 0.6), (1.0, 0.1), (1.0, -0.1), (0.68, -0.6), (0.34, -1.0), (0.1, -0.62))])
+            for i in (2, 4, 5, 7, 9):
+                q = secoes[i][0] + corda_ * 0.05
+                gelo.pingente(b.d, q.x, q.y + 0.04, q.z, 0.3 + 0.35 * abs(math.sin(i * 2.1 + l)), 0.04, i + 3)
+            for i in (1, 4, 7):
+                q = [(secoes[j][3] + secoes[j][4]) / 2 for j in (i, i + 1, i + 2, i + 3)]
+                b.d.path(q, [0.02, 0.07, 0.06, 0.02], 6, 'Snow', (True, True), True)
             alisa(b.k, b.k.rings(secoes, lambda i, k: 'BossReserved07' if k in (0, 8) else 'BossReserved01' if k in (3, 4, 5) else 'BossReserved05', (True, True), smooth=True))
         rng = random.Random(6)
+        for i in range(15):
+            q = espinha[i % 7].lerp(espinha[i % 7 + 1], rng.random())
+            s = 1 if i % 2 else -1
+            t = (espinha[i % 7 + 1] - espinha[i % 7]).normalized()
+            p = q + Vector((t.z, 0, -t.x)) * s * (larg[i % 7] + rng.uniform(0.0, 0.45)) - Vector((0, rng.uniform(0.35, 0.7), 0))
+            r = rng.uniform(0.35, 0.75)
+            pedraGelo(b.k, p, (r, r * 0.75, r * 0.9), 620 + i, 11, tons=('BossReserved07', 'BossReserved07', 'IceDark', 'IceDark'), quina='Ice', neve=2)
+        for i in range(8):
+            f = i / 7
+            q = Vector((2.3, 0.02, -2.2)).lerp(Vector((4.1, 0.02, -4.2)), f) + Vector((0.72, 0, 0.66)) * (1 if i % 2 else -1) * (0.75 + 0.3 * f + rng.uniform(-0.1, 0.15))
+            w = rng.uniform(0.4, 0.75)
+            with b.frame(q.x, 0.05, q.z, 42 + (0 if i % 2 else 180), -rng.uniform(10, 24), rng.uniform(-6, 6)): bloco_gelo(b.k, [(math.cos(v) * w * rng.uniform(0.75, 1.2), y, math.sin(v) * w * rng.uniform(0.6, 1.0)) for v in [math.tau * k / 6 for k in range(6)] for y in (-0.16, 0.1)], 540 + i, neve=2)
+        for k, (dx, dz, r, h) in enumerate(((0.3, 0.2, 1.5, 0.55), (-0.9, -0.7, 1.1, 0.4), (0.9, -0.9, 1.2, 0.5))): duna(b, 5.05 + dx, 0.03, -5.6 + dz, r, h, 70 + k, 1.2, k * 70, 14)
         for i in range(13):
             a = math.tau * i / 13 + rng.uniform(-0.15, 0.15)
             d = 1.75 + 0.75 * (i % 2) + rng.uniform(-0.15, 0.15)
@@ -1005,7 +1314,8 @@ def ninho_neve_c():
         for i in range(len(pts)):
             j = (i + 1) % len(pts)
             k.quad(a[i], d[i], d[j], a[j], cor)
-    lascas(o, (9.8, -4.4, 0.7, 2.4, 0.8), (10.6, -6.4, 0.9, 3.4, -1.0), (9.0, -8.6, 0.6, 2.0, 0.7), (-10.6, -7.0, 0.8, 2.8, 0.9), (-11.6, -5.2, 0.5, 1.6, -0.5), (7.4, -10.8, 0.7, 2.2, 0.8))
+    lascas(o, (9.6, -7.4, 0.8, 2.6, -0.9), (8.4, -8.8, 0.55, 1.6, 0.7), (10.4, -6.0, 0.45, 1.2, 0.5))
+    rochedos(o, *((x, o.terreno(x, z) + r * 0.1, z, r * 1.3, r * 0.85, r) for x, z, r in ((-10.9, -5.0, 1.1), (-9.6, -7.6, 1.5), (-7.4, -9.9, 0.9), (-3.0, -11.6, 1.2), (1.6, -12.2, 1.7), (5.4, -11.4, 0.8), (11.3, -3.4, 1.0), (11.8, 0.4, 0.7), (-11.4, 0.6, 0.8), (-10.6, 3.2, 0.5), (-5.4, -13.8, 1.8), (6.8, -14.0, 1.6), (13.4, -8.6, 1.7), (-13.6, -7.4, 1.6), (9.9, 2.6, 0.45))), tons=('RockDark', 'CavernRock'))
     cacos(o, (2.8, -4.2, 0.45), (7.0, -4.6, 0.4), (3.6, -7.4, 0.5), (10.8, -1.6, 0.7), (-9.4, 4.8, 0.7))
     c = o.corpo('casinha', -7.6, 8.2, 122, fora='m_ripa_vinho', te=0.14, moderno=True, alto=True)
     casa = c.sala('casinha', -1.9, 1.9, -1.6, 1.6, 0.16, 2.6, piso='tabua', parede='m_tabua', teto='PlankLight', laje=0.4, cobre=0.12)
@@ -1022,8 +1332,8 @@ def ninho_neve_c():
     casa.encosta('panelas_parede', 's', -0.9, y=1.5)
     casa.saque(0.5, 0.0, 'Fishing')
     o.caixa(casa, 'ferramentas', 1.2, -1.1, 0)
-    o.caixa(None, 'roupas', 11.4, 3.4, -90)
-    o.caixa(None, 'mercado', 1.8, -13.0, 10)
+    o.caixa(None, 'roupas', 11.2, 7.2, -120)
+    o.caixa(None, 'mercado', -12.6, 9.2, 110)
     coloca(o, ('mato_varas', -4.6, 9.4, 200), ('pilha_lenha', -9.5, 9.4, 302), ('erm_treno', 6.6, 9.6, 100, {'semente': 1}), ('erm_placa', 4.8, 12.6, -14, {'semente': 1}))
 
     def buraco():
@@ -1038,18 +1348,18 @@ def ninho_neve_c():
     for x, z in ((-3.6, -3.4), (1.6, 1.4)): o.ponto(None, 'posto', 'bicho', x, 0.06, z, 20, 16)
     bicharada(o, (6.6, 5.8), (-10.4, 1.4), (4.4, -11.2), coleira=18)
     for q in ((-6.4, -4.2), (0.6, -7.4), (3.4, 3.2)): achado(o, 'Camp', *q, 0.06)
-    for q in ((8.8, 7.4), (0.4, 9.6), (-11.4, 4.4), (9.6, -11.6), (-6.6, -12.6)): achado(o, 'Camp', *q)
+    for q in ((8.8, 7.4), (0.4, 9.6), (-10.4, 5.6), (9.6, -11.6), (-6.6, -12.6)): achado(o, 'Camp', *q)
     o.ponto(None, 'saque', 'Gold', 3.4, 0.06, -5.0, 0, 0.5, 0)
-    montes(o, (12.6, -9.2, 1.6, 1.0), (-12.8, -9.4, 1.7, 1.0), (13.0, 7.4, 1.4, 0.8), (-12.6, 10.6, 1.2, 0.6), (-2.6, -13.2, 1.5, 0.8))
+    montes(o, (13.6, 9.0, 1.4, 0.7), (-4.0, 13.4, 1.2, 0.5), (10.6, 1.4, 1.5, 0.5), (-10.4, 2.0, 1.4, 0.45), (-2.4, -11.0, 1.8, 0.5))
     secas(o, (-13.8, 0.6, 6.4, 0.7), (14.2, 1.4, 5.6, -0.7), (6.2, -13.6, 5.8, 0.5))
     pisa(o, [(0.4, 15.8), (0.6, 11.6), (0.2, 6.2)], 1.9, solta=(1,), vaos=((0.2, 6.6, 2.4),))
     placas_no_poste(o, -2.4, 13.6, 12, (('NÃO PISE FORTE', 'Bone', 'HullRed', 0), ('ELE DORME LEVE', 'PlankLight', 'WoodDark', -5)))
     neva(o, 0.24)
     tronco(o, 5, -5.6, 3)
     mapa(o, 'Ice', X, Z, 19, 16)
-    sitio(o, 'nivelado', 18, 8)
+    sitio(o, 'nivelado', 19, 9)
     portao(o, 0.4, 15.8, 0, 4)
-    o.vistas += [('chegada', (5, 2.2, 16), (-0.4, 0.4, -3)), ('longe', (-22, 11, 32), (0, 0.5, -3)), ('olho', (-7.6, 1.8, 0.8), (-6.4, -1.0, -1.6)), ('corpo', (0.4, 2.0, 3.0), (0.4, -1.0, -2.6)), ('cauda', (1.4, 1.9, -2.6), (5.2, 1.6, -6))]
+    o.vistas += [('longe60', (16, 6, 60), (0, 2.5, 0)), ('media', (9, 4.5, 24), (0, 0.6, -3)), ('chegada', (5, 2.2, 16), (-0.4, 0.4, -3)), ('longe', (-22, 11, 32), (0, 0.5, -3)), ('olho', (-7.6, 1.8, 0.8), (-6.4, -1.0, -1.6)), ('corpo', (0.4, 2.0, 3.0), (0.4, -1.0, -2.6)), ('cauda', (1.4, 1.9, -2.6), (5.2, 1.6, -6))]
     o.termina()
 
 
@@ -1075,6 +1385,9 @@ def ninho_neve_d():
         g = 22 + i * 39.5
         a = math.radians(g)
         pedras.append((math.sin(a) * R, -1.6 + math.cos(a) * R, g, (3.6, 4.6, 5.6, 4.2, 5.0, 6.2, 4.8, 3.9, 5.3)[i], 1.25 + 0.15 * (i % 3)))
+
+    Bacia(o, ((-13.4, -8.6, 5.0, 5.0, 2.6), (-3.0, -15.8, 7.0, 4.0, 3.2), (9.6, -14.0, 6.4, 4.4, 3.0), (15.4, -2.6, 3.6, 6.0, 1.9), (-15.4, 2.0, 3.4, 5.4, 1.7)), lambda x, z: suave((math.hypot(x, z + 1.6) - 9.9) / 3.0) * suave((7.0 - z) / 4.0), 8).desenha('vale', 1.3)
+    rochedos(o, *((x, o.terreno(x, z) + r * 0.05, z, r * 1.25, r * 0.8, r) for x, z, r in ((4.2, 7.0, 0.45), (-6.6, 5.0, 0.55), (8.6, 2.4, 0.5), (-9.9, -3.2, 0.7), (9.8, -4.4, 0.8), (-7.6, -9.4, 0.9), (2.6, -11.6, 1.0), (11.8, -10.4, 1.6), (-12.6, -9.8, 1.7), (-3.6, -14.6, 1.8), (6.4, -14.6, 1.3))), tons=('SlateDark', 'RockDark'))
 
     def circulo():
         b = bloco('pedras')
@@ -1142,16 +1455,16 @@ def ninho_neve_d():
     o.cheio = lambda x, y, z, menos=None: firme(x, y, z, menos) or ((None, 1) if math.hypot(x, z + 1.6) < 3.25 and -0.2 < y < 0.18 else None)
     o.poe('erm_oferenda', -1.0, 0.45, 8, y=0.18, semente=0)
     o.poe('erm_oferenda', 0.4, -3.9, 172, y=0.18, semente=1)
-    coloca(o, ('erm_dolmen_osso', -3.6, 11.0, 200, {'semente': 0}), ('erm_dolmen_osso', 4.4, 10.4, 160, {'semente': 1}), ('erm_dolmen_osso', -11.6, 4.6, 120, {'semente': 1}), ('erm_dolmen_osso', 11.8, -7.6, -60, {'semente': 0}))
+    coloca(o, ('erm_dolmen_osso', -3.6, 11.0, 200, {'semente': 0}), ('erm_dolmen_osso', 4.4, 10.4, 160, {'semente': 1}), ('erm_dolmen_osso', -9.6, 10.2, 140, {'semente': 1}), ('erm_dolmen_osso', 10.6, 8.2, -130, {'semente': 0}))
     x, z, g, h, w = pedras[3]
     ossos(o, ('ossinhos_a', x - 2.2, z + 1.8, 30, 1.2), ('cranio_a', -5.0, 9.0, 160, 0.4), ('vertebra_a', 8.8, 6.6, 30, 0.6), ('costela_b', -10.6, -9.8, 60, 0.42))
     o.poe('mato_roupas', x * 0.62, -1.6 + (z + 1.6) * 0.62, 20, semente=1)
     o.caixa(None, 'roupas', 5.0, -4.2, -60)
     o.caixa(None, 'mercado', -5.2, -5.4, 45)
-    o.caixa(None, 'ferramentas', -11.4, -4.6, 95)
+    o.caixa(None, 'ferramentas', -10.6, 8.4, 125)
     o.ponto(None, 'saque', 'Gold', 1.4, 0.2, 0.6, 0, 0.4, 0)
     o.ponto(None, 'saque', 'Gold', -1.7, 0.2, -3.5, 0, 0.3, 0)
-    for q in ((4.6, 2.2), (-4.8, 1.0), (2.6, -7.2), (-3.4, -7.4), (9.8, 3.0), (-9.4, 8.2), (0.8, 8.6)): achado(o, 'Camp', *q)
+    for q in ((4.6, 2.2), (-4.8, 1.0), (2.6, -7.2), (-3.4, -7.4), (9.8, 5.0), (-8.4, 10.4), (0.8, 8.6)): achado(o, 'Camp', *q)
     bicharada(o, (4.6, 0.2), (-5.0, -1.8), (1.4, 4.6), (-2.2, -8.0), (11.0, 5.6))
     limpo(o, 0, -0.6, 6.4, 5.8, 25)
     quem_tentou(o, 9.8, 11.4, -20, 0)
@@ -1161,9 +1474,9 @@ def ninho_neve_d():
     placas_no_poste(o, -2.2, 14.0, 12, (('DEIXE ALGO', 'PlankLight', 'WoodDark', 0), ('NÃO LEVE NADA', 'PlankDark', 'Bone', -5)))
     for x, z, g, h, w in pedras: tronco(o, x, z, 2)
     mapa(o, 'SlateDark', 0, -1.6, 20, 20)
-    sitio(o, 'nivelado', 18, 8)
+    sitio(o, 'nivelado', 19, 9)
     portao(o, 0, 15.8, 0, 4)
-    o.vistas += [('chegada', (4, 1.8, 16.5), (0, 2.8, -2)), ('longe', (-26, 7, 36), (0, 2.6, -2)), ('altar', (2.4, 1.85, 4.4), (-0.4, 2.0, -2)), ('caida', (4.0, 1.9, -4.0), (pedras[3][0], 0.5, pedras[3][1])), ('costas', (-3.0, 1.9, -9.0), (0.4, 2.4, -1))]
+    o.vistas += [('longe60', (16, 6, 60), (0, 3, 0)), ('chegada', (4, 1.8, 16.5), (0, 2.8, -2)), ('longe', (-26, 7, 36), (0, 2.6, -2)), ('altar', (2.4, 1.85, 4.4), (-0.4, 2.0, -2)), ('caida', (4.0, 1.9, -4.0), (pedras[3][0], 0.5, pedras[3][1])), ('costas', (-3.0, 1.9, -9.0), (0.4, 2.4, -1))]
     o.termina()
 
 
@@ -1179,12 +1492,19 @@ def ninho_neve_e():
         r = 8.0 + 0.7 * math.sin(i * 2.1)
         grandes.append((math.sin(a) * r, -1.6 + math.cos(a) * r, g, 4.2 + 5.6 * k + 1.2 * math.sin(i * 3.3), 0.78 + 0.42 * k))
 
+    Bacia(o, ((-12.6, -9.0, 5.0, 5.0, 2.6), (0.0, -14.8, 8.0, 4.4, 3.4), (12.4, -9.4, 5.0, 5.2, 2.8), (14.2, 1.0, 3.6, 5.4, 1.5), (-14.4, 0.6, 3.6, 5.6, 1.7), (-8.0, -11.0, 5.0, 4.0, 1.4), (8.4, -11.0, 5.0, 4.0, 1.4)), lambda x, z: suave((math.hypot(x, z + 1.6) - 7.3) / 3.2) * suave((6.5 - z) / 4.0), 6).desenha('vale', 1.3)
+
     def coroa():
         for i, (x, z, g, h, r) in enumerate(grandes):
             b, a = bloco('coroa_%d' % (i // 3)), math.radians(g)
             f = h * 0.3
             b.casco(cristalGelo(b.k, (x, -0.8, z), (x + math.sin(a) * f, h, z + math.cos(a) * f), r, 100 + i, 6 + i % 2))
-            duna(b, x, 0, z, r * 1.45, r * 0.6, 30 + i, 1.1, g, 12)
+            deriva(b, o, x, z, r * 1.2, r * 0.4, 30 + i, 1.1, g, 12)
+            for q in range(4):
+                s, w = a + (q - 1.5) * 0.13, r * (0.2 + 0.1 * (q % 3))
+                d = 7.35 + 0.9 * (q % 2)
+                px, pz = math.sin(s) * d, -1.6 + math.cos(s) * d
+                pedraGelo(b.k, (px, o.terreno(px, pz) + w * 0.25, pz), (w * 1.2, w * 0.8, w), 660 + i * 5 + q, 9)
             for q in range(3):
                 s = a + (-0.24, 0.22, 0.05)[q]
                 d = 8.0 + (0.9, 1.2, -1.15)[q]
@@ -1233,8 +1553,8 @@ def ninho_neve_e():
     o.depois.append(lanterna)
     o.poe('mato_roupas', 3.6, -2.2, 40, y=0.05, semente=2)
     o.caixa(None, 'roupas', -2.0, -6.4, 20, y=0.05)
-    o.caixa(None, 'ferramentas', -11.8, 4.2, 110)
-    o.caixa(None, 'mercado', 11.2, 6.6, -120)
+    o.caixa(None, 'ferramentas', -9.6, 9.0, 130)
+    o.caixa(None, 'mercado', 11.2, 8.6, -130)
     for q, tag in (((4.0, -4.2), 'Clothing'), ((-2.4, 1.6), 'Camp'), ((2.2, 1.8), 'Camp'), ((-0.4, -5.2), 'Gold')): o.ponto(None, 'saque', tag, q[0], 0.07, q[1], 0, 0.4, 0)
     for q in ((3.0, 7.4), (-3.4, 8.2), (12.4, 1.0), (-12.4, -4.4), (1.0, 11.6)): achado(o, 'Camp', *q)
     bicharada(o, (-2.8, 2.6), (3.0, 2.8), (2.6, -3.6), (-7.4, 8.0), (8.4, 6.0))
@@ -1246,9 +1566,9 @@ def ninho_neve_e():
     placas_no_poste(o, -2.4, 13.4, 12, (('SÓ OLHAR', 'PlankLight', 'WoodDark', 0),))
     for x, z, *_ in grandes: tronco(o, x, z, 3)
     mapa(o, 'Ice', 0, -2, 22, 22)
-    sitio(o, 'nivelado', 18, 8)
+    sitio(o, 'nivelado', 19, 9)
     portao(o, 0, 15.8, 0, 4)
-    o.vistas += [('chegada', (4, 1.8, 17), (0, 3.4, -3)), ('longe', (-28, 8, 38), (0, 4, -3)), ('dentro', (0.6, 1.9, 5.4), (0, 2.0, -5)), ('casulos', (1.0, 1.8, 1.8), (-5.0, 1.0, -3)), ('aberto', (2.4, 1.7, -1.4), (5.4, 1.0, -3.4))]
+    o.vistas += [('longe60', (16, 6, 60), (0, 4, 0)), ('chegada', (4, 1.8, 17), (0, 3.4, -3)), ('longe', (-28, 8, 38), (0, 4, -3)), ('dentro', (0.6, 1.9, 5.4), (0, 2.0, -5)), ('casulos', (1.0, 1.8, 1.8), (-5.0, 1.0, -3)), ('aberto', (2.4, 1.7, -1.4), (5.4, 1.0, -3.4))]
     o.termina()
 
 
