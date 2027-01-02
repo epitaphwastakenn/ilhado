@@ -11,11 +11,11 @@ namespace Ilhado
         const int smallColumns = 8;
         const int tierTabs = 3;
 
-        static readonly string[] tabNames = { "Madeira", "Pedra", "Metal", "Defesa", "Decoração" };
+        static readonly string[] tabNames = { "Madeira", "Pedra", "Metal", "Defesa", "Decoração", "Fazenda" };
 
-        static BuildGroup GroupOfTab(int tab) => tab < tierTabs ? BuildGroup.None : tab == tierTabs ? BuildGroup.Defense : BuildGroup.Decoration;
+        static BuildGroup GroupOfTab(int tab) => tab < tierTabs ? BuildGroup.None : tab == tierTabs ? BuildGroup.Defense : tab == tierTabs + 1 ? BuildGroup.Decoration : BuildGroup.Farm;
 
-        int CurrentTab() => group == BuildGroup.None ? (int)tier : group == BuildGroup.Defense ? tierTabs : tierTabs + 1;
+        int CurrentTab() => group == BuildGroup.None ? (int)tier : group == BuildGroup.Defense ? tierTabs : group == BuildGroup.Decoration ? tierTabs + 1 : tierTabs + 2;
 
         public void SelectTab(int tab)
         {
@@ -69,6 +69,7 @@ namespace Ilhado
             if (group == BuildGroup.None) return card != null && builtFor != null ? BuildText.LevelNote(builtFor.pieces[card.pieceIndex]) ?? metalNote : metalNote;
             BuildPiece piece = card != null && builtFor != null ? builtFor.pieces[card.pieceIndex] : null;
             if (piece != null && !string.IsNullOrEmpty(piece.description)) return piece.description;
+            if (group == BuildGroup.Farm) return "Aponte para onde a peça vai. Cercas e píer emendam sozinhos.";
             return "Clique para colocar o que está na mochila ou para ver a receita.";
         }
 
@@ -85,6 +86,13 @@ namespace Ilhado
             UiKit.Place(card.cost.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 8f), new Vector2(smallWidth - 6f, 20f));
             card.cost.alignment = TextAlignmentOptions.Bottom;
             card.life.enabled = false;
+            if (piece.group != BuildGroup.Farm) return card;
+            UiKit.Place(card.icon.rect, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -6f), new Vector2(64f, 64f));
+            UiKit.Place(card.title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -72f), new Vector2(smallWidth - 8f, 34f));
+            UiKit.Place(card.cost.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 5f), new Vector2(smallWidth - 4f, 40f));
+            card.cost.enableAutoSizing = true;
+            card.cost.fontSizeMin = UiTheme.tinySize * 0.7f;
+            card.cost.fontSizeMax = UiTheme.tinySize;
             return card;
         }
 

@@ -63,6 +63,7 @@ namespace Ilhado
         public BuildMenu buildMenu { get; private set; }
         public GroupScreen group { get; private set; }
         public DoorLockScreen doorLock { get; private set; }
+        public SignScreen signWriting { get; private set; }
         public AttachmentScreen attachments { get; private set; }
         public AdminScreen admin { get; private set; }
         public JournalScreen journal { get; private set; }
@@ -180,6 +181,7 @@ namespace Ilhado
             buildMenu = CreateScreen<BuildMenu>(screensCanvas, "BuildMenu");
             group = CreateScreen<GroupScreen>(screensCanvas, "Group");
             doorLock = CreateScreen<DoorLockScreen>(screensCanvas, "DoorLock");
+            signWriting = CreateScreen<SignScreen>(screensCanvas, "SignWriting");
             attachments = CreateScreen<AttachmentScreen>(screensCanvas, "Attachments");
             admin = CreateScreen<AdminScreen>(screensCanvas, "Admin");
             death = CreateScreen<DeathScreen>(popupsCanvas, "Death");

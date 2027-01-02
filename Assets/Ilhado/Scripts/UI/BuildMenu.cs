@@ -258,7 +258,7 @@ namespace Ilhado
                 card.rect.anchorMax = new Vector2(0f, 1f);
                 card.rect.pivot = new Vector2(0f, 1f);
                 card.rect.anchoredPosition = SlotPosition(slot);
-                card.affordable = card.group != BuildGroup.None ? UpdateStock(card, inventory) : UpdateCost(card, inventory);
+                card.affordable = card.group != BuildGroup.None && card.group != BuildGroup.Farm ? UpdateStock(card, inventory) : UpdateCost(card, inventory);
                 InventoryUi.SetText(card.key, slot < GameInput.hotbarCount ? GameInput.KeyLabel(GameButton.Hotbar1 + slot) : string.Empty);
                 PaintCard(card);
             }
@@ -319,7 +319,7 @@ namespace Ilhado
         {
             PlayerAgent player = Game.localPlayer;
             if (player == null || player.buildTool == null || !player.buildTool.IsSpawned) return;
-            if (card.group != BuildGroup.None)
+            if (card.group != BuildGroup.None && card.group != BuildGroup.Farm)
             {
                 ChooseStored(player, card);
                 return;

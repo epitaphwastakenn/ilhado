@@ -36,7 +36,8 @@ namespace Ilhado
     {
         None,
         Decoration,
-        Defense
+        Defense,
+        Farm
     }
 
     public static class BuildText

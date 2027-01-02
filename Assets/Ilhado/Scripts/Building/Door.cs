@@ -1,3 +1,4 @@
+using System.Linq;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -6,11 +7,16 @@ namespace Ilhado
     public partial class Door : NetworkBehaviour, IInteractable
     {
         public Transform hinge;
+        public Transform twinHinge;
+        public bool bothWays;
+        public float gapWidth;
+        public string noun = "porta";
         public float openAngle = 100f;
         public float swingSpeed = 6f;
         public float interactRange = 3.5f;
 
         public NetworkVariable<bool> open = new NetworkVariable<bool>(false);
+        public NetworkVariable<bool> away = new NetworkVariable<bool>(false);
 
         StructurePiece piece;
         float angle;
@@ -25,6 +31,7 @@ namespace Ilhado
         Collider[] leaves;
         readonly DoorPass pass = new DoorPass();
 
+        float swingAngle => bothWays && away.Value ? -openAngle : openAngle;
         public bool isOpen => open.Value;
         public bool isPassable => pass.isActive;
 
@@ -32,13 +39,14 @@ namespace Ilhado
         {
             piece = GetComponent<StructurePiece>();
             if (hinge != null) leaves = hinge.GetComponentsInChildren<Collider>(true);
+            if (hinge != null && twinHinge != null) leaves = leaves.Concat(twinHinge.GetComponentsInChildren<Collider>(true)).ToArray();
         }
 
         public override void OnNetworkSpawn()
         {
             open.OnValueChanged += OnOpenChanged;
             SpawnLock();
-            targetAngle = open.Value ? openAngle : 0f;
+            targetAngle = open.Value ? swingAngle : 0f;
             angle = targetAngle;
             ApplyAngle();
         }
@@ -93,14 +101,15 @@ namespace Ilhado
             if (animating || hinge == null) return;
             float swing = (Mathf.PerlinNoise(Time.time * 17f, rattleSeed) - 0.5f) * rattle * (open.Value ? 9f : 2.6f);
             hinge.localRotation = Quaternion.Euler(0f, angle + swing, 0f);
+            if (twinHinge != null) twinHinge.localRotation = Quaternion.Euler(0f, -angle - swing, 0f);
         }
 
         public string GetPrompt(PlayerAgent viewer)
         {
             if (viewer == null || (piece != null && !piece.isAlive)) return null;
             if (!IsAllowed(viewer)) return LockedPrompt();
-            if (IsLockOwner(viewer)) return open.Value ? "[E] Fechar porta · segure para a tranca" : "[E] Abrir porta · segure para a tranca";
-            return open.Value ? "[E] Fechar porta" : "[E] Abrir porta";
+            if (IsLockOwner(viewer)) return (open.Value ? "[E] Fechar " : "[E] Abrir ") + noun + " · segure para a tranca";
+            return (open.Value ? "[E] Fechar " : "[E] Abrir ") + noun;
         }
 
         public bool CanInteract(PlayerAgent viewer)
@@ -148,6 +157,7 @@ namespace Ilhado
                 LockedRpc(RpcTarget.Single(sender, RpcTargetUse.Temp));
                 return;
             }
+            if (bothWays && !open.Value) away.Value = transform.InverseTransformPoint(player.transform.position).z < 0f;
             open.Value = !open.Value;
         }
 
@@ -167,11 +177,12 @@ namespace Ilhado
 
         void OnOpenChanged(bool previous, bool current)
         {
-            targetAngle = current ? openAngle : 0f;
+            targetAngle = current ? swingAngle : 0f;
             animating = true;
             openedAt = current ? Time.time : -10f;
             pass.Begin(leaves, current && Time.time - askedAt < DoorPass.askWindow ? DoorPass.openerSeconds : 0f);
             Stir();
+            FarmFences.MarkDirty();
             Sfx.PlayAt(current ? SfxId.DoorOpen : SfxId.DoorClose, transform.position + Vector3.up * 1.1f);
             if (Game.building != null) Game.building.MarkPhysicsDirty();
         }
@@ -179,6 +190,7 @@ namespace Ilhado
         void ApplyAngle()
         {
             if (hinge != null) hinge.localRotation = Quaternion.Euler(0f, angle, 0f);
+            if (twinHinge != null) twinHinge.localRotation = Quaternion.Euler(0f, -angle, 0f);
             if (Game.building != null) Game.building.MarkPhysicsDirty();
         }
     }

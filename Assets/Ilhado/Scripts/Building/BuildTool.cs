@@ -63,6 +63,7 @@ namespace Ilhado
         float previewTime = -1000f;
         float previewYaw;
         int previewIndex;
+        float poseSpan = FenceSection.fullLength;
         int previewChanges;
         int previewItems;
         Ray previewRay;
@@ -360,6 +361,7 @@ namespace Ilhado
             previewPiece = piece;
             posePosition = position;
             poseRotation = rotation;
+            poseSpan = building.spanLength;
             lastValid = valid;
             lastReason = reason;
             ShowGhost(piece, position, rotation, valid);
@@ -459,18 +461,19 @@ namespace Ilhado
             }
             else
             {
-                PlaceRpc(selectedIndexValue, posePosition, poseRotation);
+                PlaceRpc(selectedIndexValue, posePosition, poseRotation, poseSpan);
             }
             if (activeGhost != null) activeGhost.Flash();
         }
 
         [Rpc(SendTo.Server)]
-        void PlaceRpc(int pieceIndex, Vector3 position, Quaternion rotation, RpcParams rpcParams = default)
+        void PlaceRpc(int pieceIndex, Vector3 position, Quaternion rotation, float span, RpcParams rpcParams = default)
         {
             if (!ServerAccept(rpcParams)) return;
             BuildingSystem building = Game.building;
             BuildPiece piece = PieceAt(pieceIndex);
             if (building == null || piece == null) return;
+            building.spanLength = float.IsNaN(span) ? FenceSection.fullLength : Mathf.Clamp(span, FenceSection.shortest, FenceSection.longest);
             if (!building.ServerBuild(piece, position, rotation, player, out string reason)) BuildFailedRpc(BuildingSystem.ToFixed128(reason));
         }
 
@@ -539,6 +542,7 @@ namespace Ilhado
                 wire.Show(Game.building.WallTopAt(position));
                 ghost.transform.localScale = Game.building.PlacementScale(piece, position, rotation);
             }
+            else if (piece.group == BuildGroup.Farm && ghost.TryGetComponent(out FenceShape fence)) fence.Show(Game.building.spanLength);
             else if (piece.group == BuildGroup.Defense) GroundLean.Fit(ghost.transform, piece.id);
             if (piece.kind == PieceKind.Door && Game.building != null) ghost.transform.localScale = Game.building.PlacementScale(piece, position, rotation);
             if (ghost.lowParts.Length > 0 && Game.building != null) StructurePiece.ShowParts(ghost.lowParts, ghost.tallParts, Game.building.StandsLow(position, rotation, Game.building.TemplateOf(piece).slanted));

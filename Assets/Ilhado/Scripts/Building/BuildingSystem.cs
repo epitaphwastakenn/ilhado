@@ -33,6 +33,8 @@ namespace Ilhado
         public bool gathered;
         public float fuel;
         public bool switchedOff;
+        public float farmAmount;
+        public string farmText;
     }
 
     [DefaultExecutionOrder(-50)]
@@ -378,7 +380,7 @@ namespace Ilhado
                 case PieceKind.Ramp: return SnapRamp(aimRay, yaw, hasHit, hit, out position, out rotation);
                 case PieceKind.Stairs: return SnapStairs(aimRay, yaw, hasHit, hit, out position, out rotation);
                 case PieceKind.Door: return SnapDoor(aimRay, yaw, hasHit, hit, out position, out rotation);
-                default: return piece.group == BuildGroup.Defense && piece.mount == MountKind.Floor ? SnapDefense(piece, aimRay, yaw, hasHit, hit, out position, out rotation) : piece.group == BuildGroup.Decoration ? SnapDecor(piece, aimRay, yaw, hasHit, hit, out position, out rotation) : piece.mount != MountKind.Floor ? SnapMounted(piece.mount, aimRay, yaw, hasHit, hit, out position, out rotation) : SnapFree(aimRay, yaw, hasHit, hit, out position, out rotation);
+                default: return piece.group == BuildGroup.Farm ? SnapFarm(piece, aimRay, yaw, hasHit, hit, out position, out rotation) : piece.group == BuildGroup.Defense && piece.mount == MountKind.Floor ? SnapDefense(piece, aimRay, yaw, hasHit, hit, out position, out rotation) : piece.group == BuildGroup.Decoration ? SnapDecor(piece, aimRay, yaw, hasHit, hit, out position, out rotation) : piece.mount != MountKind.Floor ? SnapMounted(piece.mount, aimRay, yaw, hasHit, hit, out position, out rotation) : SnapFree(aimRay, yaw, hasHit, hit, out position, out rotation);
             }
         }
 
@@ -531,6 +533,7 @@ namespace Ilhado
                 if (piece.lamp != null) save.lightOff = !piece.lamp.lit.Value;
                 if (piece.furniture != null) piece.furniture.ServerCapture(save);
                 if (piece.device != null) piece.device.ServerCapture(save);
+                if (piece.farm != null) piece.farm.ServerCapture(save);
                 saves.Add(save);
             }
             CaptureTrees(saves);
@@ -690,6 +693,7 @@ namespace Ilhado
             RefundLevels(piece, player, refundFraction * piece.health01);
             if (piece.door != null) piece.door.ServerReturnLock(player);
             if (piece.device != null) piece.device.ServerReturn(player);
+            if (piece.farm != null) piece.farm.ServerReturn(player);
             piece.ServerDestroy(false);
             return true;
         }
@@ -730,6 +734,8 @@ namespace Ilhado
             if (decor != null) decor.ServerPrepare(state, fresh);
             DefenseDevice device = instance.GetComponent<DefenseDevice>();
             if (device != null) device.ServerPrepare(state, fresh);
+            FarmPart farm = instance.GetComponent<FarmPart>();
+            if (farm != null) farm.ServerPrepare(state, fresh);
             networkObject.Spawn(true);
             if (door != null && !fresh) door.ServerRestoreLock(state);
             StorageBox box = instance.GetComponent<StorageBox>();
@@ -760,7 +766,7 @@ namespace Ilhado
             switch (piece.kind)
             {
                 case PieceKind.Door: return FindDoorwayAt(position, rotation) != null || TryFindOpening(position, rotation, out _);
-                case PieceKind.Placeable: return MountOf(piece) != MountKind.Floor ? HasMount(piece) : HasGround(piece);
+                case PieceKind.Placeable: return piece.farm is FenceSection || piece.farm is FarmPier || (MountOf(piece) != MountKind.Floor ? HasMount(piece) : HasGround(piece));
                 default: return true;
             }
         }
@@ -1238,6 +1244,7 @@ namespace Ilhado
 
         public Vector3 PlacementScale(BuildPiece piece, Vector3 position, Quaternion rotation)
         {
+            if (piece != null && piece.group == BuildGroup.Farm && piece.kind == PieceKind.Placeable) return TemplateOf(piece).GetComponent<FenceSection>() != null ? new Vector3(Mathf.Clamp(spanLength, FenceSection.shortest, FenceSection.longest), 1f, 1f) : Vector3.one;
             if (piece != null && piece.id == Defenses.wireId) return new Vector3(WireStretch(position), 1f, 1f);
             if (piece == null || piece.kind != PieceKind.Door || FindDoorwayAt(position, rotation) != null || !TryFindOpening(position, rotation, out PoiDoorway opening)) return Vector3.one;
             return new Vector3(opening.width / doorWidth, opening.height / doorHeight, 1f);
@@ -1349,7 +1356,7 @@ namespace Ilhado
                     }
                     Vector3 fit = PlacementScale(piece, position, rotation);
                     return CheckBlockers(position + Vector3.up * (doorHeight * fit.y * 0.5f), new Vector3(doorWidth * fit.x * 0.5f - 0.08f, doorHeight * fit.y * 0.5f - 0.08f, 0.06f), rotation, true, out reason);
-                default: return piece.mount != MountKind.Floor ? CheckMounted(piece.mount, template, position, rotation, out reason) : CheckPlaceable(template, position, rotation, player, out reason);
+                default: return piece.group == BuildGroup.Farm ? CheckFarm(piece, template, position, rotation, player, out reason) : piece.mount != MountKind.Floor ? CheckMounted(piece.mount, template, position, rotation, out reason) : CheckPlaceable(template, position, rotation, player, out reason);
             }
         }
 

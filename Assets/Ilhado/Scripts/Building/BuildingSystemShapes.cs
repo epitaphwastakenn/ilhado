@@ -471,6 +471,7 @@ namespace Ilhado
         {
             RefreshPosts(piece);
             RefreshParapets(piece);
+            FarmFences.MarkDirty();
         }
 
         void RefreshParapets(StructurePiece piece)

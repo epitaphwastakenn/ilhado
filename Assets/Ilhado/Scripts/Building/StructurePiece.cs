@@ -78,6 +78,7 @@ namespace Ilhado
         public BaseLight lamp { get; private set; }
         public Furniture furniture { get; private set; }
         public DefenseDevice device { get; private set; }
+        public FarmPart farm { get; private set; }
 
         public BuildPiece definition
         {
@@ -124,6 +125,7 @@ namespace Ilhado
             lamp = GetComponent<BaseLight>();
             furniture = GetComponent<Furniture>();
             device = GetComponent<DefenseDevice>();
+            farm = GetComponent<FarmPart>();
             if (renderers == null || renderers.Length == 0) renderers = GetComponentsInChildren<Renderer>(true);
             if (colliders == null || colliders.Length == 0) colliders = GetComponentsInChildren<Collider>(true);
             tints = new Color[renderers.Length];
