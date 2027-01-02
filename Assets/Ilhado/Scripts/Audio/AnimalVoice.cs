@@ -84,6 +84,7 @@ namespace Ilhado
             { "orca", new AnimalVoiceSet { calm = SfxId.OrcaCall, alert = SfxId.OrcaAlert, hurt = SfxId.OrcaAlert, attack = SfxId.SharkAttack, gap = new Vector2(18f, 48f) } },
             { "narval", new AnimalVoiceSet { calm = SfxId.NarwhalCall, alert = SfxId.NarwhalCall, hurt = SfxId.SeaHurt, gap = new Vector2(18f, 50f) } },
             { "tubarao_martelo", new AnimalVoiceSet { alert = SfxId.SharkPass, hurt = SfxId.SeaHurt, attack = SfxId.SharkAttack, tone = 1.1f } },
+            { "peixe_lua", new AnimalVoiceSet { alert = SfxId.RaySweep, hurt = SfxId.SeaHurt, tone = 0.8f } },
             { "jamanta", new AnimalVoiceSet { alert = SfxId.RaySweep, hurt = SfxId.SeaHurt, tone = 0.75f } },
             { "peixe_boi", new AnimalVoiceSet { calm = SfxId.ManateeCall, alert = SfxId.ManateeCall, hurt = SfxId.SeaHurt, gap = new Vector2(16f, 46f) } },
             { "enguia_lume", new AnimalVoiceSet { calm = SfxId.LumeEelCalm, alert = SfxId.LumeEelCalm, hurt = SfxId.LumeEelAttack, attack = SfxId.LumeEelAttack, gap = new Vector2(18f, 50f) } }
