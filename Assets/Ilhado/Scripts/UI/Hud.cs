@@ -76,6 +76,7 @@ namespace Ilhado
             xray = Add<HudXRay>("XRay", rect);
             gameObject.AddComponent<QuickMark>().Build(this);
             nameplates = Add<Nameplates>("Nameplates", rect);
+            Add<SpeechBubbles>("Falas", rect);
             damageNumbers = Add<DamageNumbers>("DamageNumbers", rect);
             crosshair = Add<Crosshair>("Crosshair", rect);
             Add<HudGrenade>("Grenade", rect);

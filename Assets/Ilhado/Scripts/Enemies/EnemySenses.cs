@@ -87,6 +87,7 @@ namespace Ilhado
                 if (!ordered && (aggroRange <= 0f || distance > senseLimit)) continue;
                 if (returning || dismissed || IsSafe(playerPosition) || IsWarded(playerPosition) || OutsideTrial(playerPosition)) continue;
                 if (isPolice && !PoliceWatch.IsWanted(player.OwnerClientId)) continue;
+                if (player != target && Spared(player)) continue;
                 bool provoked = player.OwnerClientId == lastAttackerClientId && now - lastAttackedTime < provokeMemory;
                 if (now < ignoreUntil && !provoked) continue;
                 if (!ordered && !provoked && leashRange > 0f && Flat(playerPosition - home).magnitude > leashRange + 5f) continue;
@@ -181,11 +182,11 @@ namespace Ilhado
 
         public float VisionRange(PlayerTrace trace)
         {
-            float day = Mathf.Min(dayVision, aggroRange * 1.17f);
+            float day = Mathf.Min(isFamily ? Mathf.Max(dayVision, family.sight) : dayVision, aggroRange * 1.17f);
             float range = day;
             if (Game.world != null && Game.world.isNight)
             {
-                range = Mathf.Min(nightVision, day);
+                range = Mathf.Min(isFamily ? family.nightSight : nightVision, day);
                 if (trace.running) range = Mathf.Max(range, runVision);
                 if (trace.flashed) range = Mathf.Max(range, flashVision);
                 if (trace.lit) range = Mathf.Max(range, litVision);
@@ -297,7 +298,7 @@ namespace Ilhado
                 if (distance > 0.3f) faceDirection = toward / distance;
                 return Vector3.zero;
             }
-            bool tooFar = leashRange > 0f && Flat(interest - home).magnitude > leashRange;
+            bool tooFar = leashRange > 0f && Flat(interest - home).magnitude > leashRange || isFamily && family.anchored;
             if (lookTimer <= 0f && !tooFar && distance > 1.5f)
             {
                 Vector3 direction = Travel(position, interest, dt);

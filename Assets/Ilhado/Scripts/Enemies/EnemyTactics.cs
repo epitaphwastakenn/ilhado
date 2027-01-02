@@ -50,6 +50,17 @@ namespace Ilhado
 
         Vector3 Shoot(float dt, Vector3 position)
         {
+            Vector3 wish = Fight(dt, position);
+            if (!isFamily || !family.anchored) return wish;
+            spotKind = SpotKind.None;
+            navigating = false;
+            Vector3 toward = Flat((target != null ? believedPosition : PreyFeet()) - position);
+            if (toward.sqrMagnitude > 0.01f) faceDirection = toward.normalized;
+            return Vector3.zero;
+        }
+
+        Vector3 Fight(float dt, Vector3 position)
+        {
             bool knows = knowsPrey;
             Vector3 believed = target != null ? believedPosition : PreyFeet();
             Vector3 offset = Flat(believed - position);
@@ -110,14 +121,14 @@ namespace Ilhado
                 }
             }
             if (!hasSight) return Approach(dt, position, believed, knows, distance);
-            if (distance > attackRange * 0.85f) return Travel(position, believed, dt) * moveSpeed;
+            if (distance > attackRange * 0.85f || isFamily && family.presses && distance > 3.2f) return Travel(position, believed, dt) * moveSpeed;
             navigating = false;
             if (maneuverTimer <= 0f && Crowded(position))
             {
                 maneuverTimer = 1.5f;
                 if (TakeSpot(SpotKind.Attack, position)) return Vector3.zero;
             }
-            if (distance < Mathf.Min(attackRange * 0.3f, 7f)) return -direction * (moveSpeed * 0.8f);
+            if (distance < Mathf.Min(attackRange * 0.3f, 7f) && !(isFamily && family.role == HenchmanRole.Heavy)) return -direction * (moveSpeed * 0.8f);
             strafeTimer -= dt;
             if (strafeTimer <= 0f)
             {
@@ -130,7 +141,7 @@ namespace Ilhado
         void EndBurst()
         {
             cooldownTimer = TrialRest(attackCooldown * Random.Range(0.85f, 1.25f), Mathf.Max(0.1f, attackWindup) + (Mathf.Max(1, burstCount) - 1) * burstInterval);
-            if (maneuverTimer > 0f || !engaged) return;
+            if (maneuverTimer > 0f || !engaged || isFamily && (family.presses || family.anchored)) return;
             Vector3 position = transform.position;
             bool pressed = Time.time - lastHurtTime < 3f || health01 < 0.45f;
             float roll = Random.value;
@@ -205,7 +216,7 @@ namespace Ilhado
         bool TakeSpot(SpotKind kind, Vector3 position)
         {
             EnemyNav nav = Game.enemies.nav;
-            if (!nav.Ready(position, bodySize)) return false;
+            if (isFamily && family.anchored || !nav.Ready(position, bodySize)) return false;
             if (spotFrame != Time.frameCount)
             {
                 spotFrame = Time.frameCount;

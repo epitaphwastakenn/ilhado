@@ -53,13 +53,13 @@ namespace Ilhado
             return byMap[Mathf.Clamp(Game.world.mapIndex.Value, 0, 2)];
         }
 
-        static Vector3 Ground(Vector3 point)
+        public static Vector3 Ground(Vector3 point)
         {
             point.y = Game.terrain.GetHeight(point.x, point.z);
             return point;
         }
 
-        static Vector3 FlatSpot(float clear)
+        public static Vector3 FlatSpot(float clear)
         {
             Vector3 best = Game.localPlayer.transform.position;
             float bestScore = float.MaxValue;
@@ -85,7 +85,7 @@ namespace Ilhado
             return best;
         }
 
-        static void SetClock(bool night, float phase)
+        public static void SetClock(bool night, float phase)
         {
             WorldState world = Game.world;
             world.day.Value = 1;
@@ -93,7 +93,9 @@ namespace Ilhado
             world.cycleAnchor.Value = NetworkManager.Singleton.ServerTime.Time - time;
         }
 
-        static void Quiet()
+        public static float FlatGap(Vector3 a, Vector3 b) => Vector3.ProjectOnPlane(a - b, Vector3.up).magnitude;
+
+        public static void Quiet()
         {
             foreach (EnemyCamp camp in Object.FindObjectsByType<EnemyCamp>()) camp.count = 0;
             Game.enemies.roamerInterval = 100000f;
@@ -105,7 +107,7 @@ namespace Ilhado
             }
         }
 
-        static Enemy Spawn(string id, Vector3 spot, float yaw)
+        public static Enemy Spawn(string id, Vector3 spot, float yaw)
         {
             Enemy enemy = null;
             foreach (NetworkPrefab entry in NetworkManager.Singleton.NetworkConfig.Prefabs.Prefabs)
@@ -119,7 +121,7 @@ namespace Ilhado
             return enemy;
         }
 
-        static Enemy Statue(string id, Vector3 spot, float yaw)
+        public static Enemy Statue(string id, Vector3 spot, float yaw)
         {
             Enemy enemy = Spawn(id, spot, yaw);
             if (enemy == null) return null;
@@ -149,7 +151,7 @@ namespace Ilhado
             return look.model != null && look.model.gear.Length > 0 && look.model.gear[0] == look.costumes[costume].gear[0];
         }
 
-        static IEnumerator Frames(int count)
+        public static IEnumerator Frames(int count)
         {
             for (int i = 0; i < count; i++) yield return null;
         }

@@ -257,6 +257,7 @@ namespace Ilhado
             controller = GetComponent<CharacterController>();
             animator = GetComponent<EnemyAnimator>();
             behaviour = GetComponent<EnemyBehaviour>();
+            family = behaviour as EnemyBehaviourHenchman;
             Transform shell = transform.Find("Hitbox");
             hitbox = shell != null ? shell.gameObject : null;
             yaw = transform.eulerAngles.y;
@@ -939,7 +940,7 @@ namespace Ilhado
                 if (isPolice && Glance(dt, position)) return Vector3.zero;
                 if (patrolTimer > 0f)
                 {
-                    if (patrolRadius > 0f) LookAround(dt);
+                    if (patrolRadius > 0f || isFamily) LookAround(dt);
                     return Vector3.zero;
                 }
                 Vector2 offset = Random.insideUnitCircle * patrolRadius;
@@ -1341,7 +1342,7 @@ namespace Ilhado
             if (frostTimer > 0f) flags |= 4;
             if (isPolice && target != null) flags |= alertFlag;
             if (watched != null) flags |= watchFlag;
-            if (isPolice && (engaged || isAlerted && PoliceWatch.wantedCount > 0)) flags |= drawnFlag;
+            if (isPolice && (engaged || isAlerted && PoliceWatch.wantedCount > 0) || isFamily && (engaged || isAlerted)) flags |= drawnFlag;
             if (statusFlags.Value != flags) statusFlags.Value = flags;
         }
 

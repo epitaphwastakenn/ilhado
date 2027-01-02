@@ -545,6 +545,7 @@ namespace Ilhado
             UpdateLanding(inputGrounded || swimming, dt);
             gaitAmount = Approach(gaitAmount, Mathf.Clamp01(speed / 1.1f) * (1f - slideBlend), 10f, dt);
             UpdateHolster(dt);
+            UpdateGreet(dt);
             UpdateIdle(dt);
             if (speed > 0.15f) moveDirection = Vector3.Slerp(moveDirection, planar / speed, 1f - Mathf.Exp(-12f * dt));
             gaitPhase = Mathf.Repeat(gaitPhase + speed * dt / Mathf.Max(0.2f, CurrentStride()), 1f);
@@ -703,6 +704,7 @@ namespace Ilhado
             PoseGlideArms();
             PoseSeatArms(shoulderLeft, shoulderRight);
             PoseHolster();
+            PoseGreet();
             if (fireKick > 0f && (holdStyle == HoldStyle.Rifle || holdStyle == HoldStyle.Pistol || holdStyle == HoldStyle.Cannon))
             {
                 float kick = fireKick * fireKick;

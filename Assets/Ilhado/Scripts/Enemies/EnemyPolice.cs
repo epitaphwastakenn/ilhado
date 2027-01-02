@@ -96,7 +96,7 @@ namespace Ilhado
             for (int i = 0; i < threats.Count; i++)
             {
                 Enemy other = threats[i];
-                if (other.isPolice || other.aggroRange <= 0f) continue;
+                if (other.isPolice || other.aggroRange <= 0f || KeepsTruce(other)) continue;
                 if (patrol != null && Flat(other.transform.position - patrol.center).magnitude > patrol.guardRadius) continue;
                 float sqr = (other.transform.position - position).sqrMagnitude;
                 if (sqr >= bestSqr || Physics.Linecast(EyePoint(), other.center, blockMask, QueryTriggerInteraction.Ignore)) continue;
@@ -109,7 +109,7 @@ namespace Ilhado
 
         void ProvokeByCreature(Enemy attacker)
         {
-            if (attacker == null || attacker.isPolice == isPolice || engaged || returning || dismissed) return;
+            if (attacker == null || attacker.isPolice == isPolice || engaged || returning || dismissed || IsStray(attacker)) return;
             SetFoe(attacker);
         }
 

@@ -216,6 +216,7 @@ namespace Ilhado
             var random = new System.Random(enemy.lookSeed);
             CharacterProfile look = CharacterSilhouette.Varied(CharacterProfile.Random(random), enemy.lookSeed);
             if (enemy.isPolice) look.hairColor = (byte)(look.hairColor % 6);
+            if (enemy.special is EnemyBehaviourHenchman henchman) henchman.Face(ref look, random);
             if (costumes.Length > 0) PutOn(costumes[random.Next(costumes.Length)], ref look);
             model.ApplyProfile(look);
             if (outfit != null)
@@ -356,6 +357,12 @@ namespace Ilhado
             if (model != null) model.PlayAction(AvatarAction.Swing);
         }
 
+        public void Lunge()
+        {
+            strikePulse = 1.6f;
+            if (model != null) model.PlayAction(AvatarAction.Swing);
+        }
+
         void AimTelegraph()
         {
             Vector3 muzzle = transform.TransformPoint(enemy.muzzleOffset);
@@ -376,14 +383,14 @@ namespace Ilhado
                 gaitStep = planted;
             }
             bool aiming = enemy.isRanged && (windingUp || lastState == (byte)EnemyAnim.Attack);
-            if (enemy.isPolice) CarryGun(aiming);
+            if (enemy.carriesCalm) CarryGun(aiming);
             model.Follow(velocity, speed > enemy.moveSpeed * 0.8f, aiming);
             float turn = Mathf.Sin(animTime * 1.7f + noiseSeed);
             visual.localRotation = baseRotation * Quaternion.Euler(strikePulse * 9, aiming ? 0 : turn * 4, windingUp ? -5 : turn * 1.5f);
             visual.localScale = baseScale * SpawnPop();
         }
 
-        bool Holstered(EnemyGun gun) => enemy.isPolice && !enemy.hasDrawn && gun.item != null && gun.item.weapon != null && gun.item.weapon.weaponClass == WeaponClass.Pistol;
+        bool Holstered(EnemyGun gun) => enemy.carriesCalm && !enemy.hasDrawn && gun.item != null && gun.item.weapon != null && gun.item.weapon.weaponClass == WeaponClass.Pistol;
 
         void CarryGun(bool aiming)
         {
