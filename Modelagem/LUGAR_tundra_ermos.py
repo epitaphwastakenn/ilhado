@@ -1196,8 +1196,10 @@ def ninho_neve_c():
         cores = ('Snow', 'Snow', 'Snow', 'GlacierIce', 'GlacierIce', 'Ice', 'Ice', 'IceDark', 'IceDark', 'BossReserved07')
         for i, (a, d) in enumerate(zip(aneis, aneis[1:])):
             for k in range(n):
-                b.k.quad(a[k], a[(k + 1) % n], d[(k + 1) % n], d[k], cores[i])
-                b.k.quad(*[Vector(q) - Vector((0, 0.07, 0)) for q in (d[k], d[(k + 1) % n], a[(k + 1) % n], a[k])], 'IceDark')
+                u, v, w, s = (Vector(q) for q in (a[k], a[(k + 1) % n], d[(k + 1) % n], d[k]))
+                for f in ((u, v, w), (u, w, s)):
+                    b.k.tri(*f, cores[i])
+                    if i >= 4: b.k.tri(*[q - Vector((0, 0.08, 0)) for q in f[::-1]], 'IceDark')
         b.k.pol(aneis[-1], 'BossReserved07')
         capa = volta(0.978, 0.045)
         b.v.pol(capa, 'Ice')
