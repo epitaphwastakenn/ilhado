@@ -188,7 +188,6 @@ namespace Ilhado.EditorTools
                 mesh = BuildKit.SaveMesh(mesh, VehicleForge.meshFolder + "/" + spec.kind + "_col_" + part.name + ".asset");
                 bool outer = part.name.StartsWith("Casco") || part.name.StartsWith("Borda") || part.name.StartsWith("Proa") || part.name.StartsWith("Parede");
                 if (outer) forge.Outer(mesh);
-                if (spec.kind == BoatBook.sail && part.name.StartsWith("Borda") && part.name.EndsWith("_1")) Guard(forge, part.name, mesh.bounds);
                 GameObject holder = BuildKit.NewObject(part.name, shell, Layers.vehicleHull);
                 var shape = holder.AddComponent<MeshCollider>();
                 shape.convex = true;
@@ -201,13 +200,6 @@ namespace Ilhado.EditorTools
             var water = lid.AddComponent<WaterHull>();
             water.shape = BuildKit.SaveMesh(outline.ToMesh(spec.kind + "_Contorno"), VehicleForge.meshFolder + "/" + spec.kind + "_Contorno.asset");
             water.lid = WaterVfx.LidMaterial();
-        }
-
-        static void Guard(VehicleForge forge, string name, Bounds edge)
-        {
-            float side = Mathf.Sign(edge.center.x);
-            float outer = side > 0f ? edge.max.x : edge.min.x;
-            forge.Hull("Guarda" + name, new Vector3(outer - side * 0.03f, edge.max.y + 0.3f, edge.center.z), new Vector3(0.06f, 0.65f, edge.size.z));
         }
 
         static void Places(Yard yard, BoatSpec spec)
@@ -233,8 +225,10 @@ namespace Ilhado.EditorTools
                     if (left != null) left.SetParent(boat.wheel, true);
                     if (right != null) right.SetParent(boat.wheel, true);
                 }
+                float reach = i == 0 && left != null && right != null && spec.kind != BoatBook.row ? Mathf.Clamp((left.position.z + right.position.z) * 0.5f - forge.At(point, Vector3.zero).z - 0.42f, 0f, 0.34f) : 0f;
                 VehicleSeat seat = forge.Seat(i < names.Length ? names[i] : "Banco", point, Vector3.zero, yaw, spec.kind == BoatBook.ski ? -6f : 4f, i > 0, left, right);
                 if (seat.footLeft != null && yaw != 0f) seat.footLeft.rotation = Quaternion.Euler(-22f, yaw, 0f);
+                seat.anchor.position += Vector3.forward * reach;
                 if (spec.deck && seat.door != null) stands.Add(seat.door);
             }
             for (int i = 0; i < 6; i++) if (yard.Mark("Pe" + i) is Transform stand) stands.Add(stand);
@@ -259,7 +253,7 @@ namespace Ilhado.EditorTools
             if (spec.holdWidth > 0 && forge.Has("BauPorao"))
             {
                 VehicleTrunk first = boat.trunk;
-                boat.holdTrunk = forge.Trunk("Porão da traineira", spec.holdWidth, spec.holdHeight, forge.At("BauPorao", Vector3.zero), new Vector3(1.2f, 0.8f, 1.2f));
+                boat.holdTrunk = forge.Trunk("Porão da traineira", spec.holdWidth, spec.holdHeight, forge.At("BauPorao", Vector3.zero), new Vector3(0.62f, 0.6f, 0.5f));
                 boat.holdTrunk.masculine = true;
                 boat.trunk = first;
             }
@@ -285,7 +279,20 @@ namespace Ilhado.EditorTools
             boat.wakeUp = Sound(spec.kind == BoatBook.trawler ? "TrawlerStart" : spec.kind == BoatBook.ski ? "JetSkiStart" : "OutboardStart", SfxId.EngineStart);
             boat.hush = Sound("BoatStop", SfxId.EngineStop);
             var lamps = new List<Light>();
-            if (forge.Has("Farol")) lamps.Add(forge.Headlight("Farol", Vector3.zero, 70f, 150f));
+            if (forge.Has("Farol"))
+            {
+                Light beam = forge.Headlight("Farol", Vector3.zero, 70f, 150f);
+                beam.transform.localRotation = Quaternion.Euler(spec.kind == BoatBook.trawler || spec.kind == BoatBook.sail ? 9f : 5f, 0f, 0f);
+                lamps.Add(beam);
+            }
+            foreach (string room in new[] { "LuzCabine", "LuzPorao" })
+            {
+                if (!forge.Has(room)) continue;
+                Light glow = forge.Cabin(forge.At(room, Vector3.zero) + Vector3.down * 0.12f);
+                glow.range = 4.5f;
+                glow.intensity = 1.4f;
+                lamps.Add(glow);
+            }
             boat.headlights = lamps.ToArray();
             GameObject line = BuildKit.NewObject("Corda", forge.root.transform, Layers.vehicle);
             Mesh cord = BuildKit.SaveMesh(Cord(), VehicleForge.meshFolder + "/BarcoCorda.asset");

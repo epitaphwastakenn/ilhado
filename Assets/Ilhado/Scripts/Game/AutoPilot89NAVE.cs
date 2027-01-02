@@ -447,10 +447,12 @@ namespace Ilhado
 
         static IEnumerator Back()
         {
+            yield return Wait(4f);
             int count = 0;
             foreach (VehicleBoat boat in VehicleBoat.boats)
             {
                 count++;
+                Check(boat.isRunnable && !boat.isTipped && !boat.isAground, $"{boat.kind} inteiro na vaga, casco {boat.health01:0.00}, a {Vector3.Angle(boat.transform.up, Vector3.up):0} graus");
                 pilot.Note($"{boat.kind} {boat.spotKey} em {boat.transform.position:0} motor {boat.motorFitted.Value} amarra {boat.hold.Value.mode}");
             }
             Check(count > 0, count + " barcos no mundo carregado");

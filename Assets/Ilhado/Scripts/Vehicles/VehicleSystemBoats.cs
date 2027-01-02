@@ -122,16 +122,19 @@ namespace Ilhado
         {
             BoatSpec spec = BoatBook.Of(kind);
             if (spec == null) return false;
-            var half = new Vector3(spec.beam * 0.5f + 0.3f, spec.board * 0.5f + 0.2f, spec.length * 0.5f + 0.3f);
+            float low = -spec.keel;
+            float high = spec.board + 0.7f;
+            var half = new Vector3(spec.beam * 0.5f + 0.35f, (high - low) * 0.5f, spec.length * 0.5f + 0.5f);
             Vector3 first = position;
-            for (int i = 0; i < 12; i++)
+            for (int i = 0; i < 54; i++)
             {
-                position = first + rotation * Vector3.forward * (i * 1.6f);
+                float aside = i % 3 == 0 ? 0f : i % 3 == 1 ? 4.5f : -4.5f;
+                position = first + rotation * new Vector3(aside, 0f, i / 3 * 1.6f);
                 position.y = Game.terrain.seaLevel;
                 float bow = SeaMap.DepthAt(position + rotation * Vector3.forward * spec.length * 0.5f);
                 float back = SeaMap.DepthAt(position - rotation * Vector3.forward * spec.length * 0.5f);
                 if (Mathf.Min(bow, back) < spec.keel + 0.15f) continue;
-                if (!Physics.CheckBox(position + Vector3.up * (half.y + 0.25f), half, rotation, Layers.groundMask | Layers.vehicleMask, QueryTriggerInteraction.Ignore)) return true;
+                if (!Physics.CheckBox(position + Vector3.up * ((high + low) * 0.5f), half, rotation, Layers.groundMask | Layers.vehicleMask, QueryTriggerInteraction.Ignore)) return true;
             }
             return false;
         }

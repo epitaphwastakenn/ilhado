@@ -46,6 +46,8 @@ namespace Ilhado
         float clothBeat;
         float flapBeat;
         float splashBeat;
+        ParticleSystem[] bowParts;
+        ParticleSystem[] washParts;
         float oarSplash;
         float shownStroke;
         float shownPower;
@@ -227,13 +229,8 @@ namespace Ilhado
         {
             bool wet = isAfloat && !state.Has(VehicleMotion.flagAir) && !isWreck;
             float pace = Mathf.Clamp01((speed - 2.5f) / 14f);
-            Flow(bowFx, wet && pace > 0.02f, pace * 90f);
-            if (bowTwin != null)
-            {
-                ParticleSystem.EmissionModule twin = bowTwin.emission;
-                twin.rateOverTimeMultiplier = pace * 90f;
-            }
-            Flow(washFx, wet && engineOn && Mathf.Abs(shownPower) > 0.08f, Mathf.Abs(shownPower) * (18f + pace * 60f));
+            Flow(bowFx, bowParts ??= Parts(bowFx), wet && pace > 0.06f, pace * 90f, Mathf.Clamp01(pace - 0.2f) * 26f);
+            Flow(washFx, washParts ??= Parts(washFx), wet && engineOn && Mathf.Abs(shownPower) > 0.08f, Mathf.Abs(shownPower) * (18f + pace * 60f), Mathf.Abs(shownPower) * pace * 20f);
             splashBeat -= step;
             if (wet && speed > 1.2f && splashBeat <= 0f)
             {
@@ -244,11 +241,16 @@ namespace Ilhado
             if (wash != null) wash.Set(wet && speed > 0.8f, Mathf.Lerp(0.12f, 0.6f, Mathf.Clamp01(speed / 14f)), Mathf.Lerp(0.8f, 1.25f, Mathf.Clamp01(speed / 20f)));
         }
 
-        static void Flow(ParticleSystem system, bool on, float rate)
+        static ParticleSystem[] Parts(ParticleSystem system) => system != null ? system.GetComponentsInChildren<ParticleSystem>(true) : new ParticleSystem[0];
+
+        static void Flow(ParticleSystem system, ParticleSystem[] parts, bool on, float drops, float mist)
         {
             if (system == null) return;
-            ParticleSystem.EmissionModule emission = system.emission;
-            emission.rateOverTimeMultiplier = rate;
+            for (int i = 0; i < parts.Length; i++)
+            {
+                ParticleSystem.EmissionModule emission = parts[i].emission;
+                emission.rateOverTimeMultiplier = parts[i].name == "Nevoa" ? mist : drops;
+            }
             if (system.isEmitting == on) return;
             if (on) system.Play(true);
             else system.Stop(true, ParticleSystemStopBehavior.StopEmitting);
@@ -256,9 +258,9 @@ namespace Ilhado
 
         void ShowSlam(float pace)
         {
-            float power = Mathf.Clamp01((pace - 1.5f) / 7f);
-            WaterFx.Splash(transform.TransformPoint(new Vector3(spec.beam * 0.5f, 0f, spec.length * 0.28f)), 0.35f + power * 0.65f);
-            WaterFx.Splash(transform.TransformPoint(new Vector3(-spec.beam * 0.5f, 0f, spec.length * 0.28f)), 0.35f + power * 0.65f);
+            float power = Mathf.Clamp01((pace - 1.5f) / 7f) * Mathf.Clamp(spec.beam / 2.4f, 0.4f, 1.1f);
+            WaterFx.Splash(transform.TransformPoint(new Vector3(spec.beam * 0.5f, 0f, spec.length * 0.28f)), 0.3f + power * 0.6f);
+            WaterFx.Splash(transform.TransformPoint(new Vector3(-spec.beam * 0.5f, 0f, spec.length * 0.28f)), 0.3f + power * 0.6f);
             Sfx.PlayAt(power > 0.45f ? SfxId.SplashBig : SfxId.Splash, transform.position, 0.4f + power * 0.5f, Random.Range(0.9f, 1.1f));
             Sfx.PlayAt(SfxId.HullSlap, transform.position, 0.4f + power * 0.5f, spec.kind == BoatBook.trawler ? 0.75f : 1f);
             Rattle(0.05f + power * 0.3f);

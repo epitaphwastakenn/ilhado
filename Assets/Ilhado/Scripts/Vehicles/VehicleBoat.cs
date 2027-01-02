@@ -33,6 +33,7 @@ namespace Ilhado
         float farCheck;
         float cargoCheck;
         bool spilled;
+        float launchedAt;
 
         public float steerShown { get; private set; }
 
@@ -72,6 +73,7 @@ namespace Ilhado
             body.maxDepenetrationVelocity = 3.5f;
             PrepareFloats();
             PrepareLook();
+            RaiseGuards();
         }
 
         public override void OnNetworkSpawn()
@@ -80,6 +82,7 @@ namespace Ilhado
             motorFitted.OnValueChanged += OnMotorChanged;
             hold.OnValueChanged += OnHoldChanged;
             FitTank();
+            launchedAt = Time.time;
             base.OnNetworkSpawn();
             ShowMotor();
         }
@@ -106,6 +109,8 @@ namespace Ilhado
         }
 
         void FitTank() => tankLiters = hasMotor ? spec.tank : 0f;
+
+        protected override float CrashWear(float jolt) => Time.time - launchedAt < 4f ? 0f : base.CrashWear(jolt);
 
         protected override void CheckGround(float step)
         {

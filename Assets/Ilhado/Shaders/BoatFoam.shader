@@ -61,7 +61,7 @@ Shader "Ilhado/BoatFoam"
                 float lace = SAMPLE_TEXTURE2D(_FoamMap, sampler_FoamMap, input.place.xz * 0.23).r;
                 float fine = SAMPLE_TEXTURE2D(_FoamMap, sampler_FoamMap, input.place.zx * 0.61 + 0.37).r;
                 float cover = input.color.a;
-                float foam = saturate((lace * 0.75 + fine * 0.45 - (1.0 - cover) * 0.85) * 1.9) * saturate(cover * 1.6);
+                float foam = saturate((lace * 0.7 + fine * 0.55 + cover * 0.6 - 0.8) * 1.7) * saturate(cover * 1.6);
                 float3 light = _SeaSun.rgb * 0.62 + _SeaAmbient.rgb;
                 float3 tone = MixFog(_SeaFoamTint.rgb * max(light, 0.02), input.fog);
                 return float4(tone, foam * 0.85);
