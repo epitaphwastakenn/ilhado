@@ -53,6 +53,7 @@ namespace Ilhado
         public int seed { get; private set; }
         public int generation { get; private set; }
         public int worldGeneration { get; private set; }
+        public int askedGeneration { get; private set; }
         public Biome biome { get; private set; }
         public float seaLevel { get; private set; }
         public float boundaryRadius { get; private set; } = 145f;
@@ -140,6 +141,7 @@ namespace Ilhado
             this.map = map;
             this.seed = seed;
             int wantedGeneration = requestedGeneration > 0 ? requestedGeneration : SaveMigration.currentGeneration;
+            askedGeneration = wantedGeneration;
             worldGeneration = PieceCatalog.LandGeneration(map.biome, wantedGeneration);
             generation++;
             biome = map.biome;

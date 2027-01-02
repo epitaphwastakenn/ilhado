@@ -89,6 +89,7 @@ namespace Ilhado
                 this.map = map;
                 this.seed = seed;
                 worldGeneration = requestedGeneration > 0 ? requestedGeneration : SaveMigration.currentGeneration;
+                askedGeneration = worldGeneration;
                 biome = map.biome;
                 seaLevel = map.seaLevel;
                 islandRadius = Mathf.Max(20f, map.islandRadius);

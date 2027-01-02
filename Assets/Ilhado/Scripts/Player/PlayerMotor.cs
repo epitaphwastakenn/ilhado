@@ -352,7 +352,7 @@ namespace Ilhado
         public static bool SessionWorldReady()
         {
             if (Game.world == null || !Game.world.IsSpawned || !Game.worldReady) return false;
-            if (Game.terrain.seed != Game.world.seed.Value || Game.terrain.worldGeneration != Game.world.worldGeneration.Value) return false;
+            if (Game.terrain.seed != Game.world.seed.Value || Game.terrain.askedGeneration != Game.world.worldGeneration.Value) return false;
             MapDefinition map = Game.world.map;
             return map == null || Game.terrain.map == map;
         }
