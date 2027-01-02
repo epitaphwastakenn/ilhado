@@ -126,4 +126,4 @@ def movimentos(f):
 if __name__ == '__main__':
     f = bicho('hiena', esculpe)
     movimentos(f)
-    fim(f, receita=dict(macio=0.012, fio=190, forca=0.4, pernas=0.45), head=((0, 0.92, 0.67), 0.24), mostra=(('risada', 0.4), ('atacar', 0.34)))
+    fim(f, receita=dict(macio=0.012, fio=190, forca=0.4, pernas=0.45, noite='BruteDark'), head=((0, 0.92, 0.67), 0.24), mostra=(('risada', 0.4), ('atacar', 0.34)))

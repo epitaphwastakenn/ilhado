@@ -61,7 +61,7 @@ def espalha(piles, count, seed=3):
     return spots, np.array([table[t] for t in tones[pick]])
 
 
-def pinta(f, trato='pelo', macio=0.012, fio=150, forca=0.34, escama=0.0, rasga=0.6, size=1024, pernas=0.0, tom=None):
+def pinta(f, trato='pelo', macio=0.012, fio=150, forca=0.34, escama=0.0, rasga=0.6, size=1024, pernas=0.0, tom=None, noite=None):
     groups = separa(f)
     t = Tela(f.name)
     everything = np.concatenate([p.points for _, p, _, _ in groups])
@@ -109,7 +109,7 @@ def pinta(f, trato='pelo', macio=0.012, fio=150, forca=0.34, escama=0.0, rasga=0
         if solid is None: continue
         shiny = solid in ('EyeBlack', 'White')
         t.add(name, pile, lambda p, n, c=cor(solid), shiny=shiny: flat(p, c) * (1.0 if shiny else (0.92 + 0.16 * grain(p, fio, 6))[:, None]), '', (0, 0, 0), None, 1.0, 1 if name == 'Sela' else 0, 0.2 if glow or shiny else 0.7)
-        t.parts[-1].update(skins=pile.skins, glow=cor(solid) if glow else None)
+        t.parts[-1].update(skins=pile.skins, glow=cor(solid) if glow else cor('HotSpark') * 0.6 if solid == noite else None)
     t.paint(size)
     target = os.path.join(pastaFauna, f.name + '.png')
     if os.path.exists(target): os.remove(target)

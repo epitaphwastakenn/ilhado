@@ -17,6 +17,7 @@ namespace Ilhado
             AutoPilot71FINAL.Register();
             AutoPilot72FPS.Register();
             AutoPilot89FAUNA.Register();
+            AutoPilot89AREIA.Register();
             AutoPilot89MATA.Register();
             AutoPilot89GADO.Register();
             AutoPilot80FPS.Register();

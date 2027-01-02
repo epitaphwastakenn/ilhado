@@ -26,7 +26,7 @@ namespace Ilhado.EditorTools
             if (shines)
             {
                 material.SetTexture("_EmissionMap", SkinPicture(path + "_luz.png", false));
-                material.SetColor("_EmissionColor", Color.white * (file == "enguia_lume" ? 5f : file == "agua_viva" ? 2.4f : 1.7f));
+                material.SetColor("_EmissionColor", Color.white * SkinGlow(file));
                 material.EnableKeyword("_EMISSION");
                 material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
             }
@@ -47,6 +47,8 @@ namespace Ilhado.EditorTools
             float span = Mathf.Max(shape.size.x, shape.size.y, shape.size.z);
             skin.localBounds = new Bounds(shape.center, Vector3.Max(shape.size * 1.2f, Vector3.one * span * 1.1f));
         }
+
+        static float SkinGlow(string file) => file == "enguia_lume" ? 5f : file == "axolote_lume" || file == "besouro_geodo" || file == "caracol_musgo" ? 3.2f : file == "agua_viva" ? 2.4f : 1.7f;
 
         static bool IsSeaSkin(string file)
         {
