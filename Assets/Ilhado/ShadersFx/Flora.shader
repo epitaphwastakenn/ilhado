@@ -25,7 +25,6 @@ Shader "Ilhado/Flora"
             #pragma target 3.5
             #pragma vertex FloraVert
             #pragma fragment FloraFrag
-            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl"
             #pragma multi_compile_fragment _ LOD_FADE_CROSSFADE
             #pragma multi_compile_instancing
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
@@ -50,7 +49,6 @@ Shader "Ilhado/Flora"
             #pragma target 3.5
             #pragma vertex FloraShadowVert
             #pragma fragment FloraShadowFrag
-            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl"
             #pragma multi_compile_instancing
             #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
             #include "FxFlora.hlsl"
@@ -68,7 +66,6 @@ Shader "Ilhado/Flora"
             #pragma target 3.5
             #pragma vertex FloraVert
             #pragma fragment FloraDepthFrag
-            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl"
             #pragma multi_compile_fragment _ LOD_FADE_CROSSFADE
             #pragma multi_compile_instancing
             #include "FxFlora.hlsl"

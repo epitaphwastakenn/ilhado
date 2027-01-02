@@ -13,7 +13,7 @@ void VistaDither(float4 positionCS)
     clip(unity_LODFade.x > 0.0 ? unity_LODFade.x - lodGrain : unity_LODFade.x + lodGrain);
     #endif
     #if defined(_VISTA_FADE)
-    uint packed = unity_RendererUserValue;
+    uint packed = asuint(unity_RenderingLayer.y);
     if ((packed & 512u) == 0u) return;
     float grain = VistaGrain(positionCS.xy);
     float share = float(packed & 255u) / 255.0;

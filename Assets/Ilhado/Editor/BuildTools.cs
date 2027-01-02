@@ -76,7 +76,7 @@ namespace Ilhado.EditorTools
 
         static void BuildDistribution(string output)
         {
-            Build(output + "/Ilhado.exe", BuildOptions.None);
+            BuildWith(output, ScriptingImplementation.IL2CPP);
             File.Copy("AUDIO.txt", output + "/AUDIO.txt", true);
             WriteManifest(output);
         }
@@ -180,13 +180,14 @@ namespace Ilhado.EditorTools
             try
             {
                 PlayerSettings.SetScriptingBackend(target, backend);
-                PlayerSettings.enableFrameTimingStats = true;
                 if (backend == ScriptingImplementation.IL2CPP)
                 {
                     PlayerSettings.SetIl2CppCompilerConfiguration(target, Il2CppCompilerConfiguration.Release);
                     PlayerSettings.SetManagedStrippingLevel(target, ManagedStrippingLevel.Minimal);
                 }
                 Build(folder + "/Ilhado.exe", BuildOptions.None);
+                foreach (string spare in Directory.GetDirectories(folder, "*BackUpThisFolder*")) Directory.Delete(spare, true);
+                foreach (string spare in Directory.GetDirectories(folder, "*DoNotShip*")) Directory.Delete(spare, true);
             }
             finally
             {

@@ -125,7 +125,7 @@ namespace Ilhado
 
         internal static void Tick(LampDirector director, Camera view)
         {
-            if (!wanted)
+            if (!wanted || !SystemInfo.supportsComputeShaders)
             {
                 if (terrain != null) Forget();
                 return;
