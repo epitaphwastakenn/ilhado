@@ -85,7 +85,7 @@ def make(f):
         rows = []
         for i, x in enumerate(spans):
             u = (x - 0.03) / 0.285
-            lead = 0.072 - 0.05 * max(0, u - 0.55) ** 1.3 * 2.2
+            lead = 0.072 - 0.034 * max(0, 1 - u * 7) - 0.05 * max(0, u - 0.55) ** 1.3 * 2.2
             chord = (0.096 + 0.03 * math.sin(math.pi * min(1, u * 1.3))) * (1 - max(0, u - 0.72) ** 2 * 7.5)
             notch = (0.013 if i % 2 else 0.0) * max(0.0, u - 0.45) * 1.1
             fan = 0.05 * max(0, u - 0.5)

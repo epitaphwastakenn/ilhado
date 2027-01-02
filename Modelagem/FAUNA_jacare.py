@@ -78,7 +78,7 @@ def make(f):
         for i in range(11):
             t = i / 10
             q = edge_up(t) * (s, 1, 1)
-            if t > 0.93: q = vec(s * 0.052, 0.203, 1.212)
+            if t > 0.93: q = vec(s * 0.046, 0.205, 1.188)
             big = 1.5 if i in (3, 8) else 1.0
             ponta(teeth, q + (0, 0.008, 0), q + (s * 0.006, -0.021 * big, 0), 0.0072 * big ** 0.5, c, 4)
         for i in range(10):
