@@ -142,7 +142,7 @@ namespace Ilhado.EditorTools
                 Spec("pedra", "Pedra", ItemCategory.Material, Rarity.Common, "Pedra bruta para fundações, fogueiras e paredes grossas.").Stack(100, 5).View(26f, -30f),
                 Spec("metal", "Sucata de Metal", ItemCategory.Material, Rarity.Common, "Canos, chapas e engrenagens. Vale ouro na hora de construir.").Stack(100, 12).View(40f, -30f),
                 Spec("pano", "Pano", ItemCategory.Material, Rarity.Common, "Retalhos de tecido. Vira bandagem, corda ou mochila.").Stack(100, 6).View(40f, -30f),
-                Spec(VolcanoDeposit.itemId, "Obsidiana", ItemCategory.Material, Rarity.Rare, "Lava que esfriou rápido demais e virou vidro. Corta só de olhar. O comerciante paga bem, e uma granada recheada com isso rende o dobro.").Stack(30, 38).View(22f, -30f),
+                Spec(VolcanoDeposit.itemId, "Obsidiana", ItemCategory.Material, Rarity.Rare, "Lava que esfriou rápido demais e virou vidro. Corta só de olhar. O comerciante paga bem, e uma granada recheada com isso rende o dobro.").Stack(30, 60).View(22f, -30f),
                 Spec("polvora", "Pólvora", ItemCategory.Material, Rarity.Uncommon, "Pó preto e perigoso. Munição, granadas e C4 começam aqui.").Stack(100, 15).View(22f, -30f),
                 Spec("corda", "Corda", ItemCategory.Material, Rarity.Common, "Corda trançada e firme. Usada em mochilas e explosivos.").Stack(100, 8).View(45f, -25f),
                 Spec("frutinhas", "Frutinhas", ItemCategory.Food, Rarity.Common, "Frutinhas silvestres. Matam a fome e um pouco da sede.").Stack(10, 8).Eat(12f, 6f, 0f, 0f).Use(1f).View(36f, -30f).Grip(0.12f, 0f, 0.050f, 0.02f, 0f, 0f, 0f),

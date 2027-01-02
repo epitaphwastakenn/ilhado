@@ -909,6 +909,8 @@ namespace Ilhado.EditorTools
             if (drum != null && stock.Exists(entry => entry.item.id == FuelCan.smallId)) wanted.Add(new ShopEntry { item = drum, amount = 1, price = drum.price });
             if (shop.id == "shop_abismo") WantTreasures(wanted);
             WantFish(stock, wanted);
+            ItemDefinition obsidian = Item(VolcanoDeposit.itemId);
+            if (obsidian != null) wanted.Add(new ShopEntry { item = obsidian, amount = 1, price = obsidian.price });
             shop.wanted = wanted.ToArray();
             shop.entries = stock.FindAll(entry => !IsLegendaryGun(entry)).ToArray();
             CapResale(shop);
