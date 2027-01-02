@@ -6,7 +6,7 @@ namespace Ilhado
     {
         const int sides = 5;
         const int segments = 16;
-        const float thickness = 0.018f;
+        const float thickness = 0.012f;
 
         Mesh mesh;
         MeshRenderer shown;

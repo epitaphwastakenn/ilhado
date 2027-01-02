@@ -126,6 +126,7 @@ namespace Ilhado
             idle = motion.Find(idleClip);
             walk = motion.Find(walkClip);
             run = motion.Find(runClip) ?? walk;
+            trot = motion.Find(trotClip);
             pose = new Quaternion[bones.Length];
             buffer = new Quaternion[bones.Length];
             from = new Quaternion[bones.Length];
@@ -306,11 +307,19 @@ namespace Ilhado
             Apply(dt);
         }
 
+        const string trotClip = "trotar";
+        const float trotFrom = 2.3f;
+        const float trotTo = 6.2f;
+
+        BeastMotion.Clip trot;
+        float trotting;
+
         void Advance(float dt, float speed, float pace)
         {
             walking = Mathf.MoveTowards(walking, pace > 0.25f && !falling ? Mathf.Clamp01(pace / (walkSpeed * 0.6f)) : 0f, dt * 5f);
-            running = Mathf.MoveTowards(running, Mathf.InverseLerp(Mathf.Lerp(walkSpeed, runSpeed, 0.25f), Mathf.Lerp(walkSpeed, runSpeed, 0.7f), pace), dt * 4f);
-            float stride = Mathf.Lerp(walk.stride, run.stride, running) * look.poseScale.x * transform.localScale.x;
+            running = Mathf.MoveTowards(running, trot != null ? Mathf.InverseLerp(trotTo, trotTo + 1.4f, pace) : Mathf.InverseLerp(Mathf.Lerp(walkSpeed, runSpeed, 0.25f), Mathf.Lerp(walkSpeed, runSpeed, 0.7f), pace), dt * 4f);
+            if (trot != null) trotting = Mathf.MoveTowards(trotting, Mathf.InverseLerp(trotFrom, trotFrom + 0.9f, pace), dt * 5f);
+            float stride = Mathf.Lerp(trot != null ? Mathf.Lerp(walk.stride, trot.stride, trotting) : walk.stride, run.stride, running) * look.poseScale.x * transform.localScale.x;
             float before = phase;
             phase += (speed < -0.2f ? -pace : pace) * dt / Mathf.Max(0.1f, stride);
             if (pace > 0.3f && playing == null) Steps(before, phase, running > 0.5f ? runSteps : walkSteps, pace);
@@ -336,6 +345,7 @@ namespace Ilhado
             if (walking > 0.001f)
             {
                 Mix(walk, phase, walking);
+                if (trot != null && trotting > 0.001f && running < 0.999f) Mix(trot, phase, trotting * walking);
                 if (running > 0.001f) Mix(run, phase, running * walking);
             }
             if (playing != null) motion.Sample(playing, actionTime / playing.seconds, pose, out move);

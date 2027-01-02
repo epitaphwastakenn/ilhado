@@ -21,6 +21,8 @@ namespace Ilhado
         public float product;
         public float carrying;
         public float breedRest;
+        public int coat;
+        public bool shorn;
         public bool saddled;
         public bool follows;
     }

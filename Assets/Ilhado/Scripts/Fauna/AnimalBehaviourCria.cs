@@ -29,6 +29,11 @@ namespace Ilhado
         readonly NetworkVariable<ulong> leashShown = new NetworkVariable<ulong>();
         readonly NetworkVariable<ulong> perchShown = new NetworkVariable<ulong>();
 
+        readonly NetworkVariable<bool> shornShown = new NetworkVariable<bool>();
+        readonly NetworkVariable<byte> coatShown = new NetworkVariable<byte>();
+
+        public Material[] coats = new Material[0];
+
         float bond;
         float fed = 70f;
         float joy = 55f;
@@ -228,6 +233,7 @@ namespace Ilhado
             bond = Mathf.Min(fullTrust, bond + trustPerMeal * (food.id == kind.food[0] ? 1.35f : 1f));
             JoyRpc(bond >= fullTrust ? (byte)2 : (byte)1);
             if (!isTamed && bond >= fullTrust) ServerTame(player);
+            else if (isTamed && kind.hide > 0 && Random.value < 0.35f) ResourceSystem.GiveShown(player, FarmRules.manure, 1, transform.position);
             ShowCare();
             return true;
         }
@@ -253,6 +259,7 @@ namespace Ilhado
             player.inventory.ServerAddOrDrop(new ItemStack(item, amount));
             product = 0f;
             ServerMark(productTrait, false);
+            if (kind.product == "la") shornShown.Value = true;
             FaceTo(player.transform.position);
             Linger(AnimalState.Idle, 2.5f);
             JoyRpc(kind.product == "leite" ? (byte)3 : kind.product == "la" ? (byte)4 : (byte)0);
@@ -421,6 +428,8 @@ namespace Ilhado
                 product = product,
                 carrying = carrying,
                 breedRest = breedRest,
+                coat = coatShown.Value,
+                shorn = shornShown.Value,
                 saddled = isSaddled,
                 follows = follows
             };
@@ -441,6 +450,8 @@ namespace Ilhado
             carrying = save.carrying;
             breedRest = save.breedRest;
             followShown.Value = save.follows;
+            coatShown.Value = (byte)Mathf.Clamp(save.coat, 0, 255);
+            shornShown.Value = save.shorn;
             if (save.health > 0f) enemy.health.Value = Mathf.Min(save.health, enemy.healthMax.Value);
             ServerMark(productTrait, product >= 1f && !string.IsNullOrEmpty(kind.product) && !isYoung);
             SetHome(save.home);

@@ -22,6 +22,7 @@ namespace Ilhado
             float pace = look.planarVelocity.magnitude;
             string clip;
             if (isPerched) clip = body.Has("ombro") ? "ombro" : null;
+            else if (isRidden) clip = isRearing && body.Has(rearClip) ? rearClip : null;
             else if (floating) clip = pace < 0.3f && body.Has("boia") ? "boia" : "nadar";
             else if (state == AnimalState.Fly) clip = WingClip(dt);
             else if (state == AnimalState.Attack) clip = "atacar";

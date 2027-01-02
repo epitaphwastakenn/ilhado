@@ -33,6 +33,7 @@ namespace Ilhado
             joy = Random.Range(45f, 65f);
             age = isYoung ? 0f : kind.grownDays;
             product = Random.Range(0.2f, 0.9f);
+            if (coats != null && coats.Length > 1) coatShown.Value = (byte)Random.Range(0, coats.Length);
             ShowCare();
         }
 
@@ -82,7 +83,7 @@ namespace Ilhado
         {
             giver = null;
             if (isTamed && !enemy.isAlive || Time.time < grudgeUntil) return false;
-            PlayerAgent near = NearestPlayer(transform.position, isTamed ? 9f : 7f);
+            PlayerAgent near = NearestPlayer(transform.position, kind.flies ? 15f : isTamed ? 9f : 7f);
             if (near == null || !Eats(HeldBy(near)) || isTamed && !IsMine(near)) return false;
             bool gentle = bond >= calmTrust || kind.temper == AnimalTemper.Calm || near.motor != null && !near.motor.isSprinting;
             if (!gentle) return false;
@@ -107,6 +108,18 @@ namespace Ilhado
             if (isTamed) AnimalFarm.TellOwners(this, shownName + " morreu.", true);
         }
 
+        protected virtual bool inAir => false;
+
+        protected virtual bool TendAir(Vector3 goal, float gap) => false;
+
+        protected virtual void TendLanded() { }
+
+        static Vector3 Beside(PlayerAgent player)
+        {
+            Vector3 point = player.transform.position + player.transform.forward * 1.1f + player.transform.right * 0.6f;
+            return GroundBelow(point);
+        }
+
         public bool ServerMayBeHunted() => !isTamed || AnimalFarm.preyNow == this;
 
         bool TendServer(float dt, Vector3 position, ref Vector3 desired)
@@ -114,6 +127,7 @@ namespace Ilhado
             desired = Vector3.zero;
             if (!kind.farmed) return false;
             if (HoldRider(position) || HoldPerch()) return true;
+            if (inAir) return false;
             if (TendLeash(dt, position, ref desired)) return true;
             if (Time.time < tendUntil) return true;
             if (isCalled)
@@ -121,6 +135,7 @@ namespace Ilhado
                 float gap = Planar(caller.transform.position, position);
                 if (caller.isAlive && gap > 3f)
                 {
+                    if (TendAir(Beside(caller), gap)) return true;
                     desired = Go(position, caller.transform.position, gap > 12f ? kind.run : kind.run * 0.5f, dt);
                     Enter(AnimalState.Led);
                     return true;
@@ -134,6 +149,7 @@ namespace Ilhado
             if (IsTempted(out PlayerAgent giver))
             {
                 float gap = Planar(giver.transform.position, position);
+                if (TendAir(Beside(giver), gap)) return true;
                 enemy.Face(giver.transform.position - position);
                 if (gap > 1.5f + kind.length * 0.5f) desired = Go(position, giver.transform.position, kind.walk, dt);
                 Enter(AnimalState.Curious);
@@ -266,6 +282,7 @@ namespace Ilhado
                 return true;
             }
             SetHome(position);
+            if (TendAir(Beside(friend), gap)) return true;
             desired = Go(position, friend.transform.position, gap > 14f ? kind.run : Mathf.Lerp(kind.walk, kind.run * 0.6f, Mathf.InverseLerp(4f, 12f, gap)), dt);
             Enter(AnimalState.Led);
             return true;
@@ -313,6 +330,7 @@ namespace Ilhado
             else if (!string.IsNullOrEmpty(kind.product) && full && product < 1f)
             {
                 product = Mathf.Min(1f, product + days / Mathf.Max(0.05f, kind.productDays) * (joy > 70f ? 1.25f : 1f));
+                if (shornShown.Value && product > 0.55f) shornShown.Value = false;
                 if (product >= 1f) Yield();
             }
             else if (product >= 1f && !hasProduct) Yield();
@@ -339,7 +357,14 @@ namespace Ilhado
             ServerMark(productTrait, true);
         }
 
-        public void ServerConceive() => carrying = 0f;
+        public int mateCoat { get; private set; } = -1;
+
+        public void ServerConceive(AnimalBehaviour mate)
+        {
+            carrying = 0f;
+            mateCoat = mate != null && mate.id == id ? mate.coatShown.Value : -1;
+            ShowCare();
+        }
 
         public void ServerRestBreeding(float days)
         {

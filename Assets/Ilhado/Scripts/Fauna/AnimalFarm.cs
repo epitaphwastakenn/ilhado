@@ -14,6 +14,9 @@ namespace Ilhado
         const float breedEvery = 6f;
         const float nightEvery = 9f;
         const float pairRange = 9f;
+        const float looseArea = 80f;
+        const float looseRange = 20f;
+        const int mostTogether = 18;
         const float keptRange = 220f;
         const float guardRange = 75f;
         const float warnSeconds = 40f;
@@ -198,20 +201,25 @@ namespace Ilhado
             for (int i = 0; i < strangers.Count; i++) if (BuildingSystem.SameName(strangers[i].owner, old)) strangers[i].owner = next;
         }
 
-        static int RoomFor(AnimalBehaviour animal, out int living)
+        static float NeedOf(AnimalBehaviour animal) => (1.6f + animal.kind.length * animal.kind.length * 1.5f) * (animal.isYoung ? 0.6f : 1f);
+
+        static int RoomFor(AnimalBehaviour animal)
         {
-            living = 0;
             Vector3 place = animal.transform.position;
             FarmPen pen = FarmFences.PenAt(place);
             bool closed = pen != null && pen.closed;
+            float free = closed ? pen.area : looseArea;
+            int living = 0;
             IReadOnlyList<AnimalBehaviour> all = AnimalSystem.all;
             for (int i = 0; i < all.Count; i++)
             {
                 AnimalBehaviour other = all[i];
                 if (other == null || !other.isTamed || !other.isAlive) continue;
-                if (closed ? pen.Contains(other.transform.position) : (other.transform.position - place).sqrMagnitude < 400f) living++;
+                if (closed ? !pen.Contains(other.transform.position) : (other.transform.position - place).sqrMagnitude > looseRange * looseRange) continue;
+                free -= NeedOf(other);
+                living++;
             }
-            return closed ? Mathf.Clamp(Mathf.FloorToInt(pen.area / (1.6f + animal.kind.length * animal.kind.length * 1.5f)), 2, 16) : 5;
+            return Mathf.Min(mostTogether - living, Mathf.FloorToInt(free / NeedOf(animal)));
         }
 
         void Breed()
@@ -221,8 +229,8 @@ namespace Ilhado
                 AnimalBehaviour mother = herd[i];
                 if (mother == null || !mother.isBreeder || mother.kind.id == "galo" || mother.isLeashed || mother.isRidden) continue;
                 AnimalBehaviour mate = MateOf(mother);
-                if (mate == null || RoomFor(mother, out int living) <= living || Random.value > 0.35f) continue;
-                mother.ServerConceive();
+                if (mate == null || RoomFor(mother) < 1 || Random.value > 0.35f) continue;
+                mother.ServerConceive(mate);
                 mate.ServerRestBreeding(restDays);
                 return;
             }
@@ -244,7 +252,7 @@ namespace Ilhado
         public static void ServerBirth(AnimalBehaviour mother)
         {
             mother.ServerRestBreeding(restDays);
-            int room = RoomFor(mother, out int living) - living;
+            int room = RoomFor(mother);
             int count = Mathf.Min(room, mother.kind.id == "galinha" ? Random.Range(1, 4) : mother.kind.id == "porco" ? Random.Range(1, 3) : 1);
             for (int i = 0; i < count; i++)
             {
@@ -261,6 +269,8 @@ namespace Ilhado
                 save.breedRest = 0f;
                 save.saddled = false;
                 save.follows = false;
+                save.shorn = false;
+                if (mother.mateCoat >= 0 && Random.value < 0.5f) save.coat = mother.mateCoat;
                 Place(save);
             }
             if (count > 0) TellOwners(mother, count == 1 ? "Nasceu um filhote: olha " + mother.shownName + " toda prosa." : "Nasceram " + count + " filhotes de " + mother.shownName + ".", false);
@@ -438,6 +448,11 @@ namespace Ilhado
             PlayerAgent player = Game.localPlayer;
             if (player == null || !player.isAlive || !player.IsOwner || UiFocus.gameplayBlocked || player.seat == null || player.seat.isSeated || player.seat.isSitting) return;
             if (GameInput.whistlePressed && !player.seat.isMounted) player.seat.AskWhistle();
+            if (GameInput.dropPressed && player.inventory != null && player.inventory.heldItem == null)
+            {
+                AnimalBehaviour parrot = PerchedOn(player);
+                if (parrot != null) parrot.StepDownRpc();
+            }
             if (!GameInput.firePressed || Time.time < lassoAt || player.inventory == null) return;
             ItemDefinition held = player.inventory.heldItem;
             if (held == null || held.id != AnimalBehaviour.lassoId) return;

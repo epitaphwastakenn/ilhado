@@ -12,6 +12,16 @@ namespace Ilhado
 
         AnimalRope rope;
         GameObject saddleShown;
+        bool ghost;
+        Transform shell;
+        bool partsKnown;
+        bool partSaddled;
+        bool partShorn;
+        byte partCoat = 255;
+        Renderer saddlePart;
+        Renderer bridlePart;
+        Renderer woolPart;
+        Renderer[] skins;
         float joyClock;
         float speakAt;
         float alarmAt;
@@ -26,6 +36,7 @@ namespace Ilhado
             TickHold();
             joyClock = Mathf.Max(0f, joyClock - dt);
             ShowRope(dt);
+            ShowParts();
             ShowSaddle();
             ShowPerch();
         }
@@ -71,8 +82,46 @@ namespace Ilhado
             return bone != null ? bone.position : transform.TransformPoint(new Vector3(0f, kind.height * 0.85f, kind.length * 0.36f));
         }
 
+        void FindParts()
+        {
+            if (partsKnown) return;
+            partsKnown = true;
+            skins = GetComponentsInChildren<Renderer>(true);
+            for (int i = 0; i < skins.Length; i++)
+            {
+                if (skins[i].name == "Sela") saddlePart = skins[i];
+                else if (skins[i].name == "Cabresto") bridlePart = skins[i];
+                else if (skins[i].name == "La") woolPart = skins[i];
+            }
+            if (saddlePart != null) saddlePart.gameObject.SetActive(isSaddled);
+            if (bridlePart != null) bridlePart.gameObject.SetActive(isSaddled);
+            partSaddled = isSaddled;
+        }
+
+        void ShowParts()
+        {
+            FindParts();
+            if (partSaddled != isSaddled)
+            {
+                partSaddled = isSaddled;
+                if (saddlePart != null) saddlePart.gameObject.SetActive(partSaddled);
+                if (bridlePart != null) bridlePart.gameObject.SetActive(partSaddled);
+            }
+            if (woolPart != null && partShorn != shornShown.Value)
+            {
+                partShorn = shornShown.Value;
+                woolPart.gameObject.SetActive(!partShorn);
+            }
+            if (coats == null || coats.Length < 2 || partCoat == coatShown.Value) return;
+            Material old = coats[partCoat < coats.Length ? partCoat : 0];
+            partCoat = coatShown.Value;
+            Material next = coats[Mathf.Min(partCoat, coats.Length - 1)];
+            for (int i = 0; i < skins.Length; i++) if (skins[i] != null && skins[i].sharedMaterial == old) skins[i].sharedMaterial = next;
+        }
+
         void ShowSaddle()
         {
+            if (saddlePart != null) return;
             if (!isSaddled)
             {
                 if (saddleShown != null) saddleShown.SetActive(false);
@@ -102,7 +151,9 @@ namespace Ilhado
             perchShown.Value = player.OwnerClientId + 1;
             followShown.Value = true;
             speakAt = Time.time + 8f;
+            TendLanded();
             enemy.SetSolid(false);
+            Tell(player, shownName + " subiu no seu ombro. De mãos vazias, {Drop} manda descer.", false);
             return true;
         }
 
@@ -111,8 +162,15 @@ namespace Ilhado
             if (!IsServer || perchShown.Value == 0) return;
             PlayerAgent host = perchNow;
             perchShown.Value = 0;
+            TendLanded();
             enemy.SetSolid(true);
             if (host != null) enemy.Relocate(host.transform.position + host.transform.right * 0.9f + Vector3.up * 0.2f);
+        }
+
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
+        public void StepDownRpc(RpcParams rpcParams = default)
+        {
+            if (isPerched && perchShown.Value == rpcParams.Receive.SenderClientId + 1) ServerUnperch();
         }
 
         bool HoldPerch()
@@ -152,6 +210,11 @@ namespace Ilhado
                 if (foe == null || !foe.isAlive || foe.isAnimal) continue;
                 if ((foe.transform.position - host.transform.position).sqrMagnitude < perchAlarm * perchAlarm && !Physics.Linecast(foe.center, host.eyePosition, Layers.worldMask, QueryTriggerInteraction.Ignore)) return true;
             }
+            for (int i = 0; i < AnimalSystem.all.Count; i++)
+            {
+                AnimalBehaviour other = AnimalSystem.all[i];
+                if (other != null && other.isAlive && !other.isTamed && other.kind.temper == AnimalTemper.Hunter && (other.transform.position - host.transform.position).sqrMagnitude < perchAlarm * perchAlarm) return true;
+            }
             return false;
         }
 
@@ -165,10 +228,16 @@ namespace Ilhado
         void ShowPerch()
         {
             PlayerAgent host = perchNow;
+            if (ghost != (host != null))
+            {
+                ghost = host != null;
+                if (shell == null) shell = transform.Find("Hitbox");
+                if (shell != null) shell.gameObject.SetActive(!ghost);
+            }
             if (host == null) return;
-            Transform body = host.model != null ? host.model.transform : host.transform;
+            Transform frame = host.model != null ? host.model.transform : host.transform;
             float low = host.motor != null ? host.motor.currentEyeHeight - 1.6f : 0f;
-            transform.SetPositionAndRotation(body.TransformPoint(perchOffset + Vector3.up * Mathf.Min(0f, low)), body.rotation);
+            transform.SetPositionAndRotation(frame.TransformPoint(perchOffset + Vector3.up * Mathf.Min(0f, low)), frame.rotation);
         }
     }
 }

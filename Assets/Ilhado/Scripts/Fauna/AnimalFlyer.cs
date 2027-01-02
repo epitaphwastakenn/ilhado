@@ -44,6 +44,23 @@ namespace Ilhado
             }
         }
 
+        protected override bool inAir => airborne;
+
+        protected override bool TendAir(Vector3 goal, float gap)
+        {
+            if (!perched && gap < 7f) return false;
+            TakeOff(goal);
+            return true;
+        }
+
+        protected override void TendLanded()
+        {
+            airborne = false;
+            perched = false;
+            diving = false;
+            flight = Vector3.zero;
+        }
+
         void Sit()
         {
             airborne = false;
@@ -206,6 +223,7 @@ namespace Ilhado
 
         public override bool ServerMove(float dt, Vector3 position, Vector3 desired)
         {
+            if (isPerched) return true;
             if (!airborne) return perched;
             flightAge += dt;
             bool circling = soars && Time.time < circleUntil && !isTamed;

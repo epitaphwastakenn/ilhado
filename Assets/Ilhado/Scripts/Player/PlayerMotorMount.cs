@@ -15,7 +15,7 @@ namespace Ilhado
         const float lowJump = 0.75f;
         const float highJump = 1.5f;
         const float jumpBreath = 0.1f;
-        const float rearSeconds = 1.5f;
+        const float rearSeconds = 2f;
         const float mountSink = 1.3f;
         const float mountSwim = 3f;
         const float mountSafeFall = 3.5f;

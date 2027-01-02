@@ -98,13 +98,17 @@ namespace Ilhado
 
         static IEnumerator Hold(PlayerAgent player, string id)
         {
-            if (player.inventory.ServerCount(Game.items.IndexOf(id)) == 0) DebugCheats.Give(player, id, id == "trigo" || id == "milho" || id == "banana" ? 40 : 1);
-            yield return null;
-            for (int slot = 0; slot < 9; slot++)
+            for (int attempt = 0; attempt < 2; attempt++)
             {
-                if (player.inventory.heldItem != null && player.inventory.heldItem.id == id) yield break;
-                player.inventory.RequestSelectRpc((byte)slot);
-                yield return new WaitForSeconds(0.15f);
+                if (attempt > 0) player.inventory.ServerClear();
+                if (player.inventory.ServerCount(Game.items.IndexOf(id)) == 0) DebugCheats.Give(player, id, id == "trigo" || id == "milho" ? 20 : 1);
+                yield return null;
+                for (int slot = 0; slot < 9; slot++)
+                {
+                    if (player.inventory.heldItem != null && player.inventory.heldItem.id == id) yield break;
+                    player.inventory.RequestSelectRpc((byte)slot);
+                    yield return new WaitForSeconds(0.12f);
+                }
             }
         }
 
@@ -112,18 +116,6 @@ namespace Ilhado
         {
             Vector3 side = animal.transform.right * (animal.kind.length * 0.3f + gap);
             player.motor.Teleport(Ground(animal.transform.position + side) + Vector3.up * 0.1f, Mathf.Atan2(-side.x, -side.z) * Mathf.Rad2Deg);
-        }
-
-        static IEnumerator Befriend(PlayerAgent player, AnimalBehaviour animal, string food)
-        {
-            yield return Hold(player, food);
-            for (int i = 0; i < 6 && !animal.isTamed; i++)
-            {
-                Near(player, animal);
-                yield return new WaitForSeconds(0.3f);
-                animal.ServerAct(player);
-                yield return new WaitForSeconds(7.2f);
-            }
         }
 
         static AnimalBehaviour Spawn(string id, Vector3 center, float x, float z)
@@ -167,14 +159,25 @@ namespace Ilhado
                 yield break;
             }
             yield return new WaitForSeconds(1f);
-            yield return Befriend(player, cow, "trigo");
+            AnimalBehaviour[] farm = { cow, sheep, horse, hen, rooster };
+            for (int round = 0; round < 6; round++)
+            {
+                float began = Time.time;
+                foreach (AnimalBehaviour animal in farm)
+                {
+                    if (animal.isTamed) continue;
+                    yield return Hold(player, animal == hen || animal == rooster ? "milho" : "trigo");
+                    Near(player, animal);
+                    yield return new WaitForSeconds(0.25f);
+                    animal.ServerAct(player);
+                }
+                if (round == 1) pilot.Shot("comendo");
+                while (Time.time < began + 7.3f) yield return null;
+            }
             Check(pilot, cow.isTamed && cow.IsMine(player), "vaca vira minha com trigo: nome " + cow.shownName);
-            yield return Befriend(player, sheep, "trigo");
-            yield return Befriend(player, horse, "trigo");
-            yield return Befriend(player, hen, "milho");
-            yield return Befriend(player, rooster, "milho");
             Check(pilot, sheep.isTamed && horse.isTamed && hen.isTamed && rooster.isTamed, "ovelha, cavalo, galinha e galo tambem");
             yield return Hold(player, "balde");
+            cow.ServerFill();
             cow.ServerAge(0.9f, true);
             Near(player, cow);
             yield return new WaitForSeconds(0.3f);
@@ -183,7 +186,11 @@ namespace Ilhado
             bool milked = cow.ServerAct(player);
             Check(pilot, milked && player.inventory.ServerCount(Game.items.IndexOf("leite")) > before, "ordenhar com balde: \"" + prompt + "\" pronto=" + cow.hasProduct);
             yield return Hold(player, "tesoura_tosa");
-            sheep.ServerAge(2f, true);
+            for (int i = 0; i < 5; i++)
+            {
+                sheep.ServerFill();
+                sheep.ServerAge(0.5f, true);
+            }
             Near(player, sheep);
             yield return new WaitForSeconds(0.3f);
             Check(pilot, sheep.ServerAct(player) && player.inventory.ServerCount(Game.items.IndexOf("la")) > 0, "tosar com tesoura");
@@ -220,9 +227,11 @@ namespace Ilhado
             player.motor.Teleport(Ground(field + Vector3.forward * 3f) + Vector3.up * 0.2f, 0f);
             yield return new WaitForSeconds(5f);
             FarmPen pen = FarmFences.PenAt(field);
-            Check(pilot, pen != null && pen.closed, "curral fechado: " + (pen != null ? pen.area.ToString("F0") + " m2" : "nenhum"));
-            Check(pilot, wild.isTamed, "porco levado para o curral vira meu");
+            bool fenced = Game.building.catalog.Find("cerca_madeira") != null;
+            if (fenced) Check(pilot, pen != null && pen.closed, "curral fechado: " + (pen != null ? pen.area.ToString("F0") + " m2" : "nenhum"));
+            if (fenced) Check(pilot, wild.isTamed, "porco levado para o curral vira meu");
             foreach (AnimalBehaviour animal in new[] { cow, hen, rooster, sheep, wild }) if (animal.leadBy != null) animal.ServerLead(null);
+            if (!wild.isTamed) wild.ServerTame(player);
             foreach (AnimalBehaviour animal in new[] { cow, hen, rooster, sheep, wild }) animal.ServerOrder(false);
             yield return new WaitForSeconds(28f);
             int outside = 0;

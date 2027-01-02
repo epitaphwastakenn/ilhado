@@ -54,8 +54,8 @@ namespace Ilhado
                 Transform anchor = Point("Garupa", transform, Vector3.up * saddleHeight);
                 saddle = new VehicleSeat { title = "Sela", recline = 0f, viewLimit = 115f, anchor = anchor };
                 float wide = Mathf.Lerp(0.3f, 0.36f, Mathf.InverseLerp(1.5f, 2.1f, kind.height));
-                saddle.footLeft = Point("PeE", anchor, new Vector3(-wide, -0.66f, 0.14f));
-                saddle.footRight = Point("PeD", anchor, new Vector3(wide, -0.66f, 0.14f));
+                saddle.footLeft = Stirrup("estriboE", anchor, new Vector3(-wide, -0.66f, 0.14f));
+                saddle.footRight = Stirrup("estriboD", anchor, new Vector3(wide, -0.66f, 0.14f));
                 saddle.handLeft = Point("MaoE", anchor, new Vector3(-0.07f, 0.2f, 0.4f));
                 saddle.handRight = Point("MaoD", anchor, new Vector3(0.07f, 0.2f, 0.4f));
             }
@@ -85,6 +85,12 @@ namespace Ilhado
             rider = null;
             rideSpeed = 0f;
             rearing = false;
+        }
+
+        Transform Stirrup(string bone, Transform anchor, Vector3 place)
+        {
+            Transform ring = body != null ? body.Bone(bone) : null;
+            return ring != null ? Point("Pe", ring, Vector3.zero) : Point("Pe", anchor, place);
         }
 
         static Transform Point(string name, Transform parent, Vector3 place)
@@ -121,13 +127,7 @@ namespace Ilhado
             if (IsServer) enemy.ServerFace(heading);
             if (pose.rearing == rearing) return;
             rearing = pose.rearing;
-            if (body == null || !body.Has(rearClip)) return;
-            if (!rearing)
-            {
-                body.Stop(0.3f);
-                return;
-            }
-            body.Play(rearClip, 0.12f);
+            if (!rearing) return;
             Sfx.PlayAt(kind.id == "camelo" ? SfxId.CamelAlert : SfxId.HorseNeigh, feet + Vector3.up * 1.6f, 0.9f, 1f, 45f);
         }
 
@@ -164,6 +164,13 @@ namespace Ilhado
                     DamageSystem.Apply(foe, new DamageInfo(kickDamage, foe.center, back, DamageSource.Melee).WithAttacker(AttackerKind.Player, player.OwnerClientId, 0));
                     foe.Shove(back * 9f + Vector3.up * 2f);
                 }
+            }
+            for (int i = AnimalSystem.all.Count - 1; i >= 0; i--)
+            {
+                AnimalBehaviour other = AnimalSystem.all[i];
+                if (other == null || other == this || other.isTamed || !other.isAlive || (other.transform.position + Vector3.up * 0.5f - spot).sqrMagnitude > kickReach * kickReach) continue;
+                DamageSystem.Apply(other.enemyBody, new DamageInfo(kickDamage, other.enemyBody.center, back, DamageSource.Melee).WithAttacker(AttackerKind.Player, player.OwnerClientId, 0));
+                other.enemyBody.Shove(back * 8f);
             }
             for (int i = 0; i < Game.players.Count; i++)
             {
