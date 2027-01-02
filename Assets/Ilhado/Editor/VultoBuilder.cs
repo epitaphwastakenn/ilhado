@@ -29,14 +29,25 @@ namespace Ilhado.EditorTools
         public static void Run()
         {
             Build(string.Empty);
-            foreach (string mark in new[] { "_b", "_c" }) if (File.Exists(models + "figura" + mark + ".bytes")) Build(mark);
         }
 
         static void Build(string mark)
         {
             Model figure = Load("figura" + mark);
             Model cover = Load("guarda_chuva");
-            Material[] skin = { Paint("Vulto", "VultoFigure", 0f), Paint("VultoLimpo", "VultoFigure", 0f, cleanQueue) };
+            Material[] skin = { Paint("Vulto" + mark, "VultoFigure", 0f), Paint("VultoLimpo" + mark, "VultoFigure", 0f, cleanQueue) };
+            if (mark.Length == 0)
+            {
+                Texture2D tint = Picture("figura_cor", true);
+                Texture2D relief = Picture("figura_relevo", false);
+                foreach (Material one in skin)
+                {
+                    one.SetFloat("_Baked", 1f);
+                    one.SetTexture("_Tint", tint);
+                    one.SetTexture("_Relief", relief);
+                    EditorUtility.SetDirty(one);
+                }
+            }
             Material[] cloth = { Paint("VultoPano", "VultoFigure", 1f), Paint("VultoPanoLimpo", "VultoFigure", 1f, cleanQueue) };
             Material shade = Paint("VultoSombra", "VultoShade", 0f);
             GameObject root = BuildKit.NewObject("Vulto", null, Layers.world);
@@ -141,6 +152,25 @@ namespace Ilhado.EditorTools
             return BuildKit.SaveAsset(material, materialFolder + name + ".mat");
         }
 
+        static Texture2D Picture(string name, bool colored)
+        {
+            string path = models + name + ".png";
+            AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
+            var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+            importer.textureType = TextureImporterType.Default;
+            importer.sRGBTexture = colored;
+            importer.alphaSource = colored ? TextureImporterAlphaSource.FromInput : TextureImporterAlphaSource.None;
+            importer.alphaIsTransparency = false;
+            importer.mipmapEnabled = true;
+            importer.wrapMode = TextureWrapMode.Clamp;
+            importer.filterMode = FilterMode.Trilinear;
+            importer.anisoLevel = 8;
+            importer.maxTextureSize = 2048;
+            importer.textureCompression = TextureImporterCompression.CompressedHQ;
+            importer.SaveAndReimport();
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+        }
+
         static Mesh Save(Mesh mesh, string name)
         {
             mesh.name = name;
@@ -199,7 +229,7 @@ namespace Ilhado.EditorTools
             var model = new Model();
             using (var reader = new BinaryReader(File.OpenRead(path)))
             {
-                if (Encoding.ASCII.GetString(reader.ReadBytes(4)) != "VULT" || reader.ReadInt32() != 2) throw new InvalidDataException("Modelo inválido: " + path);
+                if (Encoding.ASCII.GetString(reader.ReadBytes(4)) != "VULT" || reader.ReadInt32() != 3) throw new InvalidDataException("Modelo inválido: " + path);
                 int boneCount = reader.ReadInt32();
                 for (int i = 0; i < boneCount; i++)
                 {
@@ -231,6 +261,13 @@ namespace Ilhado.EditorTools
                 colors[i] = new Vector4(reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle());
                 looks[i] = new Vector3(reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle());
             }
+            var tangents = new Vector4[count];
+            var places = new Vector2[count];
+            for (int i = 0; i < count; i++)
+            {
+                tangents[i] = new Vector4(reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle());
+                places[i] = new Vector2(reader.ReadSingle(), reader.ReadSingle());
+            }
             var joints = new Vector4[count];
             var shares = new Vector4[count];
             for (int i = 0; i < count; i++) joints[i] = new Vector4(reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32());
@@ -252,6 +289,8 @@ namespace Ilhado.EditorTools
             if (boneCount < 2) return mesh;
             mesh.SetUVs(2, joints);
             mesh.SetUVs(3, shares);
+            mesh.SetTangents(tangents);
+            mesh.SetUVs(4, places);
             return mesh;
         }
 

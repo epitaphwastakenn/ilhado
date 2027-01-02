@@ -4,6 +4,7 @@
 #include "FxCommon.hlsl"
 #include "VultoBones.hlsl"
 #include "VultoStage.hlsl"
+#include "VultoWeave.hlsl"
 
 CBUFFER_START(UnityPerMaterial)
     float4 _KeyColor;
@@ -12,7 +13,13 @@ CBUFFER_START(UnityPerMaterial)
     float _Borrow;
     float _Lamps;
     float _Canopy;
+    float _Baked;
 CBUFFER_END
+
+TEXTURE2D(_Tint);
+SAMPLER(sampler_Tint);
+TEXTURE2D(_Relief);
+SAMPLER(sampler_Relief);
 
 float4 _VultoKey;
 float4 _VultoHaze;
@@ -25,6 +32,8 @@ struct Attributes
     float4 color : TEXCOORD1;
     float4 joints : TEXCOORD2;
     float4 shares : TEXCOORD3;
+    float4 tangentOS : TANGENT;
+    float2 uv : TEXCOORD4;
 };
 
 struct Varyings
@@ -34,6 +43,10 @@ struct Varyings
     float3 normalWS : TEXCOORD1;
     half4 color : TEXCOORD2;
     half2 look : TEXCOORD3;
+    float3 rest : TEXCOORD4;
+    half3 restNormal : TEXCOORD5;
+    float2 uv : TEXCOORD6;
+    float4 tangentWS : TEXCOORD7;
 };
 
 Varyings VultoVert(Attributes v)
@@ -41,14 +54,20 @@ Varyings VultoVert(Attributes v)
     Varyings o;
     float3 local = v.positionOS.xyz;
     float3 way = v.normalOS;
+    float3 along = v.tangentOS.xyz;
     VultoGlance(local, way, v.look.x * (1.0 - _Canopy));
     VultoBend(local, way, v.joints, v.shares);
+    VultoTurn(along, v.joints, v.shares);
+    o.uv = v.uv;
+    o.tangentWS = float4(TransformObjectToWorldDir(along, false), v.tangentOS.w);
     o.positionWS = TransformObjectToWorld(local);
     o.normalWS = TransformObjectToWorldNormal(way);
     float pixel = -2.0 * TransformWorldToView(o.positionWS).z / (abs(UNITY_MATRIX_P._m11) * _ScreenParams.y);
     o.positionWS += o.normalWS * (step(0.0001, v.look.z) * (clamp(pixel * 0.64, v.look.z, max(v.look.z, 0.016)) - v.look.z));
     o.positionCS = TransformWorldToHClip(o.positionWS);
     o.color = half4(v.color);
+    o.rest = v.positionOS.xyz;
+    o.restNormal = half3(v.normalOS);
     o.look = half2(v.look.xy);
     return o;
 }
@@ -66,6 +85,17 @@ half VultoCover(float3 positionWS)
 half4 VultoFrag(Varyings i) : SV_Target
 {
     VultoClip(i.positionWS);
+    [branch] if (_Baked > 0.5)
+    {
+        half4 tint = SAMPLE_TEXTURE2D(_Tint, sampler_Tint, i.uv);
+        float3 relief = SAMPLE_TEXTURE2D(_Relief, sampler_Relief, i.uv).xyz * 2.0 - 1.0;
+        i.color *= tint;
+        float3 up = normalize(i.normalWS);
+        float3 along = normalize(i.tangentWS.xyz - up * dot(i.tangentWS.xyz, up));
+        float3 across = cross(up, along) * (i.tangentWS.w < 0.0 ? -1.0 : 1.0);
+        i.normalWS = normalize(along * relief.x + across * relief.y + up * relief.z);
+    }
+    VultoWeave(i.rest, i.restNormal, i.positionWS, half(_Canopy), i.normalWS, i.color, i.look);
     half4 staged = 0.0;
     [branch] if (_VultoStage.x > 0.0) staged = VultoStaged(i.positionWS, i.normalWS, i.color, i.look, half(_Canopy), i.positionCS.xy);
     [branch] if (_VultoStage.x >= 1.0) return staged;
@@ -96,7 +126,7 @@ half4 VultoFrag(Varyings i) : SV_Target
     half thin = half(_Canopy) * step(0.7, gloss) * saturate((range - 1.0) / 2.6);
     gloss = lerp(gloss, 0.1, thin);
     half3 color = i.color.rgb * lerp(1.0, 0.1, thin) * light;
-    color += half3(_KeyColor.rgb) * (level * glint * 0.04 * open * calm);
+    color += half3(_KeyColor.rgb) * (level * glint * 0.04 * open * calm * vultoOil);
     half wet = step(0.9, gloss) * (1.0 - half(_Canopy)) * calm;
     color += half3(_SkyTint.rgb) * (level * wet * 0.42 * pow(saturate(dot(normal, normalize(view + half3(0.0, 0.62, 0.0) + key * 0.35))), 260.0));
     color += mirror * (fresnel * gloss * shade * shade * 0.8);

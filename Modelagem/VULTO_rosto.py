@@ -1,3 +1,5 @@
+import hashlib
+import inspect
 from VULTO_kit import *
 
 skin = (0.500, 0.392, 0.338)
@@ -148,7 +150,8 @@ def head_clay(look):
     clay.ball((0.0765, 1.7880, -0.0130), (0.0068, 0.0300, 0.0178), k=0.005, rot=euler(-8, 16, -6), both=True)
     clay.ball((0.0846, 1.7930, -0.0100), (0.0042, 0.0175, 0.0100), k=0.004, rot=euler(-8, 16, -6), both=True, cut=True)
     helix = [(0.0775, 1.7950, 0.0005), (0.0790, 1.8080, -0.0035), (0.0808, 1.8145, -0.0110), (0.0826, 1.8130, -0.0200), (0.0836, 1.8040, -0.0262), (0.0832, 1.7920, -0.0270), (0.0815, 1.7790, -0.0220), (0.0790, 1.7670, -0.0120), (0.0768, 1.7615, -0.0050)]
-    for i in range(8): clay.cone(helix[i], helix[i + 1], 0.0021, 0.0021 if i < 5 else 0.0032, k=0.004, both=True)
+    helix = path3(helix, 25)
+    for i in range(24): clay.cone(helix[i], helix[i + 1], 0.0028 + 0.0005 * max(0, i - 15) / 9, 0.0028 + 0.0005 * max(0, i - 14) / 9, k=0.004, both=True)
     clay.cone((0.0790, 1.7980, -0.0180), (0.0790, 1.7760, -0.0160), 0.0024, 0.0022, k=0.004, both=True)
     clay.ball((0.0770, 1.7845, -0.0030), (0.0030, 0.0070, 0.0035), k=0.004, both=True)
     clay.cone((0, 1.5400, -0.036), (0, 1.7300, -0.030), 0.0530, 0.0465, k=0.014)
@@ -159,6 +162,14 @@ def head_clay(look):
         clay.shapes.append(Fissure(side, look['alto'], look['baixo']))
     return Worn(clay)
 
+
+skull = Clay(0.0016, 0.05)
+skull.ball((0, 1.832, -0.014), (0.0720, 0.0830, 0.0950), k=0)
+skull.ball((0, 1.778, 0.022), (0.0585, 0.0820, 0.0590), k=0.045)
+skull.ball((0, 1.853, 0.034), (0.0560, 0.0450, 0.0500), k=0.04)
+skull.cone((0.0505, 1.7762, 0.0430), (0.0650, 1.7832, 0.0060), 0.0076, 0.0058, k=0.022, both=True)
+skull.ball((0.0830, 1.8330, 0.0380), (0.0120, 0.0200, 0.0260), k=0.028, both=True, cut=True)
+skull.cone((0, 1.5400, -0.036), (0, 1.7300, -0.030), 0.0530, 0.0465, k=0.014)
 
 rim = [(0, 1.8705), (18, 1.8720), (32, 1.8765), (44, 1.8690), (55, 1.8480), (64, 1.8220), (71, 1.7900), (76, 1.7690), (86, 1.7690), (92, 1.8120), (108, 1.8120), (118, 1.7940), (132, 1.7600), (150, 1.7430), (180, 1.7400)]
 
@@ -222,12 +233,7 @@ class Hair:
     def bounds(self): return vec(-0.105, 1.715, -0.145), vec(0.105, 1.955, 0.115)
 
 
-def scalp(p):
-    skull = Shape('ball', {'c': vec(0, 1.832, -0.014), 's': vec(0.0720, 0.0830, 0.0950), 'r': np.eye(3)}, 0, 'x').distance(p)
-    brow = Shape('ball', {'c': vec(0, 1.853, 0.034), 's': vec(0.0560, 0.0450, 0.0500), 'r': np.eye(3)}, 0, 'x').distance(p)
-    cheek = Shape('ball', {'c': vec(0, 1.778, 0.022), 's': vec(0.0585, 0.0820, 0.0590), 'r': np.eye(3)}, 0, 'x').distance(p)
-    neck = Shape('cone', {'a': vec(0, 1.54, -0.036), 'b': vec(0, 1.73, -0.024), 'ra': 0.054, 'rb': 0.0485}, 0, 'x').distance(p)
-    return smooth_min(smooth_min(smooth_min(skull, cheek, 0.045), brow, 0.04), neck, 0.022)
+def scalp(p): return skull.value(p)
 
 
 def face_tone(points, look):
@@ -301,7 +307,9 @@ looks = {
 
 def build(body, look, count=17000):
     head = head_clay(look)
-    points, faces, normals = clay_mesh(head, count, 0)
+    keep = os.path.join(root, 'shots', 'cabeca_' + hashlib.md5((inspect.getsource(head_clay) + inspect.getsource(build) + str(grooves) + str(look) + str(count)).encode()).hexdigest()[:10] + '.npz')
+    ready = np.load(keep) if os.path.exists(keep) else None
+    points, faces, normals = (ready['p'], ready['f'], ready['n']) if ready else clay_mesh(head, count, 0)
 
     def detail(p):
         x, y, z = np.abs(p[:, 0]), p[:, 1], p[:, 2]
@@ -320,9 +328,11 @@ def build(body, look, count=17000):
         for _ in range(3): p = p - np.clip(head.value(p), -0.0015, 0.0015)[:, None] * head.gradient(p, 0.0006)
         return p
 
-    points, faces = denser(points, faces, detail, settle)
-    points = settle(points)
-    normals = head.gradient(points, 0.0007)
+    if not ready:
+        points, faces = denser(points, faces, detail, settle)
+        points = settle(points)
+        normals = head.gradient(points, 0.0007)
+        np.savez(keep, p=points, f=faces, n=normals)
     tone = face_tone(points, look)
     body.add(lived(points) + sink, faces, normals, lambda p: tone, face, lambda p: neck_skin(p - sink * 0.5))
     for side in (-1, 1):
@@ -354,13 +364,22 @@ def build(body, look, count=17000):
 
 
 def comb(p):
-    h = 0.0008
-    grad = np.stack([(flow(p + step)[0] - flow(p - step)[0]) / (2 * h) for step in np.eye(3) * h], axis=1)
+    x, y, z = p[:, 0], p[:, 1], p[:, 2]
     n = scalp_normal(p)
-    grad = grad - n * np.sum(grad * n, axis=1)[:, None]
-    way = unit(np.cross(n, grad))
-    back = np.where(flow(p)[1] > 0.5, way[:, 2] + 0.35 * way[:, 1] * 0, way[:, 1] * 0.7 + way[:, 2] * 0.7)
-    return way * np.where(back > 0, -1.0, 1.0)[:, None]
+    line = part + 0.10 * (0.05 - z) * smoothstep(-0.02, 0.05, z)
+    away = np.tanh((x - line) / 0.004)
+    crest = smoothstep(1.835, 1.895, y - 0.10 * np.maximum(0, z - 0.03))
+    front = smoothstep(0.02, 0.075, z)
+    crest = np.maximum(crest, smoothstep(0.015, 0.045, z) * smoothstep(1.838, 1.858, y))
+    over = np.column_stack([np.where(away > 0, 0.75, 0.95) * away, np.full(len(p), -0.10) + 0.45 * front, -0.62 - 0.35 * (1 - front) - 0.45 * front])
+    ear = smoothstep(-0.02, -0.075, z)
+    down = np.column_stack([np.zeros(len(p)), -0.55 - 0.65 * ear - 0.35 * smoothstep(0.02, 0.05, z), -0.85 + 0.55 * ear])
+    way = over * crest[:, None] + down * (1 - crest)[:, None]
+    way += np.column_stack([rough(p * 30, 51), rough(p * 30, 52), rough(p * 30, 53)]) * 0.22
+    return unit(way - n * np.sum(way * n, axis=1)[:, None])
+
+
+def rough(p, seed): return cloud(p, seed) - 0.5
 
 
 def scalp_normal(p, h=0.0015):
@@ -374,7 +393,8 @@ def strands(body, mane, points, faces, count=10500, steps=7):
     middle = (a + b + c) / 3
     area = np.linalg.norm(np.cross(b - a, c - a), axis=1)
     edge = np.exp(-(hairline(middle) / 0.010) ** 2)
-    chance = area * (1.0 + 3.0 * edge * (middle[:, 2] > -0.02) + 1.2 * edge + 1.6 * smoothstep(0.015, 0.06, middle[:, 2]))
+    parting = np.exp(-((middle[:, 0] - part - 0.10 * (0.05 - middle[:, 2])) / 0.007) ** 2) * (middle[:, 1] > 1.86) * (middle[:, 2] > -0.03)
+    chance = area * (1.0 + 3.0 * parting + 3.0 * edge * (middle[:, 2] > -0.02) + 1.2 * edge + 1.6 * smoothstep(0.015, 0.06, middle[:, 2]))
     pick = rng.choice(len(faces), count, p=chance / chance.sum())
     u, v = rng.random(count), rng.random(count)
     flip_over = u + v > 1

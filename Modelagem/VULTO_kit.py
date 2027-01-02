@@ -82,9 +82,11 @@ class Body:
     def __init__(self):
         self.points, self.normals, self.faces = np.zeros((0, 3)), np.zeros((0, 3)), np.zeros((0, 3), int)
         self.colors, self.looks, self.skins, self.shade, self.thin = np.zeros((0, 3)), np.zeros((0, 2)), {}, None, np.zeros(0)
+        self.parts, self.tangents, self.uvs = [], None, None
 
     def add(self, points, faces, normals, color, look, skin, thin=0.0):
         before, count = len(self.points), len(points)
+        self.parts.append((before, count, len(self.faces), len(faces)))
         self.thin = np.concatenate([self.thin, np.full(count, thin)])
         self.faces = np.concatenate([self.faces, faces + before])
         self.points = np.concatenate([self.points, points])
@@ -249,6 +251,7 @@ def patch(outline, drop, lift, top_normal, step=0.008, wall=0.004, bevel=0.0022,
 
 
 def bake(target, blockers, rays, reach=0.7, lift=None):
+    many = np.broadcast_to(rays, len(target.points))
     points, faces, before = [], [], 0
     for body, offset in blockers:
         points.append(body.points + offset)
@@ -261,6 +264,7 @@ def bake(target, blockers, rays, reach=0.7, lift=None):
         side = unit(np.cross(n, (0, 1, 0) if abs(n[1]) < 0.9 else (1, 0, 0)))
         top = np.cross(n, side)
         origin, free, total = Vector(p + n * lift[i]), 0.0, 0.0
+        rays = int(many[i])
         for k in range(rays):
             u = (k + 0.5) / rays
             r, a = math.sqrt(u), k * golden + i * 0.7
@@ -286,7 +290,7 @@ def smooth_shade(body, rounds=2):
 def write(name, bones, bodies, marks):
     path = os.path.join(root, 'Assets/Ilhado/Modelos', name + '.bytes')
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    out = bytearray(b'VULT' + struct.pack('<i', 2))
+    out = bytearray(b'VULT' + struct.pack('<i', 3))
 
     def text(value):
         raw = value.encode('utf8')
@@ -310,6 +314,9 @@ def write(name, bones, bodies, marks):
         table = np.zeros((count, 14), np.float32)
         table[:, 0:3], table[:, 3:6], table[:, 6:9], table[:, 9], table[:, 10:12], table[:, 12] = body.points, body.normals, body.colors, body.shade, body.looks, body.thin
         out.extend(table[:, :13].astype('<f4').tobytes())
+        extra = np.zeros((count, 6), np.float32)
+        if body.uvs is not None: extra[:, :4], extra[:, 4:] = body.tangents, body.uvs
+        out.extend(extra.astype('<f4').tobytes())
         skins = np.stack([body.skins.get(b, np.zeros(count)) for b in order], axis=1)
         if len(order) < 4: skins = np.concatenate([skins, np.zeros((count, 4 - len(order)))], axis=1)
         top = np.argsort(-skins, axis=1)[:, :4]

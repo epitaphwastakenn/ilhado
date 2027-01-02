@@ -8,6 +8,9 @@ Shader "Ilhado/VultoFigure"
         _Borrow ("Quanto usa da cena", Range(0, 1)) = 0.22
         _Lamps ("Quanto sente lampadas", Range(0, 1)) = 0.35
         _Canopy ("E o guarda chuva", Range(0, 1)) = 0
+        _Baked ("Usa as texturas", Range(0, 1)) = 0
+        _Tint ("Cor e sombra", 2D) = "white" {}
+        [NoScaleOffset] _Relief ("Relevo", 2D) = "bump" {}
     }
     SubShader
     {

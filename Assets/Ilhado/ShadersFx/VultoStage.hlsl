@@ -6,6 +6,8 @@
 #define VULTO_LIMBS 11
 #define VULTO_GLOW_STEPS 6
 
+static half vultoOil = 1.0;
+
 float4 _VultoStage;
 float4 _VultoLamp;
 float4 _VultoLampTint;
@@ -170,7 +172,7 @@ half4 VultoStaged(float3 positionWS, float3 normalWS, half4 color, half2 look, h
         shine += sum * power * rim * 0.05;
     }
 
-    half3 result = tint * light + shine + light * (sheen * rim * shade * 0.03);
+    half3 result = tint * light + shine * vultoOil + light * (sheen * rim * shade * 0.03);
     result = result / (1.0 + max(result.r, max(result.g, result.b)) * half(_VultoTune.w));
     [branch] if (_VultoGateAlong.w > 0.0)
     {

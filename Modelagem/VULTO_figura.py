@@ -69,11 +69,11 @@ def blend(pairs):
 
 def torso_skin(points):
     out = blend([('quadril', (0, 0)), ('coluna', (1.02, 1.16)), ('peito', (1.18, 1.36))])(points)
-    low = 1 - smoothstep(0.86, 1.0, points[:, 1])
-    side = smoothstep(-0.13, 0.13, points[:, 0])
+    low = (1 - smoothstep(0.87, 1.05, points[:, 1])) * (0.62 + 0.30 * smoothstep(-0.04, 0.05, points[:, 2]))
+    side = smoothstep(-0.07, 0.07, points[:, 0])
     for name, share in (('coxaE', 1 - side), ('coxaD', side)):
-        out[name] = low * share * 0.27
-    out['quadril'] = out['quadril'] - low * 0.27
+        out[name] = low * share
+    out['quadril'] = out['quadril'] - low
     return out
 
 
@@ -97,32 +97,197 @@ frame = [
 ]
 
 
-def jacket_ring(y, sides, grow=0.0):
+def ripple(turn): return np.abs(np.sin(turn)) ** 0.8 - 0.6
+
+
+def bump(x, middle, wide): return np.exp(-((x - middle) / wide) ** 2)
+
+
+def spread(seams, count, gap):
+    base = np.linspace(-math.pi, math.pi, count, endpoint=False)
+    for seam in seams: base = base[np.abs((base - seam + math.pi) % math.tau - math.pi) > gap * 2.2]
+    extra = [seam + k * gap for seam in seams for k in (-1.6, -0.6, 0.0, 0.6, 1.6)]
+    return np.sort(np.concatenate([base, extra]))
+
+
+def seam_line(turn, seam, gap): return np.exp(-(((turn - seam + math.pi) % math.tau - math.pi) / (gap * 0.75)) ** 2)
+
+
+def jacket_ring(y, turns, grow=0.0):
+    if np.isscalar(turns): turns = np.arange(turns) * math.tau / turns
     a, front, back, power = curve(frame, y)[0]
-    points = []
-    for s in range(sides):
-        t = s * math.tau / sides
-        x, z = math.sin(t), math.cos(t)
-        k = (abs(x) ** power + abs(z) ** power) ** (-1 / power)
-        depth = front if z > 0 else back
-        points.append((x * k * (a + grow), y, z * k * (depth + grow) - 0.006))
+    x, z = np.sin(turns), np.cos(turns)
+    k = (np.abs(x) ** power + np.abs(z) ** power) ** (-1 / power)
+    depth = np.where(z > 0, front, back)
+    return np.column_stack([x * k * (a + grow), np.full(len(turns), y), z * k * (depth + grow) - 0.006])
+
+
+darts, flanks, nape_seam, gap = (-0.62, 0.62), (-1.92, 1.92), math.pi, 0.011
+
+
+def jacket_shape(rows, turns, grow=0.0, worn=True):
+    if np.isscalar(turns): turns = np.arange(turns) * math.tau / turns
+    heights = np.concatenate([np.linspace(0.842, 1.50, rows, endpoint=False), np.linspace(1.50, 1.612, max(8, rows // 4))])
+    points = np.concatenate([jacket_ring(y, turns, grow) for y in heights])
+    turn = np.tile(turns, len(heights))
+    x, y, z = points[:, 0].copy(), points[:, 1].copy(), points[:, 2].copy()
+    behind, ahead = smoothstep(0.02, -0.05, z), smoothstep(-0.02, 0.05, z)
+    spine = np.exp(-(x / 0.026) ** 2) * behind * smoothstep(1.02, 1.2, y) * (1 - smoothstep(1.45, 1.56, y))
+    points[:, 2] += spine * 0.007
+    blades = np.exp(-((np.abs(x) - 0.085) / 0.05) ** 2 - ((y - 1.42) / 0.07) ** 2) * behind
+    points[:, 2] -= blades * 0.008
+    chest = np.exp(-((np.abs(x) - 0.08) / 0.055) ** 2 - ((y - 1.385) / 0.075) ** 2) * ahead
+    points[:, 2] += chest * 0.008
+    faces = grid_faces(len(heights), len(turns), True)
+    if not worn: return points, faces
+    odd = rosto.cloud(np.column_stack([x * 9, y * 7, z * 9]), 3) - 0.5
+    fine = rosto.cloud(np.column_stack([x * 24, y * 15, z * 24]), 5) - 0.5
+    out = 0.0045 * odd + 0.0016 * fine
+    far = np.hypot(x * 0.9, y - 1.108)
+    pull = np.arctan2(y - 1.108, np.abs(x) + 0.004)
+    out += 0.0042 * ripple(pull * 4.4 + odd * 2.2 + np.sign(x) * 0.4) * bump(far, 0.085, 0.060) * ahead * smoothstep(0.012, 0.045, far)
+    loins = bump(y, 1.165, 0.075) * smoothstep(0.35, 0.95, np.abs(x) / 0.155)
+    out += 0.0046 * ripple((y - 1.165 + np.abs(x) * 0.30 * np.sign(z + 0.01)) / 0.030 * math.pi / 2 + odd * 3.0 + (x > 0) * 0.9) * loins
+    small = bump(y, 1.155, 0.055) * behind * smoothstep(0.02, 0.07, np.abs(x)) * (1 - smoothstep(0.09, 0.14, np.abs(x)))
+    out += 0.0034 * ripple((y - 1.155 - np.abs(x) * 0.35) / 0.034 * math.pi / 2 + odd * 2.6 + (x > 0) * 1.3) * small
+    pit = np.hypot(np.abs(x) - 0.168, (y - 1.425) * 0.8)
+    ray = np.arctan2(1.43 - y, 0.185 - np.abs(x))
+    out += 0.0044 * ripple(ray * 5.2 + odd * 2.4 + (z > 0) * 0.8 + (x > 0) * 0.5) * bump(pit, 0.075, 0.045) * smoothstep(1.50, 1.42, y)
+    hang = smoothstep(1.04, 0.90, y)
+    out += hang * 0.0045 * np.sin(turn * 5 + 0.8 + odd * 2) * (np.abs(z) < 0.2) * smoothstep(0.25, 0.6, np.abs(turn))
+    seams = sum(seam_line(turn, d, gap) for d in darts) * smoothstep(1.385, 1.36, y) * smoothstep(0.99, 1.02, y)
+    seams = seams + sum(seam_line(turn, f, gap) for f in flanks) * smoothstep(1.46, 1.40, y)
+    seams = seams + np.maximum(seam_line(turn, math.pi, gap), seam_line(turn, -math.pi, gap)) * smoothstep(1.60, 1.57, y)
+    out -= 0.0010 * seams
+    vent = smoothstep(1.035, 1.015, y) * behind
+    out += vent * 0.0040 * smoothstep(0.0, 0.004, x) * smoothstep(0.075, 0.02, x)
+    normal = shaded(points, faces)[2]
+    if np.sum(normal * (points - vec(0, 1.2, 0)) * vec(1, 0, 1)) < 0: normal = -normal
+    calm = 1 - smoothstep(1.50, 1.57, y) * 0.75
+    points += normal * (out * calm)[:, None] * vec(1, 0.4, 1)
+    return points, faces
+
+
+weave = spread([*darts, *flanks, -math.pi], 150, gap)
+
+
+def sleeve_shape(points3, back, rows=132, count=60):
+    a, b, c = points3
+    hand = 1 if a[0] > 0 else -1
+    path = [a + vec(-0.052 * hand, 0.000, 0), a + vec(-0.026 * hand, 0.003, 0), a + vec(-0.006 * hand, -0.007, 0), a + (b - a) * 0.10, a + (b - a) * 0.3, a + (b - a) * 0.6]
+    bent = unit(b - a) @ unit(c - b) < 0.8
+    reach = 0.092 if bent else 0.10
+    path += [b - unit(b - a) * reach, b + back * (-0.024 if bent else 0.004), b + unit(c - b) * reach]
+    path += [b + (c - b) * 0.6, b + (c - b) * 0.82, c - unit(c - b) * 0.012]
+    line = path3(np.array(path), rows)
+    along = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(line, axis=0), axis=1))])
+    whole = along[-1]
+    share = along / whole
+    sizes = curve([(0, 0.030, 0.040), (0.035, 0.0390, 0.0530), (0.075, 0.0470, 0.0640), (0.12, 0.0525, 0.0690), (0.21, 0.0540, 0.0695), (0.36, 0.0500, 0.0615), (0.55, 0.0465, 0.0545), (0.75, 0.0415, 0.0465), (1.0, 0.0350, 0.0395)], share)
+    turns = spread([-1.95, 0.75], count, 0.034)
+    side, points = None, []
+    for i in range(rows):
+        t = unit(line[min(rows - 1, i + 1)] - line[max(0, i - 1)])
+        side = np.cross((0, 0, 1), t) if side is None else side
+        side = unit(side - t * (side @ t))
+        top = np.cross(t, side)
+        x, y = np.cos(turns), np.sin(turns)
+        k = (np.abs(x) ** 2.1 + np.abs(y) ** 2.1) ** (-1 / 2.1)
+        points.append(line[i] + np.outer(x * k * sizes[i][0], side) + np.outer(y * k * sizes[i][1], top))
+    columns = len(turns)
+    points = np.concatenate(points)
+    faces = grid_faces(rows, columns, True)
+    axis = np.repeat(line, columns, axis=0)
+    crook = along[np.argmin(np.linalg.norm(line - b, axis=1))]
+    if bent:
+        table = points.reshape(rows, columns, 3)
+        tight = (bump(along, crook, 0.075) * 0.9)[1:-1, None, None] * smoothstep(-0.6, 0.6, np.sin(turns))[None, :, None]
+        for _ in range(8): table[1:-1] += tight * 0.5 * ((table[:-2] + table[2:]) * 0.5 - table[1:-1])
+        points = table.reshape(-1, 3)
+    normal = shaded(points, faces)[2]
+    if np.sum(normal * (points - axis)) < 0: normal, faces = -normal, faces[:, ::-1]
+    l, turn = np.repeat(along, columns), np.tile(turns, rows)
+    inner, sideways = np.sin(turn), np.cos(turn) * (1 if a[0] > 0 else -1)
+    mark = 1.7 if a[0] > 0 else 6.1
+    odd = rosto.cloud(np.column_stack([points[:, 0] * 14 + mark, points[:, 1] * 11, points[:, 2] * 14]), 7) - 0.5
+    fine = rosto.cloud(np.column_stack([points[:, 0] * 34, points[:, 1] * 26, points[:, 2] * 34]), 8) - 0.5
+    out = 0.0036 * odd + 0.0012 * fine
+    if bent:
+        near = 0.5 + 0.5 * inner
+        fan = (l - crook) / (0.021 * (1 + 1.3 * (1 - near)))
+        out += (0.0068 * ripple(fan * math.pi / 2 + odd * 2.2 + sideways * 0.5) - 0.002) * bump(l, crook, 0.052 + 0.03 * (1 - near)) * smoothstep(-0.75, 0.35, inner)
+        out += 0.0040 * ripple((l - crook + 0.045 * sideways) / 0.036 * math.pi / 2 + odd * 3 + 0.7) * bump(l, crook + 0.115, 0.050) * smoothstep(-0.3, 0.7, -inner * 0.4 + 0.5)
+        out += 0.0046 * ripple((l - crook - 0.060 * inner) / 0.042 * math.pi / 2 + odd * 3) * bump(l, crook - 0.125, 0.060)
+    else:
+        out += 0.0050 * ripple((l - crook + 0.034 * sideways) / 0.030 * math.pi / 2 + odd * 3.2) * bump(l, crook + 0.005, 0.060) * smoothstep(-0.55, 0.5, inner)
+        out += 0.0040 * ripple((l - crook - 0.050 * sideways) / 0.046 * math.pi / 2 + odd * 3.4 + 1.0) * bump(l, crook + 0.13, 0.075)
+        out += 0.0040 * ripple((l - crook + 0.060 * inner) / 0.050 * math.pi / 2 + odd * 3.4 + 0.4) * bump(l, crook - 0.120, 0.070)
+    out += 0.0034 * ripple((l - whole + 0.022 * inner + 0.012 * sideways) / 0.024 * math.pi / 2 + odd * 2.4) * bump(l, whole - 0.060, 0.032)
+    out += 0.0030 * ripple(turn * 2.5 + l * 16 + odd * 2) * bump(l, 0.165, 0.060)
+    out -= 0.0014 * (seam_line(turn, -1.95, 0.034) + seam_line(turn, 0.75, 0.034) * 0.6)
+    pace = np.linalg.norm(np.diff(points.reshape(rows, columns, 3), axis=0), axis=2)
+    pace = np.concatenate([pace, pace[-1:]]).ravel() / (whole / rows)
+    calm = smoothstep(0.15, 0.75, pace) * smoothstep(0.06, 0.13, l) * (1 - smoothstep(whole - 0.022, whole - 0.004, l))
+    return points, faces, normal, out * calm, line, columns
+
+
+right, left = (shoulder, elbow, wrist), tuple(flip(p) for p in free)
+sleeves = [sleeve_shape(right, unit(elbow - (shoulder + wrist) / 2)), sleeve_shape(left, vec(0, 0, -1))]
+coat, coat_faces = jacket_shape(112, weave)
+
+
+def arm_skin(points3, upper, fore, hand, soft=0.055):
+    a, b, c = points3
+
+    def skin_of(points):
+        way = unit(unit(b - a) + unit(c - b))
+        bend = smoothstep(-soft, soft, (points - b) @ way)
+        top = 1 - smoothstep(-0.03, 0.10, (points - a) @ unit(b - a))
+        return {'peito': top * 0.55, upper: (1 - bend) * (1 - top * 0.55), fore: bend * (1 - top * 0.55)}
+    return skin_of
+
+
+def signed(tree, p):
+    near, normal, _, away = tree.find_nearest(p)
+    return away if (p - near) @ normal > 0 else -away, normal
+
+
+def merged(points, normals, own, others, start=0.001, reach=0.050):
+    points = points.copy()
+    for i in np.where(points[:, 1] > 1.42)[0]:
+        first = min(signed(t, Vector(points[i]))[0] for t in others)
+        share = smoothstep(-0.042, -0.026, first) * smoothstep(1.42, 1.50, points[i, 1])
+        if first > reach or share <= 0: continue
+        p = Vector(points[i])
+        for _ in range(4):
+            mine, n = signed(own, p)
+            other, m = min((signed(t, p) for t in others), key=lambda r: r[0])
+            h = max(reach - abs(mine - other), 0.0) / reach
+            field = min(mine, other) - h * h * reach * 0.25
+            blend = 0.5 + 0.5 * max(-1.0, min(1.0, (other - mine) / reach))
+            p = p - (n * blend + m * (1 - blend)).normalized() * field
+        p = p - n * (0.0011 * smoothstep(start, start - 0.005, first))
+        points[i] = points[i] * (1 - share) + np.array(p) * share
     return points
 
 
-def jacket_shape(rows, sides, grow=0.0):
-    heights = np.concatenate([np.linspace(0.842, 1.50, rows, endpoint=False), np.linspace(1.50, 1.612, rows // 3)])
-    points = np.array([p for y in heights for p in jacket_ring(y, sides, grow)])
-    x, y, z = points[:, 0], points[:, 1], points[:, 2]
-    spine = np.exp(-(x / 0.022) ** 2) * (z < 0) * smoothstep(1.02, 1.2, y) * (1 - smoothstep(1.45, 1.56, y))
-    points[:, 2] += spine * 0.005
-    blades = np.exp(-((np.abs(x) - 0.085) / 0.05) ** 2 - ((y - 1.42) / 0.07) ** 2) * (z < 0)
-    points[:, 2] -= blades * 0.006
-    chest = np.exp(-((np.abs(x) - 0.08) / 0.055) ** 2 - ((y - 1.385) / 0.075) ** 2) * (z > 0)
-    points[:, 2] += chest * 0.007
-    return points, grid_faces(len(heights), sides, True)
+def oriented(points, faces, normals):
+    flat = np.cross(points[faces[:, 1]] - points[faces[:, 0]], points[faces[:, 2]] - points[faces[:, 0]])
+    return faces if np.sum(flat * normals[faces].sum(axis=1)) > 0 else faces[:, ::-1]
 
 
-solid, solid_faces = jacket_shape(60, 96)
+coat_normals = shaded(coat, coat_faces)[2]
+if np.sum(coat_normals * (coat - vec(0, 1.2, 0)) * vec(1, 0, 1)) < 0: coat_normals = -coat_normals
+coat_tree = BVHTree.FromPolygons(coat.tolist(), oriented(coat, coat_faces, coat_normals).tolist())
+sleeve_trees = [BVHTree.FromPolygons(s[0].tolist(), oriented(s[0], s[1], s[2]).tolist()) for s in sleeves]
+coat = merged(coat, coat_normals, coat_tree, sleeve_trees)
+sewn = []
+for (points, faces, normal, out, line, columns), own in zip(sleeves, sleeve_trees):
+    calm = 1 - 0.8 * smoothstep(1.44, 1.52, points[:, 1])
+    points = merged(points, normal, own, [coat_tree], -0.005) + normal * (out * calm)[:, None]
+    sewn.append((points, faces, line, columns))
+
+solid, solid_faces = coat, coat_faces
 tree = BVHTree.FromPolygons(solid.tolist(), solid_faces.tolist())
 solid_normals = shaded(solid, solid_faces)[2]
 if np.sum(solid_normals * (solid - vec(0, 1.2, 0)) * vec(1, 0, 1)) < 0: solid_normals = -solid_normals
@@ -151,7 +316,7 @@ def front(spots):
 
 opening = rounded([(0.0, 1.128, 0.0), (0.0525, 1.500, 0.0), (0.0740, 1.556, 0.0), (0.0800, 1.600, 0.0), (0.0, 1.650, 0.0), (-0.0800, 1.600, 0.0), (-0.0740, 1.556, 0.0), (-0.0525, 1.500, 0.0)], 0.012)
 
-points, faces = jacket_shape(72, 120)
+points, faces = coat, coat_faces
 grown = opening * np.array([1.12, 1.0])
 
 
@@ -159,21 +324,40 @@ def carved(points, faces):
     field = edge_distance(grown, points[:, :2]) * np.where(inside(grown, points[:, :2]), 1, -1)
     field = np.where(points[:, 2] > 0.0, field, -1.0)
     points, faces, side = stained(points, faces, np.array(['fica'] * len(faces), dtype=object), field, 'sai')
-    return points, faces[side == 'fica']
+    middle = points[faces].mean(axis=1)
+    return points, faces[(side == 'fica') & ((middle[:, 1] < 1.590) | (np.hypot(middle[:, 0], middle[:, 2] + 0.012) > 0.080))]
 
 
 points, faces = carved(points, faces)
-body.mesh(points, faces, suit, wool, torso_skin)
-inner, inner_faces = carved(*jacket_shape(40, 72, -0.006))
+
+
+def coat_skin(points):
+    out = torso_skin(points)
+    for tree_of, joints, names in ((sleeve_trees[0], right, ('bracoD', 'antebracoD', 'maoD')), (sleeve_trees[1], left, ('bracoE', 'antebracoE', 'maoE'))):
+        away = np.array([signed(tree_of, Vector(p))[0] if p[1] > 1.33 else 1.0 for p in points])
+        share = smoothstep(0.034, 0.004, away) * smoothstep(1.34, 1.45, points[:, 1])
+        arm = arm_skin(joints, *names)(points)
+        out = {name: out.get(name, 0) * (1 - share) + arm.get(name, 0) * share for name in set(out) | set(arm)}
+    return out
+
+
+body.mesh(points, faces, suit, wool, coat_skin)
+inner, inner_faces = carved(*jacket_shape(40, 72, -0.012, False))
 body.mesh(inner, inner_faces[:, ::-1], lining, matte, torso_skin)
 
 ring = np.array(jacket_ring(0.858, 60, -0.004))
 floor = np.concatenate([ring, [ring.mean(axis=0)]])
 body.mesh(floor, np.array([(60, s, (s + 1) % 60) for s in range(60)]), lining, matte, torso_skin)
 
+def shirt_lift(p):
+    x, y = p[:, 0], p[:, 1]
+    odd = rosto.cloud(np.column_stack([x * 30, y * 11, x * 0]), 41) - 0.5
+    return -0.0100 + 0.0022 * ripple(np.abs(x) / 0.020 * math.pi / 2 + y * 26 * np.sign(x) + odd * 3) * smoothstep(1.555, 1.50, y) + 0.0016 * odd
+
+
 shirt_zone = rounded([(0.0, 1.105, 0.0), (0.066, 1.500, 0.0), (0.050, 1.548, 0.0), (0.0, 1.562, 0.0), (-0.050, 1.548, 0.0), (-0.066, 1.500, 0.0)], 0.010)
-points, faces, normals = patch(shirt_zone, front, lambda p: np.full(len(p), -0.009), cloth_normal, 0.012, 0.001)
-body.add(points, faces, normals, shirt, matte, 'peito')
+points, faces, normals = patch(shirt_zone, front, shirt_lift, cloth_normal, 0.006, 0.001)
+body.mesh(points, faces, shirt, matte, 'peito', 50)
 
 
 def roll(spots):
@@ -245,13 +429,13 @@ def on_front(points, lift):
     return [(x, y, z if z is not None else front(np.array([[x, y]]))[0] + lift) for x, y, z in points]
 
 
-fold = both_ways([(0, 1.634, -0.086), (0.049, 1.630, -0.071), (0.0765, 1.619, -0.020), (0.0770, 1.596, 0.036), (0.0700, 1.556, 0.084), (0.0585, 1.503, 0.1130)])
-fall = both_ways(on_front([(0, 1.572, -0.112), (0.072, 1.576, -0.100), (0.118, 1.594, -0.022), (0.117, 1.570, 0.050), (0.112, 1.512, None), (0.100, 1.4835, None)], 0.0045))
-stand = both_ways([(0, 1.590, -0.080), (0.043, 1.586, -0.064), (0.071, 1.573, -0.018), (0.0715, 1.550, 0.034), (0.0655, 1.520, 0.072), (0.0555, 1.484, 0.099)])
-points, faces = strip(fold, fall, stand, 0.0035, 72)
+fold = both_ways([(0, 1.632, -0.0835), (0.046, 1.628, -0.0675), (0.0715, 1.616, -0.020), (0.0715, 1.594, 0.034), (0.0655, 1.556, 0.080), (0.0585, 1.503, 0.1130)])
+fall = both_ways(on_front([(0, 1.586, -0.108), (0.062, 1.589, -0.093), (0.1015, 1.600, -0.022), (0.1045, 1.580, 0.044), (0.108, 1.520, None), (0.103, 1.4850, None)], 0.0045))
+stand = both_ways([(0, 1.590, -0.078), (0.041, 1.586, -0.061), (0.067, 1.573, -0.018), (0.0665, 1.550, 0.032), (0.0605, 1.520, 0.070), (0.0545, 1.484, 0.099)])
+points, faces = strip(fold, fall, stand, 0.0035, 140)
 points = pushed(points, 11, 2, 0.0072, 0.0060, 1.0)
 table = points.reshape(-1, 11, 3)
-for _ in range(4): table[2:-2, 3:] = table[2:-2, 3:] * 0.5 + (table[1:-3, 3:] + table[3:-1, 3:]) * 0.25
+for _ in range(12): table[2:-2, 3:] = table[2:-2, 3:] * 0.5 + (table[1:-3, 3:] + table[3:-1, 3:]) * 0.25
 for row in (0, -1):
     for k in range(2, 11):
         near, normal, *_ = tree.find_nearest(Vector(table[row, k]))
@@ -263,7 +447,7 @@ body.mesh(points, faces, lapel, wool, 'peito', 48)
 fold = both_ways([(0, 1.650, -0.0790), (0.044, 1.645, -0.062), (0.0645, 1.630, -0.018), (0.0585, 1.614, 0.032), (0.034, 1.601, 0.0625), (0.0095, 1.593, 0.0765)])
 fall = both_ways([(0, 1.612, -0.0880), (0.050, 1.606, -0.070), (0.0700, 1.592, -0.018), (0.0670, 1.568, 0.040), (0.0545, 1.544, 0.080), (0.0385, 1.523, 0.1010)])
 stand = both_ways([(0, 1.600, -0.0745), (0.041, 1.596, -0.058), (0.060, 1.585, -0.017), (0.055, 1.570, 0.030), (0.033, 1.560, 0.060), (0.0075, 1.555, 0.0735)])
-points, faces = strip(fold, fall, stand, 0.0020, 72)
+points, faces = strip(fold, fall, stand, 0.0020, 120)
 share = smoothstep(1.545, 1.600, points[:, 1])[:, None]
 points = points * share + pushed(points, 11, 2, -0.0030, -0.0040) * (1 - share)
 body.mesh(points, faces, shirt, matte, 'peito', 48)
@@ -272,17 +456,44 @@ body.mesh(points, faces, shirt, matte, 'peito', 48)
 def shirt_front(spots): return front(spots) - 0.009
 
 
-blade = rounded([(-0.0125, 1.560, 0.0), (0.0125, 1.560, 0.0), (0.0275, 1.12, 0.0), (-0.0275, 1.12, 0.0)], 0.006)
-points, faces, normals = patch(blade, shirt_front, lambda p: 0.0075 - 0.0028 * (np.abs(p[:, 0]) / 0.027) ** 2 + 0.012 * smoothstep(1.49, 1.555, p[:, 1]), cloth_normal, 0.006, 0.006)
-body.add(points, faces, normals, tie, silk, 'peito')
-knot = Clay(0.0022, 0.05)
-knot.box((0, 1.568, 0.0850), (0.0125, 0.0175, 0.0075), k=0.004, rot=euler(-16, 0, 0), round=0.006)
-knot.box((0, 1.5785, 0.0815), (0.0175, 0.0080, 0.0075), k=0.012, rot=euler(-16, 0, 0), round=0.006)
-points, faces, normals = clay_mesh(knot, 700)
+def tie_lift(p):
+    x, y = p[:, 0], p[:, 1]
+    wide = 0.0125 + (1.555 - y) * 0.036
+    dimple = np.exp(-(x / 0.0062) ** 2) * smoothstep(1.450, 1.545, y) * 0.0040
+    folds = 0.0
+    return 0.0085 - 0.0036 * (np.abs(x) / wide) ** 2.4 + 0.012 * smoothstep(1.49, 1.555, y) - dimple + folds + 0.0010 * np.sin(y * 31 + 0.7)
+
+
+blade = rounded([(-0.0100, 1.560, 0.0), (0.0100, 1.560, 0.0), (0.0175, 1.500, 0.05), (0.0290, 1.12, 0.0), (-0.0290, 1.12, 0.0), (-0.0175, 1.500, 0.05)], 0.004)
+points, faces, normals = patch(blade, shirt_front, tie_lift, cloth_normal, 0.0030, 0.006)
+body.mesh(points, faces, tie, silk, 'peito', 50)
+
+
+class Knot:
+    voxel = 0.0011
+
+    def value(self, p):
+        q = p - vec(0, 1.5665, 0.0845)
+        c, d = math.cos(0.30), math.sin(0.30)
+        x, y, z = q[..., 0], q[..., 1] * c - q[..., 2] * d, q[..., 1] * d + q[..., 2] * c
+        t = np.clip((y + 0.0165) / 0.033, 0, 1)
+        half = 0.0098 + 0.0082 * t ** 1.25 - 0.0012 * np.sin(t * math.pi)
+        wrap = x * 0.42 + (y - 0.004)
+        thick = 0.0082 + 0.0010 * np.sin(t * math.pi) + 0.0011 * np.tanh((wrap - 0.0045) / 0.0009) - 0.0009 * np.exp(-((wrap + 0.0075 - x * 0.2) / 0.0016) ** 2)
+        thick = thick - 0.0022 * np.exp(-(x / 0.0032) ** 2) * smoothstep(0.35, 0.0, t)
+        side = (np.abs(x / half) ** 2.6 + np.abs(z / thick) ** 2.6) ** (1 / 2.6) - 1
+        return np.maximum(side * 0.0075, np.abs(y) - 0.0165 + 0.004 * np.abs(x / half) ** 3)
+
+    def gradient(self, p, h=0.0008): return Clay.gradient(self, p, h)
+
+    def bounds(self): return vec(-0.024, 1.542, 0.066), vec(0.024, 1.592, 0.106)
+
+
+points, faces, normals = clay_mesh(Knot(), 2600)
 body.add(points, faces, normals, tie, silk, 'peito')
 
 panel = rounded([(-0.013, 1.140, 0.0), (0.105, 1.140, 0.0), (0.105, 0.846, 0.0), (-0.011, 0.846, 0.075)], 0.008)
-points, faces, normals = patch(panel, front, lambda p: 0.0065 * (1 - smoothstep(0.030, 0.1, p[:, 0])) - 0.0020, cloth_normal, 0.010, 0.006)
+points, faces, normals = patch(panel, front, lambda p: 0.0065 * (1 - smoothstep(0.030, 0.1, p[:, 0])) - 0.0020 - 0.0090 * smoothstep(1.075, 1.135, p[:, 1]) * smoothstep(0.012, 0.034, p[:, 0]), cloth_normal, 0.010, 0.006)
 body.add(points, faces, normals, suit, wool, torso_skin)
 for x in (-1, 1):
     flap = rounded([(x * 0.066, 1.012, 0.0), (x * 0.140, 1.024, 0.0), (x * 0.142, 0.978, 0.010), (x * 0.066, 0.966, 0.010)], 0.006)
@@ -304,59 +515,25 @@ for y in (1.108, 1.012):
     disc(vec(0.002, y, z), (0, 0, 1), 0.0095, 0.0036, button, silk, torso_skin)
 
 
-def sleeve(points3, lower, twist, back):
-    a, b, c = points3
-    path = [a + vec(0.002 if a[0] > 0 else -0.002, 0.020, 0.0), a + vec(0, 0.012, 0), a + (b - a) * 0.08, a + (b - a) * 0.3, a + (b - a) * 0.6]
-    bend = unit(b - a) @ unit(c - b)
-    reach = 0.10 if bend > 0.8 else 0.075
-    path += [b - unit(b - a) * reach, b + (back * 0.004), b + unit(c - b) * reach]
-    path += [b + (c - b) * 0.6, b + (c - b) * 0.82, c - unit(c - b) * 0.012]
-    path = np.array(path)
-    line = path3(path, 46)
-    along = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(line, axis=0), axis=1))])
-    along /= along[-1]
-    sizes = curve([(0, 0.010, 0.012), (0.012, 0.034, 0.044), (0.035, 0.0455, 0.0610), (0.075, 0.0520, 0.0690), (0.16, 0.0535, 0.0690), (0.32, 0.0495, 0.0605), (0.52, 0.0455, 0.0530), (0.75, 0.0400, 0.0445), (1.0, 0.0345, 0.0385)], along)
-    points, faces = tube(line, [tuple(s) for s in sizes], 40, (0, 0, 1), False, 2.1)
-    faces = outward(points, faces)
-    last = points[-40:]
-    lip_ring = last * 0.93 + last.mean(axis=0) * 0.07 - unit(c - b) * 0.004
-    deep = last * 0.90 + last.mean(axis=0) * 0.10 - unit(c - b) * 0.05
-    count = len(points)
+def sleeve_end(points, faces, line, count, way):
+    last = points[-count:]
+    lip_ring = last * 0.93 + last.mean(axis=0) * 0.07 - way * 0.004
+    deep = last * 0.90 + last.mean(axis=0) * 0.10 - way * 0.05
+    total = len(points)
     points = np.concatenate([points, lip_ring, deep])
-    extra = grid_faces(3, 40, True)
-    first = np.concatenate([np.arange(count - 40, count), np.arange(count, count + 80)])
-    extra = first[extra]
-    faces = np.concatenate([faces, extra if np.all(outward_like(points, faces, extra)) else extra[:, ::-1]])
+    first = np.concatenate([np.arange(total - count, total), np.arange(total, total + count * 2)])
+    extra = first[grid_faces(3, count, True)]
+    extra = extra if (grid_faces(2, count, True)[0] == faces[0]).all() else extra[:, ::-1]
+    faces = np.concatenate([faces, extra])
     crown = len(points)
     points = np.concatenate([points, [line[0] + vec(0, 0.003, 0)]])
-    lid = np.array([(crown, s, (s + 1) % 40) for s in range(40)])
+    lid = np.array([(crown, s, (s + 1) % count) for s in range(count)])
     n = np.cross(points[lid[0, 1]] - points[crown], points[lid[0, 2]] - points[crown])
     return points, np.concatenate([faces, lid if n[1] > 0 else lid[:, ::-1]])
 
 
-def outward_like(points, faces, extra):
-    a = points[extra[0]]
-    center = points[extra[0]].mean(axis=0)
-    axis = points[-40:].mean(axis=0)
-    n = np.cross(a[1] - a[0], a[2] - a[0])
-    down = points[-120:-80].mean(axis=0) - points[-160:-120].mean(axis=0)
-    return n @ down > 0
-
-
-def arm_skin(points3, upper, fore, hand, soft=0.055):
-    a, b, c = points3
-
-    def skin_of(points):
-        way = unit(unit(b - a) + unit(c - b))
-        bend = smoothstep(-soft, soft, (points - b) @ way)
-        top = 1 - smoothstep(-0.03, 0.10, (points - a) @ unit(b - a))
-        return {'peito': top * 0.55, upper: (1 - bend) * (1 - top * 0.55), fore: bend * (1 - top * 0.55)}
-    return skin_of
-
-
-right, left = (shoulder, elbow, wrist), tuple(flip(p) for p in free)
-for joints, names, back in ((right, ('bracoD', 'antebracoD', 'maoD'), unit(elbow - (shoulder + wrist) / 2)), (left, ('bracoE', 'antebracoE', 'maoE'), vec(0, 0, -1))):
-    points, faces = sleeve(joints, None, 0, back)
+for joints, names, (points, faces, line, columns) in ((right, ('bracoD', 'antebracoD', 'maoD'), sewn[0]), (left, ('bracoE', 'antebracoE', 'maoE'), sewn[1])):
+    points, faces = sleeve_end(points, faces, line, columns, unit(joints[2] - joints[1]))
     body.mesh(points, faces, suit, wool, arm_skin(joints, *names))
     way = unit(joints[2] - joints[1])
     cuff, cuff_faces = tube([joints[2] - way * 0.05, joints[2] - way * 0.004, joints[2] + way * 0.0025, joints[2] + way * 0.003, joints[2] - way * 0.02], [(0.0300, 0.0335), (0.0300, 0.0335), (0.0297, 0.0332), (0.0280, 0.0315), (0.0265, 0.030)], 36, (0, 0, 1), False, 2.1)
@@ -374,24 +551,24 @@ leg_rings = [
     (0.330, 0.0, 0.0545, 0.0660, 0.0),
     (0.530, 0.0, 0.0610, 0.0700, 0.0),
     (0.700, 0.0, 0.0730, 0.0830, 0.0),
-    (0.800, 0.0, 0.0780, 0.0900, 0.0),
-    (0.850, 0.0, 0.0760, 0.0890, 0.0),
-    (0.900, 0.0, 0.0700, 0.0840, 0.0),
+    (0.790, 0.0, 0.0750, 0.0850, 0.0),
+    (0.850, 0.0, 0.0690, 0.0770, 0.0),
+    (0.900, 0.0, 0.0620, 0.0700, 0.0),
     (0.960, 0.0, 0.0560, 0.0640, 0.0),
 ]
 
 
 def trouser(side):
-    sides = 44
-    heights = np.concatenate([np.linspace(0.036, 0.14, 8, endpoint=False), np.linspace(0.14, 0.955, 38)])
+    turns = spread([0.0, -math.pi, 1.571, -1.571], 56, 0.030)
+    sides = len(turns)
+    heights = np.concatenate([np.linspace(0.036, 0.20, 28, endpoint=False), np.linspace(0.20, 0.955, 84)])
     points = []
     for y in heights:
         _, rx, rz, _ = curve(leg_rings, max(y, 0.092))[0]
         cx = 0.095 - 0.004 * smoothstep(0.1, 0.9, y) - 0.006 * smoothstep(0.8, 1.0, y)
         cz = 0.010 * math.exp(-((y - 0.5) / 0.22) ** 2) - 0.008 * smoothstep(0.75, 1.0, y) - 0.004 * (1 - smoothstep(0.1, 0.4, y))
         break_line = 0.0045 * math.exp(-((y - 0.115) / 0.022) ** 2)
-        for s in range(sides):
-            t = s * math.tau / sides
+        for t in turns:
             x, z = math.sin(t), math.cos(t)
             k = (abs(x) ** 2.15 + abs(z) ** 2.15) ** (-1 / 2.15)
             crease = math.exp(-(x / 0.16) ** 2) * (0.0065 if z > 0 else 0.0050) * (1 - smoothstep(0.86, 0.98, y))
@@ -400,6 +577,21 @@ def trouser(side):
     points = np.array(points)
     faces = grid_faces(len(heights), sides, True)
     faces = faces[:, ::-1] if side < 0 else faces
+    turn, y = np.tile(turns, len(heights)), points[:, 1]
+    ahead, outer = np.cos(turn), np.sin(turn)
+    odd = rosto.cloud(points * vec(13, 8, 13) + side * 3.1, 13) - 0.5
+    fine = rosto.cloud(points * vec(30, 18, 30), 14) - 0.5
+    out = 0.0040 * odd + 0.0012 * fine
+    out += 0.0050 * ripple((y - 0.115 + 0.020 * outer * side - 0.012 * ahead) / 0.025 * math.pi / 2 + odd * 2.2) * bump(y, 0.108, 0.036) * smoothstep(-0.9, 0.4, ahead)
+    out += 0.0036 * ripple((y - 0.21 + 0.035 * outer) / 0.045 * math.pi / 2 + odd * 3) * bump(y, 0.215, 0.050) * smoothstep(0.4, -0.6, ahead)
+    out += 0.0044 * ripple((y - 0.53 - 0.030 * outer * side) / 0.040 * math.pi / 2 + odd * 3) * bump(y, 0.525, 0.060) * smoothstep(0.35, -0.6, ahead)
+    out += 0.0026 * ripple((y - 0.60 + 0.060 * outer) / 0.055 * math.pi / 2 + odd * 3 + 1) * bump(y, 0.60, 0.070) * smoothstep(-0.2, 0.7, ahead)
+    out += 0.0040 * ripple((y - 0.82 + 0.10 * outer * side) / 0.050 * math.pi / 2 + odd * 2.6) * bump(y, 0.80, 0.055) * smoothstep(0.5, -0.5, outer * side)
+    out -= 0.0004 * (seam_line(turn, 1.571, 0.030) + seam_line(turn, -1.571, 0.030))
+    out *= smoothstep(0.036, 0.060, y) * (1 - 0.55 * seam_line(turn, 0.0, 0.12))
+    normal = shaded(points, faces)[2]
+    if np.sum(normal * (points - vec(side * 0.094, 0, 0)) * vec(1, 0, 1)) < 0: normal = -normal
+    points += normal * out[:, None]
     first = points[:sides]
     rim = first * vec(0.94, 1, 0.94) + first.mean(axis=0) * vec(0.06, 0, 0.06)
     deep = rim * vec(0.96, 1, 0.96) + rim.mean(axis=0) * vec(0.04, 0, 0.04) + vec(0, 0.06, 0)
@@ -541,7 +733,7 @@ relaxed()
 gripping()
 
 
-rosto.build(body, look, 11000 if quick else 17000)
+if 'semrosto' not in sys.argv: rosto.build(body, look, 11000 if quick else 17000)
 
 umbrella = Body()
 top, radius, depth, ribs = 0.762, 0.575, 0.205, 8
@@ -555,7 +747,10 @@ def rib_point(k, r):
     return np.array([math.sin(a) * reach, y, math.cos(a) * reach])
 
 
-def gore(k, drop, rows=22, columns=15):
+canopyColumns = 11
+
+
+def gore(k, drop, rows=14, columns=canopyColumns):
     points = []
     for i in range(rows):
         r = i / (rows - 1)
@@ -579,8 +774,8 @@ for k in range(ribs):
     umbrella.mesh(outer, faces, cloth, silk, 'cabo')
     lower, _ = gore(k, 0.0022)
     umbrella.mesh(lower, faces[:, ::-1], under, matte, 'cabo')
-    edge = np.concatenate([outer[-15:], lower[-15:]])
-    band = grid_faces(2, 15, False)
+    edge = np.concatenate([outer[-canopyColumns:], lower[-canopyColumns:]])
+    band = grid_faces(2, canopyColumns, False)
     umbrella.mesh(edge, np.concatenate([band]), cloth, matte, 'cabo')
     umbrella.mesh(edge, np.concatenate([band[:, ::-1]]), cloth, matte, 'cabo')
     line = np.array([rib_point(k, r) + vec(0, top - 0.0048, 0) for r in np.linspace(0.03, 1.0, 16)])
@@ -627,8 +822,8 @@ for item in (body, umbrella):
     item.faces[wrong] = item.faces[wrong][:, ::-1]
 open_pose.faces = umbrella.faces
 zero = np.zeros(3)
-rays = 24 if quick else 80
-bake(body, [(body, zero), (open_pose, zero)], rays, lift=np.where(body.looks[:, 0] == wool[0], 0.0105, np.where(body.looks[:, 0] == face[0], 0.0025, 0.004)))
+rays = 20 if 'semrosto' in sys.argv else 24 if quick else 56
+bake(body, [(body, zero), (open_pose, zero)], np.where(body.looks[:, 0] == 0.58, min(rays, 14), rays), lift=np.where(body.looks[:, 0] == wool[0], 0.0105, np.where(body.looks[:, 0] == face[0], 0.0025, 0.004)))
 bake(open_pose, [(open_pose, zero), (body, zero)], rays, lift=np.full(len(open_pose.points), 0.004))
 smooth_shade(body, 1 if not quick else 2)
 calm = body.shade.copy()
@@ -638,13 +833,20 @@ smooth_shade(open_pose, 1)
 umbrella.shade = open_pose.shade
 print('SOMBREADO', round(time.time() - started, 1), 's')
 
-write('VULTO/figura' + mark, bones, {'corpo': body}, {'mao': grip, 'haste': grip + lean, 'olhos': vec(0, 1.7845, 0.078)})
+figure_marks = {'mao': grip, 'haste': grip + lean, 'olhos': vec(0, 1.7845, 0.078)}
+if 'semrosto' in sys.argv: write = lambda *a: None
+else:
+    import pickle
+    with open(os.path.join(root, 'shots', 'alto.pkl'), 'wb') as store: pickle.dump((body, bones, figure_marks), store)
+if 'pesado' in sys.argv: write('VULTO/figura_b', bones, {'corpo': body}, figure_marks)
 write('VULTO/guarda_chuva', {'cabo': ('', (0, 0, 0))}, {'pano': umbrella}, {'copa': vec(0, top, 0), 'borda': vec(radius, top - depth, 0)})
 
+if 'cinza' in sys.argv:
+    for item in (body, open_pose): item.colors = np.where((item.colors[:, 1] < 0.03)[:, None], 0.30, item.colors)
 if 'fotos' in sys.argv:
     folder = os.path.join(root, 'shots', '')
     show(body, zero, 'corpo')
-    show(open_pose, zero, 'guarda')
+    if 'semguarda' not in sys.argv: show(open_pose, zero, 'guarda')
     wanted = sys.argv[sys.argv.index('fotos') + 1].split(',') if len(sys.argv) > sys.argv.index('fotos') + 1 else ['frente', 'lado', 'costas', 'rosto', 'meio', 'maos']
     shots = {
         'frente': ((0.6, 1.5, 5.6), (0.05, 1.12, 0), 70, (620, 1000)),
@@ -660,6 +862,12 @@ if 'fotos' in sys.argv:
         'gola': ((0.12, 1.62, 0.85), (0.0, 1.52, 0.05), 95, (900, 700)),
         'ombro': ((-0.75, 1.80, 0.55), (-0.08, 1.56, 0.0), 95, (1000, 900)),
         'ombro2': ((0.35, 1.95, -0.85), (0.0, 1.57, 0.0), 95, (1000, 900)),
+        'tronco': ((0.9, 1.45, 2.2), (0.0, 1.25, 0.05), 80, (900, 1100)),
+        'atras': ((-0.7, 1.45, -2.2), (0.0, 1.25, 0.0), 80, (900, 1100)),
+        'braco': ((1.3, 1.35, 0.9), (0.2, 1.30, 0.08), 85, (900, 1100)),
+        'calca': ((0.8, 0.6, 2.2), (0.0, 0.45, 0.0), 75, (900, 1100)),
+        'cotovelo': ((1.1, 1.25, -0.5), (0.24, 1.20, 0.02), 95, (900, 900)),
+        'gola2': ((0.55, 1.72, 0.75), (0.02, 1.52, 0.05), 90, (900, 900)),
         'baixo': ((0.3, 0.2, 2.6), (0.05, 1.7, 0), 60, (900, 900)),
         'cima': ((0.8, 3.4, 2.4), (0.05, 1.7, 0), 60, (900, 900)),
     }
