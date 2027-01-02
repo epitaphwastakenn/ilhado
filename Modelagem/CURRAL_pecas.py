@@ -20,7 +20,6 @@ def cerca_madeira():
     log(c, 0, 0, -0.45, 1.36, 0.105, 'BarkDark', 'LogEnd', 9, 0, 2.2)
     c.ring((0, 0, 1.0), 0.102, 0.012, 'Rope', 10, 4)
     c.ring((0, 0, 1.024), 0.101, 0.012, 'Rope', 10, 4)
-    straw(c, (0, 0, 0.02), (0.13, 0.13), 6, 3.0, 0.2, 1.6, ('GrassMid', 'GrassDark', 'Hay'))
     c.done('Canto')
 
 
@@ -240,6 +239,7 @@ def casinha_ovelha():
     boardroof(s, -w / 2 - 0.2, w / 2 + 0.2, d / 2 + 0.22, 1.27, -d / 2 - 0.3, 1.86, 7, shingles, 3, 0.04)
     s.cushion((0, 0.1, 0.03), (w - 0.25, d - 0.25, 0.14), 'HayDark', 0.06, 0.02, None, 5)
     straw(s, (0, -0.1, 0.11), (1.05, 0.8), 80, 21, 0.22)
+    s.tube([(-w / 2 + 0.14, -d / 2 + 0.1, 0.07), (0, -d / 2 + 0.09, 0.075), (w / 2 - 0.14, -d / 2 + 0.1, 0.07)], [0.075, 0.07, 0.078], 8, 'BarkLight')
     for x in (-1, 1): s.beam((x * (w / 2 - 0.06), -d / 2 + 0.06, 1.3), (x * (w / 2 - 0.5), -d / 2 + 0.06, 1.68), 0.07, 0.06, 'WoodDark', 0.006, (0, 1, 0), None, 1)
     s.done('Corpo')
 
@@ -375,7 +375,11 @@ def silo():
         for x in lx: s.beam((x, r - 0.05, z), (x, r + 0.13, z), 0.03, 0.03, 'MetalDark', 0.0, (0, 0, 1))
     s.beam((0, -0.05, 0.5), (0, -0.62, 0.3), 0.26, 0.05, 'MetalLight', 0.006, (1, 0, 0) if False else (0, 0, 1), None, 1)
     for x in (-0.13, 0.13): s.beam((x, -0.05, 0.55), (x, -0.62, 0.35), 0.025, 0.13, 'MetalLight', 0.004, (0, 0, 1), None, 1)
-    s.cushion((0, -0.78, 0.03), (0.6, 0.45, 0.16), 'Gold', 0.07, 0.05, None, 4)
+    s.lathe([(0.34, -0.06, 'HayDark'), (0.32, 0.0, 'Gold'), (0.2, 0.07, 'PlasterOchre'), (0.09, 0.15, 'Gold'), (0, 0.19, 'Gold')], 11, Matrix.Translation((0, -0.74, 0)))
+    for i in range(34):
+        a = math.tau * noise(i * 1.9)
+        d = 0.08 + 0.42 * noise(i * 3.7)
+        s.blob((math.cos(a) * d, -0.74 + math.sin(a) * d * 0.8, max(0.008, 0.185 - d * 0.62)), (0.016, 0.011, 0.01), ('Gold', 'PlasterOchre', 'HotSpark' if False else 'HayDark')[i % 3], i, 0.0, 1, spin('Z', i * 47))
     s.box((0, -r - 0.02, 1.7), (0.5, 0.03, 0.34), 'PlasterCream', 0.006, None, None, 1)
     s.panel([(-0.03, 1.56), (0.03, 1.56), (0.05, 1.72), (0.09, 1.78), (0.03, 1.77), (0, 1.84), (-0.03, 1.77), (-0.09, 1.78), (-0.05, 1.72)], 0.014, facing((0, -r - 0.032, 0), (0, -1, 0)), 'HayDark', 0.0)
     s.done('Corpo')
@@ -395,7 +399,6 @@ def bedframe(s):
 def canteiro():
     s = Shape()
     bedframe(s)
-    straw(s, (0.9, -0.95, 0.01), (0.5, 0.12), 12, 5, 0.18, 0.8, ('GrassMid', 'GrassDark', 'Hay'))
     s.done('Corpo')
 
 

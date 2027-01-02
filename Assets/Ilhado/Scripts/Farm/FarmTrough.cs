@@ -227,7 +227,7 @@ namespace Ilhado
         [Rpc(SendTo.ClientsAndHost)]
         void PouredRpc()
         {
-            Sfx.PlayAt(isWater ? SfxId.Splash : SfxId.InventoryMove, transform.position, 0.7f, 1f, 18f);
+            Sfx.PlayAt(isWater ? SfxId.BucketFill : SfxId.TroughPour, transform.position, 0.7f, 1f, 18f);
             if (piece != null) piece.Nudge(0.1f);
         }
 

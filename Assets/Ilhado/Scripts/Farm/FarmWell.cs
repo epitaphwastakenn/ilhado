@@ -47,7 +47,7 @@ namespace Ilhado
         {
             pulledAt = Time.time;
             enabled = true;
-            Sfx.PlayAt(SfxId.Splash, transform.position, 0.7f, 0.85f, 18f);
+            Sfx.PlayAt(SfxId.BucketFill, transform.position, 0.7f, 0.85f, 18f);
         }
 
         void Update()

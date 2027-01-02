@@ -266,7 +266,7 @@ namespace Ilhado
                 Check(line.Count - begin == 5, $"{id} no morro: {line.Count - begin} de 5 emendadas");
                 if (line.Count > begin + 2) Snap(map + id, line[begin + 2].center, 6.5f, 1.6f, 200f);
             }
-            string[] loose = { "cocho", "bebedouro", "ninho", "galinheiro", "casinha_ovelha", "baia_cavalo", "viveiro", "fardo_feno", "silo", "canteiro", "canteiro_trelica", "espantalho", "poco", "colmeia", "moinho_vento", "moinho_mao", "forno_barro", "placa_texto", "varal_luz" };
+            string[] loose = { "cocho", "bebedouro", "ninho", "galinheiro", "casinha_ovelha", "baia_cavalo", "viveiro", "fardo_feno", "silo", "canteiro", "canteiro_trelica", "espantalho", "poco", "colmeia", "moinho_vento", "moinho_mao", "forno_barro", "fogao_lenha", "mesa_preparo", "batedeira", "placa_texto", "varal_luz" };
             Vector3 yard = site + new Vector3(0f, 0f, 24f);
             Clear(yard, 34f);
             yield return new WaitForSeconds(0.4f);

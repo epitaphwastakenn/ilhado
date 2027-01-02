@@ -218,7 +218,7 @@ def moinho_vento():
     s.beam((0.82, -1.0, 1.55), (0.82, -1.52, 1.16), 0.2, 0.12, 'WoodLight', 0.006, (1, 0, 0) if False else (0, 0, 1), None, 1)
     s.cushion((0.82, -1.68, 0.38), (0.46, 0.4, 0.82), 'Canvas', 0.13, 0.03, None, 6)
     s.lathe([(0.17, 0.72, 'Canvas'), (0.2, 0.86, 'Canvas'), (0.17, 0.87, 'Canvas'), (0.15, 0.8, 'PlasterWhite'), (0, 0.84, 'PlasterWhite')], 12, Matrix.Translation((0.82, -1.68, 0)), (False, False))
-    for h in (2.6, 3.7):
+    for h in (3.0, 3.95):
         r = 1.06 - (h - 2.6) * 0.1
         s.box((0, -r + 0.05, h), (0.4, 0.16, 0.5), 'WoodDark', 0.008, None, None, 1)
         s.box((0, -r - 0.035, h), (0.3, 0.02, 0.4), 'Black', 0.0)
@@ -449,12 +449,15 @@ def colmeia():
         s.blob((x, y, z + 0.012), (0.019, 0.011, 0.011), 'Gold', k, 0.0, 1, turn)
         s.blob(Vector((x, y, z + 0.012)) + turn @ Vector((0.008, 0, 0)), (0.006, 0.0125, 0.0125), 'Black', k, 0.0, 1, turn)
         for d in (-1, 1): s.blob(Vector((x, y, z + 0.024)) + turn @ Vector((-0.003, d * 0.012, 0)), (0.008, 0.013, 0.003), 'White', k, 0.0, 1, turn)
-    straw(s, (0, -0.1, 0.0), (0.4, 0.4), 16, 4, 0.2, 1.5, ('GrassMid', 'GrassDark', 'GrassLight'))
-    for k in range(5):
-        a = k * 1.3
-        p = Vector((math.cos(a) * 0.42, math.sin(a) * 0.42, 0))
-        s.tube([p + Vector((0, 0, -0.1)), p + Vector((0.01, 0, 0.2))], 0.006, 4, 'GrassDark')
-        s.lathe([(0.008, 0.2, 'BlossomYellow'), (0.045, 0.215, ('BlossomPink', 'PlasterWhite')[k % 2]), (0.02, 0.222, 'BlossomYellow'), (0, 0.232, 'BlossomYellow')], 7, Matrix.Translation(p + Vector((0.01, 0, 0))))
+    turn = spin('X', -16)
+    for dx in (-0.2, 0.2): s.box(Vector((0.02, -0.42, 0.13)) + turn @ Vector((dx, 0, 0)), (0.03, 0.03, 0.3), 'PlankLight', 0.003, turn, None, 1)
+    for dz in (-0.14, 0.14): s.box(Vector((0.02, -0.42, 0.13)) + turn @ Vector((0, 0, dz)), (0.5 if dz > 0 else 0.43, 0.03, 0.03), 'PlankLight', 0.003, turn, None, 1)
+    s.box(Vector((0.02, -0.42, 0.13)) + turn @ Vector((0, 0, 0)), (0.38, 0.016, 0.26), 'PlasterOchre', 0.0, turn)
+    for r in range(5):
+        for c in range(7):
+            if noise(r * 7 + c) > 0.86: continue
+            place = Matrix.Translation(Vector((0.02, -0.42, 0.13)) + turn @ Vector((-0.165 + c * 0.054 + (0.027 if r % 2 else 0), -0.008, -0.1 + r * 0.05))) @ turn.to_4x4() @ spin('X', 90).to_4x4()
+            s.lathe([(0.024, 0, 'Gold'), (0.021, 0.007, 'Gold'), (0.0, 0.004, 'HayDark')], 6, place, (False, False))
     s.done('Corpo')
 
 
@@ -464,7 +467,6 @@ def placa_texto():
     for k, z in enumerate((1.0, 1.2, 1.4)): s.box(((noise(k) - 0.5) * 0.04, -0.02, z), (1.42 - 0.03 * (k % 2), 0.045, 0.195), ('PlankLight', 'WoodLight', 'PlankLight')[k], 0.008, None, None, 1)
     for x in (-0.5, 0.5):
         for z in (1.0, 1.2, 1.4): nail(s, x, -0.045, z, (0, -1, 0), 0.013)
-    straw(s, (0, 0.03, 0.0), (0.62, 0.1), 22, 4, 0.22, 2.2, ('GrassMid', 'GrassDark', 'GrassLight'))
     s.done('Corpo')
 
 
@@ -474,7 +476,6 @@ def varal_luz():
         log(s, x, 0, -0.45, 2.62, 0.065, 'BarkLight', 'LogEnd', 8, 0, x + 4)
         s.ring((x, 0, 2.5), 0.066, 0.012, 'Rope', 10, 5)
         s.tube([(x, -0.05, 2.5), (x * 0.985, -0.09, 2.5)], 0.01, 5, 'MetalDark')
-        straw(s, (x, 0, 0), (0.12, 0.12), 8, x + 6, 0.2, 2.0, ('GrassMid', 'GrassDark', 'Hay'))
     sag = lambda x: 2.5 - 0.34 * (1 - (x / 1.97) ** 2)
     s.tube([(-1.97 + 3.94 * k / 20, -0.09, sag(-1.97 + 3.94 * k / 20)) for k in range(21)], 0.009, 4, 'Black')
     for k in range(9):

@@ -6,6 +6,7 @@ import CURRAL_pecas, CURRAL_casas
 
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 photo = '-foto' in args
+close = '-perto' in args
 wanted = [a for a in args if not a.startswith('-')]
 shots = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'shots', 'curral')
 os.makedirs(shots, exist_ok=True)
@@ -32,5 +33,5 @@ for build in CURRAL_pecas.models + CURRAL_casas.models:
             bpy.context.scene.collection.objects.link(twin)
             o.location.x, twin.location.x = -half, half
     bpy.context.view_layer.update()
-    preview(os.path.join(shots, name + '.png'), (150, 325), 16, 420)
+    preview(os.path.join(shots, name + '.png'), (325, 205) if close else (150, 325), 22 if close else 16, 760 if close else 420, None, 1.25 if close else 1.0)
 print('FEITO', 'erros:', bad)

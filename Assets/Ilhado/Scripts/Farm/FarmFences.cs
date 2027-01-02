@@ -32,6 +32,7 @@ namespace Ilhado
         static readonly Vector2Int[] sides = { new Vector2Int(1, 0), new Vector2Int(-1, 0), new Vector2Int(0, 1), new Vector2Int(0, -1) };
         static bool dirty = true;
         static int nextPen = 1;
+        static Rect reach;
 
         public static IReadOnlyList<FenceSection> all => fences;
         public static int version { get; private set; }
@@ -118,6 +119,7 @@ namespace Ilhado
             pens.Clear();
             openCells.Clear();
             foreach (List<int> bucket in buckets.Values) bucket.Clear();
+            reach = new Rect(float.MaxValue, float.MaxValue, 0f, 0f);
             BuildingSystem building = Game.building;
             if (building == null) return;
             IReadOnlyList<StructurePiece> pieces = building.structures;
@@ -159,6 +161,11 @@ namespace Ilhado
             Vector3 a = piece.place + along * from;
             Vector3 b = piece.place + along * to;
             int index = lines.Count;
+            float left = Mathf.Min(a.x, b.x);
+            float near = Mathf.Min(a.z, b.z);
+            float right = Mathf.Max(a.x, b.x);
+            float far = Mathf.Max(a.z, b.z);
+            reach = index == 0 ? Rect.MinMaxRect(left, near, right, far) : Rect.MinMaxRect(Mathf.Min(reach.xMin, left), Mathf.Min(reach.yMin, near), Mathf.Max(reach.xMax, right), Mathf.Max(reach.yMax, far));
             lines.Add(new Line { a = new Vector2(a.x, a.z), b = new Vector2(b.x, b.z), low = piece.place.y - 1.4f, high = piece.place.y + rise });
             int x0 = Mathf.FloorToInt(Mathf.Min(a.x, b.x) / bucketSize);
             int x1 = Mathf.FloorToInt(Mathf.Max(a.x, b.x) / bucketSize);
@@ -239,7 +246,7 @@ namespace Ilhado
         public static FarmPen PenAt(Vector3 point)
         {
             Rebuild();
-            if (lines.Count == 0) return null;
+            if (lines.Count == 0 || !reach.Contains(new Vector2(point.x, point.z))) return null;
             var start = new Vector2Int(Mathf.FloorToInt(point.x / cellSize), Mathf.FloorToInt(point.z / cellSize));
             if (Blocks(point, CenterOf(start, point.y)))
             {
@@ -275,7 +282,7 @@ namespace Ilhado
                 if (terrain != null) here.y = terrain.GroundHeight(here.x, here.z, height) + 0.4f;
                 pen.spots.Add(new Vector2(here.x, here.z));
                 sum += new Vector2(here.x, here.z);
-                if (pen.spots.Count > largestPen)
+                if (pen.spots.Count > largestPen || !reach.Contains(new Vector2(here.x, here.z)))
                 {
                     openCells.UnionWith(pen.cells);
                     return null;

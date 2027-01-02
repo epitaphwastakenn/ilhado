@@ -11,6 +11,7 @@ namespace Ilhado.EditorTools
         sealed class FarmDesign
         {
             public string id;
+            public string folder = "CURRAL";
             public string name;
             public string description;
             public PieceKind kind = PieceKind.Placeable;
@@ -71,6 +72,9 @@ namespace Ilhado.EditorTools
             yield return new FarmDesign { id = "moinho_vento", name = "Moinho de Vento", description = "Vira para o vento e gira mais rápido na ventania. Mói trigo e milho.", masculine = true, health = 1500f, cost = new[] { ("madeira", 50), ("pedra", 40), ("metal", 8), ("corda", 3) }, debris = "bloco", bounds = Box(0f, 3f, 0f, 3.1f, 6f, 3.1f), boxes = new[] { Box(0f, 0.3f, 0f, 2.9f, 1f, 1.5f), Box(0f, 0.3f, 0f, 1.5f, 1f, 2.9f), Box(0f, 0.3f, 0f, 2.3f, 1f, 2.3f), Box(0f, 2f, 0f, 2f, 2.6f, 2f), Box(0f, 4.2f, 0f, 1.6f, 2f, 1.6f), Box(0f, 5.5f, 0f, 1.4f, 0.9f, 1.4f), Box(-0.82f, 0.4f, 1.68f, 0.46f, 0.85f, 0.42f), Box(0f, 0.25f, 1.5f, 1f, 0.6f, 0.34f), Box(0f, 0.05f, 1.8f, 1f, 0.5f, 0.34f) }, setup = Windmill };
             yield return new FarmDesign { id = "moinho_mao", name = "Moinho de Mão", description = "Duas pedras e um punho. Devagar, mas faz farinha em qualquer canto.", masculine = true, tier = BuildTier.Stone, health = 300f, cost = new[] { ("pedra", 10), ("madeira", 8) }, bounds = Box(0f, 0.55f, 0f, 1.05f, 1.1f, 1.05f), boxes = new[] { Box(0f, 0.46f, 0f, 0.92f, 0.96f, 0.92f) }, setup = (root, rig) => Station(root, "Mill", At(0f, 1.05f, 0.1f), At(0f, 0.34f, 0.74f)) };
             yield return new FarmDesign { id = "forno_barro", name = "Forno de Barro", description = "Forno a lenha redondo, com boca de tijolo. Assa pão, pizza, torta e bolo.", masculine = true, tier = BuildTier.Stone, health = 900f, cost = new[] { ("pedra", 30), ("madeira", 8) }, debris = "bloco", bounds = Box(0f, 0.95f, 0f, 1.6f, 1.95f, 1.6f), boxes = new[] { Box(0f, 0.36f, 0f, 1.56f, 0.86f, 1.56f), Box(0f, 1.1f, -0.22f, 1.3f, 0.66f, 0.9f), Box(0f, 1.66f, -0.28f, 0.34f, 0.6f, 0.34f), Box(0.52f, 1.05f, 0.45f, 0.2f, 0.55f, 0.5f), Box(-0.52f, 1.05f, 0.45f, 0.2f, 0.55f, 0.5f) }, setup = (root, rig) => Station(root, "Oven", At(0f, 1f, 0.75f), At(-0.2f, 0.8f, 0.2f), At(0.2f, 0.8f, 0.08f)) };
+            yield return new FarmDesign { id = "fogao_lenha", folder = "COZINHA", name = "Fogão a Lenha", description = "Forno de tijolo com chapa e chaminé, para dentro de casa. Assa dois pratos de uma vez: pão, pizza, bolo e o que couber na boca.", masculine = true, tier = BuildTier.Stone, health = 900f, cost = new[] { ("pedra", 24), ("metal", 8), ("madeira", 6) }, debris = "bloco", bounds = Box(0f, 1.04f, 0f, 1.44f, 2.08f, 0.86f), boxes = new[] { Box(0f, 0.46f, 0f, 1.42f, 0.92f, 0.82f), Box(-0.45f, 1.5f, -0.17f, 0.24f, 1.16f, 0.24f) }, setup = (root, rig) => Station(root, "Oven", At(0f, 1f, 0.1f), At(-0.24f, 0.425f, 0.06f), At(0.24f, 0.425f, 0.06f)) };
+            yield return new FarmDesign { id = "mesa_preparo", folder = "COZINHA", name = "Mesa de Preparo", description = "Tábua, facas e espaço para fazer bagunça. Sove a massa, monte sanduíches e esprema sucos aqui.", health = 420f, cost = new[] { ("madeira", 20), ("metal", 3) }, bounds = Box(0f, 0.8f, 0f, 1.46f, 1.6f, 0.78f), boxes = new[] { Box(0f, 0.46f, 0f, 1.44f, 0.92f, 0.74f), Box(0f, 1.26f, -0.34f, 1.44f, 0.7f, 0.07f) }, setup = (root, rig) => Station(root, "PrepTable", At(0f, 1.1f, 0f), At(0f, 0.94f, 0.1f), At(-0.42f, 0.92f, 0.16f)) };
+            yield return new FarmDesign { id = "batedeira", folder = "COZINHA", name = "Batedeira de Manteiga", description = "Barril, leite e braço. Faz manteiga, iogurte e sorvete, e dispensa academia.", health = 320f, cost = new[] { ("madeira", 14), ("metal", 2) }, bounds = Box(0f, 0.62f, 0f, 0.66f, 1.24f, 0.66f), boxes = new[] { Box(0f, 0.42f, 0f, 0.5f, 0.84f, 0.5f) }, setup = (root, rig) => Station(root, "Churn", At(0f, 0.9f, 0f), At(0.2f, 0.06f, 0.24f)) };
 
             yield return new FarmDesign { id = "placa_texto", name = "Placa com Texto", description = "Escreva o que quiser: o nome da fazenda, um aviso, uma ameaça ao ladrão de galinha.", health = 120f, cost = new[] { ("madeira", 5) }, bounds = Box(0f, 0.8f, 0f, 1.45f, 1.6f, 0.16f), boxes = new[] { Box(0f, 1.2f, 0f, 1.42f, 0.62f, 0.14f), Box(0.5f, 0.45f, -0.05f, 0.1f, 0.9f, 0.1f), Box(-0.5f, 0.45f, -0.05f, 0.1f, 0.9f, 0.1f) }, setup = Sign };
             yield return new FarmDesign { id = "pier", name = "Píer", description = "Módulo de 3 metros sobre estacas que descem até o fundo. Emenda nos quatro lados e tem cabeço para amarrar barco.", masculine = true, health = 700f, cost = new[] { ("madeira", 16), ("metal", 1) }, debris = "bloco", bounds = Box(0f, -0.1f, 0f, 3f, 0.3f, 3f), boxes = new[] { Box(0f, -0.12f, 0f, 3f, 0.24f, 3f), Box(1.36f, 0.14f, 0f, 0.15f, 0.28f, 0.15f), Box(-1.36f, 0.14f, 0f, 0.15f, 0.28f, 0.15f) }, setup = (root, rig) => root.AddComponent<FarmPier>().moorings = new[] { At(1.36f, 0.13f, 0f), At(-1.36f, 0.13f, 0f) } };
@@ -162,7 +166,8 @@ namespace Ilhado.EditorTools
             MethodInfo equip = typeof(BuildingBuilder).Assembly.GetType("Ilhado.EditorTools.KitchenStations")?.GetMethod("Equip", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
             if (equip != null && Enum.TryParse(kindName, out CraftingStationKind kind))
             {
-                equip.Invoke(null, new object[] { root, kind, work, foods });
+                object spot = equip.Invoke(null, new object[] { root, kind, work, foods });
+                foreach (Transform child in root.GetComponentsInChildren<Transform>(true)) if (child.name == "Pilao") spot?.GetType().GetField("plunger")?.SetValue(spot, child);
                 return;
             }
             var station = root.AddComponent<CraftingStation>();
@@ -226,7 +231,12 @@ namespace Ilhado.EditorTools
             farmMeshes.Clear();
             bool background = ShaderUtil.allowAsyncCompilation;
             ShaderUtil.allowAsyncCompilation = false;
-            foreach (FarmDesign design in FarmDesigns()) pieces.Add(CreatePiece(FarmSpec(design, context), context));
+            foreach (FarmDesign design in FarmDesigns())
+            {
+                if (pieces.Exists(piece => piece.id == design.id)) continue;
+                if (!System.IO.File.Exists("Assets/Ilhado/Modelos/" + design.folder + "/" + design.id + ".bytes")) Debug.LogWarning("[Builder] Fazenda sem o modelo " + design.id);
+                else pieces.Add(CreatePiece(FarmSpec(design, context), context));
+            }
             pieces.Add(CreatePiece(StringLights(context), context));
             ShaderUtil.allowAsyncCompilation = background;
         }
@@ -264,7 +274,7 @@ namespace Ilhado.EditorTools
 
         static Spec FarmSpec(FarmDesign design, Context context)
         {
-            BlenderModel model = BlenderModel.Load("CURRAL/" + design.id);
+            BlenderModel model = BlenderModel.Load(design.folder + "/" + design.id);
             var rig = new Dictionary<string, GameObject>();
             if (design.fenceLength > 0f) design.bounds = Box(0f, 0.6f, 0f, design.fenceLength, 1.25f, Mathf.Max(0.2f, design.fenceThickness));
             return new Spec

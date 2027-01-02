@@ -183,7 +183,7 @@ namespace Ilhado
             pass.Begin(leaves, current && Time.time - askedAt < DoorPass.askWindow ? DoorPass.openerSeconds : 0f);
             Stir();
             FarmFences.MarkDirty();
-            Sfx.PlayAt(current ? SfxId.DoorOpen : SfxId.DoorClose, transform.position + Vector3.up * 1.1f);
+            Sfx.PlayAt(bothWays ? current ? SfxId.GateOpen : SfxId.GateClose : current ? SfxId.DoorOpen : SfxId.DoorClose, transform.position + Vector3.up * 1.1f);
             if (Game.building != null) Game.building.MarkPhysicsDirty();
         }
 
