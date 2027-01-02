@@ -629,7 +629,7 @@ namespace Ilhado
             Vital(sb, "Vida", definition.health);
             Vital(sb, "Vida temporária", definition.temporaryHealth);
             Vital(sb, "Estamina", definition.stamina);
-            if (definition.portions > 1) Line(sb, "Serve", "<b>" + definition.portions + "</b> porções, valores de cada uma");
+            if (definition.portions > 1) Line(sb, "Serve", "<b>" + definition.portions + "</b> porções");
             if (definition.mealEffect != MealEffect.None) Line(sb, Meals.NameOf(definition.mealEffect), Meals.Explain(definition.mealEffect) + " por " + InventoryUi.Number(definition.mealSeconds / 60f) + " min");
             if (definition.numbSeconds > 0f) Line(sb, "Sem dor na perna", InventoryUi.Number(definition.numbSeconds) + " s");
             if (definition.isConsumable && definition.useTime > 0f) Line(sb, "Tempo de uso", InventoryUi.Number(definition.useTime) + " s");

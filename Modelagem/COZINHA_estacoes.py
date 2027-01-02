@@ -57,9 +57,9 @@ def range_oven():
     for a in (0.5, 2.6, 4.7): made.append(rod([(0.45 + math.cos(a) * 0.08, 0.17 + math.sin(a) * 0.08, 1.95), (0.45 + math.cos(a) * 0.09, 0.17 + math.sin(a) * 0.09, 2.04)], 0.008, iron, 5))
     made += [rod([(-0.5, -d / 2 - 0.055, 0.88), (0.5, -d / 2 - 0.055, 0.88)], 0.011, ['Brass', 'BrassDark'], 8)] + [rod([(x, -d / 2 - 0.02, 0.88), (x, -d / 2 - 0.06, 0.88)], 0.01, 'BrassDark', 6) for x in (-0.47, 0.47)]
     made += [box((0.19, 0.014, 0.2), (0.24, -d / 2 - 0.066, 0.79), ['ClothRed'], bevel=0.005), box((0.19, 0.016, 0.03), (0.24, -d / 2 - 0.066, 0.73), 'White', bevel=0.004)]
-    for k, (x, y, a) in enumerate([(-0.25, -0.1, 12), (0.02, -0.12, -8), (0.28, -0.08, 9), (-0.1, 0.02, -20), (0.16, 0.03, 16)]): made.append(rod([(x - 0.15 * math.cos(math.radians(a)), y - 0.15 * math.sin(math.radians(a)), 0.19 + 0.05 * (k > 2)), (x + 0.15 * math.cos(math.radians(a)), y + 0.15 * math.sin(math.radians(a)), 0.19 + 0.05 * (k > 2))], 0.036, ['BarkDark', 'Cinder', 'Soot'], 7))
-    glow = [ball((x, y, 0.165 + 0.03 * (k % 2)), (0.06, 0.05, 0.03), ['Ember', 'Fire', 'HotSpark'], 1, 0.4, seed=k) for k, (x, y) in enumerate([(-0.33, -0.05), (-0.14, -0.06), (0.1, -0.04), (0.34, -0.02), (0.0, 0.08), (-0.25, 0.12), (0.24, 0.13)])]
-    for k, (x, y, h) in enumerate([(-0.3, 0.05, 0.13), (-0.1, 0.1, 0.16), (0.1, 0.06, 0.14), (0.3, 0.08, 0.12)]): glow.append(lathe([(0, 0), (0.035, 0.02), (0.04, 0.05), (0.018, h * 0.75), (0, h)], ['Fire', 'HotSpark'] if k % 2 else ['Ember', 'Fire'], 7, (x, y, 0.19)))
+    for k, (x, y, a) in enumerate([(-0.25, -0.25, 12), (0.02, -0.27, -8), (0.28, -0.24, 9), (-0.1, -0.17, -20), (0.16, -0.16, 16)]): made.append(rod([(x - 0.15 * math.cos(math.radians(a)), y - 0.15 * math.sin(math.radians(a)), 0.19 + 0.05 * (k > 2)), (x + 0.15 * math.cos(math.radians(a)), y + 0.15 * math.sin(math.radians(a)), 0.19 + 0.05 * (k > 2))], 0.036, ['BarkDark', 'Cinder', 'Soot'], 7))
+    glow = [ball((x, y, 0.165 + 0.03 * (k % 2)), (0.06, 0.05, 0.03), ['Ember', 'Fire', 'HotSpark'], 1, 0.4, seed=k) for k, (x, y) in enumerate([(-0.33, -0.3), (-0.14, -0.33), (0.13, -0.33), (0.34, -0.3), (0.0, 0.08), (-0.25, 0.12), (0.24, 0.13)])]
+    for k, (x, y, h) in enumerate([(-0.3, -0.2, 0.13), (-0.1, -0.13, 0.15), (0.1, -0.21, 0.14), (0.3, -0.16, 0.12)]): glow.append(lathe([(0, 0), (0.035, 0.02), (0.04, 0.05), (0.018, h * 0.75), (0, h)], ['Fire', 'HotSpark'] if k % 2 else ['Ember', 'Fire'], 7, (x, y, 0.19)))
     return [join('Corpo', made), join('Brilho', glow)]
 
 

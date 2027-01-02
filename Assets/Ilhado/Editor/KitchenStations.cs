@@ -78,7 +78,7 @@ namespace Ilhado.EditorTools
         static void AddKitchen(List<Spec> specs)
         {
             Spec fire = specs.FirstOrDefault(spec => spec.id == "fogueira");
-            if (fire != null) fire.components += (root, parts, ctx) => KitchenStations.Equip(root, CraftingStationKind.Campfire, new Vector3(0f, 0.8f, 0f), new Vector3(0f, 0.42f, 0f));
+            if (fire != null) fire.components += (root, parts, ctx) => KitchenStations.Equip(root, CraftingStationKind.Campfire, new Vector3(0f, 0.8f, 0f), new Vector3(0.095f, 0.18f, 0.54f));
         }
     }
 }

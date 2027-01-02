@@ -66,6 +66,7 @@ namespace Ilhado
                 {
                     Vector3 center = Ground(near + new Vector3(x * 12f, 0f, z * 12f));
                     if (center.y < Game.terrain.WaterLevelAt(center.x, center.z) + 1f) continue;
+                    if (Physics.CheckSphere(center + Vector3.up * 9.5f, 9f, Layers.worldMask | Layers.defaultMask | Layers.structureMask, QueryTriggerInteraction.Ignore)) continue;
                     float step = 0f;
                     for (int k = 0; k < 12; k++) step = Mathf.Max(step, Mathf.Abs(Ground(center + Quaternion.Euler(0f, k * 30f, 0f) * Vector3.forward * (k % 2 == 0 ? 3f : 6f)).y - center.y));
                     if (step >= worst) continue;
@@ -123,6 +124,7 @@ namespace Ilhado
                     continue;
                 }
                 yield return Stand(spot);
+                if (!spot.station.CanReach(player, CraftingStation.serverTolerance)) pilot.Note($"{spot.name} fora de alcance: jogador {player.transform.position:0.0} olho {player.eyePosition:0.0} estação {spot.station.workPosition:0.0}");
                 foreach (CraftingRecipe recipe in group) yield return Cook(spot, recipe, dishes);
             }
             dishes.Remove(Meals.burntId);
@@ -185,8 +187,11 @@ namespace Ilhado
                 while (plate != null && plate.IsSpawned && bites < 10)
                 {
                     player.vitals.food.Value = 20f;
+                    bool near = plate.ServerReach(player, plate.stack.Value.item);
                     plate.AskBite();
+                    yield return null;
                     bites++;
+                    if (!near) pilot.Note($"fora de alcance: jogador {player.transform.position:0.0} olho {player.eyePosition:0.0} prato {plate.transform.position:0.0} tapado {GroundLoot.Blocked(player, plate.transform.position)}");
                     if (player.vitals.food.Value < 20f + dish.food - 1f) break;
                     yield return new WaitForSeconds(0.55f);
                 }
@@ -197,6 +202,8 @@ namespace Ilhado
         static IEnumerator Effects()
         {
             player.vitals.godMode = false;
+            player.vitals.ServerMeal(MealEffect.Vigor, 5f);
+            yield return null;
             float walk = player.stats.Get(StatId.MoveSpeedPercent);
             foreach (MealEffect effect in System.Enum.GetValues(typeof(MealEffect)))
             {
@@ -356,7 +363,7 @@ namespace Ilhado
             }
             foreach (CookSpot spot in spots) for (int i = 0; i < spot.slots; i++) spot.ServerHurry(i, 48f);
             yield return new WaitForSeconds(2.5f);
-            CookSpot oven = spots.FirstOrDefault(entry => entry.station.kind == CraftingStationKind.Oven);
+            CookSpot oven = spots.LastOrDefault(entry => entry.station.kind == CraftingStationKind.Oven);
             if (oven != null) pilot.DroneShot("queimando_forno", oven.transform.position + oven.transform.forward * 1.7f + Vector3.up * 1.2f, oven.transform.position + Vector3.up * 0.6f, 50f, 600f);
             yield return new WaitForSeconds(0.4f);
             string[] menu = Game.data.crafting.recipes.Where(recipe => recipe.seconds > 0f).Select(recipe => recipe.result.id).Concat(new[] { Meals.burntId }).Distinct().ToArray();

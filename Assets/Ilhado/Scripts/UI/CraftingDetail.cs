@@ -565,6 +565,8 @@ namespace Ilhado
             pendingCraftable = row.craftable;
             pendingTimes = Times();
             pendingUntil = Time.unscaledTime + pendingTime;
+            RecipeBook.Seen(row.recipe);
+            row.PaintNew();
             if (InventoryBridge.Craft(row.recipeIndex, pendingTimes))
             {
                 Refresh();
