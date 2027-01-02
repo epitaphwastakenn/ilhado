@@ -90,6 +90,7 @@ namespace Ilhado.EditorTools
                 case "canhao_orbital": return WeaponModels.OrbitalUplink().Shift(new Vector3(0f, 0.126f, 0f));
                 case "toupeira": return Modeled("CAVERNA/toupeira");
                 case SupplyDropSystem.itemId: return Modeled("CARGA/sinalizador");
+                case MafiaRules.packageId: return Modeled("MAFIA/pacote_lacrado");
                 case TreasureSystem.itemId: return Modeled("TESOURO/mapa");
                 case FishBook.rodId:
                 case FishBook.bootId:

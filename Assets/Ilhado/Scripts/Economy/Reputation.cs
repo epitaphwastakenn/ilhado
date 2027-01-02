@@ -174,6 +174,11 @@ namespace Ilhado
             }
             counted[key] = Time.time;
             int change = (started ? wanted ? 0 : -killStep : killStep) + (wanted ? wantedStep : 0);
+            if (change < 0 && MafiaRules.FullSuit(killer))
+            {
+                Tell(killer, "Sua reputação não mudou: a Família apagou o rastro de " + name + ".", UiTheme.accent);
+                return;
+            }
             int before = killer.reputation.Value;
             killer.ServerSetReputation(before + change);
             int real = killer.reputation.Value - before;

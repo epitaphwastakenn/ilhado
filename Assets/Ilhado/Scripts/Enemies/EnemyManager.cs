@@ -96,10 +96,12 @@ namespace Ilhado
 
         void Update()
         {
+            FamilyDelivery.Tick();
             if (!Game.isServer) return;
             TickTraces(Time.deltaTime);
             nav.Tick(Time.deltaTime);
             PoliceWatch.Tick();
+            FamilyHunt.Tick(Time.deltaTime);
             TickRoamers(Time.deltaTime);
             TickGuests();
         }
@@ -205,6 +207,7 @@ namespace Ilhado
             if (!Game.isServer) return;
             bool fromPlayer = kind == AttackerKind.Player;
             if (fromPlayer && loudness >= 0.5f && flash) TraceOf(Game.FindPlayer(shooterId))?.MarkShot();
+            if (fromPlayer) MafiaRules.ReportShot(origin, Game.FindPlayer(shooterId), loudness);
             for (int i = 0; i < enemies.Count; i++)
             {
                 Enemy enemy = enemies[i];

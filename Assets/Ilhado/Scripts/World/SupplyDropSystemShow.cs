@@ -80,6 +80,7 @@ namespace Ilhado
         {
             marks.Clear();
             MarkCrates();
+            FamilyDelivery.AddMarks(marks);
             if (drops.Count == 0 && shows.Count == 0) return;
             for (int i = 0; i < shows.Count; i++) shows[i].seen = false;
             for (int i = 0; i < drops.Count; i++)

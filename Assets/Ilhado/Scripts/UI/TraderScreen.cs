@@ -136,8 +136,9 @@ namespace Ilhado
             shownPvp = DamageSystem.pvpEnabled;
             shownRest = Game.localPlayer != null && Game.localPlayer.bountyRests.Value;
             int discount = Reputation.Discount(shownFame);
-            bool visible = discount > 0 && !selling;
-            bool risky = visible && shownFame < 0 && shownPvp;
+            bool dressed = selling && MafiaRules.SellFactor(player) > 1f;
+            bool visible = discount > 0 && !selling || dressed;
+            bool risky = visible && !dressed && shownFame < 0 && shownPvp;
             UiKit.SetActive(famePanel, visible);
             UiKit.Stretch((RectTransform)scroll.transform, UiTheme.gapLarge, UiTheme.gapSmall, UiCoreStyle.headerHeight + tabsHeight + UiTheme.gap + (visible ? fameHeight + UiTheme.gapSmall : 0f), UiTheme.gapLarge);
             if (!visible) return;
@@ -146,6 +147,13 @@ namespace Ilhado
             float left = risky ? 66f : 20f;
             UiKit.Stretch(fameTitle.rectTransform, left, 14f, 8f, 26f);
             UiKit.Stretch(fameNote.rectTransform, left, 14f, 32f, 6f);
+            if (dressed)
+            {
+                fameStripe.color = UiTheme.good;
+                fameTitle.text = UiKit.Colored("Vendas " + Mathf.RoundToInt(MafiaRules.sellBonus * 100f) + "% mais caras", UiTheme.good) + "   Família Bellacorte";
+                fameNote.text = "Ninguém pechincha com esse chapéu.";
+                return;
+            }
             fameTitle.text = UiKit.Colored(discount + "% de desconto", UiTheme.good) + "   " + Reputation.TierName(shownFame) + " (" + Reputation.Signed(shownFame) + " de reputação)";
             if (!risky) fameNote.text = shownFame > 0 ? "Sua boa fama abre portas por aqui." : "O preço do medo.";
             else if (shownBounty > 0) fameNote.text = "Já há uma recompensa de " + InventoryUi.Thousands(shownBounty) + " moedas pela sua cabeça.";
@@ -240,6 +248,14 @@ namespace Ilhado
         {
             pointer = eventData.position;
             if (tooltip.isVisible) tooltip.Move(pointer);
+        }
+
+        public void ShowTab(bool sell) => SetSelling(sell);
+
+        public int OfferShown(ItemDefinition item)
+        {
+            for (int i = 0; i < sellCount; i++) if (sellRows[i].definition == item) return sellRows[i].value;
+            return 0;
         }
 
         void SetSelling(bool value)
@@ -424,7 +440,7 @@ namespace Ilhado
                         row.definition = definition;
                         row.stack = entry.stack;
                         row.location = InventoryRef.AtPage(page, entry.x, entry.y);
-                        row.value = Mathf.FloorToInt(unit * entry.stack.amount * ItemLevels.Copies(definition, entry.stack) * GasMask.Worth(definition, entry.stack) * Obsidian.Worth(definition, entry.stack) * FuelCan.Worth(definition, entry.stack) * OverCrystal.Worth(definition, entry.stack) + Attachments.ValueOf(definition, entry.stack.extra) * sellRate);
+                        row.value = trader != null ? trader.SellOffer(Game.localPlayer, definition, entry.stack) : Mathf.FloorToInt(unit * entry.stack.amount);
                         row.waiting = false;
                         row.icon.Show(WeaponIcons.Of(entry.stack), definition.displayName, ItemRules.RarityColor(definition.rarity));
                         InventoryUi.SetText(row.title, definition.displayName);

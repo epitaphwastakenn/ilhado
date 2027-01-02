@@ -93,6 +93,7 @@ namespace Ilhado
             weaponPanel = Add<HudWeapon>("Weapon", rect);
             status = Add<HudStatus>("Status", rect);
             HudBounty bounty = Add<HudBounty>("Bounty", rect);
+            HudFamily family = Add<HudFamily>("Family", rect);
             minimap = Add<HudMinimap>("Minimap", rect);
             breath = Add<HudBreath>("Breath", rect);
             Add<HudParachute>("Parachute", rect);
@@ -111,6 +112,7 @@ namespace Ilhado
             AddStatusCanvas(weaponPanel);
             AddStatusCanvas(status);
             AddStatusCanvas(bounty);
+            AddStatusCanvas(family);
             AddStatusCanvas(compass);
             AddStatusCanvas(minimap);
             AddStatusCanvas(breath);

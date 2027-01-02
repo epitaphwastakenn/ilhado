@@ -50,6 +50,8 @@ namespace Ilhado
             warned.Clear();
             briefTimer = 0f;
             PolicePatrol.Forget();
+            FamilyHunt.ResetSession();
+            FamilyJobs.ResetSession();
             Reputation.ResetSession();
         }
 
@@ -61,6 +63,14 @@ namespace Ilhado
             }
             return false;
         }
+
+        public static float Unseen(ulong clientId)
+        {
+            for (int i = 0; i < wanted.Count; i++) if (wanted[i].clientId == clientId) return Time.time - wanted[i].lastSeen;
+            return 0f;
+        }
+
+        public static void Recognize(PlayerAgent player, Enemy officer, string text) => Accuse(player, player.transform.position, officer, text);
 
         public static void Forgive(ulong clientId) => wanted.RemoveAll(one => one.clientId == clientId);
 
@@ -100,6 +110,7 @@ namespace Ilhado
             if (!info.fromPlayer) return;
             PlayerAgent attacker = Game.FindPlayer(info.attackerClientId);
             if (attacker == null) return;
+            if (victim == null) MafiaRules.ReportHurt(attacker, target);
             if (victim != null)
             {
                 if (victim == attacker || !Aggressor(attacker.OwnerClientId, victim.OwnerClientId) || IsWanted(victim.OwnerClientId)) return;
@@ -173,6 +184,7 @@ namespace Ilhado
         public static void ReportTheft(PlayerAgent thief, Vector3 place)
         {
             if (!Game.isServer || thief == null || Game.enemies == null) return;
+            MafiaRules.ReportTheft(thief, place);
             PolicePatrol station = PolicePatrol.StationAt(place);
             if (station == null) return;
             PlayerTrace trace = Game.enemies.TraceOf(thief);

@@ -513,7 +513,8 @@ namespace Ilhado
         VolcanoRoar,
         VolcanoBlast,
         VolcanoBomb,
-        LavaLoop
+        LavaLoop,
+        PoliceSiren
     }
 
     public static class Sfx

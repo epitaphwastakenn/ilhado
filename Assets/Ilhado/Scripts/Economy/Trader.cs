@@ -110,7 +110,7 @@ namespace Ilhado
             if (entry.item.category == ItemCategory.Material) return full;
             long units = (long)entry.amount * quantity;
             int price = (int)(((long)full * (100 - discount) + 99) / 100);
-            int resale = SellPrice(entry.item, units > int.MaxValue ? int.MaxValue : (int)units);
+            int resale = Mathf.FloorToInt(SellPrice(entry.item, units > int.MaxValue ? int.MaxValue : (int)units) * MafiaRules.SellFactor(customer));
             return Mathf.Clamp(price, Mathf.Min(resale, full), full);
         }
 
@@ -187,7 +187,7 @@ namespace Ilhado
                 Reply(sender, 0, traderName + " não compra isso.");
                 return;
             }
-            int value = Mathf.FloorToInt(catalog.SellValue(definition, stack.amount * ItemLevels.Copies(definition, stack), sellRatio) * ChargeLeft(definition, stack) + Attachments.ValueOf(definition, stack.extra) * sellRatio);
+            int value = SellOffer(player, definition, stack);
             ushort coin = items.IndexOf(coinId);
             ItemDefinition coinDefinition = items.Get(coin);
             if (value <= 0 || coinDefinition == null)
@@ -204,6 +204,13 @@ namespace Ilhado
             string text = "Vendeu " + sold.amount + "x " + definition.displayName + " por " + value + " moedas.";
             if (dropped) text += " Sem espaço: moedas no chão.";
             Reply(sender, 2, text);
+        }
+
+        public int SellOffer(PlayerAgent customer, ItemDefinition definition, ItemStack stack)
+        {
+            if (definition == null || catalog == null) return 0;
+            float value = catalog.SellValue(definition, stack.amount * ItemLevels.Copies(definition, stack), sellRatio) * ChargeLeft(definition, stack) + Attachments.ValueOf(definition, stack.extra) * sellRatio;
+            return Mathf.FloorToInt(value * MafiaRules.SellFactor(customer) + 0.001f);
         }
 
         static float ChargeLeft(ItemDefinition definition, ItemStack stack)

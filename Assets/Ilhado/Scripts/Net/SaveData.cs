@@ -103,6 +103,10 @@ namespace Ilhado
         public int reputation;
         public int bounty;
         public float bountyRest;
+        public int huntLevel;
+        public float huntWait;
+        public float coverLeft;
+        public float packageLeft;
 
         public PlayerSave Copy() => (PlayerSave)MemberwiseClone();
     }

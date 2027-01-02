@@ -154,6 +154,14 @@ namespace Ilhado
             patrolRadius = 2.6f;
         }
 
+        public void ServerSearch(Vector3 point)
+        {
+            leashRange = 0f;
+            sleeping = false;
+            thinkTimer = 0f;
+            Investigate(point, true);
+        }
+
         bool Glance(float dt, Vector3 position)
         {
             if (glanceHold > 0f)

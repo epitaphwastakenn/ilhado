@@ -194,6 +194,7 @@ namespace Ilhado
                 case SfxId.Bubbles: return new SfxSettings { volume = 0.42f, pitchVariance = 0.08f, minInterval = 0.3f, maxVoices = 3, priority = 2, variants = 3, maxDistance = 14f };
                 case SfxId.WaveBreak: return new SfxSettings { volume = 0.5f, pitchVariance = 0.05f, minInterval = 0.8f, maxVoices = 3, priority = 1, variants = 3, maxDistance = 70f };
                 case SfxId.SlideWind: return new SfxSettings { volume = 0.5f, pitchVariance = 0.04f, minInterval = 0.2f, maxVoices = 2, priority = 3, maxDistance = 20f };
+                case SfxId.PoliceSiren: return new SfxSettings { volume = 0.75f, pitchVariance = 0.02f, minInterval = 2f, maxVoices = 2, priority = 6, maxDistance = 420f };
                 default: return SfxField.SettingsOf(id);
             }
         }
@@ -210,6 +211,7 @@ namespace Ilhado
         {
             switch (id)
             {
+                case SfxId.PoliceSiren: return PoliceSiren();
                 case SfxId.Slide: return SfxMovement.Slide(variant);
                 case SfxId.BoneBreak: return SfxMovement.BoneBreak();
                 case SfxId.SplashBig: return SfxWater.SplashBig(variant);
@@ -1754,6 +1756,32 @@ namespace Ilhado
                 gain = 0.4f,
             };
             return Recipe(cloth, tick);
+        }
+
+        static SfxRecipe PoliceSiren()
+        {
+            var wail = new SfxLayer
+            {
+                wave = SfxWave.Saw,
+                frequency = 760f,
+                vibratoDepth = 0.36f,
+                vibratoSpeed = 0.42f,
+                attack = 0.7f,
+                sustain = 4.4f,
+                decay = 1.6f,
+                lowPass = 1500f,
+                resonance = 0.25f,
+                gain = 0.42f
+            };
+            SfxLayer body = wail.Clone();
+            body.wave = SfxWave.Triangle;
+            body.frequency = 757f;
+            body.gain = 0.5f;
+            SfxLayer high = wail.Clone();
+            high.wave = SfxWave.Sine;
+            high.frequency = 1520f;
+            high.gain = 0.12f;
+            return Echo(Recipe(wail, body, high), 0.31f, 0.38f, 0.6f, 1.2f);
         }
 
         static SfxRecipe BossWarning()

@@ -1,5 +1,3 @@
-using System;
-using System.Collections.Generic;
 using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
@@ -32,11 +30,6 @@ namespace Ilhado
         public const float sellBonus = 0.15f;
         public const float blownSeconds = 300f;
 
-        static readonly Dictionary<ulong, float> blownUntil = new Dictionary<ulong, float>();
-
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() => blownUntil.Clear();
-
         public static bool IsFamily(string enemyId) => enemyId != null && (enemyId.StartsWith(henchmanId) || enemyId == bossId);
 
         public static int Pieces(PlayerAgent player)
@@ -59,14 +52,21 @@ namespace Ilhado
 
         public static bool FullSuit(PlayerAgent player) => Pieces(player) >= 4;
 
-        public static bool Disguised(PlayerAgent player) => FullSuit(player) && (!blownUntil.TryGetValue(player.OwnerClientId, out float until) || Time.time >= until);
+        public static bool Disguised(PlayerAgent player) => FullSuit(player) && player.coverLeft.Value <= 0;
+
+        public static float SellFactor(PlayerAgent player) => Pieces(player) >= ClothingSets.halfPieces ? 1f + sellBonus : 1f;
 
         public static void ServerBlow(PlayerAgent player)
         {
-            if (player == null || !Game.isServer || !FullSuit(player)) return;
+            if (player == null || !Game.isServer) return;
             bool hidden = Disguised(player);
-            blownUntil[player.OwnerClientId] = Time.time + blownSeconds;
-            if (hidden && Game.chat != null) Game.chat.ServerNotify(player.OwnerClientId, "Seu disfarce caiu. A Família sabe quem você é.", UiTheme.bad);
+            player.ServerSetCover(blownSeconds);
+            if (hidden) Tell(player, "Seu disfarce caiu. A Família sabe quem você é por 5 minutos.", UiTheme.bad);
+        }
+
+        public static void Tell(PlayerAgent player, string text, Color color)
+        {
+            if (player != null && Game.chat != null) Game.chat.ServerNotify(player.OwnerClientId, text, color);
         }
     }
 }
