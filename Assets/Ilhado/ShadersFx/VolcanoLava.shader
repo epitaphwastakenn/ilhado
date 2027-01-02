@@ -2,15 +2,15 @@ Shader "Ilhado/VolcanoLava"
 {
     Properties
     {
-        [HDR] _Hot ("Quente", Color) = (9.5, 2.3, 0.22, 1)
-        [HDR] _Warm ("Morno", Color) = (3.1, 0.34, 0.03, 1)
+        [HDR] _Hot ("Quente", Color) = (3.7, 0.5, 0.018, 1)
+        [HDR] _Warm ("Morno", Color) = (1.9, 0.15, 0.008, 1)
         _Crust ("Crosta", Color) = (0.075, 0.062, 0.058, 1)
-        _Scale ("Tamanho das placas", Float) = 0.42
+        _Scale ("Tamanho das placas", Float) = 0.62
         _Pace ("Correnteza", Float) = 1.3
     }
     SubShader
     {
-        Tags { "RenderType" = "Opaque" "Queue" = "Geometry+3" "RenderPipeline" = "UniversalPipeline" "IgnoreProjector" = "True" }
+        Tags { "RenderType" = "Opaque" "Queue" = "Transparent-300" "RenderPipeline" = "UniversalPipeline" "IgnoreProjector" = "True" }
         HLSLINCLUDE
         #include "FxCommon.hlsl"
 
@@ -42,15 +42,16 @@ Shader "Ilhado/VolcanoLava"
         Varyings Vert(Attributes v)
         {
             Varyings o;
-            float3 p = TransformObjectToWorld(v.positionOS);
+            precise float3 p = TransformObjectToWorld(v.positionOS);
             float front = v.place.w > 0.5 ? _VolcanoState.x * v.place.z : 100000.0;
             float head = v.place.w > 0.5 ? smoothstep(-1.0, 9.0, front - v.place.y) : 1.0;
             float lift = v.place.w > 0.5 ? saturate(1.0 - abs(v.place.x)) : 0.0;
-            float swell = sqrt(lift) * lerp(0.0, lerp(1.05, 0.62, _VolcanoState.y), head);
+            float swell = sqrt(lift) * lerp(0.0, lerp(1.0, 0.6, _VolcanoState.y), head);
             swell += v.place.w > 0.5 ? exp(-pow((front - v.place.y - 3.5) / 3.0, 2.0)) * sqrt(lift) * 0.55 * (1.0 - _VolcanoState.y) : 0.0;
             p.y += swell - (1.0 - head) * 1.4 - _VolcanoState.z * 2.2;
             o.positionWS = p;
-            o.positionCS = TransformWorldToHClip(p);
+            precise float4 clipped = TransformWorldToHClip(p);
+            o.positionCS = clipped;
             o.normalWS = TransformObjectToWorldNormal(v.normalOS);
             o.place = v.place;
             return o;
@@ -85,7 +86,7 @@ Shader "Ilhado/VolcanoLava"
         {
             if (i.place.w < 0.5) return;
             float rough = (FxNoise(i.positionWS.xz * 0.9) - 0.5) * 2.6 + (FxNoise(i.positionWS.xz * 2.7) - 0.5) * 0.9;
-            clip(min(_VolcanoState.x * i.place.z - i.place.y + rough, (1.0 - abs(i.place.x)) * 5.0 + rough * 0.55));
+            clip(_VolcanoState.x * i.place.z - i.place.y + rough);
         }
         ENDHLSL
 
@@ -94,6 +95,7 @@ Shader "Ilhado/VolcanoLava"
             Name "Forward"
             Tags { "LightMode" = "UniversalForward" }
             Cull Off
+            ZWrite On
 
             HLSLPROGRAM
             #pragma target 3.5
@@ -109,7 +111,7 @@ Shader "Ilhado/VolcanoLava"
                 float time = _VolcanoState.w * _Pace;
                 float river = i.place.w;
                 float middle = 1.0 - abs(i.place.x);
-                float2 flow = river > 0.5 ? float2(i.place.x * 5.0, i.place.y - time * lerp(0.35, 1.0, smoothstep(0.0, 0.7, middle))) : i.positionWS.xz + float2(sin(time * 0.05), cos(time * 0.04)) * 6.0;
+                float2 flow = river > 0.5 ? float2(i.place.x * 5.0, i.place.y - time * 0.55) : i.positionWS.xz + float2(sin(time * 0.05), cos(time * 0.04)) * 6.0;
                 float2 p = flow * _Scale;
                 p += Swirl(p * 1.7 + time * 0.03) * 0.9;
                 float blur = saturate(max(length(ddx(p)), length(ddy(p))) * 1.5 - 0.12);
@@ -119,11 +121,11 @@ Shader "Ilhado/VolcanoLava"
                 float skin = saturate(broad * 1.5 - 0.45);
                 float aged = river > 0.5 ? saturate(i.place.y / max(1.0, i.place.z)) : 0.0;
                 float open = river > 0.5 ? smoothstep(0.02, 0.75, middle) * lerp(1.0, 0.8, aged) : 0.9;
-                float crack = 1.0 - smoothstep(0.03, lerp(0.12, 0.62, open * (1.0 - skin * 0.55)), edge);
+                float crack = 1.0 - smoothstep(0.03, lerp(0.1, 0.46, open * (1.0 - skin * 0.6)), edge);
                 float fineOther;
                 float fine = blur < 0.6 ? Plates(p * 2.7 + 9.0, fineOther) : 0.4;
                 float thin = (1.0 - smoothstep(0.0, 0.16, fine)) * 0.4 * (1.0 - saturate(blur * 1.7));
-                float heat = saturate(max(crack, thin * open) + (1.0 - skin) * open * 0.4);
+                float heat = saturate(max(crack, thin * open) + (1.0 - skin) * open * 0.3);
                 heat = lerp(heat, saturate(open * (0.78 - skin * 0.3)), blur);
                 float beat = 0.88 + 0.12 * sin(time * 0.8 + broad * 12.0);
                 heat *= beat * saturate(1.0 - cool * 1.05);
@@ -137,7 +139,7 @@ Shader "Ilhado/VolcanoLava"
                 half3 crust = _Crust.rgb * (grain + half(0.5 * smoothstep(0.1, 0.5, edge) * (1.0 - blur)));
                 half3 color = crust * light;
                 color += sun.color * (sun.shadowAttenuation * half(0.05 * pow(saturate(dot(normal, normalize(view + sun.direction))), 26.0)));
-                half3 glow = lerp(_Warm.rgb * half(heat * 2.2), _Hot.rgb, half(smoothstep(0.36, 1.0, heat))) * half(heat);
+                half3 glow = lerp(_Warm.rgb * half(heat * 2.2), _Hot.rgb, half(smoothstep(0.42, 1.12, heat))) * half(heat);
                 color = color * half(1.0 - heat * 0.8) + glow;
                 return half4(BlendDistanceFog(color, i.positionCS), 1.0);
             }

@@ -32,6 +32,16 @@ namespace Ilhado
 
         public static bool canErupt => Volcano.Survey();
 
+        static bool Contested()
+        {
+            for (int i = 0; i < ChallengeAltar.all.Count; i++)
+            {
+                ChallengeAltar altar = ChallengeAltar.all[i];
+                if (altar != null && (altar.phase == AltarState.Summoning || altar.phase == AltarState.Active) && Volcano.Distance(altar.transform.position) < VolcanoPlan.reachMost) return true;
+            }
+            return false;
+        }
+
         bool Erupting(WeatherNow current) => current.kind == WeatherKind.Eruption && age >= 0f && age < current.duration + VolcanoPlan.linger;
 
         void TickVolcano(float dt)

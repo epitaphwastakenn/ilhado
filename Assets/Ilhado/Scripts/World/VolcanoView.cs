@@ -7,7 +7,7 @@ namespace Ilhado
     {
         static readonly int stateId = Shader.PropertyToID("_VolcanoState");
 
-        const int across = 9;
+        const int across = 13;
         const float soundSpeed = 340f;
         const float bombSight = 620f;
         const float lampReach = 90f;
@@ -302,12 +302,12 @@ namespace Ilhado
                 for (int c = 0; c < across; c++)
                 {
                     float share = c * 2f / (across - 1) - 1f;
-                    Vector3 spot = middle + side * (share * half);
+                    float ragged = 1f + 0.16f * (Mathf.PerlinNoise(along * 0.31f + flow.phase * 7f, c < across / 2 ? 3f : 17f) - 0.5f) * 2f * Mathf.Abs(share);
+                    Vector3 spot = middle + side * (share * half * ragged);
                     float ground = terrain.SurfaceHeight(spot.x, spot.z);
-                    bool inside = Volcano.Distance(spot) < Volcano.crater * 0.95f;
-                    spot.y = inside ? Mathf.Max(ground, Volcano.brim - 0.7f) : ground;
+                    spot.y = ground;
                     int at = r * across + c;
-                    points[at] = spot + Vector3.up * (0.06f - 0.3f * share * share * share * share);
+                    points[at] = spot + Vector3.up * (Mathf.Abs(share) > 0.99f ? -0.55f : 0.32f);
                     normals[at] = Vector3.Slerp(terrain.GetNormal(spot.x, spot.z), side * share, 0.22f * Mathf.Abs(share));
                     places[at] = new Vector4(share, along, flow.length, 1f);
                 }

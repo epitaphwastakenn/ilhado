@@ -122,6 +122,7 @@ namespace Ilhado
         {
             switch (phase)
             {
+                case AltarState.Idle when Volcano.Drowns(transform.position): return "O altar está debaixo da lava";
                 case AltarState.Idle: return charging ? "Invocando..." : "[E] Segure para desafiar 3 gigantes: " + guardianName + "   " + Danger();
                 case AltarState.Summoning: return "Afaste-se!";
                 case AltarState.Active: return "Desafio em andamento";
@@ -142,7 +143,7 @@ namespace Ilhado
             return danger;
         }
 
-        public bool CanInteract(PlayerAgent viewer) => IsSpawned && phase == AltarState.Idle && viewer != null && viewer.isAlive;
+        public bool CanInteract(PlayerAgent viewer) => IsSpawned && phase == AltarState.Idle && viewer != null && viewer.isAlive && !Volcano.Drowns(transform.position);
 
         public void Interact(PlayerAgent viewer)
         {
@@ -173,7 +174,7 @@ namespace Ilhado
         void RequestActivateRpc(RpcParams rpcParams = default)
         {
             PlayerAgent player = Game.FindPlayer(rpcParams.Receive.SenderClientId);
-            if (player == null || !player.isAlive || phase != AltarState.Idle || Day() < readyDay.Value) return;
+            if (player == null || !player.isAlive || phase != AltarState.Idle || Day() < readyDay.Value || Volcano.Drowns(transform.position)) return;
             if ((player.transform.position - transform.position).magnitude > reach + 2f || !InteractSight.ServerReaches(player, this)) return;
             if (AltarSystem.instance != null) AltarSystem.instance.ServerActivate(this, player);
         }

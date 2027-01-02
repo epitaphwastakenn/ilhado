@@ -238,6 +238,8 @@ namespace Ilhado
             return false;
         }
 
+        public static bool Drowns(Vector3 position) => burns && age > VolcanoPlan.blastAt - 8f && Distance(position) < crater * 1.05f;
+
         public static float Heat(Vector3 position) => burns ? Mathf.Clamp01(1f - LavaGap(position) / 7f) * (1f - cool) : 0f;
 
         public static Vector3 Roofed(VolcanoBomb bomb)

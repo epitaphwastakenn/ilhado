@@ -19,7 +19,7 @@ namespace Ilhado
         {
             TerrainGenerator terrain = Game.terrain;
             var flow = new VolcanoFlow { phase = phase };
-            Vector2 spot = center + way * (rim * 0.72f);
+            Vector2 spot = center + way * (rim * 0.96f);
             Vector2 course = way;
             float level = 0f;
             float highest = float.MinValue;

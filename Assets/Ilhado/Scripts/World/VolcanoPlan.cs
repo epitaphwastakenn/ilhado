@@ -55,7 +55,7 @@ namespace Ilhado
             return Mathf.Max(before * Mathf.Clamp01(age / 3f), blast, 0.3f * Fury(age, duration));
         }
 
-        public static float Lake(float age, float duration) => WeatherPlan.Smooth((age - blastAt + 6f) / 14f) * (1f - 0.5f * WeatherPlan.Smooth((age - duration) / 90f));
+        public static float Lake(float age, float duration) => WeatherPlan.Smooth((age - blastAt + 6f) / 14f) * (1f - WeatherPlan.Smooth((age - duration - 4f) / 62f));
 
         public static float Front(float age, float duration)
         {

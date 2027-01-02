@@ -210,11 +210,11 @@ National Park Service (Estados Unidos), domínio público, com crédito pedido: 
 nri-AlligatorEVER1.mp3, de NPS: https://www.nps.gov/subjects/sound/sounds-alligator.htm
 Usada em: BulwarkVoice.
 nri-AvalancheDENA.mp3, de NPS: https://www.nps.gov/subjects/sound/avalanche.htm
-Usada em: MoleBreach, MoleDebris.
+Usada em: MoleBreach, MoleDebris, VolcanoRumble, VolcanoBomb.
 nri-PigFrogEvergladesNP.mp3, de NPS: https://www.nps.gov/subjects/sound/sounds-pigfrog.htm
 Usada em: FrogCroak.
 yell-DragonsMouth.mp3, de NPS/David Restivo: https://www.nps.gov/yell/learn/photosmultimedia/sounds-dragonsmouth.htm
-Usada em: GatewayRoom, PoolEcho, RailCreak, TornadoRoar, WellDeep.
+Usada em: GatewayRoom, PoolEcho, RailCreak, TornadoRoar, WellDeep, LavaLoop.
 yell-NorrisBlackGrowler.mp3, de NPS/Jennifer Jerrett: https://www.nps.gov/yell/learn/photosmultimedia/sounds-blackgrowler.htm
 Usada em: TowerWind.
 yell-YELLElkBullandCows20151018T012.mp3, de NPS & MSU Acoustic Atlas/Jennifer Jerrett: https://www.nps.gov/yell/learn/photosmultimedia/sounds-elk.htm
@@ -236,11 +236,11 @@ Usada em: ContourModel, GatewayRoom, LureOut.
 Assorted gravel rock and stones, de stephan, Public domain: https://commons.wikimedia.org/wiki/File:Assorted_gravel_rock_and_stones.ogg
 Usada em: BruteCrash, BruteSlam, BulwarkSlam, DrillBurst, MoleBlast, MoleBreach, MoleCrack, MoleCrumble, MoleDebris, MutantStep, SlamGround.
 Earthquake, de igel457, Public domain: https://commons.wikimedia.org/wiki/File:Earthquake.ogg
-Usada em: MoleOverload, MoleRumble.
+Usada em: MoleOverload, MoleRumble, VolcanoRumble, VolcanoRoar, VolcanoBlast.
 Explosion-LS100155, de Fg2, Public domain: https://commons.wikimedia.org/wiki/File:Explosion-LS100155.ogg
-Usada em: MoleBreach.
+Usada em: MoleBreach, VolcanoBomb.
 Explosions-LS100150, de Fg2, Public domain: https://commons.wikimedia.org/wiki/File:Explosions-LS100150.ogg
-Usada em: MissileLaunch, MoleBlast, MoleBreach.
+Usada em: MissileLaunch, MoleBlast, MoleBreach, VolcanoBomb.
 Heart beats sounds - Glaneur de sons, de Glaneur de sons, CC BY 3.0: https://commons.wikimedia.org/wiki/File:Heart_beats_sounds_-_Glaneur_de_sons.ogg
 Usada em: BurnPulse.
 Howling wind, de Tvabutzku1234, CC0: https://commons.wikimedia.org/wiki/File:Howling_wind.ogg
@@ -341,7 +341,7 @@ Usada em: BruteAttack, BruteHurt.
 drilling in concrete wall.wav, de longshot, CC0: https://freesound.org/s/104817/
 Usada em: DrillSpin, MinigunFireLoop, MinigunSpinDown, MinigunSpinLoop, MinigunSpinUp, TurretLoop.
 Nearby explosion with debris.wav, de juskiddink, CC BY 3.0: https://freesound.org/s/108641/
-Usada em: BloaterBurst, BruteSlam, DrillBurst, MoleBreach, SeerBurst, SlamGround, TankBurst.
+Usada em: BloaterBurst, BruteSlam, DrillBurst, MoleBreach, SeerBurst, SlamGround, TankBurst, VolcanoBlast.
 horror gate.aif, de Tomlija, CC BY 3.0: https://freesound.org/s/109710/
 Usada em: SteelCreak.
 Card Reader Alarm.wav, de Ryding, CC0: https://freesound.org/s/110133/
@@ -359,9 +359,9 @@ Usada em: MissileRise, VaultClose, VaultOpen.
 noisy ventilation fan.WAV, de thedapperdan, CC0: https://freesound.org/s/118767/
 Usada em: OldVent.
 ExplosionBombBlastDistantMuffled_LikeCinematicBoom_1.wav, de zimbot, CC BY 3.0: https://freesound.org/s/120954/
-Usada em: MoleBlast, MoleBlastFar.
+Usada em: MoleBlast, MoleBlastFar, VolcanoRoar.
 ExplosionBombBlastDistantMuffled_LikeCinematicBoom_4_48k32bit.wav, de zimbot, CC BY 3.0: https://freesound.org/s/121371/
-Usada em: MoleBlastFar.
+Usada em: MoleBlastFar, VolcanoBlast.
 Dogs growling.wav, de juskiddink, CC BY 3.0: https://freesound.org/s/121565/
 Usada em: TwinGrowl.
 metal screech and scraping.wav, de Halleck, CC BY 3.0: https://freesound.org/s/121677/
@@ -457,7 +457,7 @@ Usada em: TorchLight.
 Sonic Boom, de qubodup, CC0: https://freesound.org/s/182050/
 Usada em: MoleBlast.
 Windy Explosion.flac, de qubodup, CC0: https://freesound.org/s/182797/
-Usada em: MissileLaunch, MoleBlast, MoleBlastFar.
+Usada em: MissileLaunch, MoleBlast, MoleBlastFar, VolcanoBlast, VolcanoBomb.
 Gargle.wav, de sheebee74, CC BY 3.0: https://freesound.org/s/182811/
 Usada em: DiverRoar, DrownedAttack, DrownedDeath, DrownedIdle, DrownedRise, DrownedSpit, LureDeath, LureScream.
 woman humming, de PSsoundproject, CC0: https://freesound.org/s/183565/
@@ -553,7 +553,7 @@ Usada em: RoofWind, SandWind, StormWind, TornadoHowl.
 Glass breaking.wav, de speedygonzo, CC BY 3.0: https://freesound.org/s/257642/
 Usada em: LureDeath, MaskCrack, PortholeCrack.
 Boiling Geothermal Mud, de S. Dedalus, CC BY 3.0: https://freesound.org/s/260101/
-Usada em: AlienGrowth.
+Usada em: AlienGrowth, LavaLoop.
 Piano Impact FX.wav, de Xinematix, CC BY 3.0: https://freesound.org/s/262439/
 Usada em: PaperFound.
 Dog Growling at Microphone.wav, de va7mjl, CC BY 3.0: https://freesound.org/s/262520/
@@ -665,7 +665,7 @@ Usada em: WellSkyWind.
 Snapping, Wooden Fence, A.wav, de InspectorJ, CC BY 3.0: https://freesound.org/s/352181/
 Usada em: MoleCrush, TornadoHowl.
 Bubbling Mud with Steam, de ProductionNow, CC0: https://freesound.org/s/352904/
-Usada em: AlienGrowth.
+Usada em: AlienGrowth, LavaLoop.
 Frog croaking sound effect, de betterchinese, CC0: https://freesound.org/s/354132/
 Usada em: FrogCroak.
 160928_0049 wind.wav, de toiletrolltube, CC0: https://freesound.org/s/361414/

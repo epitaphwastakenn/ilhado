@@ -2,14 +2,14 @@ Shader "Ilhado/VolcanoRock"
 {
     Properties
     {
-        [HDR] _Hot ("Quente", Color) = (7.5, 1.6, 0.14, 1)
+        [HDR] _Hot ("Quente", Color) = (4.2, 0.75, 0.035, 1)
         _Crust ("Pedra", Color) = (0.05, 0.042, 0.04, 1)
         _Scale ("Fendas", Float) = 3.2
         _Heat ("Calor", Range(0, 1)) = 1
     }
     SubShader
     {
-        Tags { "RenderType" = "Opaque" "Queue" = "Geometry" "RenderPipeline" = "UniversalPipeline" "IgnoreProjector" = "True" }
+        Tags { "RenderType" = "Opaque" "Queue" = "Transparent-300" "RenderPipeline" = "UniversalPipeline" "IgnoreProjector" = "True" }
         HLSLINCLUDE
         #include "FxCommon.hlsl"
 
@@ -43,6 +43,7 @@ Shader "Ilhado/VolcanoRock"
         {
             Name "Forward"
             Tags { "LightMode" = "UniversalForward" }
+            ZWrite On
 
             HLSLPROGRAM
             #pragma target 3.5

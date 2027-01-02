@@ -158,6 +158,7 @@ namespace Ilhado
                 yield break;
             }
             pilot.Note($"vulcao em {Volcano.vent}, cratera {Volcano.crater:0} m, fundo {Volcano.floor:0}, borda {Volcano.brim:0}");
+            foreach (PoiInfo poi in Game.pois.pois) if (Volcano.Distance(poi.position) < Volcano.crater + 40f) pilot.Note($"lugar no cume: {poi.name} {poi.kind} a {Volcano.Distance(poi.position):0} m do centro, raio {poi.radius:0}");
             foreach (string hour in Option("-vulcaoHoras", "dia,noite").Split(','))
             {
                 Clock(hour);
@@ -225,7 +226,8 @@ namespace Ilhado
             yield return film.Ready();
             yield return Look(player, seat, Volcano.vent + Vector3.up * 45f, 22f);
             Stage(120f);
-            if (Bank(0, 0.6f, 11f, out Vector3 bank, out Vector3 aim)) yield return Look(player, bank, aim, 12f);
+            if (Bank(0, 0.62f, 9f, out Vector3 bank, out Vector3 aim)) yield return Look(player, bank, aim, 7f);
+            if (Bank(1, 0.93f, 9f, out bank, out aim)) yield return Look(player, bank, aim, 7f);
             film.End();
             yield return new WaitForSeconds(1f);
             End(pilot);
@@ -267,6 +269,8 @@ namespace Ilhado
             Check(pilot, closest > 4f, $"lava nunca entra num lugar do mapa: folga de {closest:0} m");
             Check(pilot, trader > 0f, "nenhuma pedra cai na area do comerciante");
 
+            float shield = Time.time + 25f;
+            while (player.vitals.isProtected && Time.time < shield) yield return null;
             Stage(140f);
             yield return new WaitForSeconds(0.5f);
             bool banked = Bank(0, 0.5f, 6f, out Vector3 bank, out _);
@@ -293,12 +297,20 @@ namespace Ilhado
             Check(pilot, burnt < 80f && burnt > 20f, $"dentro da lava queima: vida {burnt:0} em 1,6 s");
             Enemy victim = Game.enemies.ServerSpawn("lobo", inside, 40f);
             float beast = victim != null ? victim.health.Value : 0f;
-            yield return new WaitForSeconds(1.6f);
-            Check(pilot, victim == null || !victim.isAlive || victim.health.Value < beast, "criatura na lava tambem queima");
-            yield return new WaitForSeconds(9f);
+            float soaked = 0f;
+            float lowest = beast;
+            float watch = Time.time + 9f;
+            while (Time.time < watch)
+            {
+                if (victim != null && victim.isAlive && Volcano.InLava(victim.transform.position)) soaked += Time.deltaTime;
+                lowest = victim == null || !victim.isAlive ? 0f : Mathf.Min(lowest, victim.health.Value);
+                yield return null;
+            }
+            Check(pilot, lowest < beast, $"criatura na lava tambem queima: vida {beast:0} -> {lowest:0}, {soaked:0.0} s dentro, a {(victim != null ? Volcano.LavaGap(victim.transform.position) : 0f):0} m em {(victim != null ? victim.transform.position : inside):F0}, soltei em {inside:F0}");
             Check(pilot, wood == null || wood.isAlive && wood.health.Value >= woodFrom * 0.25f && wood.health.Value < woodFrom, $"madeira no caminho perde vida e nunca cai: {woodFrom:0} -> {(wood != null ? wood.health.Value : 0f):0}");
             Check(pilot, stone == null || stone.health.Value == stoneFrom, "pedra nao perde nada");
 
+            foreach (ChallengeAltar one in ChallengeAltar.all) if (one != null && Volcano.Distance(one.transform.position) < Volcano.crater) Check(pilot, !one.CanInteract(player), "altar da cratera fechado durante a erupcao: " + one.GetPrompt(player));
             int hits = weather.bombHits;
             float close = float.MaxValue;
             VolcanoBomb next = default;
@@ -318,6 +330,10 @@ namespace Ilhado
             Stage(wholeSeconds + 120f, 77f);
             yield return new WaitForSeconds(0.6f);
             Check(pilot, Volcano.depositsReady && !Volcano.isAngry && Volcano.cool > 0.99f, $"esfriou: {Volcano.deposits.Count} jazidas prontas");
+            ChallengeAltar altar = null;
+            foreach (ChallengeAltar one in ChallengeAltar.all) if (one != null && Volcano.Distance(one.transform.position) < Volcano.crater) altar = one;
+            if (altar != null) Check(pilot, !Volcano.Drowns(altar.transform.position) && Volcano.lakeHeight < altar.transform.position.y, $"altar da cratera livre depois: lava a {Volcano.lakeHeight:0} m, altar a {altar.transform.position.y:0} m");
+            else pilot.Note("sem altar na cratera deste mundo");
             Vector3 rock = Volcano.deposits[0].position;
             player.motor.Teleport(Ground(rock + Vector3.right * 1.6f) + Vector3.up * 0.2f, 0f);
             yield return new WaitForSeconds(0.5f);
