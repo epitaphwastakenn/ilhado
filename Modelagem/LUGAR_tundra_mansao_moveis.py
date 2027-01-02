@@ -72,7 +72,7 @@ def salao(o, s):
     q = s['estar']
     q.poe('casa_tapete', 0, -11.9)
     for k in (-1, 1):
-        q.poe('sofa_saguao', k * 2.7, -11.9, -90 * k)
+        q.poe('sofa_saguao', k * 2.7, -11.9, -90 * k, semente=0)
         q.poe('poltrona', k * 1.2, -9.0, 180)
     q.poe('mesa_centro', 0, -11.9)
     q.encosta('com_piano', 'o', -6.4)
@@ -177,7 +177,7 @@ def charutaria(o, s):
     q.poe('poltrona', 18.9, -6.6, 75), q.poe('poltrona', 18.7, -4.2, 115)
     m = q.poe('mesa_pequena', 18.5, -5.4)
     o.sobre(m, 'umidor', 0, 0)
-    q.encosta('sofa_saguao', 'n', 13.4)
+    q.encosta('sofa_saguao', 'n', 13.4, semente=0)
     q.encosta('mato_trofeu', 'n', 12.4, y=1.6), q.encosta('quadro_dourado', 'n', 14.6, y=1.3, semente=0)
     q.encosta('armario_armas', 's', 13.9)
     q.encosta('gramofone', 's', 18.4)
@@ -229,7 +229,7 @@ def livros(o, s):
     q = s['segredo']
     q.encosta('lanterna_parede', 'n', 10.8, y=1.9, livre='alta, acima da cabeca de quem passa')
     q.encosta('lanterna_parede', 'o', 3.0, y=1.9)
-    q.saque(11.4, 12.0, 'Gold', 0.4)
+    q.saque(10.1, 2.6, 'Gold', 0.4)
     s['segredo_alto'].encosta('lanterna_parede', 'l', 9.2, y=1.7)
 
 
@@ -244,6 +244,8 @@ def segundo(o, s):
     for z in (-12.1, -10.7, -9.3, -7.9, -6.5):
         q.poe('cadeira_alta', -1.25, z, 90), q.poe('cadeira_alta', 1.25, z, -90)
     q.poe('cadeira_alta', 0, -5.2, 180)
+    q.poe('casa_tapete', 0, -9.3, 90, semente=0)
+    q.poe('tapete_grande', -5.2, -14.2), q.poe('poltrona', -5.9, -13.7, 120), q.poe('poltrona', -4.4, -13.7, -120)
     q.encosta('casa_mapa_escuta', 'o', -9.0, y=0.9)
     q.encosta('mesa_cartas', 'o', -5.6)
     q.poe('globo', -7.4, -14.8)
@@ -279,8 +281,8 @@ def segundo(o, s):
     for x, z, yaw in ((13.4, -2.55, 180), (13.4, -4.65, 0), (12.35, -3.6, 90), (14.45, -3.6, -90)): q.poe('cadeira_alta', x, z, yaw)
     lustres(q, 'casa_pendente', (13.4, -3.6), (19.4, -3.2))
     q.poe('tapete_grande', 19.6, -3.4, 90)
-    q.poe('sofa_saguao', 18.0, -3.4, 90), q.poe('poltrona', 20.8, -4.3, -80), q.poe('poltrona', 20.8, -2.5, -100)
-    q.encosta('sofa_saguao', 'n', 13.0)
+    q.poe('sofa_saguao', 18.0, -3.4, 90, semente=0), q.poe('poltrona', 20.8, -4.3, -80), q.poe('poltrona', 20.8, -2.5, -100)
+    q.encosta('sofa_saguao', 'n', 13.0, semente=0)
     q.encosta('quadro_grande', 'n', 13.0, y=1.3, semente=0)
     q.encosta('comoda', 'l', -3.4)
     q.encosta('estante_livros', 's', 14.0)
@@ -332,7 +334,7 @@ def dono(o, s):
     estantes(q, 'l', 7.1, 9.6)
     q.encosta('casa_estante', 'l', 14.0)
     q.poe('globo', 7.5, 15.4), q.poe('aero_cinzeiro', -6.0, 6.0)
-    q.encosta('sofa_saguao', 's', -4.6), q.encosta('sofa_saguao', 's', 4.6)
+    q.encosta('sofa_saguao', 's', -4.6, semente=0), q.encosta('sofa_saguao', 's', 4.6, semente=0)
     q.encosta('quadro_grande', 's', -4.6, y=1.3, semente=0), q.encosta('quadro_grande', 's', 4.6, y=1.3, semente=1)
     cortinas(q, 'n', (0,), 0.3)
     lustres(q, 'lustre_nobre', (0, 9.6), alcance=17, forca=2.4)
@@ -345,7 +347,7 @@ def dono(o, s):
     m = q.poe('escrivaninha', -4.9, 1.2, 0)
     q.poe('cadeira_alta', -4.9, 2.2, 180)
     o.sobre(m, 'folhas_papel', 0.16, 0.145)
-    q.encosta('sofa_saguao', 'n', 4.4), q.encosta('sofa_saguao', 's', 4.4)
+    q.encosta('sofa_saguao', 'n', 4.4, semente=0), q.encosta('sofa_saguao', 's', 4.4, semente=0)
     q.encosta('quadro_grande', 's', 4.4, y=1.3, semente=0), q.encosta('quadro_dourado', 'n', 4.4, y=1.3, semente=3)
     estantes(q, 's', -5.2)
     q.poe('casa_passadeira', 0, 1.4)
@@ -359,7 +361,7 @@ def dono(o, s):
     q.poe('poltrona', -1.5, -13.0, 160), q.poe('poltrona', 1.5, -13.0, -160)
     q.encosta('com_penteadeira', 'l', -7.6)
     q.encosta('gramofone', 'n', 7.0), q.encosta('casa_estante', 'n', 4.2)
-    q.poe('sofa_saguao', 0, -10.6, 180), q.poe('tapete_grande', 0, -12.6)
+    q.poe('sofa_saguao', 0, -10.6, 180, semente=0), q.poe('tapete_grande', 0, -12.6)
     q.poe('biombo', 6.2, -9.6, -60)
     q.encosta('comoda', 'l', -4.6), q.encosta('quadro_dourado', 'l', -4.6, y=1.3, semente=1)
     cortinas(q, 's', (-5.2, 5.2), -0.28)

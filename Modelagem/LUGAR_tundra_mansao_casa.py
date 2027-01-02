@@ -37,7 +37,7 @@ def salas(c):
     c.sala('torre1', 14.5, 22.5, -16.5, -8.5, d, 3.8, piso=pq, parede='casa_creme', teto='PlasterWhite')
     c.sala('mezanino', 12.4, 22.5, 2.1, 5.2, d, 3.8, parede='nogueira', **nobre)
     c.sala('mezanino_l', 20.2, 22.5, 5.2, 12.5, d, 3.8, parede='nogueira', **nobre)
-    c.sala('segredo', 9.6, 12, 2.1, 12.5, d, 3.8, piso='lajota', parede='tijolo', teto='WoodDark')
+    c.sala('segredo', 9.6, 12, 2.1, 12.5, d, 3.8, chega=(10.8, 3.1), piso='lajota', parede='tijolo', teto='WoodDark')
 
     alto = dict(piso='tabua', parede='casa_creme', cobre=0)
     c.sala('escritorio', -8.6, 8.6, 5, 16.5, e, 4.2, parede='nogueira', **nobre)
@@ -48,7 +48,7 @@ def salas(c):
     c.sala('sotao', -22.5, -9.6, -7.5, 12.5, e, 2.6, **alto)
     c.sala('dormitorio', 9.6, 22.5, -7.5, 1.7, e, 2.6, **alto)
     c.sala('dormitorio_n', 12.4, 22.5, 1.7, 12.5, e, 2.6, **alto)
-    c.sala('segredo_alto', 9.6, 12, 2.1, 12.5, e, 2.6, piso='tabua', parede='tijolo', teto='WoodDark', cobre=0)
+    c.sala('segredo_alto', 9.6, 12, 2.1, 12.5, e, 2.6, chega=(10.8, 11.9), piso='tabua', parede='tijolo', teto='WoodDark', cobre=0)
     c.sala('esc_o2', -22.5, -14.5, -16.5, -8.5, e, 3.4, piso=pq, parede='casa_creme', teto='PlasterWhite')
     c.sala('torre2', 14.5, 22.5, -16.5, -8.5, e, 3.4, piso=pq, parede='casa_creme', teto='PlasterWhite')
     c.sala('torre3', 14.5, 22.5, -16.5, -8.5, f, 3.6, piso=pq, parede='casa_creme', teto='PlasterWhite')
@@ -195,6 +195,9 @@ def cobertura(o, c):
         for s in (-1, 1):
             calhas(b, s, 23.5, 12.28, -7.9, 13.3, ((12.75, 0.0), (-7.75, 0.0)))
         pingentes(b, (-8.9, 21.3), (8.9, 21.3), 9.6, 18, 4)
+        neveBorda(b, (-8.7, 21.1), (8.7, 21.1), e + 1.02, 0.3, 0.13, 2)
+        w = bloco('verde_neve_pe')
+        for i, (q, r) in enumerate((((-22.8, -17.35), (-12.9, -17.35)), ((16.0, -17.35), (22.8, -17.35)), ((-23.4, -16.6), (-23.4, -13.1)), ((-23.4, -10.9), (-23.4, -1.9)), ((-23.4, 1.7), (-23.4, 6.3)), ((-23.4, 8.5), (-23.4, 12.5)), ((23.4, -16.6), (23.4, -7.0)), ((23.4, -4.8), (23.4, -1.9)), ((23.4, 1.9), (23.4, 12.5)), ((-22.8, 13.35), (-9.8, 13.35)), ((9.8, 13.35), (22.8, 13.35)))): neveBorda(w, q, r, -0.06, 1.3, 0.5, i + 3)
         v = bloco('verde_hera')
         for x, z, yaw, larg, alto, k in ((-20.6, -17.02, 180, 3.4, 9.5, 1), (20.6, -17.02, 180, 3.2, 12.0, 2), (-23.02, -12.6, -90, 4.0, 8.0, 3), (23.02, -13.4, 90, 3.6, 10.5, 4), (-9.12, 14.9, -90, 2.4, 7.0, 5), (9.12, 14.9, 90, 2.4, 8.0, 6)): heraSeca(v, x, 0, z, yaw, larg, alto, k)
         for s in (-1, 1):
@@ -238,7 +241,7 @@ def casa():
     if 'nu' not in args():
         from LUGAR_tundra_mansao_moveis import mobilia
         mobilia(o, c)
-    neva(o, degelo=0.22, menos=[(-22.0, -7.8, 0.7)])
+    neva(o, grossura=0.42, degelo=0.0, menos=[(-2.0, 22.2, 2.3), (2.0, 22.2, 2.3), (-1.0, -22.2, 1.9), (1.0, -22.2, 1.9), (-22.0, -7.8, 0.7)])
     for s in (-1, 1): o.excecao('FACE QUE FALTA', s * 21.2, 3.6, -14.2, 4.5, 'vao fechado embaixo da escada de servico: a trava poe o olho dentro dele, ninguem entra')
     o.vistas += [('chegada', (9, 1.8, 46), (0, 9, 0), 40), ('alto', (46, 26, 58), (0, 8, 0), 50), ('fundos', (-34, 14, -48), (0, 8, 0), 45), ('lado', (52, 6, 10), (0, 9, 0), 40)]
     o.termina()
