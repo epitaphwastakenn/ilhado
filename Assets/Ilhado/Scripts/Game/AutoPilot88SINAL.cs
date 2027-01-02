@@ -254,8 +254,9 @@ namespace Ilhado
             yield return Wait(1.6f);
             pilot.Shot("07_no_ar");
             Check(!me.interactor.canInteract, "ligada não puxa de novo: " + me.interactor.currentPrompt);
-            yield return Until(() => net.caught.Value.at > 0d && Game.ui.hud.aurora.isShown, 16f);
-            Check(Game.ui.hud.aurora.isShown, "mensagem captada na tela");
+            bool blind = Game.ui.headless;
+            yield return Until(() => net.caught.Value.at > 0d && (blind || Game.ui.hud.aurora.isShown), 16f);
+            Check(net.caught.Value.at > 0d && (blind || Game.ui.hud.aurora.isShown), blind ? "mensagem captada (sem tela)" : "mensagem captada na tela");
             yield return Wait(4.2f);
             pilot.Shot("08_mensagem");
             AuroraIntel intel = net.intel.Value;
@@ -305,6 +306,16 @@ namespace Ilhado
             Check(!net.intel.Value.hasDrop, "com a carga no ar a previsão sai do mapa");
             Game.world.SkipToNight();
             yield return Wait(3f);
+            for (int i = -1; real && i < 3; i++)
+            {
+                Transform point = i < 0 ? net.centralPoint.transform : net.relayPoints[i].transform;
+                float far = i < 0 ? 78f : 34f;
+                Vector3 aim = point.position + Vector3.up * (i < 0 ? 16f : 9f);
+                Vector3 from = point.position + Quaternion.Euler(0f, 35f, 0f) * Vector3.forward * far;
+                from.y = Mathf.Max(Game.terrain.SurfaceHeight(from.x, from.z), point.position.y) + 8f;
+                pilot.DroneShot("13_noite_" + (i < 0 ? "central" : "rele" + i), from, aim, 60f, 600f);
+                yield return Wait(1f);
+            }
             if (!real)
             {
                 Vector3 back = net.relayPoints[0].transform.position + new Vector3(3f, 1f, 11f);
