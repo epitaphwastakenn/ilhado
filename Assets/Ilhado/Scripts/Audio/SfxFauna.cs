@@ -197,6 +197,7 @@ namespace Ilhado
                 case SfxId.BuoyBell: return new SfxSettings { volume = 0.5f, pitchVariance = 0.03f, minInterval = 0.5f, maxVoices = 2, priority = 3, maxDistance = 110f };
                 case SfxId.UnderwaterNear:
                 case SfxId.UnderwaterDeep: return new SfxSettings { volume = 0.5f, maxVoices = 1, priority = 2, spatialBlend = 0f };
+                case SfxId.CallWhistle: return new SfxSettings { volume = 0.6f, pitchVariance = 0.03f, minInterval = 0.5f, maxVoices = 2, priority = 4, maxDistance = 90f };
                 default: return new SfxSettings();
             }
         }

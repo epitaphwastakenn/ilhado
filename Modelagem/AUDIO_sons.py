@@ -7,6 +7,7 @@ rate = 44100
 here = os.path.dirname(os.path.abspath(__file__))
 bank = os.path.join(here, '..', 'Assets', 'Resources', 'FieldAudio')
 rng = np.random.default_rng(6)
+oggFrom = 5
 
 
 def n(seconds):
@@ -211,7 +212,7 @@ def save(name, sounds, loop=False, level=0.26, **options):
     keep = set()
     for i, x in enumerate(sounds):
         x = finish(np.array(x, dtype=float), level, loop=loop, **options)
-        long = len(x) > n(5)
+        long = len(x) > n(oggFrom)
         file = '%s_%d.%s' % (name.lower(), i + 1, 'ogg' if long else 'wav')
         keep.add(file)
         path = os.path.join(folder, file)

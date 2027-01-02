@@ -1077,3 +1077,348 @@ Usada em: MinerPick.
 
 0.8.0 — Ambientes internos: cortes, filtros, mudanças de tom, eco e mixagens novas feitos só com gravações já creditadas acima (mesmos autores e licenças).
 Gravações usadas: BreakStone, IceCrack, InventoryMove, MoleBlastFar, MoleCrack, MoleDebris, PortholeBreak, RainRoof, RockBreak, RoofWind, StepHard, VaultClose, VaultOpen, WellSkyWind.
+
+0.9.0: bichos, fazenda, cozinha, barcos e mar (receitas em Modelagem/AUDIO_sons_web_fauna.py e Modelagem/AUDIO_sons_web_fazenda.py).
+Edições em todas: corte, limpeza de ruído, mudança de tom e de velocidade, mistura em camadas, saturação leve, eco, laço e volume igualado. Algumas levam também camadas de sons já creditados acima e baques sintetizados.
+
+National Park Service (Estados Unidos), domínio público, com crédito pedido
+Light Wind at the Sea Surface - Underwater Recording, de NPS: https://www.nps.gov/glba/learn/nature/soundclips.htm
+Usada em: UnderwaterDeep, UnderwaterNear.
+Killer Whale Echolocation Clicks, de NPS: https://www.nps.gov/glba/learn/nature/soundclips.htm
+Usada em: DolphinCalm, NarwhalCall.
+Humpback_whale_moo_etc_25Sep01-0840.mp3, de NPS: https://www.nps.gov/glba/learn/nature/soundclips.htm
+Usada em: LumeEelCalm.
+humpback whale feeding call, de NPS: https://www.nps.gov/glba/learn/nature/soundclips.htm
+Usada em: WhaleCall.
+Transient Killer Whale Vocalizations, de NPS: https://www.nps.gov/glba/learn/nature/soundclips.htm
+Usada em: OrcaAlert, OrcaCall.
+nri-BoatNOCA.mp3, de NPS: https://www.nps.gov/subjects/sound/sounds-motorboat.htm
+Usada em: SpeedboatLoop.
+nri-AlligatorEVER1.mp3, de NPS: https://www.nps.gov/subjects/sound/sounds-alligator.htm
+Usada em: CaimanAlert, CaimanAttack, CaimanCalm, CaimanHurt.
+nri-HumpbackGLBA.mp3, de NPS: https://www.nps.gov/subjects/sound/sounds-humpback-whale.htm
+Usada em: WhaleCall.
+99323aab-cdd5-432a-bd33-08e8826b41de.mp3, de NPS/Canyonlands National Park: https://www.nps.gov/subjects/sound/sounds-otter.htm
+Usada em: ManateeCall, MeerkatAlert, MeerkatHurt.
+nri-SquirrelYELL.mp3, de NPS: https://www.nps.gov/subjects/sound/sounds-squirrel.htm
+Usada em: CapybaraCalm, MeerkatCalm.
+588a7add-3839-4eb9-86f1-66cfd867224a.mp3, de NPS: https://www.nps.gov/subjects/sound/sounds-western-gull.htm
+Usada em: Gaivota (ambiente), SeagullCry.
+yell-YELLGrizzlyBearVocalizations20160520Android1.mp3, de NPS/Dan Bergum: https://www.nps.gov/yell/learn/photosmultimedia/grizzlysounds.htm
+Usada em: BrownBearAlert, BrownBearCalm, PolarBearAlert.
+yell-YELLMJ23200837redfox.mp3, de NPS / Shan Burson: https://www.nps.gov/yell/learn/photosmultimedia/sounds-redfox.htm
+Usada em: ArcticFoxAlert, ArcticFoxCalm, ArcticFoxHurt, FennecAlert, FennecCalm, FennecHurt, HyenaHurt.
+yell-YELLMJ23ElkCalf20051116.mp3, de NPS & MSU Acoustic Atlas/Jennifer Jerrett: https://www.nps.gov/yell/learn/photosmultimedia/sounds-elk.htm
+Usada em: HareHurt, ReindeerHurt.
+yell-YELLgrizzlyC20160626SM303143.mp3, de NPS/Dan Bergum: https://www.nps.gov/yell/learn/photosmultimedia/grizzlysounds.htm
+Usada em: BrownBearAttack, BrownBearHurt, PolarBearAttack, PolarBearHurt.
+
+NOAA Fisheries (Estados Unidos), domínio público
+Dele-multisound-NOAA-Castellote-01-beluga-clip.mp3, de NOAA Fisheries: https://www.fisheries.noaa.gov/national/science-data/sounds-ocean
+Usada em: NarwhalCall.
+Meno-song-NOAA-PAGroup-13-humpback-clip.mp3, de NOAA Fisheries: https://www.fisheries.noaa.gov/national/science-data/sounds-ocean
+Usada em: UnderwaterDeep, WhaleCall, WhaleSong.
+Stfr-Multisound-NOAA-PAGroup-01-atlantic-spotted-dolphin-clip.mp3, de NOAA Fisheries: https://www.fisheries.noaa.gov/national/science-data/sounds-ocean
+Usada em: DolphinAlert, DolphinCalm.
+Tutr-multisound-NOAA-PAGroup-03-bottlenose-dolphin-clip.mp3, de NOAA Fisheries: https://www.fisheries.noaa.gov/national/science-data/sounds-ocean
+Usada em: DolphinAlert, DolphinCalm.
+
+iNaturalist
+CC0: http://creativecommons.org/publicdomain/zero/1.0/   CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+Vulpes vulpes, som 133868, de autor da observação, CC0: https://www.inaturalist.org/observations/58209632
+Usada em: ArcticFoxCalm.
+Eumetopias jubatus, som 196687, de Mara Christensen, CC BY 4.0: https://www.inaturalist.org/observations/75444312
+Usada em: SeaLionAlert, SeaLionAttack.
+Pelea capreolus, som 349238, de Alex Rebelo, CC BY 4.0: https://www.inaturalist.org/observations/105496529
+Usada em: OryxAlert.
+Pygoscelis adeliae, som 364474, de autor da observação, CC0: https://www.inaturalist.org/observations/107788518
+Usada em: PenguinAlert, PenguinCalm, PenguinHurt.
+Alligator mississippiensis, som 435419, de aphaywood, CC BY 4.0: https://www.inaturalist.org/observations/116698784
+Usada em: CaimanCalm.
+Crotalus horridus, som 479966, de Evan M. Raskin, CC BY 4.0: https://www.inaturalist.org/observations/123075551
+Usada em: RattlesnakeWarn.
+Eumetopias jubatus, som 517463, de Tuoichen, CC BY 4.0: https://www.inaturalist.org/observations/130152785
+Usada em: SeaLionAttack.
+Halichoerus grypus, som 521081, de Daniel Linzbauer, CC BY 4.0: https://www.inaturalist.org/observations/130967361
+Usada em: SealCalm.
+Halichoerus grypus, som 521084, de Daniel Linzbauer, CC BY 4.0: https://www.inaturalist.org/observations/130967429
+Usada em: SealCalm, SealHurt.
+Nasua nasua, som 566719, de autor da observação, CC0: https://www.inaturalist.org/observations/142783815
+Usada em: AxolotlAlert, AxolotlCalm, CapybaraCalm, FennecCalm, MeerkatCalm.
+Sapajus nigritus, som 571762, de autor da observação, CC0: https://www.inaturalist.org/observations/144102735
+Usada em: MonkeyCalm.
+Sapajus nigritus, som 571765, de autor da observação, CC0: https://www.inaturalist.org/observations/144102737
+Usada em: MonkeyCalm.
+Sapajus nigritus, som 571766, de autor da observação, CC0: https://www.inaturalist.org/observations/144102739
+Usada em: MonkeyAlert, MonkeyHurt.
+Zalophus californianus, som 581289, de Charla, CC BY 4.0: https://www.inaturalist.org/observations/145868221
+Usada em: SeaLionAlert, SeaLionCalm.
+Mirounga leonina, som 612976, de autor da observação, CC0: https://www.inaturalist.org/observations/150850259
+Usada em: SealAlert, SealHurt.
+Zalophus californianus, som 647570, de autor da observação, CC0: https://www.inaturalist.org/observations/155427415
+Usada em: SeaLionHurt.
+Orcinus orca, som 710312, de autor da observação, CC0: https://www.inaturalist.org/observations/163442616
+Usada em: OrcaAlert, OrcaCall.
+Dama dama, som 833908, de autor da observação, CC0: https://www.inaturalist.org/observations/188259136
+Usada em: OryxCalm, ReindeerAlert, ReindeerCalm.
+Megaptera novaeangliae, som 900064, de autor da observação, CC0: https://www.inaturalist.org/observations/199644345
+Usada em: DolphinBlow, WhaleBlow.
+Megaptera novaeangliae, som 900065, de autor da observação, CC0: https://www.inaturalist.org/observations/199644345
+Usada em: DolphinBlow, WhaleBlow.
+Pygoscelis papua, som 901253, de autor da observação, CC0: https://www.inaturalist.org/observations/199746957
+Usada em: PenguinAlert, PenguinCalm, PenguinHurt.
+Gekko gecko, som 943482, de Gerard Chartier, CC BY 4.0: https://www.inaturalist.org/observations/204349934
+Usada em: SunLizardCalm.
+Crotalus oreganus helleri, som 1164985, de Tom Minh Van, CC BY 4.0: https://www.inaturalist.org/observations/236191480
+Usada em: RattlesnakeWarn.
+Crotalus horridus, som 1198998, de Leila Dasher, CC BY 4.0: https://www.inaturalist.org/observations/241234032
+Usada em: RattlesnakeWarn.
+Ramphastos dicolorus, som 1240299, de deboraaye, CC BY 4.0: https://www.inaturalist.org/observations/249576077
+Usada em: ToucanAlert.
+Halichoerus grypus, som 1285833, de Valentin Moser, CC BY 4.0: https://www.inaturalist.org/observations/258494470
+Usada em: SealCalm.
+Cynomys gunnisoni, som 1364388, de Indio Brown, CC BY 4.0: https://www.inaturalist.org/observations/268995777
+Usada em: CapybaraAlert, MeerkatAlert.
+Crocuta crocuta, som 1557042, de i_c_riddell, CC BY 4.0: https://www.inaturalist.org/observations/295627373
+Usada em: HyenaAlert, HyenaCalm.
+Mirounga angustirostris, som 1705590, de autor da observação, CC0: https://www.inaturalist.org/observations/328858513
+Usada em: SealAlert.
+Ramphastos sulfuratus, som 1756628, de keesgroenendijk, CC BY 4.0: https://www.inaturalist.org/observations/337111146
+Usada em: ToucanCalm.
+Sapajus nigritus, som 1952385, de Valentin Moser, CC BY 4.0: https://www.inaturalist.org/observations/361735834
+Usada em: MonkeyAlert, MonkeyHurt.
+Hydrochoerus hydrochaeris, som 2008780, de Nicolas Olejnik, CC BY 4.0: https://www.inaturalist.org/observations/369492429
+Usada em: CapybaraAlert.
+Crotalus horridus, som 2031960, de Dakota Parish, CC BY 4.0: https://www.inaturalist.org/observations/373439951
+Usada em: RattlesnakeWarn.
+Amazona aestiva, som 2035751, de Donald Davesne, CC BY 4.0: https://www.inaturalist.org/observations/373889109
+Usada em: ParrotAlert.
+Spheniscus demersus, som 2057973, de Ryan van Huyssteen, CC BY 4.0: https://www.inaturalist.org/observations/378392423
+Usada em: PenguinAlert, PenguinCalm.
+Crocuta crocuta, som 2229970, de i_c_riddell, CC BY 4.0: https://www.inaturalist.org/observations/414855903
+Usada em: HyenaCalm.
+Coragyps atratus, som 2240107, de Wallace Carneiro Almeida, CC BY 4.0: https://www.inaturalist.org/observations/416795273
+Usada em: VultureAlert, VultureCalm.
+
+Wikimedia Commons
+Human whistling, de TwoWings, Public domain: https://commons.wikimedia.org/wiki/File:Human_whistling.ogg
+Usada em: CallWhistle.
+Jaguar saw, de About Zoos, CC BY 4.0: https://commons.wikimedia.org/wiki/File:Jaguar_saw.flac
+Usada em: JaguarCalm.
+Toco Toucan call Ramphastos toco, de Fabrício Grigolin, CC BY 4.0: https://commons.wikimedia.org/wiki/File:Toco_Toucan_call_(Ramphastos_toco).ogg
+Usada em: ToucanAlert, ToucanCalm.
+Turkey Vulture, de G. McGrane, Public domain: https://commons.wikimedia.org/wiki/File:Turkey_Vulture.ogg
+Usada em: VultureCalm.
+Wolf whistle, de self, Public domain: https://commons.wikimedia.org/wiki/File:Wolf_whistle.ogg
+Usada em: CallWhistle.
+
+Freesound, pelo conjunto FSD50K (Eduardo Fonseca e outros, Music Technology Group, Universitat Pompeu Fabra, CC BY 4.0): https://zenodo.org/records/4060432
+CC0: http://creativecommons.org/publicdomain/zero/1.0/   CC BY 3.0: http://creativecommons.org/licenses/by/3.0/
+horse snort 2.wav, de ERH, CC BY 3.0: https://freesound.org/s/32043/
+Usada em: HorseAlert, OryxAlert, OryxAttack, ReindeerAlert.
+Chicken_house1.wav, de digifishmusic, CC BY 3.0: https://freesound.org/s/50358/
+Usada em: HenCalm.
+Magpie_WingsFlapping.wav, de digifishmusic, CC BY 3.0: https://freesound.org/s/54190/
+Usada em: RoosterAttack, SailFlap, VultureAlert, WingBurst, WingFlap.
+fr0608bg Hyacinth Macaw 2.wav, de ERH, CC BY 3.0: https://freesound.org/s/56513/
+Usada em: ParrotAlert, ParrotCalm, ParrotHurt.
+fr0608bg Grey Parrot 2.wav, de ERH, CC BY 3.0: https://freesound.org/s/56552/
+Usada em: ParrotCalm.
+camel.flac, de Erdie, CC BY 3.0: https://freesound.org/s/57181/
+Usada em: CamelAlert, CamelCalm, CamelHurt.
+1203_hungarian_sheep.wav, de reinsamba, CC BY 3.0: https://freesound.org/s/57796/
+Usada em: SheepAlert, SheepCalm, SheepHurt.
+wooden_walkway_creaking_shoes.wav, de uair01, CC BY 3.0: https://freesound.org/s/57801/
+Usada em: SaddleOn.
+Cow.wav, de Benboncan, CC BY 3.0: https://freesound.org/s/58277/
+Usada em: CowCalm.
+lawnmower.mp3, de morgantj, CC BY 3.0: https://freesound.org/s/60609/
+Usada em: JetSkiStart.
+Small goat bleating.wav, de LukeIRL, CC BY 3.0: https://freesound.org/s/62025/
+Usada em: LambCalm.
+Cow Close.wav, de Benboncan, CC BY 3.0: https://freesound.org/s/63618/
+Usada em: CowCalm.
+moo.wav, de cmusounddesign, CC BY 3.0: https://freesound.org/s/84697/
+Usada em: CapybaraAlert, CowCalm.
+Diesel engine boat 4 loop 100307.wav, de LG, CC BY 3.0: https://freesound.org/s/91533/
+Usada em: TrawlerLoop.
+african_lion.wav, de soundbytez, CC BY 3.0: https://freesound.org/s/97380/
+Usada em: JaguarAlert, JaguarAttack.
+jaguar.wav, de soundbytez, CC BY 3.0: https://freesound.org/s/97381/
+Usada em: JaguarAttack, JaguarHurt.
+Rooster and chicks.mp3, de Barbamiz, CC0: https://freesound.org/s/116135/
+Usada em: ChickPeep.
+20110503_clucking.05.wav, de dobroide, CC BY 3.0: https://freesound.org/s/120587/
+Usada em: HenAlert, HenCalm, HenHurt, RoosterAttack.
+pig.wav, de killerpig, CC0: https://freesound.org/s/130783/
+Usada em: BoarAlert, BoarCalm.
+jaguar02.wav, de soundbytez, CC BY 3.0: https://freesound.org/s/134780/
+Usada em: JaguarAttack, JaguarCalm.
+Creaking Wooden Door - 0004, de D W, CC BY 3.0: https://freesound.org/s/137141/
+Usada em: GateOpen, HullCreak, MillLoop, OarStroke, RopeCreak.
+Wooden_Door_Closing_with_MetalLatch.wav, de Tdude9000, CC BY 3.0: https://freesound.org/s/138320/
+Usada em: GateClose, GateOpen.
+Grass sounds, de RyanPounders12, CC0: https://freesound.org/s/140776/
+Usada em: HarvestPull.
+chain drop, de satanicupsman, CC0: https://freesound.org/s/147589/
+Usada em: AnchorDrop.
+rooster cock-a-doodle-doo, de videog, CC0: https://freesound.org/s/149189/
+Usada em: RoosterCrow.
+boat motor.wav, de pawsound, CC0: https://freesound.org/s/154833/
+Usada em: OutboardLoop.
+Big Liquid Gurgle Pour Splash FF208.aif, de martinimeniscus, CC0: https://freesound.org/s/162892/
+Usada em: TroughPour.
+Cow mooing in south of France (Limousin), de felix.blume, CC0: https://freesound.org/s/163727/
+Usada em: CowCalm.
+SRS_Foley_Horse_Galloping.wav, de StephenSaldanha, CC0: https://freesound.org/s/165532/
+Usada em: StepHoof.
+gurgle then slurp.wav, de Kneedless, CC0: https://freesound.org/s/167454/
+Usada em: OctopusInk.
+Eating raw vegetables (LOUD), de ultradust, CC BY 3.0: https://freesound.org/s/167507/
+Usada em: BiteCrunch, HarvestPull, KnifeChop.
+Cow moos, de josephsardin, CC0: https://freesound.org/s/177253/
+Usada em: CowAlert, CowHurt, OryxHurt.
+MrM_Gas_Steam_Escape.wav, de mrmccormack, CC0: https://freesound.org/s/182359/
+Usada em: CookBurnt, CookSteam.
+Lamb and Mother, de swiftoid, CC0: https://freesound.org/s/182509/
+Usada em: LambCalm.
+Boat sails.wav, de barcelonetasonora, CC BY 3.0: https://freesound.org/s/186335/
+Usada em: SailWind.
+eagle owl.mp3, de soundmary, CC BY 3.0: https://freesound.org/s/194944/
+Usada em: SnowOwlAlert, SnowOwlCalm.
+DieselCarThrottles.wav, de phenoxy, CC BY 3.0: https://freesound.org/s/195455/
+Usada em: TrawlerStart.
+Ding, de Aiwha, CC BY 3.0: https://freesound.org/s/196106/
+Usada em: BuoyBell, CookDing.
+Bucket fill, de BiblicalBricksProductions, CC0: https://freesound.org/s/196144/
+Usada em: BucketFill.
+watering plants.wav, de BiblicalBricksProductions, CC BY 3.0: https://freesound.org/s/196145/
+Usada em: WaterPlants.
+Boat Slowing and and Stopping, de bone666138, CC BY 3.0: https://freesound.org/s/198893/
+Usada em: BoatStop.
+Rooster crow, de jsbarrett, CC0: https://freesound.org/s/200339/
+Usada em: RoosterCrow.
+Crab.wav, de Augdog, CC BY 3.0: https://freesound.org/s/201228/
+Usada em: CrabAlert, CrabCalm, GeodeBeetleAlert, GeodeBeetleCalm, StepCrab.
+Bear 1.wav, de Augdog, CC BY 3.0: https://freesound.org/s/210170/
+Usada em: BrownBearAlert, BrownBearAttack, BrownBearCalm, BrownBearHurt, PolarBearCalm, PolarBearHurt.
+Spray Bottle, de OwlStorm, CC BY 3.0: https://freesound.org/s/212178/
+Usada em: MilkSquirt.
+lizardgargle.wav, de -sihiL, CC BY 3.0: https://freesound.org/s/213842/
+Usada em: LumeEelAttack, SunLizardAlert.
+Lion lament, de roman_cgr, CC0: https://freesound.org/s/223978/
+Usada em: JaguarAttack, JaguarHurt, PolarBearAlert, PolarBearAttack, PolarBearCalm, SharkAttack.
+Pig - Grunt 5 (deep) - 96kHz.wav, de JarredGibb, CC0: https://freesound.org/s/233173/
+Usada em: PigCalm.
+oven door 1.wav, de FenrirFangs, CC0: https://freesound.org/s/234735/
+Usada em: OvenDoor.
+chopping with knife 140328_0144.wav, de klankbeeld, CC BY 3.0: https://freesound.org/s/237359/
+Usada em: CookBurnt, KnifeChop.
+Water Boiling Strong, de junkfood2121, CC0: https://freesound.org/s/248296/
+Usada em: BoilLoop.
+Two Chickens "Talking", de SquaredGlasses, CC BY 3.0: https://freesound.org/s/253649/
+Usada em: HenCalm.
+Pig_Grunts_Snorts_Breathing_Hackney_City_Farm.wav, de tompallant, CC0: https://freesound.org/s/257858/
+Usada em: ArmadilloCalm, BoarCalm, PigCalm.
+bolivar_waves_underwater.flac, de wjoojoo, CC BY 3.0: https://freesound.org/s/258376/
+Usada em: UnderwaterNear.
+Pig Squealing.mp3, de TheAcidRomance, CC0: https://freesound.org/s/260640/
+Usada em: BoarAttack, BoarHurt.
+Dog Growling at Microphone.wav, de va7mjl, CC BY 3.0: https://freesound.org/s/262520/
+Usada em: HyenaAttack, JaguarAlert, JaguarAttack.
+Tea kettle boiling whistling.wav, de sethlind, CC0: https://freesound.org/s/265017/
+Usada em: KettleWhistle.
+Soapy SQUELCH.wav, de nickrave, CC BY 3.0: https://freesound.org/s/265109/
+Usada em: DoughKnead, StepFlipper.
+sheep calling her baby lambs.WAV, de EduFigg, CC0: https://freesound.org/s/266687/
+Usada em: SheepCalm, SheepHurt.
+Lawn Mower.wav, de Roulaine, CC BY 3.0: https://freesound.org/s/267973/
+Usada em: OutboardStart.
+Water_Paddle_med_017.wav, de EpicWizard, CC0: https://freesound.org/s/316579/
+Usada em: OarStroke.
+Water_Paddle_med_010.wav, de EpicWizard, CC0: https://freesound.org/s/316593/
+Usada em: OarStroke.
+Water_Paddle_med_007.wav, de EpicWizard, CC0: https://freesound.org/s/316594/
+Usada em: OarStroke.
+Chicken Alarm Call full with Occasional bird sound, de Rudmer_Rotteveel, CC0: https://freesound.org/s/316921/
+Usada em: HenAlert, HenHurt.
+Horse_Neigh 01.wav, de n_audioman, CC BY 3.0: https://freesound.org/s/321950/
+Usada em: HorseHurt, HorseNeigh.
+Horse_Neigh 02.wav, de n_audioman, CC BY 3.0: https://freesound.org/s/321957/
+Usada em: HorseHurt, HorseNeigh.
+Horse Whinny 1.wav, de GoodListener, CC BY 3.0: https://freesound.org/s/322445/
+Usada em: HorseHurt, HorseNeigh.
+Horse Nicker 2.wav, de GoodListener, CC BY 3.0: https://freesound.org/s/322449/
+Usada em: CamelCalm, CapybaraCalm, HorseCalm, MossSnailCalm, OryxCalm.
+Diesel engine 1.WAV, de Sandermotions, CC0: https://freesound.org/s/328615/
+Usada em: TrawlerLoop.
+Dog Sniffing (Near Distance), de ralphwhitehead, CC0: https://freesound.org/s/331449/
+Usada em: ArmadilloCalm.
+GullsChatter.wav, de LouisDirector, CC0: https://freesound.org/s/331685/
+Usada em: Gaivota (ambiente), SeagullCry.
+Intense Sizzling 4, de Yoyodaman234, CC0: https://freesound.org/s/334672/
+Usada em: CookBurnt.
+Pig in slop squealing, de mrmunk, CC0: https://freesound.org/s/344972/
+Usada em: BoarHurt, CapybaraHurt, PigHurt.
+Boat Horn, de limetoe, CC0: https://freesound.org/s/346108/
+Usada em: BoatHornSmall.
+Water Flowing Through Close Rapids 6, de Yoyodaman234, CC0: https://freesound.org/s/349067/
+Usada em: WakeLoop.
+Rooster Call 02_Close Up.mp3, de msantoro11, CC BY 3.0: https://freesound.org/s/351117/
+Usada em: RoosterCrow.
+gekko.mp3, de mopedmetzger, CC0: https://freesound.org/s/351301/
+Usada em: SunLizardCalm.
+Angry Pig Oinking, de josepharaoh99, CC0: https://freesound.org/s/352698/
+Usada em: ArmadilloHurt, BoarAlert, BoarAttack, PigAlert.
+Frying Pan Sizzle, de Benagain, CC0: https://freesound.org/s/353124/
+Usada em: FryLoop.
+Sheep bleating, de zaem, CC0: https://freesound.org/s/362283/
+Usada em: SheepCalm, SheepHurt.
+fly 4 horse steps_01.wav, de gastonsaenz, CC0: https://freesound.org/s/362959/
+Usada em: StepHoof.
+Cow Scream, de gibarroule, CC0: https://freesound.org/s/365134/
+Usada em: CowAlert, CowHurt.
+Horse Eating, de gibarroule, CC0: https://freesound.org/s/365138/
+Usada em: GrazeChew.
+Opening a bag of crisps and eating them.mp3, de Caitlin_100, CC0: https://freesound.org/s/365554/
+Usada em: BiteCrunch, BiteSoft.
+foghorn.mp3, de mlppeace, CC0: https://freesound.org/s/371290/
+Usada em: BoatHornBig.
+Gentle Waves - Quiet Beach 2, de amholma, CC0: https://freesound.org/s/376796/
+Usada em: HullSlap.
+Crashing Waves into Rocks 1, de amholma, CC0: https://freesound.org/s/376799/
+Usada em: WhaleBlow, WhaleSlap.
+bucket sloshing.mp3, de supersplat1, CC0: https://freesound.org/s/388014/
+Usada em: BucketFill, BucketSet, MilkSquirt.
+Scissors Snipping in Air 170427_1457.wav, de megashroom, CC0: https://freesound.org/s/390165/
+Usada em: ShearsSnip.
+20170507_horse.snort.wav, de dobroide, CC BY 3.0: https://freesound.org/s/392307/
+Usada em: HorseAlert, ReindeerAlert.
+Speedboat Loop.wav, de morganpurkis, CC0: https://freesound.org/s/394287/
+Usada em: JetSkiLoop, SpeedboatLoop.
+Rooster crows 2 times.wav, de shelf-employed, CC BY 3.0: https://freesound.org/s/397027/
+Usada em: RoosterCrow.
+Horse Snort.wav, de black_trillium, CC0: https://freesound.org/s/397236/
+Usada em: ArmadilloAlert, DolphinBlow, HorseAlert, HorseCalm, OryxAttack, ReindeerAlert, WhaleBlow.
+The Black Sea - waves' rustle, de tomattka, CC0: https://freesound.org/s/400660/
+Usada em: WavesFar.
+HORSE BLOWS FARM AMBIANCE.wav, de ohmypro, CC0: https://freesound.org/s/400702/
+Usada em: HorseCalm, OryxCalm, TurtleBreath.
+Apple Bit and Chewing 1.WAV, de vince2323, CC BY 3.0: https://freesound.org/s/408051/
+Usada em: BiteCrunch.
+creaking sailing boat.wav, de jimsim, CC BY 3.0: https://freesound.org/s/411087/
+Usada em: HullBump, HullCreak, RopeCreak.
+Hissing.m4a, de TheScarlettWitch89, CC BY 3.0: https://freesound.org/s/415287/
+Usada em: CaimanAlert, MossSnailAlert, RattlesnakeHurt, RattlesnakeStrike, SnowOwlAlert, SunLizardAlert, VultureAlert.
+Antique Coffee Grinder With Beans, de alexanderdanner, CC0: https://freesound.org/s/418790/
+Usada em: MillLoop.
+Horse Whinny, Close, A.wav, de InspectorJ, CC BY 3.0: https://freesound.org/s/419231/
+Usada em: HorseNeigh.
+ship horn very close, de tierrafilm@gmail.com, CC0: https://freesound.org/s/420716/
+Usada em: BoatHornBig, BoatHornSmall.
+Horse eating a bread roll, de zaem, CC0: https://freesound.org/s/423307/
+Usada em: BeastChew, GrazeChew.
+Pling Ding sound, de dersuperanton, CC BY 3.0: https://freesound.org/s/433646/
+Usada em: CookDing.
+dog growls.wav, de klangfabrik, CC0: https://freesound.org/s/434049/
+Usada em: HyenaAttack.

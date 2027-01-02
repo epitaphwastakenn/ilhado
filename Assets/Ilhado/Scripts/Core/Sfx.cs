@@ -703,7 +703,8 @@ namespace Ilhado
         WavesFar,
         BuoyBell,
         UnderwaterNear,
-        UnderwaterDeep
+        UnderwaterDeep,
+        CallWhistle
     }
 
     public static class Sfx

@@ -191,7 +191,7 @@ namespace Ilhado
         [Rpc(SendTo.Everyone, InvokePermission = RpcInvokePermission.Server)]
         void WhistleFxRpc()
         {
-            Sfx.PlayAt(SfxId.BombHiss, agent.eyePosition, 0.35f, 2.4f, 60f);
+            Sfx.PlayAt(SfxId.CallWhistle, agent.eyePosition);
         }
     }
 }
