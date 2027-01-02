@@ -209,7 +209,7 @@ namespace Ilhado
             if (!File.Exists(path)) return;
             FileAttributes attributes = File.GetAttributes(path);
             if ((attributes & FileAttributes.ReadOnly) != 0) File.SetAttributes(path, attributes & ~FileAttributes.ReadOnly);
-            Stopwatch clock = Stopwatch.StartNew();
+            System.Diagnostics.Stopwatch clock = System.Diagnostics.Stopwatch.StartNew();
             while (true)
             {
                 try
