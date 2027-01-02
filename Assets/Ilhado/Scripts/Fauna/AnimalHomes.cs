@@ -13,7 +13,8 @@ namespace Ilhado
             float depth = terrain.WaterLevelAt(point.x, point.z) - terrain.GetHeight(point.x, point.z);
             if (depth > (wades ? 1.5f : -0.05f)) return false;
             if (terrain.GetNormal(point.x, point.z).y < 0.78f || terrain.IsCaveFootprint(point.x, point.z) || terrain.IsDug(point.x, point.z)) return false;
-            return terrain.PaintAt(point.x, point.z) != GroundStyle.Concrete;
+            GroundStyle paint = terrain.PaintAt(point.x, point.z);
+            return paint != GroundStyle.Concrete && paint != GroundStyle.Road;
         }
 
         static bool SeaWithin(TerrainGenerator terrain, float x, float z, float reach)

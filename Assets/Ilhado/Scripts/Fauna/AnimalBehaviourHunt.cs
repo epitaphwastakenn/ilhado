@@ -183,7 +183,7 @@ namespace Ilhado
             Vector3 offset = Flat(target - position);
             float distance = offset.magnitude;
             enemy.Face(offset);
-            float bodyGap = prey != null ? prey.enemyBody.radius : 0.3f;
+            float bodyGap = prey != null ? prey.enemyBody.radius : kind.id == "cascavel" ? 0.75f : 0.3f;
             if (distance < reach + bodyGap && Mathf.Abs(target.y - position.y) < enemy.height + 1.2f)
             {
                 if (strikeWait > 0f) return Vector3.zero;
@@ -220,6 +220,7 @@ namespace Ilhado
             if (phaseClock < strikeMark)
             {
                 enemy.Face(offset);
+                if (kind.id == "cascavel") return distance > 0.7f ? offset.normalized * 3.6f : Vector3.zero;
                 return distance > reach * 0.8f ? offset.normalized * (kind.run * 0.45f) : Vector3.zero;
             }
             if (!struck)

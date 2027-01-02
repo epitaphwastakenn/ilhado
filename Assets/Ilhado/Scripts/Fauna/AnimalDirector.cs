@@ -40,9 +40,12 @@ namespace Ilhado
         float directorTimer = 3f;
         float orderTimer;
         float sweepTimer;
+        bool bank;
 
         public static bool directing { get; set; } = true;
         public static float worstSpawnMilliseconds { get; set; }
+        public static int spawnCount { get; private set; }
+        public static readonly List<string> slowSpawns = new List<string>();
 
         void ForgetDirector()
         {
@@ -67,7 +70,10 @@ namespace Ilhado
                 Order order = orders.Dequeue();
                 long started = System.Diagnostics.Stopwatch.GetTimestamp();
                 ServerSpawn(order.id, order.position, -1f, order.herd);
-                worstSpawnMilliseconds = Mathf.Max(worstSpawnMilliseconds, (System.Diagnostics.Stopwatch.GetTimestamp() - started) * 1000f / System.Diagnostics.Stopwatch.Frequency);
+                float spent = (System.Diagnostics.Stopwatch.GetTimestamp() - started) * 1000f / System.Diagnostics.Stopwatch.Frequency;
+                spawnCount++;
+                if (spent > 8f) slowSpawns.Add(order.id + " " + spent.ToString("0"));
+                worstSpawnMilliseconds = Mathf.Max(worstSpawnMilliseconds, spent);
             }
             if (!directing) return;
             directorTimer -= dt;
@@ -81,7 +87,7 @@ namespace Ilhado
                 if (player == null || !player.IsSpawned || !player.isAlive || !player.isIdentified) continue;
                 int near = 0;
                 for (int k = 0; k < animals.Count; k++) if (animals[k] != null && animals[k].isAlive && !AnimalRoster.IsSea(animals[k].kind) && (animals[k].transform.position - player.transform.position).sqrMagnitude < 125f * 125f) near++;
-                if (near >= perPlayer) continue;
+                if (near >= (Game.terrain.hasCeiling ? 11 : perPlayer)) continue;
                 if (Populate(player, Mathf.Min(landCap - living, perPlayer + 4 - near))) return;
             }
         }
@@ -115,15 +121,22 @@ namespace Ilhado
             if (instance != null && animal.isWild && animal.herd != null && animal.herd.members.Count <= 1) instance.graves.Add(new Grave { id = animal.kind.id, position = animal.herd.home, until = Time.time + 260f });
         }
 
+        static Vector3 Around(Vector3 center)
+        {
+            float angle = Random.Range(0f, Mathf.PI * 2f);
+            float reach = Random.Range(nearest, farthest);
+            return new Vector3(center.x + Mathf.Sin(angle) * reach, 0f, center.z + Mathf.Cos(angle) * reach);
+        }
+
         bool Populate(PlayerAgent player, int room)
         {
             Vector3 center = player.transform.position;
             int map = Game.world != null ? Game.world.mapIndex.Value : 0;
-            for (int attempt = 0; attempt < tries; attempt++)
+            bank = !bank;
+            for (int attempt = 0; attempt < (bank ? tries / 3 : tries); attempt++)
             {
-                float angle = Random.Range(0f, Mathf.PI * 2f);
-                float reach = Random.Range(nearest, farthest);
-                var spot = new Vector3(center.x + Mathf.Sin(angle) * reach, 0f, center.z + Mathf.Cos(angle) * reach);
+                Vector3 spot = Around(center);
+                for (int i = 0; bank && i < 24 && !HomeAt(spot.x, spot.z, AnimalHome.Fresh) && !HomeAt(spot.x, spot.z, AnimalHome.Beach); i++) spot = Around(center);
                 AnimalKind kind = PickFor(map, ref spot);
                 if (kind == null || !Hidden(spot, kind)) continue;
                 int size = Mathf.Min(room, Random.Range(kind.herd.x, kind.herd.y + 1));
@@ -162,10 +175,10 @@ namespace Ilhado
                 {
                     AnimalKind kind = atHome[i];
                     if (candidates.Contains(kind) || !Ready(kind.id)) continue;
-                    float weight = kind.share * (kind.home == home ? 1f : 0.5f) * (AnimalRoster.IsActive(kind, night) ? 1f : 0.25f);
+                    float weight = kind.share * (kind.home == home ? 1f : 0.5f) * (AnimalRoster.IsActive(kind, night) ? 1f : 0.25f) / Mathf.Sqrt((kind.herd.x + kind.herd.y) * 0.5f);
                     if (home == AnimalHome.Farm) weight *= 0.8f;
                     int herds = HerdsOf(kind.id, spot, out float gap);
-                    if (herds > 0) weight *= gap < 45f ? 0f : 0.12f / herds;
+                    if (herds > 0) weight *= gap < 45f || herds > 1 ? 0f : 0.12f;
                     if (kind.temper == AnimalTemper.Hunter && HuntersNear(spot)) weight = 0f;
                     for (int k = 0; k < graves.Count; k++) if (graves[k].id == kind.id && (graves[k].position - spot).sqrMagnitude < 90f * 90f) weight = 0f;
                     if (weight <= 0f) continue;
@@ -202,8 +215,10 @@ namespace Ilhado
             {
                 AnimalBehaviour animal = animals[i];
                 if (animal == null || animal.kind == null || animal.kind.id != id || animal.herd == null || animal.herd.leader != animal) continue;
+                float away = (animal.transform.position - spot).magnitude;
+                if (away > 190f) continue;
                 count++;
-                gap = Mathf.Min(gap, (animal.transform.position - spot).magnitude);
+                gap = Mathf.Min(gap, away);
             }
             return count;
         }

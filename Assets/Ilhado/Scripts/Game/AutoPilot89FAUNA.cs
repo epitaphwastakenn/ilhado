@@ -439,7 +439,7 @@ namespace Ilhado
             Check(pilot, close == 0, $"{close} nasceram a menos de 36 m do jogador");
             Check(pilot, town == 0, $"{town} nasceram dentro de lugar");
             Check(pilot, most <= AnimalSystem.cap && most > 5, $"no maximo {most} vivos de {AnimalSystem.cap}");
-            pilot.Note($"pior nascimento {AnimalSystem.worstSpawnMilliseconds:0.0} ms; resultado faunaPovo mapa {map}: {failures} falhas");
+            pilot.Note($"pior nascimento {AnimalSystem.worstSpawnMilliseconds:0.0} ms, {AnimalSystem.slowSpawns.Count} de {AnimalSystem.spawnCount} acima de 8 ms [{string.Join(", ", AnimalSystem.slowSpawns)}]; resultado faunaPovo mapa {map}: {failures} falhas");
             pilot.Leave();
         }
 
