@@ -335,7 +335,6 @@ def central(o):
             b.solido(-1.7, 3.1, w - 0.02, 1.7, 3.28, w + 1.5)
             for s in (-1, 1): b.k.tube((s * 1.5, 3.14, w + 1.3), (s * 1.4, 2.3, w - 0.05), 0.05, None, 6, 'SteelGrayDark')
             with b.frame(0, 3.28, w + 0.75): neve_placa(b, 3.3, 1.44, 0.24, 0.35, 3)
-            placa_mer(b, 'CENTRAL DE ESCUTA', 0, 3.88, w + 0.03, 0, 2.5, 0.5, 'ClothNavy', 'EyeWhite')
             luz(b, 0, 2.9, w + 1.2, 'TorchGlow', 9, 2.0)
     o.depois.append(casca)
     return t

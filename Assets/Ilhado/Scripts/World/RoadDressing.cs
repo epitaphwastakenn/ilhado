@@ -70,6 +70,8 @@ namespace Ilhado
             return false;
         }
 
+        static bool Strict(PoiBuild b) => b.terrain.worldGeneration >= PieceCatalog.tundraGeneration;
+
         static bool Hidden(PoiBuild b, Vector2 spot, Vector2 viewer)
         {
             Vector2 sight = viewer - spot;
@@ -138,7 +140,7 @@ namespace Ilhado
                 float sign = attempt % 2 == 0 ? 1f : -1f;
                 float away = 9f + attempt % 6 / 2 * 2.5f + (arm.kind == RoadClass.Highway ? 3f : 0f);
                 Vector2 spot = center + side * (main.width * 0.5f + 2.3f) + tangent * (sign * away);
-                if (!Vacant(b, network, spot, 1.2f) || attempt < 6 && Hidden(b, spot, center)) continue;
+                if (!Vacant(b, network, spot, 1.2f) || (attempt < 6 || Strict(b)) && Hidden(b, spot, center)) continue;
                 Fingerpost(b, Ground(b, spot), texts, yaws, look);
                 return;
             }
@@ -200,7 +202,7 @@ namespace Ilhado
                 Vector2 center = line.PointAt(at, out Vector2 tangent);
                 Vector2 outward = start ? tangent : -tangent;
                 Vector2 spot = center + Right(-outward) * (line.WidthAt(at) * 0.5f + 3.1f);
-                if (!Vacant(b, network, spot, 1.8f) || attempt < 7 && Hidden(b, spot, center + outward * 16f)) continue;
+                if (!Vacant(b, network, spot, 1.8f) || (attempt < 7 || Strict(b)) && Hidden(b, spot, center + outward * 16f)) continue;
                 Billboard(b, Ground(b, spot), Yaw(outward) - 12f, site.info.name, look);
                 return;
             }

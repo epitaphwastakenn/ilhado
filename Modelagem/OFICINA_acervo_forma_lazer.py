@@ -104,13 +104,13 @@ def letreiro(p, txt, c, h, cor, lado=None, prof=0.0, em='g', largura=None, gordo
         if cilindro: return (c[0] + math.sin(x / cilindro) * z, c[1] + y, math.cos(x / cilindro) * z)
         return (c[0] + x, c[1] + y, z)
     k = p.camada(em)
-    novos = [k.vert(em_(u, v, c[2])) for u, v in verts]
+    novos, rotulo = [k.vert(em_(u, v, c[2])) for u, v in verts], ZM_molde.rotula(txt)
     arestas = {}
     for f in faces:
         ids = f[::-1]
         try: g = k.bm.faces.new([novos[i] for i in ids])
         except ValueError: continue
-        g.material_index = k.slot(cor)
+        g.material_index, g[k.liso] = k.slot(cor), rotulo
         for a, b in zip(ids, ids[1:] + ids[:1]): arestas[a, b] = 1
     if prof > 0:
         k2 = p.camada(emLado)
@@ -118,7 +118,7 @@ def letreiro(p, txt, c, h, cor, lado=None, prof=0.0, em='g', largura=None, gordo
             if (b, a) in arestas: continue
             va, vb = verts[a], verts[b]
             g = k2.bm.faces.new([k2.vert(em_(*vb, c[2])), k2.vert(em_(*va, c[2])), k2.vert(em_(*va, c[2] - prof)), k2.vert(em_(*vb, c[2] - prof))])
-            g.material_index = k2.slot(lado or cor)
+            g.material_index, g[k2.liso] = k2.slot(lado or cor), rotulo
     return w * s
 
 

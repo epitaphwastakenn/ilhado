@@ -54,7 +54,7 @@ def fino(nome, w, d, h, texto='', onde='chao', centra=None, luz=None, familia='c
                 for ids, cor, l in faces:
                     f = bm.faces.new([novos[q] for q in ids])
                     f.material_index = kit.slot(cor)
-                    f[liso], f.smooth = l, bool(l)
+                    f[liso], f.smooth = l, bool(l & 1)
         if luz: base.chamas[nome] = luz
         kit = sys.modules.get('OFICINA_acervo_cidade_kit')
         if kit:

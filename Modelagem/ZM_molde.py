@@ -209,11 +209,12 @@ class Peca:
         if largura and w * s > largura: s = largura / w
         x0 = c[0] + {'centro': w * s / 2, 'esquerda': 0.0, 'direita': w * s}[alinha]
         em = self.camada(em)
-        novos = [em.vert((x0 - u * s, c[1] + (v - 0.35) * s, c[2])) for u, v in verts]
+        novos, rotulo, camada = [em.vert((x0 - u * s, c[1] + (v - 0.35) * s, c[2])) for u, v in verts], rotula(txt), getattr(em, 'liso', None)
         for f in faces:
             try: g = em.bm.faces.new([novos[i] for i in f][::-1])
             except ValueError: continue
             g.material_index = em.slot(cor)
+            if camada: g[camada] = rotulo
         return w * s
 
     def solido(self, x0, y0, z0, x1, y1, z1): self.k.solid(self.m, [(x, y, z) for x in (x0, x1) for y in (y0, y1) for z in (z0, z1)])
@@ -253,7 +254,12 @@ class Peca:
     def luz(self, x, y, z, cor, alcance, forca, pisca=0.0, vel=1.5): self.luzes.append((self.m @ Vector((x, y, z)), cor, alcance, forca, pisca, vel))
 
 
-tipos, finura = {}, [2]
+tipos, finura, textos = {}, [2], ['']
+
+
+def rotula(txt):
+    textos.append(txt)
+    return 2 * (len(textos) - 1)
 
 
 def letras(txt, grosso):
@@ -335,7 +341,7 @@ def assenta(molde, x, y, z, yaw=0, pitch=0, roll=0):
         for ids, cor, l in faces:
             f = bm.faces.new([novos[i] for i in ids])
             f.material_index = kit.slot(cor)
-            f[liso], f[dono], f.smooth = l, numero, bool(l)
+            f[liso], f[dono], f.smooth = l, numero, bool(l & 1)
     for pts in molde.solidos: k.solid(m, pts)
     for q, cor, alcance, forca, pisca, vel in molde.luzes:
         q = m @ q

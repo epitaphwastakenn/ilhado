@@ -75,7 +75,7 @@ def poeMolde(b, camadas, fora):
         for ids, cor, l in faces:
             f = bm.faces.new([novos[i] for i in ids])
             f.material_index = kit.slot(cor)
-            f[liso], f.smooth = l, bool(l)
+            f[liso], f.smooth = l, bool(l & 1)
 
 
 def centraliza(p, onde, eixos):

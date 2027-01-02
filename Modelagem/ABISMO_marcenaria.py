@@ -117,14 +117,14 @@ def medida_texto(texto, h, grosso=0.012):
     return w * h / 0.70
 
 
-escritas = []
+escritas, frases = [], {}
 
 
 def escrita(b, texto, x, y, z, yaw=0, h=0.3, cor='EyeWhite', camada='d', largura=None, grosso=0.012, pitch=0, placa=None):
     if placa:
         linhas = quebra(texto, placa[0] * 0.84, placa[1] * 0.84, h)
         h = linhas[0][1]
-        for i, (parte, _) in enumerate(linhas): escrita(b, parte, x, y + ((len(linhas) - 1) / 2 - i) * h * 1.45, z, yaw, h, cor, camada, placa[0] * 0.84, grosso, pitch)
+        for i, (parte, _) in enumerate(linhas): frases[id(escrita(b, parte, x, y + ((len(linhas) - 1) / 2 - i) * h * 1.45, z, yaw, h, cor, camada, placa[0] * 0.84, grosso, pitch))] = texto
         return
     verts, faces, w, alto = letras(texto, grosso)
     s = h / 0.70
@@ -134,6 +134,8 @@ def escrita(b, texto, x, y, z, yaw=0, h=0.3, cor='EyeWhite', camada='d', largura
             k = getattr(b, camada + lado)
             novas = [k.pol([(vira * (verts[i][0] - w / 2) * s, (verts[i][1] - 0.35) * s, 0) for i in f[::vira]], cor) for f in faces]
             escritas.append([k, novas, b.mat.copy(), w * s, s * 0.7, texto])
+            frases.pop(id(escritas[-1]), None)
+    return escritas[-1]
 
 
 def quebra(texto, w, h, maior):

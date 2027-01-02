@@ -351,8 +351,6 @@ def hotel_fim(o):
     calhas(c, [(x, -6.12, 180, 6.8) for x in (-6.9, 1.6)] + [(7.42, 5.3, 90, 6.8)], 'CopperWorn')
     c.telhado(-4.7, -1.7, 6.1, 8.5, 3.6, 1.5, 'z', 'escama', 0.45, abas=(False, True))
     pinta_portas(c, 'PaintGreen', 'WoodLight')
-    letreiro(c, 'HOTEL FIM DA ESTRADA', 0.0, 4.02, 6.12, 0, 8.0, 0.62, 'WoodDark', 'HotSpark', aceso=True, moldura='HullRed', luz=False)
-    placa(o, 2.25, 1.9, 6.115, 0, 'EMPÓRIO', 1.0, 0.5, corpo=c, sub='E CORRENTE', fundo='PlankLight', letra='HullRed')
     s.lareira('o', 1.4, ate=12.0)
     bs = [s.poe('com_balcao', x, -3.6, 0, semente=2) for x in (-5.8, -3.8)]
     posta(o, bs[1], (('com_registradora', 0.5, 0.0, 180), ('caneca', -0.4, 0.1)))

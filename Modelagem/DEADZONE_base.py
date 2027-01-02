@@ -315,7 +315,7 @@ class Kit:
         if liso and smooth_angle is not None:
             limite = math.radians(smooth_angle)
             for f in self.bm.faces: f.smooth = True
-            for e in self.bm.edges: e.smooth = len(e.link_faces) == 2 and (e.calc_face_angle(0) <= limite or all(f[liso] for f in e.link_faces) and e.calc_face_angle(0) < 1.4)
+            for e in self.bm.edges: e.smooth = len(e.link_faces) == 2 and (e.calc_face_angle(0) <= limite or all(f[liso] & 1 for f in e.link_faces) and e.calc_face_angle(0) < 1.4)
         self.bm.to_mesh(mesh)
         self.bm.free()
         for name in self.slots: mesh.materials.append(swatch(name))

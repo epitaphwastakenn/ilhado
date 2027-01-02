@@ -81,6 +81,7 @@ def junta(nome, pasta, nivel=0):
             if len(q.campos) >= 7: q.campos = [q.campos[0], q.campos[1], str(float(q.campos[2]) + float(p.campos[2])), *q.campos[3:]]
             partes.append(q)
         for s in fi['salas']: info['salas'].append(dict(s, centro=list(leva(s['centro'])), nome=p.campos[1] + ' ' + s['nome']))
+        for q in fi.get('nomes', ()): info.setdefault('nomes', []).append(dict(q, peca=p.campos[1], centro=list(leva(q['centro'])), olhos=[[d, g, list(leva(v))] for d, g, v in q['olhos']], pontos=[list(leva(v)) for v in q['pontos']]))
         for e in fi['escadas']: info['escadas'].append(dict(e, pe=list(leva(e['pe'])), topo=list(leva(e['topo'])), de=p.campos[1] + ' ' + e['de'], para=p.campos[1] + ' ' + e['para']))
         info['erros'] += [p.campos[1] + ': ' + e for e in fi['erros']]
     return partes, info

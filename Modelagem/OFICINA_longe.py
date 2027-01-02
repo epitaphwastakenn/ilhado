@@ -96,7 +96,7 @@ def despeja(kit, mat, partes):
             try: f = kit.bm.faces.new([vs[i] for i in ids])
             except ValueError: f = kit.bm.faces.new([kit.bm.verts.new(vs[i].co) for i in ids])
             f.material_index = kit.slot(cor)
-            f[liso], f.smooth = int(l), bool(l)
+            f[liso], f.smooth = int(l) & 1, bool(l & 1)
 
 
 def candidatos():
@@ -124,7 +124,7 @@ def poe_longe(o):
                 if v not in onde:
                     onde[v] = len(verts)
                     verts.append(tuple(volta @ v.co))
-            dados.append(([onde[v] for v in f.verts], k.slots[f.material_index], f[camada] if camada else f.smooth))
+            dados.append(([onde[v] for v in f.verts], k.slots[f.material_index], f[camada] & 1 if camada else f.smooth))
         chave = (nome, semente, n) if semente is not None else None
         if chave is None or chave not in prontos:
             feita = simples(verts, dados)

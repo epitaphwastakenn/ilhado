@@ -6,6 +6,7 @@ import ABISMO_vaos
 from OFICINA_casco import tampa_cascos
 from OFICINA_longe import poe_longe
 from OFICINA_descola import descola
+from OFICINA_nome import enterra, tira_tapados
 import importlib, json, time
 
 modulos = [importlib.import_module(m) for m in ('OFICINA_acervo_vila', 'OFICINA_acervo_mer', 'OFICINA_acervo_cidade') if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), m + '.py'))]
@@ -237,6 +238,10 @@ class Obra:
                     resto = v - L
         self.depois.append(faz)
 
+    def tira_nome(self, *textos): self.nomesFora = [*getattr(self, 'nomesFora', ()), *textos]
+
+    def deixa_nome(self, *textos): self.nomesFicam = [*getattr(self, 'nomesFicam', ()), *textos]
+
     def posto(self, x, z, yaw=0, quem='armadura_oca', coleira=14, y=None): self.ponto(None, 'posto', quem, x, self.terreno(x, z) if y is None else y, z, yaw, coleira)
 
     def mundo(self, corpo, x, y, z): return corpo.mundo(x, y, z) if corpo else (x, y, z)
@@ -423,7 +428,9 @@ class Obra:
         olha(self)
         tampa_cascos(self)
         if self.pasta not in ('ABISMO/', 'DEADZONE/'): descola(self, blocos)
+        self.nomes = tira_tapados(self) if self.pasta not in ('ABISMO/', 'DEADZONE/') else []
         if self.pasta not in ('ABISMO/', 'DEADZONE/') and '-inteiro' not in args(): poe_longe(self)
+        enterra()
         for e in dict.fromkeys(self.erros): print('ERRO', e)
         print('%s: %d erros, %d corpos, %d itens, montado em %.1f s' % (self.nome, len(set(self.erros)), len(self.corpos), len(self.itens), time.time() - self.t))
         grava = os.path.join(root, 'Logs', 'oficina')
@@ -441,7 +448,7 @@ class Obra:
                 rumo = c.mundo(e['ponto'](e['comeco'][0] + 3, e['comeco'][1])[0], e['y0'] + 1.9, e['ponto'](e['comeco'][0] + 3, e['comeco'][1])[1]) if e['forma'] != 'curva' else None
                 escadas.append(dict(forma=e['forma'], w=e['w'], rumo=rumo, corpo=c.nome, de=e['de'].nome if e['de'] else 'fora', para=e['para'].nome, pe=c.mundo(a[0], e['y0'], a[1]), topo=c.mundo(b[0], e['y1'], b[1])))
         itens = [dict(nome=q.nome, sala=q.sala.nome if q.sala else 'fora', centro=[round(v, 2) for v in (sum(p[0] for p in q.pol) / 4, (q.y0 + q.y1) / 2, sum(p[1] for p in q.pol) / 4)], meio=[round(q.p.w / 2, 2), round((q.y1 - q.y0) / 2, 2), round(q.p.d / 2, 2)], yaw=round((q.yaw + (q.corpo.yaw if q.corpo else 0)) % 360, 1), pai=self.itens.index(q.pai) if q.pai in self.itens else None, livre=q.livre, onde=q.p.onde, frente=q.p.frente, tipo=q.tipo, raso=q.raso, familia=q.p.familia) for q in self.itens]
-        with open(os.path.join(grava, self.nome + '.json'), 'w', encoding='utf8') as f: json.dump(dict(nome=self.nome, pasta=self.pasta, salas=salas, itens=itens, escadas=escadas, vaos=self.vaos_feitos(), lances=self.lances_feitos(), bocas=self.bocas, guardas=[dict(tipo=t, linha=l) for t, l in guardas_feitas], correntes=self.correntes, motivos=self.motivos, mordidas=getattr(self, 'mordidas', []), covas=self.covas, agua=getattr(self, 'agua', None), livres=self.livres, erros=list(dict.fromkeys(self.erros)), vistas=self.vistas, relevo=self.relevo()), f, ensure_ascii=False)
+        with open(os.path.join(grava, self.nome + '.json'), 'w', encoding='utf8') as f: json.dump(dict(nomes=self.nomes, nome=self.nome, pasta=self.pasta, salas=salas, itens=itens, escadas=escadas, vaos=self.vaos_feitos(), lances=self.lances_feitos(), bocas=self.bocas, guardas=[dict(tipo=t, linha=l) for t, l in guardas_feitas], correntes=self.correntes, motivos=self.motivos, mordidas=getattr(self, 'mordidas', []), covas=self.covas, agua=getattr(self, 'agua', None), livres=self.livres, erros=list(dict.fromkeys(self.erros)), vistas=self.vistas, relevo=self.relevo()), f, ensure_ascii=False)
         if self.titulo: empty('titulo;' + self.titulo, 0, 0, 0)
         fecha(self.nome, exporta=False)
         if exporta and (not self.erros or '-mesmo' in args()): export(self.pasta + self.nome, [o for o in bpy.context.scene.objects if not o.name.startswith(('previa', 'chaofoto') + (('corpo;',) if self.pasta != 'DEADZONE/' else ()))])
