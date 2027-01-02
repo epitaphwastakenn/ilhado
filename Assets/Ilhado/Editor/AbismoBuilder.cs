@@ -206,7 +206,7 @@ namespace Ilhado.EditorTools
             set.shores = Take(spots, "mar");
             set.gates = Take(spots, "portao");
             set.beats = Take(spots, "ronda");
-            set.strips = AbismoSet.Both(AbismoSet.Both(Take(spots, "pista"), Take(spots, "farol")), Take(spots, "cinema"));
+            set.strips = AbismoSet.Both(AbismoSet.Both(AbismoSet.Both(Take(spots, "pista"), Take(spots, "farol")), Take(spots, "cinema")), PieceHooks.Mark(Take(spots, "gancho")));
             set.pumps = Take(spots, "bomba");
             set.label = saved;
             if (town) floors.Press(set);

@@ -100,6 +100,7 @@ namespace Ilhado
             for (int i = 0; i < set.strips.Length; i++)
             {
                 AbismoSet.Spot strip = set.strips[i];
+                if (PieceHooks.Add(strip, b.World(strip.position), (b.rotation * Quaternion.Euler(0f, strip.yaw, 0f)).eulerAngles.y, b.poiIndex)) continue;
                 if (strip.kind == AbismoSet.lens || strip.kind == AbismoSet.screen) continue;
                 if (strip.kind == AbismoSet.beam)
                 {

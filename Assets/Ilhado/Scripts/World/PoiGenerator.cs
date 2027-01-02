@@ -782,6 +782,7 @@ namespace Ilhado
             crates.Clear();
             vehicles.Clear();
             AirStrip.Clear();
+            PieceHooks.Clear();
             pumps.Clear();
             marks.Clear();
             loot.Clear();

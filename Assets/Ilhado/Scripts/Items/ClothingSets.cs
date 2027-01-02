@@ -48,6 +48,14 @@ namespace Ilhado
                 pieces = new[] { "elmo_nadir", "manto_nadir", "couraca_nadir", "grevas_nadir" },
                 half = new[] { new ModEffect(StatId.HealthRegen, 1f) },
                 whole = new[] { new ModEffect(StatId.DamagePercent, 10f), new ModEffect(StatId.MagicDamagePercent, 10f), new ModEffect(StatId.MaxHealth, 40f) }
+            },
+            new ClothingSet
+            {
+                id = MafiaRules.setId,
+                name = "Família Bellacorte",
+                pieces = new[] { MafiaRules.hatId, MafiaRules.shirtId, MafiaRules.coatId, MafiaRules.pantsId },
+                half = new ModEffect[0],
+                whole = new ModEffect[0]
             }
         };
 
