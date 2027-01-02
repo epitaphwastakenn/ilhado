@@ -66,7 +66,7 @@ def desenha_tabuado(k, u0, u1, y0, y1, livre, e, rng, lugar):
     for viva, u, s in ((ev, u0, -1), (dv, u1, 1)):
         if viva:
             p, q = sorted((u + s * 0.05, u - s * 0.13))
-            k.tijolo(p, y0, 0, q, y1, 0.05, e['quina_cor'], sem='t')
+            for lo, hi in v.prumo(*sorted((u - s * 0.02, u - s * 0.12))): k.tijolo(p, lo, 0, q, hi, 0.05, e['quina_cor'])
 
 
 def oitao_tabuado(k, L, h, m, e, rng, f):

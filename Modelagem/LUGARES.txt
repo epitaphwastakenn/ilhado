@@ -130,3 +130,7 @@ TUNDRA/pf_delegacia LUGAR_tundra_pf_publicos.py pf_delegacia
 TUNDRA/pf_prefeitura LUGAR_tundra_pf_publicos.py pf_prefeitura
 # TUNDRA: Vale Branco (T_VALE)
 TUNDRA/vale_branco LUGAR_tundra_vale.py vale_branco
+# TUNDRA: Pedra Fria, comércio (T_COMERCIO)
+TUNDRA/pf_hotel LUGAR_tundra_pf_comercio.py pf_hotel
+TUNDRA/pf_mercado LUGAR_tundra_pf_comercio.py pf_mercado
+TUNDRA/pf_cinema LUGAR_tundra_pf_comercio.py pf_cinema

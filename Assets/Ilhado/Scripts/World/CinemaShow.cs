@@ -21,6 +21,7 @@ namespace Ilhado
         float timer;
         int current = -1;
         bool running;
+        bool matinee;
 
         public static bool Owns(AbismoSet.Skin skin) => skin.block.StartsWith(reel);
 
@@ -45,6 +46,7 @@ namespace Ilhado
                 {
                     lens = b.World(spot.position);
                     if (spot.size.x > 0.1f) show.pace = spot.size.x;
+                    show.matinee = spot.size.y > 0.5f;
                 }
                 else if (spot.kind == AbismoSet.screen)
                 {
@@ -77,7 +79,7 @@ namespace Ilhado
             if (timer <= 0f)
             {
                 timer = check;
-                running = Game.dayNight != null && Game.dayNight.isNight && (eye - transform.position).sqrMagnitude < reach * reach;
+                running = Game.dayNight != null && (matinee || Game.dayNight.isNight) && (eye - transform.position).sqrMagnitude < reach * reach;
             }
             int next = -1;
             if (running && frames.Count > 0)
