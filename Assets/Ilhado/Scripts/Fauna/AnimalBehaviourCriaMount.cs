@@ -18,6 +18,7 @@ namespace Ilhado
         Quaternion saddleRest = Quaternion.identity;
         Vector3 saddleLocal;
         Quaternion saddleTilt = Quaternion.identity;
+        Collider[] shellParts;
         bool rearing;
         float kickedAt = -10f;
 
@@ -62,6 +63,7 @@ namespace Ilhado
             saddle.occupant = player;
             saddleLocal = ReadSaddle(out saddleTilt);
             enemy.SetSolid(false);
+            if (player.IsOwner) PassRider(true);
             if (!IsServer) return;
             enemy.Halt();
             Enter(AnimalState.Ridden);
@@ -70,6 +72,7 @@ namespace Ilhado
         internal void FreeRider(PlayerAgent player)
         {
             if (rider != player) return;
+            if (player != null && player.IsOwner) PassRider(false);
             DropRider();
             if (!IsSpawned || enemy == null || !enemy.isAlive) return;
             enemy.SetSolid(true);
@@ -77,6 +80,17 @@ namespace Ilhado
             enemy.ServerFace(transform.eulerAngles.y);
             SetHome(transform.position);
             Linger(AnimalState.Idle, 5f);
+        }
+
+        void PassRider(bool pass)
+        {
+            if (shellParts == null) shellParts = GetComponentsInChildren<Collider>(true);
+            for (int i = 0; i < shellParts.Length; i++)
+            {
+                if (shellParts[i] == null) continue;
+                int layers = shellParts[i].excludeLayers;
+                shellParts[i].excludeLayers = pass ? layers | Layers.playerMask : layers & ~Layers.playerMask;
+            }
         }
 
         void DropRider()

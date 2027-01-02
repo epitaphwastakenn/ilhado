@@ -106,10 +106,16 @@ namespace Ilhado
             MountPose pose = agent.motor.ridePose;
             MountPose sent = ridePose.Value;
             if (Mathf.Abs(Mathf.DeltaAngle(pose.heading, sent.heading)) > 0.4f || Mathf.Abs(pose.pace - sent.pace) > 0.12f || pose.pace == 0f && sent.pace != 0f || pose.breath != sent.breath || pose.rearing != sent.rearing) ridePose.Value = pose;
-            if (Time.time - mountedAt < mountExitDelay || Time.time - exitAsked < 0.3f || !GameInput.interactPressed) return;
+            if (Time.time - mountedAt < mountExitDelay || Time.time - exitAsked < 0.3f || !GameInput.interactPressed || AimsAtGate()) return;
             exitAsked = Time.time;
             GameInput.SpendInteract();
             DismountRpc();
+        }
+
+        bool AimsAtGate()
+        {
+            PlayerInteractor hand = agent.interactor;
+            return hand != null && hand.current != null && hand.canInteract;
         }
 
         void FollowMount()

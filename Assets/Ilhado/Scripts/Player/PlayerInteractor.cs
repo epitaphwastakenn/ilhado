@@ -10,6 +10,7 @@ namespace Ilhado
         public float proximityMinDot = 0.5f;
         public float promptRefresh = 0.2f;
 
+        const float mountedReach = 1.6f;
         const float lampMinDot = 0.93f;
 
         public IInteractable current { get; private set; }
@@ -74,7 +75,7 @@ namespace Ilhado
         bool CanUse()
         {
             if (agent == null || !agent.IsSpawned || !agent.IsOwner || !agent.isAlive) return false;
-            if (agent.motor != null && !agent.motor.isPlaced || agent.seat != null && agent.seat.isBusy) return false;
+            if (agent.motor != null && !agent.motor.isPlaced || agent.seat != null && agent.seat.isBusy && !agent.seat.isMounted) return false;
             return agent.cameraRig != null && agent.cameraRig.isActive && GameInput.gameplayEnabled;
         }
 
@@ -89,7 +90,8 @@ namespace Ilhado
             PlayerCameraRig rig = agent.cameraRig;
             Ray ray = rig.AimRay();
             Vector3 eye = rig.eyePosition;
-            float limit = rig.isThirdPerson ? thirdPersonRange : range;
+            bool mounted = agent.seat != null && agent.seat.isMounted;
+            float limit = (rig.isThirdPerson ? thirdPersonRange : range) + (mounted ? mountedReach : 0f);
             float maxDistance = limit;
             if (rig.isThirdPerson)
             {
@@ -109,9 +111,11 @@ namespace Ilhado
                     break;
                 }
                 IInteractable interactable = Resolve(hitCollider);
+                if (mounted && !(interactable is Door || interactable is WorldDoor)) interactable = null;
                 if (interactable != null && !BehindGlass(interactable, eye, hits[i].point) && (Pointed(interactable, eye, hits[i].point, hitCollider) || InteractSight.Reaches(eye, interactable))) return interactable;
                 if (!hitCollider.isTrigger) break;
             }
+            if (mounted) return null;
             IInteractable near = FindNearby(eye, ray.direction);
             if (near != null) return near;
             IInteractable parcel = FamilyDelivery.Beneath(agent.transform.position);

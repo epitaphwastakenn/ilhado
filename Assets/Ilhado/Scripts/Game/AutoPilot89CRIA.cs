@@ -263,7 +263,11 @@ namespace Ilhado
             Check(pilot, AnimalSystem.Count("pintinho") > count, "nascem pintinhos: " + (AnimalSystem.Count("pintinho") - count));
             AnimalBehaviour chick = AnimalSystem.Nearest(field, 20f, "pintinho");
             int adults = AnimalSystem.Count("galinha") + AnimalSystem.Count("galo");
-            if (chick != null) chick.ServerAge(1.6f, true);
+            for (int i = 0; i < 4 && chick != null && chick.IsSpawned; i++)
+            {
+                chick.ServerFill();
+                chick.ServerAge(0.45f, true);
+            }
             yield return new WaitForSeconds(0.5f);
             Check(pilot, AnimalSystem.Count("galinha") + AnimalSystem.Count("galo") > adults, "pintinho cresce");
 
@@ -274,17 +278,21 @@ namespace Ilhado
             {
                 player.motor.Teleport(Ground(field) + Vector3.up * 0.2f, 0f);
                 parrot.ServerTame(player);
-                yield return Hold(player, "laco");
                 parrot.Settle(Ground(player.transform.position + Vector3.right));
                 yield return null;
-                player.inventory.RequestSelectRpc(8);
+                player.inventory.ServerClear();
                 yield return new WaitForSeconds(0.4f);
                 bool perched = parrot.ServerAct(player);
                 int spoken = SpeechBubbles.spokenCount;
                 yield return new WaitForSeconds(10f);
                 Check(pilot, perched && parrot.isPerched && Vector3.Distance(parrot.transform.position, player.transform.position) < 2f, "papagaio no ombro");
                 Check(pilot, SpeechBubbles.spokenCount > spoken, "papagaio falou: " + SpeechBubbles.lastSpoken);
+                player.cameraRig.SetThirdPerson(true);
+                player.motor.Face(200f, 8f);
+                yield return new WaitForSeconds(1f);
                 pilot.Shot("papagaio");
+                yield return new WaitForSeconds(0.3f);
+                player.cameraRig.SetThirdPerson(false);
             }
             horse.Settle(Ground(field + Vector3.right * 16f));
             yield return new WaitForSeconds(0.5f);
@@ -311,7 +319,13 @@ namespace Ilhado
             yield return new WaitForSeconds(0.8f);
             Check(pilot, player.seat.isMounted && horse.riderNow == player, "montado, altura do olho " + (player.eyePosition.y - player.transform.position.y).ToString("F2"));
             if (!player.seat.isMounted) yield break;
-            pilot.Shot("montado_parado");
+            pilot.Shot("montado_primeira");
+            yield return new WaitForSeconds(0.3f);
+            player.cameraRig.SetThirdPerson(true);
+            player.motor.Face(player.seat.mountHeading + 125f, 6f);
+            yield return new WaitForSeconds(1.2f);
+            pilot.Shot("montado_lado");
+            yield return new WaitForSeconds(0.3f);
             Vector3 hill = Hill(field);
             player.motor.Teleport(Ground(hill) + Vector3.up * 0.1f, 0f);
             Vector3 up = Uphill(hill);

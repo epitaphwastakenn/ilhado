@@ -34,6 +34,7 @@ namespace Ilhado
         static readonly List<AnimalSave> strangers = new List<AnimalSave>();
 
         readonly List<AnimalBehaviour> herd = new List<AnimalBehaviour>();
+        bool hadWorld;
         SaveSystem watched;
         float ageAt;
         float ageFrom;
@@ -69,6 +70,7 @@ namespace Ilhado
         void Update()
         {
             WatchSave();
+            WatchWorld();
             TickHand();
             if (!Game.isServer || Game.world == null || !Game.world.IsSpawned || AnimalSystem.instance == null)
             {
@@ -113,6 +115,25 @@ namespace Ilhado
             if (watched == null) return;
             watched.capturing += Capture;
             watched.restored += Restore;
+        }
+
+        void WatchWorld()
+        {
+            if (Game.world != null)
+            {
+                hadWorld = true;
+                return;
+            }
+            if (!hadWorld) return;
+            hadWorld = false;
+            waiting.Clear();
+            strangers.Clear();
+            herd.Clear();
+            prey = null;
+            hunter = null;
+            prowlDay = -1;
+            warnUntil = 0f;
+            huntUntil = 0f;
         }
 
         void Collect()
