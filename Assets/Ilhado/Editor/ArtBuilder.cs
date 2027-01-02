@@ -6,6 +6,7 @@ namespace Ilhado.EditorTools
     public static class ArtBuilder
     {
         const string litShader = "Universal Render Pipeline/Lit";
+        const string paletteShader = "Ilhado/Palette";
         const string unlitShader = "Universal Render Pipeline/Unlit";
         const string particleShader = "Universal Render Pipeline/Particles/Unlit";
         const string skyboxShader = "Ilhado/Sky";
@@ -90,11 +91,11 @@ namespace Ilhado.EditorTools
             return texture;
         }
 
-        static Material CreatePaletteLit(Texture2D palette) => SetupPaletteLit(NewMaterial(litShader, "PaletteLit"), palette);
+        static Material CreatePaletteLit(Texture2D palette) => SetupPaletteLit(NewMaterial(paletteShader, "PaletteLit"), palette);
 
         static Material CreatePaletteGlow(Texture2D palette)
         {
-            Material material = SetupPaletteLit(NewMaterial(litShader, "PaletteGlow"), palette);
+            Material material = SetupPaletteLit(NewMaterial(paletteShader, "PaletteGlow"), palette);
             material.SetTexture("_EmissionMap", palette);
             material.SetColor("_EmissionColor", new Color(1.6f, 1.6f, 1.6f, 1f));
             material.EnableKeyword("_EMISSION");

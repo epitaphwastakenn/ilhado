@@ -15,6 +15,7 @@ namespace Ilhado
             public float distance;
             public int size;
             public int cascades;
+            public float border;
             public SoftShadowQuality softness;
         }
 
@@ -22,14 +23,15 @@ namespace Ilhado
         const int lampAtlasUltra = 4096;
         const int restingRate = 45;
         const float smoothPixels = 5200000f;
+        const float treeShade = 47f;
 
         static readonly SunShadow[] sunShadows =
         {
-            new SunShadow { distance = 35f, size = 1024, cascades = 1 },
-            new SunShadow { distance = 50f, size = 1024, cascades = 2 },
-            new SunShadow { distance = 80f, size = 2048, cascades = 2 },
-            new SunShadow { distance = 120f, size = 2048, cascades = 3, softness = SoftShadowQuality.Medium },
-            new SunShadow { distance = 200f, size = 4096, cascades = 4, softness = SoftShadowQuality.High }
+            new SunShadow { distance = 35f, size = 1024, cascades = 1, border = 0.3f },
+            new SunShadow { distance = 50f, size = 1024, cascades = 2, border = 0.3f },
+            new SunShadow { distance = 80f, size = 2048, cascades = 2, border = 0.3f },
+            new SunShadow { distance = 110f, size = 2048, cascades = 3, border = 0.3f, softness = SoftShadowQuality.Medium },
+            new SunShadow { distance = 165f, size = 4096, cascades = 4, border = 0.35f, softness = SoftShadowQuality.High }
         };
 
         static readonly float[] shapeThresholds = { 4f, 2.5f, 1.5f, 1f, 0.7f };
@@ -180,7 +182,8 @@ namespace Ilhado
             SunShadow setup = sunShadows[GraphicsOptions.shadows.value];
             if (pipeline != null)
             {
-                pipeline.shadowDistance = setup.distance;
+                pipeline.shadowDistance = Mathf.Min(setup.distance, treeShade * GraphicsOptions.viewBias);
+                pipeline.cascadeBorder = setup.border;
                 pipeline.mainLightShadowmapResolution = setup.size;
                 pipeline.shadowCascadeCount = setup.cascades;
             }
@@ -222,6 +225,7 @@ namespace Ilhado
                 AbismoReach.Tick(view, sight.detail);
                 FlameReach.Tick(view, sight.detail);
                 ShadeReach.Tick(view, sight.detail);
+                FarShade.Tick(sun);
                 if (FarForest.current != null) FarForest.current.Look(view);
                 CharacterShapes.Tick(view);
             }

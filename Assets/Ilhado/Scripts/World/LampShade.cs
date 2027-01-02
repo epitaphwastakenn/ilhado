@@ -8,6 +8,8 @@ namespace Ilhado
     public class LampShade : MonoBehaviour
     {
         public static readonly List<LampShade> all = new List<LampShade>();
+        internal static readonly List<LampShade> known = new List<LampShade>();
+        internal static readonly List<LampShade> roamers = new List<LampShade>();
 
         const float smallest = 0.0004f;
 
@@ -16,6 +18,7 @@ namespace Ilhado
         public bool beacon;
         public bool wild;
         public bool small;
+        public bool roams;
 
         [System.NonSerialized] public float gain = 1f;
 
@@ -47,9 +50,21 @@ namespace Ilhado
         internal bool fresh;
         internal bool wanted;
         internal bool holding;
+        internal float heldTime;
+        internal float cover = 1f;
+        internal int around;
+        internal int place;
+        internal Vector3 farSeat;
+        internal float farHeight = 1f;
+        internal float farPower;
+        internal float farDrawn;
+        internal float presence = 1f;
+        internal float steadyPower = -1f;
+        internal float steadyRange;
 
         float writtenRange = -1f;
         bool steered;
+        bool listed;
 
         public float strength { get; private set; }
         public float range { get; private set; }
@@ -58,7 +73,33 @@ namespace Ilhado
         internal float safeShare => Mathf.Clamp01(safeRange / Mathf.Max(0.1f, range));
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() => all.Clear();
+        static void ResetStatics()
+        {
+            all.Clear();
+            known.Clear();
+            roamers.Clear();
+        }
+
+        internal float outline => steadyPower >= 0f ? steadyPower : steered && isLit ? strength : 0f;
+        internal float reach => steadyPower >= 0f ? steadyRange : range;
+
+        public void Roam()
+        {
+            if (roams) return;
+            roams = true;
+            roamers.Add(this);
+        }
+
+        internal void Settle(int kind)
+        {
+            place = kind;
+            farPower = farDrawn = 0f;
+            if (kind != FarLamps.unknown || presence == 1f) return;
+            presence = 1f;
+            Apply();
+        }
+
+        void OnDestroy() => roamers.Remove(this);
 
         public static LampShade Of(Light light, Transform body = null)
         {
@@ -75,6 +116,9 @@ namespace Ilhado
             if (target == null) target = GetComponent<Light>();
             Learn();
             all.Add(this);
+            if (listed) return;
+            listed = true;
+            known.Add(this);
         }
 
         void OnDisable()
@@ -115,7 +159,7 @@ namespace Ilhado
             if (target == null) return;
             writtenRange = Mathf.Max(0.05f, range * spread);
             target.range = writtenRange;
-            if (steered) target.intensity = strength * gain;
+            if (steered) target.intensity = strength * gain * presence;
         }
     }
 }

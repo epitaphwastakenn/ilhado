@@ -42,6 +42,9 @@ namespace Ilhado
         const float leastHalo = 0.3f;
         const float snugReach = 0.42f;
         const float sunnyBlend = 0.1f;
+        const float coverSeconds = 0.55f;
+        const float openRest = 0.9f;
+        const float holdSeconds = 1.5f;
         const float sunnyGloom = 0.3f;
         const float beamBias = 0.15f;
         const float smallestHalo = 0.72f;
@@ -155,6 +158,7 @@ namespace Ilhado
             inside = Game.dayNight != null && Mathf.Max(Game.dayNight.indoor, Game.dayNight.caveDarkness) > indoorShare;
             GeometryUtility.CalculateFrustumPlanes(view, planes);
             Sample(view, dt);
+            FarLamps.Tick(this, view);
             Survey();
             Study();
             Choose();
@@ -227,7 +231,13 @@ namespace Ilhado
                 bool seen = lamp.distance < (lamp.beacon ? beaconReach : reachable) && InView(lamp.position, lamp.range);
                 lamp.fresh = seen && !lamp.seen;
                 lamp.seen = seen;
-                if (seen) ranked.Add(lamp);
+                float presence = FarLamps.PresenceOf(lamp);
+                if (presence != lamp.presence && (Mathf.Abs(presence - lamp.presence) > 0.004f || presence == 0f || presence == 1f))
+                {
+                    lamp.presence = presence;
+                    lamp.Apply();
+                }
+                if (seen && presence > 0f) ranked.Add(lamp);
             }
         }
 
@@ -289,7 +299,7 @@ namespace Ilhado
                 if (lamp.open && !inside) score *= lamp.wild ? 0f : 0.5f;
                 if (sunny && lamp.probed && !lamp.sheltered || lamp.distance + Mathf.Min(lamp.range, shadowMargin) > shadowEdge) score = 0f;
                 if (lamp.beacon) score += 1000f;
-                lamp.score = lamp.holding ? score * 1.3f : score;
+                lamp.score = !lamp.holding ? score : Time.time - lamp.heldTime < holdSeconds ? score * 4f : score * 1.5f;
             }
             int cells = budget * pointCells;
             for (int k = 0; k < ranked.Count && cells > 0; k++)
@@ -316,7 +326,7 @@ namespace Ilhado
             {
                 LampShade lamp = lamps[i];
                 if (!lamp.holding) continue;
-                if (!lamp.wanted && (!lamp.seen || Mathf.Abs(lamp.spread - Rest(lamp)) < 0.02f)) Release(lamp);
+                if (!lamp.wanted && (!lamp.seen || Mathf.Abs(lamp.spread - Rest(lamp)) < 0.02f && (Rest(lamp) < openRest || lamp.cover <= 0f))) Release(lamp);
                 else used += Cells(lamp);
             }
             for (int i = 0; i < ranked.Count; i++)
@@ -327,6 +337,9 @@ namespace Ilhado
                 if (used + cost > budget * pointCells) continue;
                 used += cost;
                 Hold(lamp);
+                lamp.heldTime = Time.time;
+                lamp.cover = !lamp.fresh && Rest(lamp) >= openRest && lamp.spread >= openRest ? 0f : 1f;
+                lamp.target.shadowStrength = lamp.cover;
             }
             Lend();
             for (int i = 0; i < lamps.Count; i++)
@@ -336,6 +349,12 @@ namespace Ilhado
                 if (!lamp.lit) continue;
                 if (lamp.holding && lamp.target.shadows != style) lamp.target.shadows = style;
                 bool full = lamp.holding && lamp.wanted;
+                float cover = full || Rest(lamp) < openRest ? 1f : 0f;
+                if (lamp.holding && cover != lamp.cover)
+                {
+                    lamp.cover = lamp.seen ? Mathf.MoveTowards(lamp.cover, cover, dt / coverSeconds) : cover;
+                    lamp.target.shadowStrength = lamp.cover;
+                }
                 float goal = full ? 1f : Rest(lamp);
                 float extra = full ? 1f + Mathf.Min(loanLimit, lamp.loan) : Halo(lamp, goal);
                 bool instant = !lamp.seen || lamp.fresh;
@@ -435,13 +454,20 @@ namespace Ilhado
             lamp.safeRange = walls == 0 ? range : Mathf.Clamp(distances[Mathf.Min(1, walls - 1)] + 0.4f, 1f, range);
         }
 
+        internal void Inspect(LampShade lamp)
+        {
+            lamp.Learn();
+            lamp.position = lamp.target.transform.position;
+            Probe(lamp);
+        }
+
         void Probe(LampShade lamp)
         {
             lamp.probed = true;
             lamp.probeTime = Time.time;
             lamp.probePosition = lamp.position;
             lamp.probeForward = lamp.target.transform.forward;
-            float range = Mathf.Max(2f, lamp.range);
+            float range = Mathf.Max(2f, lamp.reach);
             TerrainGenerator terrain = Game.terrain;
             bool buried = terrain != null && terrain.isGenerated && terrain.IsInsideCave(lamp.position);
             if (lamp.target.type == LightType.Spot && !lamp.beacon)
@@ -471,6 +497,7 @@ namespace Ilhado
             System.Array.Sort(distances);
             lamp.sheltered = buried || covers * 2 > above || around >= fortWalls;
             lamp.roomed = lamp.sheltered && !buried;
+            lamp.around = buried ? directions.Length : around;
             lamp.snug = distances[0] < snugReach;
             lamp.nearest = Mathf.Clamp(distances[0], 0.1f, range);
             if (lamp.holding) lamp.target.shadowBias = BiasOf(lamp);

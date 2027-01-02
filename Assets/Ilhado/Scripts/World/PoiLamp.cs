@@ -99,6 +99,12 @@ namespace Ilhado
                 SetLit(!nightOnly || night || gloom > 0.34f + offset * 0.02f);
                 SetNear(Near());
                 busy = lit && (near || blinkInterval > 0f);
+                for (int i = 0; i < shades.Length; i++)
+                {
+                    if (shades[i] == null) continue;
+                    shades[i].steadyPower = lit && blinkInterval <= 0f ? baseIntensities[i] * (local ? 1f : glowing) * (1f - flicker * 0.45f) : 0f;
+                    shades[i].steadyRange = baseRanges[i];
+                }
             }
             if (!busy) return;
             if (spinner != null && spinSpeed != 0f) spinner.Rotate(0f, spinSpeed * step, 0f, Space.World);
@@ -121,13 +127,13 @@ namespace Ilhado
             if (flame != null && shades.Length > 0 && shades[0] != null && shades[0].distance < smokeReach) FxLights.Submit(lights[0].transform.position, shades[0].range * 0.6f, lights[0].color, shades[0].strength * 0.7f);
         }
 
-        float Horizon() => shades.Length > 0 && shades[0] != null && shades[0].sheltered ? roomReach : reach;
+        float Horizon() => shades.Length == 0 || shades[0] == null ? reach : shades[0].place == FarLamps.pool ? Mathf.Min(reach, FarLamps.swap.y + fadeSpan) : shades[0].sheltered ? roomReach : reach;
 
         bool Near()
         {
             if (local && Game.localPlayer != null) return (Game.localPlayer.transform.position - transform.position).sqrMagnitude < Horizon() * Horizon();
             if (!nightOnly || spinner != null || Game.localPlayer == null) return true;
-            return (Game.localPlayer.transform.position - transform.position).sqrMagnitude < reach * reach;
+            return (Game.localPlayer.transform.position - transform.position).sqrMagnitude < (shades.Length > 0 && shades[0] != null && shades[0].place == FarLamps.pool ? Horizon() * Horizon() : reach * reach);
         }
 
         void SetNear(bool on)

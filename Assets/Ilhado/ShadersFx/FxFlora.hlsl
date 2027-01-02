@@ -179,7 +179,7 @@ FloraVaryings FloraShadowVert(FloraInput v)
 {
     FloraVaryings o;
     UNITY_SETUP_INSTANCE_ID(v);
-    o.positionWS = FloraPosition(v.positionOS.xyz, v.color.r, o.burn);
+    o.positionWS = ShadeShrink(FloraPosition(v.positionOS.xyz, v.color.r, o.burn));
     o.normalWS = half3(TransformObjectToWorldNormal(v.normalOS));
     #if defined(_CASTING_PUNCTUAL_LIGHT_SHADOW)
     float3 direction = normalize(_LightPosition - o.positionWS);

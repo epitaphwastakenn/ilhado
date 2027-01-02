@@ -119,7 +119,7 @@ float3 _LightPosition;
 
 float4 MatterShadowVert(MatterInput v) : SV_POSITION
 {
-    float3 positionWS = TransformObjectToWorld(v.positionOS.xyz);
+    float3 positionWS = ShadeShrink(TransformObjectToWorld(v.positionOS.xyz));
     float3 normalWS = TransformObjectToWorldNormal(v.normalOS.xyz);
     #if defined(_CASTING_PUNCTUAL_LIGHT_SHADOW)
     float3 direction = normalize(_LightPosition - positionWS);

@@ -2,6 +2,7 @@
 #define ILHADO_FX_LIT
 
 #include "FxCommon.hlsl"
+#include "FarLight.hlsl"
 
 float4 _SkyMood;
 float4 _LeafLook;
@@ -21,7 +22,8 @@ half FxThrough(float3 positionWS, half3 normalWS, half3 toSun, half leaf, half n
 half3 FxLitLeaf(float3 positionWS, half3 normalWS, half3 albedo, float4 positionCS, half leaf)
 {
     half3 light = SampleSH(normalWS);
-    Light sun = GetMainLight(TransformWorldToShadowCoord(positionWS, false), true, false);
+    Light sun = GetMainLight();
+    sun.shadowAttenuation = SunShade(positionWS);
     light += sun.color * (sun.distanceAttenuation * sun.shadowAttenuation * saturate(dot(normalWS, sun.direction)));
     UNITY_BRANCH
     if (leaf > 0.01 && _SkyMood.w > 1.5) light += sun.color * half3(1.0, 0.94, 0.5) * FxThrough(positionWS, normalWS, sun.direction, leaf, sun.shadowAttenuation);
@@ -35,6 +37,7 @@ half3 FxLitLeaf(float3 positionWS, half3 normalWS, half3 albedo, float4 position
         light += lamp.color * (lamp.distanceAttenuation * lamp.shadowAttenuation * saturate(dot(normalWS, lamp.direction)));
     LIGHT_LOOP_END
     #endif
+    light += LampFar(positionWS, normalWS);
     return albedo * light * 0.96;
 }
 

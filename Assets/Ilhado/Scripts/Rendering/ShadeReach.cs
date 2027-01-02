@@ -9,17 +9,22 @@ namespace Ilhado
     public static class ShadeReach
     {
         const int turns = 16;
-        const float perSize = 60f;
-        const float shortest = 10f;
-        const float longest = 120f;
-        const float slack = 1.08f;
+        const float longest = 200f;
+        const float fullShare = 0.58f;
+        const float stopShare = 1.02f;
+        const float startShare = 1f;
+
+        static readonly float[] perSizes = { 48f, 50f, 66f, 90f, 150f };
+        static readonly float[] shortests = { 8f, 10f, 14f, 20f, 28f };
+        static readonly int reachId = Shader.PropertyToID("_ShadeReach");
+        static readonly int eyeId = Shader.PropertyToID("_ShadeEye");
 
         sealed class Shape
         {
             public Renderer renderer;
             public ShadowCastingMode style;
             public Vector3 position;
-            public float reach;
+            public float middle;
             public bool moving;
             public bool casting;
         }
@@ -36,19 +41,15 @@ namespace Ilhado
             suspended = false;
         }
 
-        static float ReachOf(Vector3 size)
-        {
-            float middle = size.x + size.y + size.z - Mathf.Max(size.x, Mathf.Max(size.y, size.z)) - Mathf.Min(size.x, Mathf.Min(size.y, size.z));
-            return Mathf.Max(shortest, middle * perSize);
-        }
+        static float MiddleOf(Vector3 size) => size.x + size.y + size.z - Mathf.Max(size.x, Mathf.Max(size.y, size.z)) - Mathf.Min(size.x, Mathf.Min(size.y, size.z));
 
         public static void Add(Renderer renderer, bool moving)
         {
             if (renderer == null || renderer.shadowCastingMode == ShadowCastingMode.Off) return;
             Bounds bounds = renderer.bounds;
-            float reach = ReachOf(bounds.size);
-            if (!moving && reach > longest) return;
-            shapes.Add(new Shape { renderer = renderer, style = renderer.shadowCastingMode, position = bounds.center, reach = reach, moving = moving, casting = true });
+            float middle = MiddleOf(bounds.size);
+            if (!moving && middle * perSizes[0] > longest) return;
+            shapes.Add(new Shape { renderer = renderer, style = renderer.shadowCastingMode, position = bounds.center, middle = middle, moving = moving, casting = true });
         }
 
         public static void AddAll(GameObject root)
@@ -61,7 +62,12 @@ namespace Ilhado
         public static void Tick(Camera view, float detail)
         {
             Vector3 eye = view.transform.position;
-            float gain = Mathf.Max(0.8f, detail);
+            int level = GraphicsOptions.shadows.value;
+            float gain = Mathf.Max(1f, detail / Mathf.Clamp(GraphicsOptions.viewBias * 0.5f, 0.5f, 1.5f));
+            float perSize = perSizes[level] * gain;
+            float shortest = shortests[level] * gain;
+            Shader.SetGlobalVector(reachId, new Vector4(suspended ? 0f : perSize, shortest, fullShare, 0f));
+            Shader.SetGlobalVector(eyeId, eye);
             for (int i = Time.frameCount % turns; i < shapes.Count; i += turns)
             {
                 Shape shape = shapes[i];
@@ -77,9 +83,9 @@ namespace Ilhado
                     if (!shape.renderer.gameObject.activeInHierarchy) continue;
                     Bounds bounds = shape.renderer.bounds;
                     shape.position = bounds.center;
-                    shape.reach = ReachOf(bounds.size);
+                    shape.middle = MiddleOf(bounds.size);
                 }
-                float limit = shape.reach * gain * (shape.casting ? slack : 1f);
+                float limit = Mathf.Max(shortest, shape.middle * perSize) * (shape.casting ? stopShare : startShare);
                 bool wanted = suspended || (shape.position - eye).sqrMagnitude < limit * limit;
                 if (wanted == shape.casting) continue;
                 shape.casting = wanted;

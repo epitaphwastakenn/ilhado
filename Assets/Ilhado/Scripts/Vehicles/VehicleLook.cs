@@ -49,6 +49,7 @@ namespace Ilhado
                 if (headlights[i].type != LightType.Spot) continue;
                 LampShade shade = LampShade.Of(headlights[i], transform);
                 shade.small = true;
+                shade.Roam();
                 shade.nearPlane = 0.6f;
             }
             if (hull == null) return;

@@ -190,6 +190,19 @@ namespace Ilhado
             }
         }
 
+        public IEnumerable<(Mesh, Matrix4x4)> Standing()
+        {
+            for (int c = 0; c < chunks.Count; c++)
+            {
+                Chunk chunk = chunks[c];
+                for (int i = 0; i < chunk.instances.Count; i++)
+                {
+                    ResourceNode node = chunk.nodes[i];
+                    if (node == null || node.farState == 0) yield return (chunk.instances[i].mesh, chunk.instances[i].transform);
+                }
+            }
+        }
+
         public bool TryPart(Renderer shown, Vector3 eye, out Bounds part)
         {
             part = default;
