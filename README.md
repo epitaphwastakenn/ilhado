@@ -91,6 +91,22 @@ Lance a boia, espere ela afundar e brigue com o peixe: puxe com a linha na zona 
 
 ![Pescando na praia, com a vara envergada](docs/pesca.jpg)
 
+## Tenha uma fazenda
+
+Are, plante, regue e colha 28 plantas. Lace uma vaca, cerque o pasto, tire leite, junte ovos e veja os filhotes crescerem. Cavalo e camelo aceitam sela. Depois é cozinhar: são mais de 50 pratos, de pão com carne a pizza.
+
+## Viva entre os bichos
+
+Mais de 50 animais, cada um no seu mapa. Onça, capivara e macaco na Ilha; ursos, rena e pinguim na Tundra; camelo e hiena no Deserto; e criaturas que só o Abismo tem.
+
+## Explore o mar
+
+Bote, moto aquática, lancha, veleiro ou traineira: escolha um e vá longe. Há golfinhos, tubarões e baleias no caminho, e naufrágios, um avião afundado e uma plataforma abandonada esperando alguém.
+
+## Faça negócios com a Família
+
+No alto da Tundra fica a Villa Bellacorte, com cassino, adega e um cofre que vale a viagem. Entre atirando, pelo túnel ou de terno, como se fosse da casa. O Dom não gosta de visita.
+
 ## Construa, tranque e defenda
 
 Fundações, paredes, rampas, escadas e portas de madeira, pedra e metal, retas ou na diagonal, que encaixam umas nas outras. Com o martelo, o metal sobe até o nível 3. Tranque com cadeado ou senha, acenda tochas e lampiões, marque o território com a bandeira. Dá até para fechar uma caverna e morar nela.
