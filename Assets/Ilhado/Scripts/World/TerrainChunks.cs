@@ -85,6 +85,7 @@ namespace Ilhado
             terrainObject.transform.SetParent(transform, false);
             var colliderMeshes = new List<Mesh>();
             var colliders = new List<MeshCollider>();
+            soils.Clear();
             terrainChunkCount = 0;
             terrainTriangleCount = 0;
             float side = chunkCells * step;
@@ -123,6 +124,7 @@ namespace Ilhado
                     ownedAssets.Add(colliderMesh);
                     var meshCollider = chunk.AddComponent<MeshCollider>();
                     meshCollider.cookingOptions = colliderCooking;
+                    soils.Add(meshCollider.GetEntityId());
                     colliderMeshes.Add(colliderMesh);
                     colliders.Add(meshCollider);
                 }

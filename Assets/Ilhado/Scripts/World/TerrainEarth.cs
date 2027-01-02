@@ -10,6 +10,7 @@ namespace Ilhado
 
         readonly Dictionary<int, float> undug = new Dictionary<int, float>();
         readonly List<MeshCollider> earths = new List<MeshCollider>();
+        readonly HashSet<EntityId> soils = new HashSet<EntityId>();
 
         void ForgetEarth()
         {
@@ -82,6 +83,8 @@ namespace Ilhado
             }
             return false;
         }
+
+        public bool IsSoil(EntityId part) => soils.Contains(part);
 
         public bool IsEarth(Collider part) => part is MeshCollider solid && earths.Contains(solid);
 

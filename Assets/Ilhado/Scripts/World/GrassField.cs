@@ -486,7 +486,7 @@ namespace Ilhado
         {
             float ground = terrain.GetHeight(x, z);
             var above = new Vector3(x, ground + 14f, z);
-            if (Physics.Raycast(above, Vector3.down, 13.92f, Layers.groundMask, QueryTriggerInteraction.Ignore) || Physics.Raycast(above, Vector3.down, 14f, Layers.structureMask, QueryTriggerInteraction.Ignore)) return true;
+            if (Physics.Raycast(above, Vector3.down, out RaycastHit lid, 14.02f, Layers.groundMask, QueryTriggerInteraction.Ignore) && !terrain.IsSoil(lid.colliderEntityId) || Physics.Raycast(above, Vector3.down, 14f, Layers.structureMask, QueryTriggerInteraction.Ignore)) return true;
             return Physics.CheckSphere(new Vector3(x, ground + 0.45f, z), 0.3f, Layers.structureMask, QueryTriggerInteraction.Ignore) || terrain.IsCaveFootprint(x, z);
         }
 

@@ -343,7 +343,7 @@ namespace Ilhado
                 {
                     Vector3 root = work.tufts[k].position;
                     float above = work.laid ? work.roofs[k] : root.y + farSky;
-                    work.rays[k] = new RaycastCommand(new Vector3(root.x, above, root.z), Vector3.down, new QueryParameters(Layers.groundMask, false, QueryTriggerInteraction.Ignore), above - root.y - 0.17f);
+                    work.rays[k] = new RaycastCommand(new Vector3(root.x, above, root.z), Vector3.down, new QueryParameters(Layers.groundMask, false, QueryTriggerInteraction.Ignore), above - root.y - 0.015f);
                 }
                 work.hits.AsSpan().Clear();
                 work.cast = RaycastCommand.ScheduleBatch(work.rays.GetSubArray(0, work.count), work.hits.GetSubArray(0, work.count), 64, 1);
@@ -530,7 +530,7 @@ namespace Ilhado
             {
                 Tuft tuft = work.tufts[k];
                 RaycastHit hit = work.hits[k];
-                if (hit.normal.sqrMagnitude > 0.1f)
+                if (hit.normal.sqrMagnitude > 0.1f && !work.terrain.IsSoil(hit.colliderEntityId))
                 {
                     if (!work.laid || hit.normal.y < 0.8f || !work.terrain.IsEarth(hit.collider)) continue;
                     tuft.position.y = hit.point.y - 0.035f;
