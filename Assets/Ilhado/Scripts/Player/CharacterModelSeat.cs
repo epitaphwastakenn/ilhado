@@ -64,7 +64,7 @@ namespace Ilhado
             seatAim = Mathf.LerpAngle(seatAim, Mathf.Clamp(yaw, -seat.posture.viewLimit, seat.posture.viewLimit), 1f - Mathf.Exp(-16f * dt));
         }
 
-        bool SeatHolds() => seated && seat.canShoot && (holdStyle == HoldStyle.Rifle || holdStyle == HoldStyle.Pistol || holdStyle == HoldStyle.Cannon || holdStyle == HoldStyle.Throwable);
+        bool SeatHolds() => seated && seat.canShoot && (holdStyle == HoldStyle.Rifle && !seat.isMounted || holdStyle == HoldStyle.Pistol || holdStyle == HoldStyle.Cannon || holdStyle == HoldStyle.Throwable);
 
         void PoseSeatBody()
         {
@@ -119,7 +119,7 @@ namespace Ilhado
             if (!seated) return;
             Transform foot = side < 0f ? seat.posture.footLeft : seat.posture.footRight;
             target = foot != null ? transform.InverseTransformPoint(foot.position) : new Vector3(side * 0.15f, seatHip - 0.3f, 0.52f);
-            bend = new Vector3(side * (seatDrives ? 0.5f : 0.2f), 1f, 0.35f);
+            bend = seat.isMounted ? new Vector3(side * 0.75f, 0.45f, 1f) : new Vector3(side * (seatDrives ? 0.5f : 0.2f), 1f, 0.35f);
             footPitch = foot != null ? foot.localEulerAngles.x : 0f;
             if (footPitch > 180f) footPitch -= 360f;
         }

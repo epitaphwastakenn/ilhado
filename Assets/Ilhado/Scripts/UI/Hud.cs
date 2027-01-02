@@ -98,6 +98,8 @@ namespace Ilhado
             breath = Add<HudBreath>("Breath", rect);
             Add<HudParachute>("Parachute", rect);
             Add<HudFishing>("Fishing", rect);
+            Add<HudMount>("Mount", rect);
+            Add<HudPets>("Pets", rect);
             aurora = Add<HudAurora>("Aurora", rect);
             vehicle = Add<HudVehicle>("Vehicle", rect);
             weather = Add<HudWeather>("Weather", rect);

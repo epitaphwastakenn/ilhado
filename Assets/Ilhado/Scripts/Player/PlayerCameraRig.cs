@@ -234,6 +234,7 @@ namespace Ilhado
             UpdateShoulder(dt, alive);
             UpdateScopeSlide(dt, alive);
             UpdateGlide(dt, alive);
+            UpdateMount(dt);
             Quaternion view = ViewRotation();
             Vector3 eye = EyePosition(true);
             Vector3 pivot = PivotPosition(true);
@@ -346,7 +347,7 @@ namespace Ilhado
             Vector3 offset = Vector3.Lerp(thirdPersonOffset, thirdPersonAimOffset, aim);
             offset.x = offset.x * shoulder + (agent != null && agent.motor != null ? agent.motor.lean * leanShoulder : 0f);
             offset = Vector3.Lerp(offset, new Vector3(offset.x * 1.3f, glideRise, offset.z * glideReach), glideView * (1f - aim));
-            return offset * (1f - scopeEase);
+            return MountOffset(offset, aim) * (1f - scopeEase);
         }
 
         Quaternion ViewRotation()

@@ -161,6 +161,7 @@ namespace Ilhado
                 Hang();
                 return;
             }
+            if (MountStep(dt, alive)) return;
             if (SeatStep(dt, alive)) return;
             if (HeldStep(dt, alive)) return;
             if (GripStep(dt, alive)) return;

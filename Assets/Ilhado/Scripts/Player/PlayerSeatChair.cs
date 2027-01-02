@@ -18,10 +18,10 @@ namespace Ilhado
 
         public bool isChaired => chairLink.Value.isTaken;
         public bool isSitting => chair != null && chairPlace != null && chairPlace.anchor != null;
-        public bool isBusy => isLinked || isChaired;
-        public bool isPosed => isSeated || isSitting;
-        public VehicleSeat posture => isSeated ? place : isSitting ? chairPlace : null;
-        public Vector3 rideVelocity => vehicle != null ? vehicle.velocity : Vector3.zero;
+        public bool isBusy => isLinked || isChaired || isMounting;
+        public bool isPosed => isSeated || isSitting || isMounted;
+        public VehicleSeat posture => isSeated ? place : isSitting ? chairPlace : isMounted ? steedShown.saddleSeat : null;
+        public Vector3 rideVelocity => vehicle != null ? vehicle.velocity : isMounted && agent.motor != null ? agent.motor.velocity : Vector3.zero;
         public string standPrompt => isSitting && Time.time - chairSince < chairPromptSeconds ? "[E] Levantar" : null;
 
         void SpawnChair()

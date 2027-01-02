@@ -354,6 +354,7 @@ namespace Ilhado
 
         public override void ServerDied(DamageInfo info)
         {
+            TendDied();
             AnimalSystem.ServerReportDeath(this, info);
             AnimalSystem.ServerBury(this);
             if (herd != null)

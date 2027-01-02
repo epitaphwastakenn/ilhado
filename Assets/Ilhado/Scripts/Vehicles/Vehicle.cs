@@ -417,7 +417,9 @@ namespace Ilhado
 
         public static bool Carries(Collider part, Transform rider)
         {
-            if (part == null || rider == null || part.gameObject.layer != Layers.vehicleHull) return false;
+            if (part == null || rider == null) return false;
+            if (part.gameObject.layer == Layers.enemy) return AnimalBehaviour.Carries(part, rider);
+            if (part.gameObject.layer != Layers.vehicleHull) return false;
             Vehicle vehicle = part.GetComponentInParent<Vehicle>();
             if (vehicle == null) return false;
             for (int i = 0; i < vehicle.seats.Length; i++)

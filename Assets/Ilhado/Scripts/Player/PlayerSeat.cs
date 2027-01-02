@@ -33,7 +33,7 @@ namespace Ilhado
         public bool isLinked => link.Value.isTaken;
         public bool isSeated => vehicle != null && place != null && place.anchor != null;
         public bool isDriver => isSeated && index == 0;
-        public bool canShoot => isSeated ? index > 0 && place.armed : isSitting;
+        public bool canShoot => isSeated ? index > 0 && place.armed : isSitting || isMounted;
 
         void Awake()
         {
@@ -45,6 +45,7 @@ namespace Ilhado
             link.OnValueChanged += OnLinkChanged;
             Resolve();
             SpawnChair();
+            SpawnMount();
         }
 
         public override void OnNetworkDespawn()
@@ -52,6 +53,7 @@ namespace Ilhado
             link.OnValueChanged -= OnLinkChanged;
             Unbind();
             DespawnChair();
+            DespawnMount();
         }
 
         void OnLinkChanged(SeatLink previous, SeatLink next)
@@ -115,6 +117,7 @@ namespace Ilhado
         {
             if (!IsSpawned) return;
             TickChair();
+            TickMount();
             if (isLinked && vehicle == null) Resolve();
             if (IsServer && isLinked && vehicle != null && !agent.isAlive) ServerLeave(vehicle.CurrentPose());
             if (!IsOwner || !isSeated) return;
@@ -140,6 +143,11 @@ namespace Ilhado
             if (isSitting)
             {
                 FollowChair();
+                return;
+            }
+            if (isMounted)
+            {
+                FollowMount();
                 return;
             }
             Follow();
@@ -248,6 +256,11 @@ namespace Ilhado
             if (IsServer && isChaired)
             {
                 ServerStandAt(position, yaw);
+                return true;
+            }
+            if (IsServer && isMounting)
+            {
+                ServerDismountAt(position, yaw, Vector3.zero);
                 return true;
             }
             if (!IsServer || !link.Value.isTaken) return false;

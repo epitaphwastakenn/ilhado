@@ -32,14 +32,15 @@ namespace Ilhado
         LeanRight,
         Prone,
         Launcher,
-        Mark
+        Mark,
+        Whistle
     }
 
     [NoAutoStaticsCleanup]
     public static partial class GameInput
     {
         public const int hotbarCount = 9;
-        public const int buttonCount = (int)GameButton.Mark + 1;
+        public const int buttonCount = (int)GameButton.Whistle + 1;
         const string escapePath = "<Keyboard>/escape";
 
         static InputAction moveAction;
@@ -89,6 +90,7 @@ namespace Ilhado
         public static bool rotatePressed => GameplayPressed(GameButton.Rotate);
         public static bool pronePressed => GameplayPressed(GameButton.Prone);
         public static bool launcherPressed => GameplayPressed(GameButton.Launcher);
+        public static bool whistlePressed => GameplayPressed(GameButton.Whistle);
         public static bool markHeld => gameplayEnabled && RawHeld(GameButton.Mark);
 
         public static bool inventoryPressed => UiPressed(GameButton.Inventory);
@@ -223,6 +225,7 @@ namespace Ilhado
             buttonActions[(int)GameButton.Prone] = Button("Prone", "<Keyboard>/z", "<Gamepad>/dpad/left");
             buttonActions[(int)GameButton.Launcher] = Button("Launcher", "<Keyboard>/x", "<Mouse>/middleButton");
             buttonActions[(int)GameButton.Mark] = Button("Mark", "<Keyboard>/h");
+            buttonActions[(int)GameButton.Whistle] = Button("Whistle", "<Keyboard>/j");
             LoadBindings();
         }
 

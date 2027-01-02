@@ -55,6 +55,7 @@ namespace Ilhado
         public string treasureState;
         public bool mafiaVault;
         public string auroraState;
+        public List<AnimalSave> herd = new List<AnimalSave>();
         [NonSerialized] public bool refitted;
 
         public void Normalize()
@@ -77,6 +78,8 @@ namespace Ilhado
             if (worldKey == null) worldKey = string.Empty;
             if (bags == null) bags = new List<BagSave>();
             bags.RemoveAll(bag => bag == null || bag.items == null || bag.items.isEmpty);
+            if (herd == null) herd = new List<AnimalSave>();
+            herd.RemoveAll(animal => animal == null || string.IsNullOrEmpty(animal.id));
             if (marks == null) marks = new List<MarkSave>();
             marks.RemoveAll(mark => mark == null || mark.id <= 0 || string.IsNullOrEmpty(mark.owner));
         }

@@ -133,6 +133,7 @@ namespace Ilhado
             Register(GameButton.Flashlight, "Lanterna", BindGroup.Actions);
             Register(GameButton.Perspective, "Trocar câmera", BindGroup.Actions);
             Register(GameButton.Mark, "Marcar lugar", BindGroup.Actions);
+            Register(GameButton.Whistle, "Assobiar para a montaria", BindGroup.Actions);
             Register(GameButton.Build, "Menu de construção", BindGroup.Building);
             Register(GameButton.Rotate, "Girar peça", BindGroup.Building, BindContext.Build);
             Register(GameButton.Inventory, "Inventário", BindGroup.Interface);
@@ -147,6 +148,7 @@ namespace Ilhado
             MakeRoom(declineAction);
             MakeRoom(buttonActions[(int)GameButton.Launcher]);
             MakeRoom(buttonActions[(int)GameButton.Mark]);
+            MakeRoom(buttonActions[(int)GameButton.Whistle]);
             RepairBindings();
         }
 

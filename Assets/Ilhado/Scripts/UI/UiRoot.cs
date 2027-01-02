@@ -68,6 +68,7 @@ namespace Ilhado
         public AdminScreen admin { get; private set; }
         public JournalScreen journal { get; private set; }
         public PaperScreen paper { get; private set; }
+        public AnimalScreen animal { get; private set; }
         public TreasureScreen treasure { get; private set; }
         public AuroraScreen aurora { get; private set; }
 
@@ -191,6 +192,7 @@ namespace Ilhado
             settings = CreateScreen<SettingsScreen>(menuCanvas, "Settings");
             journal = CreateScreen<JournalScreen>(menuCanvas, "Journal");
             paper = CreateScreen<PaperScreen>(menuCanvas, "Paper");
+            animal = CreateScreen<AnimalScreen>(menuCanvas, "Animal");
             treasure = CreateScreen<TreasureScreen>(menuCanvas, "Treasure");
             aurora = CreateScreen<AuroraScreen>(menuCanvas, "Aurora");
             dialog = CreateScreen<MenuDialog>(menuCanvas, "Dialog");
