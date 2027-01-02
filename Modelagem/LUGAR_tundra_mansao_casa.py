@@ -233,6 +233,7 @@ def casa():
     for y in (14.0, 18.15, 22.45): c.friso(14.5, 22.5, -16.5, -8.5, y, 0.3, 0.14)
     cobertura(o, c)
     lareiras(c.salas)
+    c.solido(-0.85, 0.85, -17.65, -17.0, a, 4.1, 'CastleStone')
     tapete_escada(c, 1.6, quais=('hall',))
     if 'nu' not in args():
         from LUGAR_tundra_mansao_moveis import mobilia

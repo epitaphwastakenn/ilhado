@@ -108,7 +108,7 @@ def salao(o, s):
     arandelas(q, ('s', -13.8), ('l', 4.0), ('l', 9.4))
     q.encosta('relogio_pe', 'l', 5.4)
     q.encosta('com_garrafeira', 'l', 7.6)
-    q.poe('casa_tapete', -18.0, 7.3), q.poe('casa_tapete', -12.9, 7.3)
+    q.poe('casa_tapete', -18.0, 7.3, semente=0), q.poe('casa_tapete', -12.9, 7.3, semente=0)
     q.poe('biombo', -21.5, 3.9, 60), q.poe('busto_marmore', -21.9, 11.9, 135)
     q.encosta('comoda', 's', -10.9)
     o.sobre(o.itens[-1], 'jarro', -0.3, 0), o.sobre(o.itens[-2], 'garrafas', 0.25, 0)
@@ -322,7 +322,7 @@ def quartos(o, s):
 
 def dono(o, s):
     q = s['escritorio']
-    q.poe('casa_tapete', 0, 11.2)
+    q.poe('casa_tapete', 0, 11.2, semente=0)
     o.ponto(q, 'gancho', 'dom', 0, q.y, 13.3, 180)
     o.ponto(q, 'gancho', 'sala_proibida', 0, q.y, 10.75, 0, 8.6, 5.75)
     estantes(q, 'o', 7.1)
@@ -354,7 +354,7 @@ def dono(o, s):
     q.posto(-2.0, 2.2, 0, 'capanga_pesado', 12), q.posto(2.2, 1.0, 0, 'capanga', 12)
     q = s['suite']
     cama(o, q, 'o', -6.4)
-    q.poe('casa_tapete', -4.6, -6.4, 90)
+    q.poe('casa_tapete', -4.6, -6.4, 90, semente=0)
     q.encosta('arca', 'n', -5.4), q.encosta('quadro_dourado', 'n', -5.4, y=1.3, semente=0)
     q.poe('poltrona', -1.5, -13.0, 160), q.poe('poltrona', 1.5, -13.0, -160)
     q.encosta('com_penteadeira', 'l', -7.6)
