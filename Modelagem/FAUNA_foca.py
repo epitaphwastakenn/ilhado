@@ -105,7 +105,7 @@ def foca(nome, L, H, F, c):
 
 def vida(f, L):
     up = lambda x, y, z: (x * L, y * L, z * L)
-    limp = lambda move, **turns: Pose(up(*move), turns, limp=1.0)
+    limp = lambda move, **turns: Pose(up(move[0], move[1] - 0.022, move[2]), turns, limp=1.0)
     cauda = lambda a, lift=0.0: dict(pernaTE=(lift, -4 - a, 0), pernaTD=(lift, 4 + a, 0), pataTE=(0, -6 - a, 0), pataTD=(0, 6 + a, 0))
 
     def parado(t):
@@ -133,7 +133,7 @@ def vida(f, L):
     def descansar(t):
         b, s = onda(t, 2), onda(t)
         coca = max(0.0, onda(t, 1, 0.5)) ** 2 * onda(t, 8)
-        pose = deitado(f, 1, 0.215 * L, dict(corpo=(0, 0, 0), peito=(2 - b, -5, 0), pescoco=(-4, -6 - 2 * s, -16), cabeca=(-2, 4, -16 - 2 * b), mandibula=(0, 0, 0), quadril=(2, 7, 0), cauda1=(-3, 12 + 3 * s, 0), pernaFE=(0, -62, -46), pernaFD=(0, 24, 10 + 22 * coca), pataFD=(0, 0, 16 * coca), **cauda(8 + 5 * s)), (0, 0, -32))
+        pose = deitado(f, 1, 0.193 * L, dict(corpo=(0, 0, 0), peito=(2 - b, -5, 0), pescoco=(-4, -6 - 2 * s, -16), cabeca=(-2, 4, -16 - 2 * b), mandibula=(0, 0, 0), quadril=(2, 7, 0), cauda1=(-3, 12 + 3 * s, 0), pernaFE=(0, -62, -46), pernaFD=(0, 24, 10 + 22 * coca), pataFD=(0, 0, 16 * coca), **cauda(8 + 5 * s)), (0, 0, -32))
         return pose
 
     def deslizar(t):
@@ -156,8 +156,8 @@ def vida(f, L):
     aceno = lambda a: limp((0, 0.0, 0), **mista(alto.turns, peito=(-8, 0, 12), pescoco=(-14, -12, 6), cabeca=(8, -14, 12), pernaFE=(-20, 10, -74 - a), pataFE=(0, 0, -18 - a)))
     f.cena('abanar', [(0, calma), (0.45, aceno(0), quick), (0.65, aceno(24)), (0.85, aceno(-14)), (1.05, aceno(24)), (1.25, aceno(-14)), (1.45, aceno(24)), (1.65, aceno(0)), (2.2, calma)], 48)
     susto = limp((0, 0.03, -0.05), **mista(alto.turns, mandibula=(18, 0, 0)))
-    tomba = deitado(f, 1, 0.215 * L, dict(peito=(4, -4, 0), pescoco=(12, -10, -16), cabeca=(8, 0, -18), mandibula=(9, 0, 0), quadril=(0, 8, 0), cauda1=(0, 10, 0), pernaFE=(0, -62, -46), pernaFD=(0, 26, 8), **cauda(4)), (0, 0, 0))
-    f.cena('morrer', [(0, calma), (0.3, susto, quick), (0.6, susto), (1.1, tomba, heavy), (1.25, deitado(f, 1, 0.235 * L, tomba.turns, (0, 0, -8))), (1.45, tomba), (2.0, tomba)], 40)
+    tomba = deitado(f, 1, 0.193 * L, dict(peito=(4, -4, 0), pescoco=(12, -10, -16), cabeca=(8, 0, -18), mandibula=(9, 0, 0), quadril=(0, 8, 0), cauda1=(0, 10, 0), pernaFE=(0, -62, -46), pernaFD=(0, 26, 8), **cauda(4)), (0, 0, 0))
+    f.cena('morrer', [(0, calma), (0.3, susto, quick), (0.6, susto), (1.1, tomba, heavy), (1.25, deitado(f, 1, 0.213 * L, tomba.turns, (0, 0, -8))), (1.45, tomba), (2.0, tomba)], 40)
 
 
 def adulta():

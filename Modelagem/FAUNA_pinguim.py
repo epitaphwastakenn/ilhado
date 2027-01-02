@@ -112,7 +112,7 @@ def vida(f):
     def deslizar(t):
         a, c = onda(t), onda(t, 2, 0.2)
         rema = 0.5 + 0.5 * onda(t, 1, 0.1)
-        return barriga(0.132 + 0.003 * c, 86 + 1.5 * c, cabeca=(-36 + 3 * c, 7 * a, 0), pernaFE=(30 * rema - 12, 0, -36 - 16 * rema), pernaFD=(30 * rema - 12, 0, 36 + 16 * rema), **{k: (v[0] + 9 * a * (1 if k.endswith('E') else -1), 0, 0) for k, v in pes().items() if k.startswith('pernaT')})
+        return barriga(0.108 + 0.003 * c, 86 + 1.5 * c, cabeca=(-36 + 3 * c, 7 * a, 0), pernaFE=(30 * rema - 12, 0, -36 - 16 * rema), pernaFD=(30 * rema - 12, 0, 36 + 16 * rema), **{k: (v[0] + 9 * a * (1 if k.endswith('E') else -1), 0, 0) for k, v in pes().items() if k.startswith('pernaT')})
 
     def nadar(t):
         u = onda(t)
@@ -136,7 +136,7 @@ def vida(f):
     canta = lambda k, s=0: Pose((0, 0.004, 0), dict(corpo=(-4, 0, 3 * s), peito=(-6, 0, 0), pescoco=(-16, 0, 4 * s), cabeca=(-32, 0, 4 * s), mandibula=(20 * k, 0, 0), pernaFE=(-16, 0, -50 - 14 * s), pernaFD=(-16, 0, 50 - 14 * s)))
     f.cena('cantar', [(0, calma), (0.5, canta(0.2), quick), (0.8, canta(1, 1)), (1.1, canta(0.7, -1)), (1.4, canta(1, 1)), (1.7, canta(0.7, -1)), (2.0, canta(1, 0)), (2.6, calma)], 50)
     tomba = Pose((0, 0, 0.02), dict(corpo=(30, 0, 0), quadril=(-18, 0, 0), pescoco=(-14, 0, 0), cabeca=(-10, 0, 0), **asa(60)))
-    f.cena('deitar', [(0, calma), (0.3, tomba), (0.55, barriga(0.16, 80, pernaFE=(0, 0, -60), pernaFD=(0, 0, 60)), heavy), (0.68, barriga(0.128, 86, pernaFE=(0, 0, -44), pernaFD=(0, 0, 44)), quick), (0.9, deslizar(0.0))], 24)
+    f.cena('deitar', [(0, calma), (0.3, tomba), (0.55, barriga(0.16, 80, pernaFE=(0, 0, -60), pernaFD=(0, 0, 60)), heavy), (0.68, barriga(0.108, 86, pernaFE=(0, 0, -44), pernaFD=(0, 0, 44)), quick), (0.9, deslizar(0.0))], 24)
     f.cena('levantar', [(0, deslizar(0.0)), (0.3, barriga(0.14, 74, pernaFE=(-20, 0, -40), pernaFD=(-20, 0, 40), pescoco=(-10, 0, 0))), (0.75, tomba), (1.0, Pose((0, 0.01, 0), dict(corpo=(-6, 0, 0), **asa(34))), quick), (1.35, calma)], 32)
     chao = barriga(0.128, 88, pescoco=(-6, 20, 0), cabeca=(-8, 34, 0), pernaFE=(10, 0, -66), pernaFD=(-6, 0, 50))
     f.cena('morrer', [(0, calma), (0.3, Pose((0, 0.02, -0.02), dict(corpo=(-12, 0, 0), cabeca=(-20, 0, 0), mandibula=(18, 0, 0), **asa(60))), quick), (0.5, tomba), (0.8, barriga(0.15, 82, pernaFE=(0, 0, -60), pernaFD=(0, 0, 60)), heavy), (0.95, chao, quick), (1.5, chao)], 34)

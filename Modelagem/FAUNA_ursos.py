@@ -184,9 +184,9 @@ def movimentos(f, c):
 def pardo():
     f = Bicho('urso_pardo')
     esqueleto(f, dict(pescoco=(0, 1.0, 0.6), cabeca=(0, 1.02, 0.9)))
-    c = dict(base='WoodDark', cara='CharFurDark', sombra='CharLeatherDark', ouvido='RootDark', boca='CharMouth', labio='Soot', queixo='CharFurDark', nariz='EyeBlack', iris='BarkDark', palpebra='RootDark', focinho=0.335, largo=1.06, testa=0.0, orelha=0.06, pelo=0.18, claro=0.12, malha=1900, anda=1.3, corre=8.0, cabecaBaixa=6, come=44, comeCabeca=4, deita=14, fareja=22)
+    c = dict(base='BarkDark', cara='CharFurDark', sombra='CharLeatherDark', ouvido='RootDark', boca='CharMouth', labio='Soot', queixo='CharFurDark', nariz='EyeBlack', iris='BarkDark', palpebra='RootDark', focinho=0.335, largo=1.06, testa=0.0, orelha=0.06, pelo=0.18, claro=0.12, malha=1900, anda=1.3, corre=8.0, cabecaBaixa=6, come=44, comeCabeca=4, deita=14, fareja=22)
     m = Barro(0.019, 0.055, 0.035, 0.2, 90)
-    m.on('pele', 'WoodDark')
+    m.on('pele', 'BarkDark')
     m.ball((0, 0.9, 0.3), (0.33, 0.37, 0.4), 'peito', 0.1)
     m.ball((0, 1.14, 0.27), (0.19, 0.19, 0.28), 'peito', 0.12)
     m.ball((0, 0.85, -0.1), (0.34, 0.35, 0.44), 'corpo', 0.14)
@@ -199,7 +199,7 @@ def pardo():
     mechas(m, 10, 8, (0.5, 0.85, 1.0), (30, 175), 0.06, (0, -0.7, -0.9), 2.2)
     for s, e in lados:
         for p, d, r, b in (((0.3, 0.5, 0.28), (0.03, -0.09, -0.11), 0.06, 'canelaF'), ((0.3, 0.34, 0.33), (0.02, -0.09, -0.08), 0.05, 'canelaF'), ((0.27, 0.48, -0.56), (0.02, -0.08, -0.12), 0.07, 'pernaT'), ((0.26, 0.28, -0.6), (0.01, -0.07, -0.08), 0.05, 'canelaT')): m.cone((p[0] * s, p[1], p[2]), ((p[0] + d[0]) * s, p[1] + d[1], p[2] + d[2]), r, 0.01, b + e, 0.05)
-    m.stain('pele', 'BarkDark', ragged(lambda p: 0.58 - p[:, 1], 9, 0.25, 0.08))
+    m.stain('pele', 'CharLeatherDark', ragged(lambda p: 0.58 - p[:, 1], 9, 0.25, 0.08))
     m.stain('pele', 'CharFurDark', ragged(inside(brush((0, 1.24, 0.22), (0.24, 0.17, 0.36)), stroke((0, 1.18, 0.0), (0, 1.14, -0.5), 0.11, 0.08)), 7, 0.22, 0.05))
     m.stain('pele', 'RootDark', ragged(any_of(lambda p: 0.44 - p[:, 1], inside(brush((0, 0.5, -0.05), (0.26, 0.16, 0.6)))), 6, 0.2, 0.06))
     skin = m.mesh(3200)

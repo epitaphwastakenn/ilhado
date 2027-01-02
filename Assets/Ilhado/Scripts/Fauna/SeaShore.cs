@@ -82,7 +82,7 @@ namespace Ilhado
             }
             animal.Show(SeaAnimal.crawling);
             animal.crawlGoal = wet;
-            animal.crawlSpeed = flees ? kind.run : kind.walk * 1.15f;
+            animal.crawlSpeed = flees || isPenguin ? kind.run : kind.walk * 1.15f;
             Set(Trip.Entering);
             return true;
         }

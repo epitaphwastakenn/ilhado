@@ -14,25 +14,50 @@ namespace Ilhado
         float glideUntil;
         bool gliding;
         bool landing;
+        bool sliding;
 
+        public string staged { get; set; }
         protected bool moves => look.planarVelocity.magnitude > (shownClip != null && shownHold <= 0f ? 0.35f : 0.22f);
 
         void Act(float dt)
         {
             float pace = look.planarVelocity.magnitude;
             string clip;
-            if (isPerched) clip = body.Has("ombro") ? "ombro" : null;
+            if (staged != null) clip = body.actionAge01 > 0.98f && body.action == staged ? null : staged;
+            else if (isPerched) clip = body.Has("ombro") ? "ombro" : null;
             else if (isRidden) clip = isRearing && body.Has(rearClip) ? rearClip : null;
             else if (floating) clip = pace < 0.3f && body.Has("boia") ? "boia" : "nadar";
             else if (state == AnimalState.Fly) clip = body.Has("voar") ? WingClip(dt) : "pula";
             else if (state == AnimalState.Attack) clip = "atacar";
             else if (state == AnimalState.Ball && pace > 0.7f && body.Has("rola")) clip = "rola";
             else if (state == AnimalState.Stalk && pace > 0.15f) clip = "espreitar";
+            else if (Slides(pace, out string slide)) clip = slide;
             else if (pace > 0.3f && state != AnimalState.Ball && state != AnimalState.Warn) clip = null;
             else clip = OutlookClip() ?? Perform(dt);
             if (state != AnimalState.Fly) landing = false;
+            if (floating) sliding = false;
             if (pace > 0.3f && clip != act) actWait = 0f;
             Show(clip, dt);
+        }
+
+        bool Slides(float pace, out string clip)
+        {
+            clip = null;
+            if (kind.id != "pinguim" || !body.Has("deslizar") || !sliding && pace < 1.3f) return false;
+            bool over = body.action != shownClip || body.actionAge01 > 0.96f;
+            if (!sliding)
+            {
+                sliding = true;
+                clip = "deitar";
+            }
+            else if (shownClip == "deitar") clip = over ? "deslizar" : "deitar";
+            else if (shownClip == "levantar")
+            {
+                clip = over ? null : "levantar";
+                sliding = !over;
+            }
+            else clip = pace < 0.45f ? "levantar" : "deslizar";
+            return true;
         }
 
         string Perform(float dt)

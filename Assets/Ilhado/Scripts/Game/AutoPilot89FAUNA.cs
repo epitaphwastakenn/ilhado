@@ -23,6 +23,7 @@ namespace Ilhado
             AutoPilot.RegisterMode("faunaPovo", (pilot, player, t) => Begin(pilot, t, () => People(pilot, player)));
             AutoPilot.RegisterMode("faunaFotos", (pilot, player, t) => Begin(pilot, t, () => Photos(pilot, player)));
             AutoPilot.RegisterMode("faunaCena", (pilot, player, t) => Begin(pilot, t, () => Scenes(pilot, player)));
+            AutoPilot.RegisterMode("faunaAtos", (pilot, player, t) => Begin(pilot, t, () => Acts(pilot, player)));
             AutoPilot.RegisterMode("faunaRede", (pilot, player, t) => Begin(pilot, t, () => Share(pilot, player)));
             AutoPilot.ShareMode("faunaRede");
         }
@@ -466,6 +467,45 @@ namespace Ilhado
                     yield return new WaitForSeconds(3.5f);
                 }
                 pilot.Note($"{kind.id} em {spot:0}: {string.Join(", ", herd.members.Select(a => a.id + "=" + a.state))}");
+            }
+            Clear();
+            pilot.Leave();
+        }
+
+        static IEnumerator Acts(AutoPilot pilot, PlayerAgent player)
+        {
+            Start(pilot, player);
+            AnimalSystem.directing = false;
+            Vector3 flat = AutoPilot6BICHOS.FlatSpot(16f);
+            yield return Move(player, At(flat, 0f, -30f), flat);
+            yield return new WaitForSeconds(4f);
+            string[] args = System.Environment.GetCommandLineArgs();
+            string[] acts = args[System.Array.IndexOf(args, "-atos") + 1].Split(',');
+            foreach (string wish in acts)
+            {
+                string[] parts = wish.Split(':', '@');
+                Clear();
+                AnimalBehaviour animal = AnimalSystem.ServerSpawn(parts[0], flat, 90f);
+                if (animal == null) continue;
+                BeastBody body = animal.GetComponent<BeastBody>();
+                animal.ServerStay(AnimalState.Idle, 30f);
+                yield return new WaitForSeconds(0.6f);
+                if (parts[1] == "fuga") animal.ServerScare(animal.transform.position + Vector3.left * 4f, 8f);
+                else animal.staged = parts[1];
+                float clock = 0f;
+                float size = Mathf.Max(animal.kind.length, animal.kind.height);
+                foreach (string moment in parts[2].Split('+'))
+                {
+                    float when = float.Parse(moment, System.Globalization.CultureInfo.InvariantCulture);
+                    while (clock < when)
+                    {
+                        yield return null;
+                        clock += Time.deltaTime;
+                    }
+                    Vector3 middle = animal.transform.position + Vector3.up * (animal.kind.height * 0.6f);
+                    pilot.DroneShot(parts[0] + "_" + parts[1] + "_" + moment, middle + new Vector3(0.75f, 0.24f, -1f) * (size * 1.25f + 0.4f), middle, 48f, 400f);
+                    pilot.Note($"{wish} {moment}: {body.action}");
+                }
             }
             Clear();
             pilot.Leave();
