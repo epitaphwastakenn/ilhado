@@ -33,6 +33,8 @@ namespace Ilhado
             return false;
         }
 
+        public void ServerAge(float seconds) => made += seconds;
+
         void Update()
         {
             if (!IsSpawned || !IsServer || Time.time < nextTick) return;

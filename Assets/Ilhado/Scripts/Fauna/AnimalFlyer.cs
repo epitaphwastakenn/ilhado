@@ -48,9 +48,20 @@ namespace Ilhado
 
         protected override bool TendAir(Vector3 goal, float gap)
         {
+            if (Caged(out FarmShelter cage))
+            {
+                if (!perched && !airborne) TakeOff(cage.Point(Random.Range(0, cage.points.Length)));
+                return true;
+            }
             if (!perched && gap < 7f) return false;
             TakeOff(goal);
             return true;
+        }
+
+        bool Caged(out FarmShelter cage)
+        {
+            cage = FarmShelter.AviaryAt(transform.position);
+            return cage != null && cage.isShut;
         }
 
         protected override void TendLanded()
@@ -84,7 +95,7 @@ namespace Ilhado
 
         void TakeOff(Vector3 to)
         {
-            landing = to;
+            landing = Caged(out FarmShelter cage) && !cage.Holds(to) ? cage.Point(Random.Range(0, cage.points.Length)) : to;
             airborne = true;
             perched = false;
             diving = false;

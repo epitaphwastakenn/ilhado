@@ -14,6 +14,8 @@ namespace Ilhado
         const float cornerAngle = 24f;
         const float tallest = 2.2f;
         const float skin = 0.12f;
+        const string aviaryId = "viveiro";
+        const float aviaryRadius = 1.35f;
 
         struct Line
         {
@@ -131,6 +133,10 @@ namespace Ilhado
                 {
                     if (fence.isShut) AddLine(piece, -fence.length.Value * 0.5f, fence.length.Value * 0.5f, 1.3f);
                 }
+                else if (piece.pieceId == aviaryId)
+                {
+                    for (int edge = piece.door != null && piece.door.open.Value ? 1 : 0; edge < 8; edge++) AddEdge(piece, edge);
+                }
                 else if (piece.kind == PieceKind.Doorway)
                 {
                     float end = BuildingSystem.EndOf(piece);
@@ -155,18 +161,28 @@ namespace Ilhado
             }
         }
 
+        static void AddEdge(StructurePiece piece, int edge)
+        {
+            Vector3 a = piece.place + piece.facing * Quaternion.Euler(0f, edge * 45f - 22.5f, 0f) * Vector3.forward * aviaryRadius;
+            Vector3 b = piece.place + piece.facing * Quaternion.Euler(0f, edge * 45f + 22.5f, 0f) * Vector3.forward * aviaryRadius;
+            AddSpan(a, b, piece.place.y, 2.4f);
+        }
+
         static void AddLine(StructurePiece piece, float from, float to, float rise)
         {
             Vector3 along = piece.facing * Vector3.right;
-            Vector3 a = piece.place + along * from;
-            Vector3 b = piece.place + along * to;
+            AddSpan(piece.place + along * from, piece.place + along * to, piece.place.y, rise);
+        }
+
+        static void AddSpan(Vector3 a, Vector3 b, float foot, float rise)
+        {
             int index = lines.Count;
             float left = Mathf.Min(a.x, b.x);
             float near = Mathf.Min(a.z, b.z);
             float right = Mathf.Max(a.x, b.x);
             float far = Mathf.Max(a.z, b.z);
             reach = index == 0 ? Rect.MinMaxRect(left, near, right, far) : Rect.MinMaxRect(Mathf.Min(reach.xMin, left), Mathf.Min(reach.yMin, near), Mathf.Max(reach.xMax, right), Mathf.Max(reach.yMax, far));
-            lines.Add(new Line { a = new Vector2(a.x, a.z), b = new Vector2(b.x, b.z), low = piece.place.y - 1.4f, high = piece.place.y + rise });
+            lines.Add(new Line { a = new Vector2(a.x, a.z), b = new Vector2(b.x, b.z), low = foot - 1.4f, high = foot + rise });
             int x0 = Mathf.FloorToInt(Mathf.Min(a.x, b.x) / bucketSize);
             int x1 = Mathf.FloorToInt(Mathf.Max(a.x, b.x) / bucketSize);
             int z0 = Mathf.FloorToInt(Mathf.Min(a.z, b.z) / bucketSize);

@@ -52,7 +52,7 @@ namespace Ilhado.EditorTools
             yield return new FarmDesign { id = "baia_cavalo", name = "Baia de Cavalo", description = "Cobertura alta com feno na parede e ferradura da sorte. Cabe um cavalo ou uma vaca com folga.", health = 620f, cost = new[] { ("madeira", 44), ("metal", 4) }, debris = "bloco", bounds = Box(0f, 1.4f, 0f, 3f, 2.8f, 3f), boxes = new[] { Box(0f, 1.1f, -1.37f, 2.9f, 2.25f, 0.1f), Box(1.37f, 0.7f, 0f, 0.12f, 1.5f, 2.8f), Box(-1.37f, 0.7f, 0f, 0.12f, 1.5f, 2.8f), Box(1.37f, 1.35f, 1.37f, 0.16f, 2.75f, 0.16f), Box(-1.37f, 1.35f, 1.37f, 0.16f, 2.75f, 0.16f), Box(1.37f, 1.3f, 0f, 0.16f, 2.6f, 0.16f), Box(-1.37f, 1.3f, 0f, 0.16f, 2.6f, 0.16f), Box(0f, 1.3f, -1.1f, 1.2f, 0.7f, 0.5f) }, setup = (root, rig) => { Ramp(root, At(0f, 2.66f, 0.02f), At(3.3f, 0.1f, 3.55f), -10.6f); Shelter(root, Box(0f, 1.2f, 0f, 2.6f, 2.4f, 2.7f), false, At(0f, 0.05f, 0f)); } };
             yield return new FarmDesign { id = "viveiro", name = "Viveiro", description = "Gaiola grande de jardim, com porta, poleiros e telhado verde. Casa de papagaio.", masculine = true, health = 380f, cost = new[] { ("madeira", 22), ("metal", 10) }, debris = "bloco", bounds = Box(0f, 1.5f, 0f, 2.7f, 3f, 2.7f), boxes = new[] { Box(0f, 2.55f, 0f, 2.6f, 0.4f, 2.6f), Box(0f, 2.9f, 0f, 1.3f, 0.4f, 1.3f) }, leafSize = At(0.9f, 2.16f, 0.07f), gap = 0.9f, noun = "porta do viveiro", setup = (root, rig) => { AviaryWalls(root); Shelter(root, Box(0f, 1.2f, 0f, 2.3f, 2.4f, 2.3f), true, At(0f, 1.45f, -0.42f), At(0.6f, 1.42f, -0.46f), At(-0.5f, 1.9f, -0.05f), At(0.4f, 1.9f, 0.05f), At(-0.35f, 1.95f, -0.3f)); } };
             yield return new FarmDesign { id = "fardo_feno", name = "Fardo de Feno", description = "Feno amarrado com corda. Enfeita, serve de degrau e, recolhido, devolve todo o feno.", masculine = true, health = 90f, cost = new[] { ("feno", 6) }, bounds = Box(0f, 0.29f, 0f, 1.16f, 0.58f, 0.62f) };
-            yield return new FarmDesign { id = "silo", name = "Silo Pequeno", description = "Guarda a colheita: 80 espaços só para grão, legume, fruta e semente.", masculine = true, tier = BuildTier.Metal, health = 1200f, cost = new[] { ("metal", 26), ("madeira", 6) }, debris = "bloco", slots = new Vector2Int(10, 8), bounds = Box(0f, 1.9f, 0f, 1.9f, 3.8f, 1.9f), boxes = new[] { Box(0f, 2.05f, 0f, 1.3f, 2.2f, 1.74f), Box(0f, 2.05f, 0f, 1.74f, 2.2f, 1.3f), Box(0f, 3.4f, 0f, 1.1f, 0.6f, 1.1f), Box(0.62f, 0.5f, 0.62f, 0.14f, 1.1f, 0.14f), Box(-0.62f, 0.5f, 0.62f, 0.14f, 1.1f, 0.14f), Box(0.62f, 0.5f, -0.62f, 0.14f, 1.1f, 0.14f), Box(-0.62f, 0.5f, -0.62f, 0.14f, 1.1f, 0.14f) } };
+            yield return new FarmDesign { id = "silo", name = "Silo Pequeno", description = "Guarda a colheita: 80 espaços só para grão, legume, fruta e semente.", masculine = true, tier = BuildTier.Metal, health = 1200f, cost = new[] { ("metal", 26), ("madeira", 6) }, debris = "bloco", slots = new Vector2Int(10, 8), bounds = Box(0f, 1.9f, 0f, 1.9f, 3.8f, 1.9f), boxes = new[] { Box(0f, 2.05f, 0f, 1.3f, 2.2f, 1.74f), Box(0f, 2.05f, 0f, 1.74f, 2.2f, 1.3f), Box(0f, 3f, 0f, 1.1f, 0.6f, 1.1f), Box(0.62f, 0.5f, 0.62f, 0.14f, 1.1f, 0.14f), Box(-0.62f, 0.5f, 0.62f, 0.14f, 1.1f, 0.14f), Box(0.62f, 0.5f, -0.62f, 0.14f, 1.1f, 0.14f), Box(-0.62f, 0.5f, -0.62f, 0.14f, 1.1f, 0.14f) } };
 
             yield return new FarmDesign { id = "canteiro", name = "Canteiro Elevado", description = "Terra boa numa moldura de madeira. Planta em qualquer lugar, até em cima de piso.", masculine = true, cost = new[] { ("madeira", 12) }, bounds = Box(0f, 0.2f, 0f, 3.3f, 0.5f, 1.75f), boxes = BedBoxes(false), setup = (root, rig) => Bed(root) };
             yield return new FarmDesign { id = "canteiro_trelica", name = "Canteiro com Treliça", description = "Canteiro com treliça atrás, para tomate, pimenta e tudo que gosta de subir.", masculine = true, cost = new[] { ("madeira", 18) }, bounds = Box(0f, 0.9f, 0f, 3.3f, 1.9f, 1.75f), boxes = BedBoxes(true), setup = (root, rig) => Bed(root) };
@@ -71,8 +71,8 @@ namespace Ilhado.EditorTools
 
             yield return new FarmDesign { id = "moinho_vento", name = "Moinho de Vento", description = "Vira para o vento e gira mais rápido na ventania. Mói trigo e milho.", masculine = true, health = 1500f, cost = new[] { ("madeira", 50), ("pedra", 40), ("metal", 8) }, debris = "bloco", bounds = Box(0f, 3f, 0f, 3.1f, 6f, 3.1f), boxes = new[] { Box(0f, 0.3f, 0f, 2.9f, 1f, 1.5f), Box(0f, 0.3f, 0f, 1.5f, 1f, 2.9f), Box(0f, 0.3f, 0f, 2.3f, 1f, 2.3f), Box(0f, 2f, 0f, 2f, 2.6f, 2f), Box(0f, 4.2f, 0f, 1.6f, 2f, 1.6f), Box(0f, 5.5f, 0f, 1.4f, 0.9f, 1.4f), Box(-0.82f, 0.4f, 1.68f, 0.46f, 0.85f, 0.42f), Box(0f, 0.25f, 1.5f, 1f, 0.6f, 0.34f), Box(0f, 0.05f, 1.8f, 1f, 0.5f, 0.34f) }, setup = Windmill };
             yield return new FarmDesign { id = "moinho_mao", name = "Moinho de Mão", description = "Duas pedras e um punho. Devagar, mas faz farinha em qualquer canto.", masculine = true, tier = BuildTier.Stone, health = 300f, cost = new[] { ("pedra", 10), ("madeira", 8) }, bounds = Box(0f, 0.55f, 0f, 1.05f, 1.1f, 1.05f), boxes = new[] { Box(0f, 0.46f, 0f, 0.92f, 0.96f, 0.92f) }, setup = (root, rig) => Station(root, CraftingStationKind.Mill, At(0f, 1.05f, 0.1f), At(0f, 0.34f, 0.74f)) };
-            yield return new FarmDesign { id = "forno_barro", name = "Forno de Barro", description = "Forno a lenha redondo, com boca de tijolo. Assa pão, pizza, torta e bolo.", masculine = true, tier = BuildTier.Stone, health = 900f, cost = new[] { ("pedra", 30), ("madeira", 8) }, debris = "bloco", bounds = Box(0f, 0.95f, 0f, 1.6f, 1.95f, 1.6f), boxes = new[] { Box(0f, 0.36f, 0f, 1.56f, 0.86f, 1.56f), Box(0f, 1.1f, -0.22f, 1.3f, 0.66f, 0.9f), Box(0f, 1.66f, -0.28f, 0.34f, 0.6f, 0.34f), Box(0.52f, 1.05f, 0.45f, 0.2f, 0.55f, 0.5f), Box(-0.52f, 1.05f, 0.45f, 0.2f, 0.55f, 0.5f) }, setup = (root, rig) => Station(root, CraftingStationKind.Oven, At(0f, 1f, 0.75f), At(-0.2f, 0.8f, 0.2f), At(0.2f, 0.8f, 0.08f)) };
-            yield return new FarmDesign { id = "fogao_lenha", folder = "COZINHA", name = "Fogão a Lenha", description = "Forno de tijolo com chapa e chaminé, para dentro de casa. Assa dois pratos de uma vez: pão, pizza, bolo e o que couber na boca.", masculine = true, tier = BuildTier.Stone, health = 900f, cost = new[] { ("pedra", 24), ("metal", 8), ("madeira", 6) }, debris = "bloco", bounds = Box(0f, 1.04f, 0f, 1.44f, 2.08f, 0.86f), boxes = new[] { Box(0f, 0.46f, 0f, 1.42f, 0.92f, 0.82f), Box(-0.45f, 1.5f, -0.17f, 0.24f, 1.16f, 0.24f) }, setup = (root, rig) => Station(root, CraftingStationKind.Oven, At(0f, 1f, 0.1f), At(-0.24f, 0.425f, 0.06f), At(0.24f, 0.425f, 0.06f)) };
+            yield return new FarmDesign { id = "forno_barro", name = "Forno de Barro", description = "Forno a lenha redondo, com boca de tijolo. Assa pão, pizza, torta e bolo.", masculine = true, tier = BuildTier.Stone, health = 900f, cost = new[] { ("pedra", 30), ("madeira", 8) }, debris = "bloco", bounds = Box(0f, 0.95f, 0f, 1.6f, 1.95f, 1.6f), boxes = new[] { Box(0f, 0.36f, 0f, 1.56f, 0.86f, 1.56f), Box(0f, 1.1f, -0.22f, 1.3f, 0.66f, 0.9f), Box(0f, 1.66f, -0.28f, 0.34f, 0.6f, 0.34f), Box(0.52f, 1.05f, 0.45f, 0.2f, 0.55f, 0.5f), Box(-0.52f, 1.05f, 0.45f, 0.2f, 0.55f, 0.5f) }, setup = (root, rig) => { Station(root, CraftingStationKind.Oven, At(0f, 1f, 0.75f), At(-0.2f, 0.8f, 0.2f), At(0.2f, 0.8f, 0.08f)); Embers(root, At(0f, 1.05f, 1f)); } };
+            yield return new FarmDesign { id = "fogao_lenha", folder = "COZINHA", name = "Fogão a Lenha", description = "Forno de tijolo com chapa e chaminé, para dentro de casa. Assa dois pratos de uma vez: pão, pizza, bolo e o que couber na boca.", masculine = true, tier = BuildTier.Stone, health = 900f, cost = new[] { ("pedra", 24), ("metal", 8), ("madeira", 6) }, debris = "bloco", bounds = Box(0f, 1.04f, 0f, 1.44f, 2.08f, 0.86f), boxes = new[] { Box(0f, 0.46f, 0f, 1.42f, 0.92f, 0.82f), Box(-0.45f, 1.5f, -0.17f, 0.24f, 1.16f, 0.24f) }, setup = (root, rig) => { Station(root, CraftingStationKind.Oven, At(0f, 1f, 0.1f), At(-0.24f, 0.425f, 0.06f), At(0.24f, 0.425f, 0.06f)); Embers(root, At(0f, 0.55f, 0.7f)); } };
             yield return new FarmDesign { id = "mesa_preparo", folder = "COZINHA", name = "Mesa de Preparo", description = "Tábua, facas e espaço para fazer bagunça. Sove a massa, monte sanduíches e esprema sucos aqui.", health = 420f, cost = new[] { ("madeira", 20), ("metal", 3) }, bounds = Box(0f, 0.8f, 0f, 1.46f, 1.6f, 0.78f), boxes = new[] { Box(0f, 0.46f, 0f, 1.44f, 0.92f, 0.74f), Box(0f, 1.26f, -0.34f, 1.44f, 0.7f, 0.07f) }, setup = (root, rig) => Station(root, CraftingStationKind.PrepTable, At(0f, 1.1f, 0f), At(0f, 0.94f, 0.1f), At(-0.42f, 0.92f, 0.16f)) };
             yield return new FarmDesign { id = "batedeira", folder = "COZINHA", name = "Batedeira de Manteiga", description = "Barril, leite e braço. Faz manteiga, iogurte e sorvete, e dispensa academia.", health = 320f, cost = new[] { ("madeira", 14), ("metal", 2) }, bounds = Box(0f, 0.62f, 0f, 0.66f, 1.24f, 0.66f), boxes = new[] { Box(0f, 0.42f, 0f, 0.5f, 0.84f, 0.5f) }, setup = (root, rig) => Station(root, CraftingStationKind.Churn, At(0f, 0.9f, 0f), At(0.2f, 0.06f, 0.24f)) };
 
@@ -236,13 +236,59 @@ namespace Ilhado.EditorTools
                 else pieces.Add(CreatePiece(FarmSpec(design, context), context));
             }
             pieces.Add(CreatePiece(StringLights(context), context));
+            pieces.Add(CreatePiece(BarnLantern(context), context));
             ShaderUtil.allowAsyncCompilation = background;
+        }
+
+        static Spec BarnLantern(Context context)
+        {
+            BlenderModel model = BlenderModel.Load("CURRAL/lampiao_celeiro");
+            Bounds bounds = Box(0f, -0.06f, 0.24f, 0.3f, 0.66f, 0.48f);
+            var design = new LampDesign { id = "lampiao_celeiro", name = "Lampião de Celeiro", noun = "o lampião", mount = MountKind.Wall, tier = BuildTier.Metal, intensity = 4.6f, range = 15f, flicker = 0.05f, sway = 0.006f, swing = 2f, castShadow = false, bounds = bounds };
+            var meshes = new Dictionary<string, Mesh>();
+            var rig = new LampRig();
+            return new Spec
+            {
+                id = design.id,
+                displayName = design.name,
+                description = "Prende na parede do celeiro, em qualquer parede e no mourão da porteira. Acende e apaga.",
+                kind = PieceKind.Placeable,
+                mount = MountKind.Wall,
+                group = BuildGroup.Farm,
+                tier = BuildTier.Metal,
+                maxHealth = 120f,
+                cost = FarmCost(context, new[] { ("metal", 4), ("madeira", 1) }),
+                boundsCenter = bounds.center,
+                boundsSize = bounds.size,
+                debris = "pequeno",
+                puff = "poeira_pequena",
+                iconEuler = new Vector3(0f, -48f, 0f),
+                visual = (parts, ctx) => LampVisual(parts, ctx, design, model, meshes, rig),
+                colliders = (root, parts) => AddBox(root, At(0f, -0.08f, 0.24f), At(0.2f, 0.5f, 0.44f)),
+                components = (root, parts, ctx) => LampComponents(root, design, rig)
+            };
+        }
+
+        static void Embers(GameObject root, Vector3 place)
+        {
+            GameObject holder = BuildKit.NewObject("LuzBrasa", root.transform, Layers.structure);
+            holder.transform.localPosition = place;
+            var light = holder.AddComponent<Light>();
+            light.type = LightType.Point;
+            light.color = new Color(1f, 0.67f, 0.4f, 1f);
+            light.range = 9f;
+            light.intensity = 3f;
+            light.shadows = LightShadows.None;
+            var glow = root.AddComponent<FarmGlow>();
+            glow.lamp = light;
+            glow.intensity = 3f;
+            glow.range = 9f;
         }
 
         static Spec StringLights(Context context)
         {
             BlenderModel model = BlenderModel.Load("CURRAL/varal_luz");
-            var design = new LampDesign { id = "varal_luz", name = "Varal de Luz", noun = "o varal", tier = BuildTier.Wood, intensity = 3f, range = 11f, flicker = 0f, sway = 0f, castShadow = false };
+            var design = new LampDesign { id = "varal_luz", name = "Varal de Luz", noun = "o varal", tier = BuildTier.Wood, intensity = 6.5f, range = 19f, flicker = 0f, sway = 0f, castShadow = false };
             var meshes = new Dictionary<string, Mesh>();
             var rig = new LampRig();
             return new Spec
@@ -454,7 +500,7 @@ namespace Ilhado.EditorTools
             door.gapWidth = design.gap;
             door.noun = design.noun;
             door.openAngle = 96f;
-            door.swingSpeed = design.leafSize.x > 1.2f ? 3.4f : 5f;
+            door.swingSpeed = design.leafSize.x > 1.2f ? 3f : 5f;
             door.shockFxPrefab = Vfx(context, "choque");
             var leaves = new List<Transform>();
             foreach (Transform hinge in new[] { door.hinge, door.twinHinge })

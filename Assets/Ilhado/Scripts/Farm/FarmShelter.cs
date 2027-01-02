@@ -18,6 +18,12 @@ namespace Ilhado
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() => shelters.Clear();
 
+        Door door;
+
+        public bool isShut => door == null || !door.open.Value;
+
+        void Awake() => door = GetComponent<Door>();
+
         void OnEnable() => shelters.Add(this);
 
         void OnDisable() => shelters.Remove(this);

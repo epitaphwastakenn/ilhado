@@ -12,6 +12,7 @@ namespace Ilhado
         const float fenceSteepest = 1f;
         const float gateSteepest = 0.36f;
         const float farmFoot = 0.46f;
+        const float poleFoot = 0.95f;
 
         readonly List<StructurePiece> farmScratch = new List<StructurePiece>();
 
@@ -19,6 +20,7 @@ namespace Ilhado
 
         bool SnapFarm(BuildPiece piece, Ray ray, float yaw, bool hasHit, RaycastHit hit, out Vector3 position, out Quaternion rotation)
         {
+            if (piece.mount != MountKind.Floor) return SnapMounted(piece.mount, ray, yaw, hasHit, hit, out position, out rotation);
             StructurePiece template = TemplateOf(piece);
             if (template != null && template.TryGetComponent(out FenceSection fence)) return SnapFence(fence, ray, yaw, hasHit, hit, out position, out rotation);
             if (piece.id == FarmPier.id || piece.id == FarmPier.stairsId) return SnapPier(ray, yaw, hasHit, hit, out position, out rotation);
@@ -382,14 +384,22 @@ namespace Ilhado
 
         bool CheckFarm(BuildPiece piece, StructurePiece template, Vector3 position, Quaternion rotation, PlayerAgent player, out string reason)
         {
+            if (piece.mount != MountKind.Floor) return CheckMounted(piece.mount, template, position, rotation, out reason);
             if (template.TryGetComponent(out FenceSection fence)) return CheckFence(fence, position, rotation, out reason);
             if (template.GetComponent<FarmPier>() != null) return CheckPier(template, position, rotation, out reason);
-            if (Unevenness(template, position, rotation) > farmFoot)
+            if (Mathf.Abs(FenceShape.GroundAt(position) - position.y) > 0.6f)
+            {
+                reason = "Aponte para o chão";
+                return false;
+            }
+            if (Unevenness(template, position, rotation) > (piece.id == "varal_luz" ? poleFoot : farmFoot))
             {
                 reason = "Chão inclinado demais: procure um lugar plano ou use uma fundação";
                 return false;
             }
-            return CheckPlaceable(template, position, rotation, player, out reason);
+            if (CheckPlaceable(template, position, rotation, player, out reason)) return true;
+            if (reason == "Espaço ocupado") reason = "Tem alguma coisa no caminho: chegue para o lado";
+            return false;
         }
 
         static float Unevenness(StructurePiece template, Vector3 position, Quaternion rotation)

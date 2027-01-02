@@ -473,7 +473,7 @@ def placa_texto():
 def varal_luz():
     s, g, d = Shape(), Shape(), Shape()
     for x in (-2.0, 2.0):
-        log(s, x, 0, -0.45, 2.62, 0.065, 'BarkLight', 'LogEnd', 8, 0, x + 4)
+        log(s, x, 0, -1.0, 2.62, 0.065, 'BarkLight', 'LogEnd', 8, 0, x + 4)
         s.ring((x, 0, 2.5), 0.066, 0.012, 'Rope', 10, 5)
         s.tube([(x, -0.05, 2.5), (x * 0.985, -0.09, 2.5)], 0.01, 5, 'MetalDark')
     sag = lambda x: 2.5 - 0.34 * (1 - (x / 1.97) ** 2)
@@ -527,6 +527,29 @@ def pier_escada():
     s.done('Corpo')
 
 
+def lampiao_celeiro():
+    s, q, g, v, d = Shape(), Shape(), Shape(), Shape(), Shape()
+    s.box((0, -0.016, 0.06), (0.12, 0.032, 0.3), 'MetalDark', 0.008, None, None, 1)
+    for z in (-0.05, 0.17): nail(s, 0, -0.034, z, (0, -1, 0), 0.014)
+    s.tube(curve([(0, -0.03, 0.0), (0, -0.12, 0.13), (0, -0.25, 0.2), (0, -0.33, 0.17), (0, -0.33, 0.13)], 4), 0.013, 7, 'MetalDark')
+    s.tube([(0, -0.03, 0.14), (0, -0.16, 0.155)], 0.009, 6, 'MetalDark')
+    s.done('Corpo')
+    c, hook = Matrix.Translation((0, -0.33, 0)), 0.13
+    q.ring((0, -0.33, hook - 0.02), 0.022, 0.005, 'MetalLight', 10, 5, spin('X', 90))
+    q.lathe([(0.02, -0.02, 'MetalDark'), (0.15, -0.055, 'PaintGreen'), (0.155, -0.045, 'PaintGreen'), (0.06, 0.03, 'PaintGreen'), (0.045, 0.07, 'MetalDark'), (0.02, 0.09, 'MetalDark'), (0, 0.095, 'MetalDark')], 16, c)
+    q.lathe([(0.0, -0.285, 'MetalDark'), (0.07, -0.28, 'MetalDark'), (0.075, -0.235, 'MetalDark'), (0.055, -0.225, 'MetalDark'), (0, -0.22, 'MetalDark')], 14, c)
+    for i in range(4):
+        a = math.tau * (i + 0.5) / 4
+        x, y = math.cos(a), math.sin(a)
+        q.tube([(x * 0.066, -0.33 + y * 0.066, -0.24), (x * 0.078, -0.33 + y * 0.078, -0.14), (x * 0.06, -0.33 + y * 0.06, -0.04)], 0.0055, 5, 'MetalDark')
+    for z in (-0.14,): q.ring((0, -0.33, z), 0.078, 0.005, 'MetalDark', 14, 5)
+    q.done('Pendente', 42, (0, -0.33, hook))
+    for shape, tone in ((g, 'HotSpark'), (d, 'PlasterCream')): shape.lathe([(0.02, -0.215, tone), (0.032, -0.18, tone), (0.028, -0.12, tone), (0.01, -0.07, tone), (0, -0.065, tone)], 9, c)
+    g.done('Brilho', 42, (0, -0.33, hook))
+    d.done('Apagado', 42, (0, -0.33, hook))
+    empty('Luz', (0, -0.36, -0.16))
+
+
 def mel():
     s = Shape()
     s.lathe([(0.04, 0, 'AmberX' if False else 'Gold'), (0.052, 0.008, 'Gold'), (0.055, 0.05, 'Gold'), (0.05, 0.082, 'HotSpark' if False else 'Gold'), (0.04, 0.092, 'PlasterCream'), (0.042, 0.1, 'PlasterCream')], 16)
@@ -538,4 +561,4 @@ def mel():
     s.done('Corpo')
 
 
-models = (celeiro_parede, celeiro_portao, celeiro_oitao, celeiro_telhado, estufa_parede, estufa_porta, estufa_oitao, estufa_telhado, moinho_vento, moinho_mao, forno_barro, espantalho, poco, colmeia, placa_texto, varal_luz, pier, pier_escada, mel)
+models = (celeiro_parede, celeiro_portao, celeiro_oitao, celeiro_telhado, estufa_parede, estufa_porta, estufa_oitao, estufa_telhado, moinho_vento, moinho_mao, forno_barro, espantalho, poco, colmeia, placa_texto, varal_luz, pier, pier_escada, lampiao_celeiro, mel)

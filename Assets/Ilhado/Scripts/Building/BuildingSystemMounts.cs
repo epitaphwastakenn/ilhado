@@ -80,6 +80,8 @@ namespace Ilhado
             return true;
         }
 
+        static bool IsGatePost(StructurePiece owner, Collider collider) => owner.farm is FenceSection fence && fence.isGate && collider.transform == owner.transform;
+
         static void MountRoom(MountKind mount, StructurePiece template, out Vector3 center, out Vector3 half)
         {
             center = template.boundsCenter;
@@ -104,7 +106,7 @@ namespace Ilhado
                 RaycastHit hit = rayBuffer[i];
                 if (hit.collider == null || hit.distance >= closest || !FitsMount(mount, hit.normal)) continue;
                 StructurePiece owner = hit.collider.GetComponentInParent<StructurePiece>();
-                if (owner != null && (owner == ignore || !owner.isAlive || owner.kind == PieceKind.Placeable)) continue;
+                if (owner != null && (owner == ignore || !owner.isAlive || owner.kind == PieceKind.Placeable && !IsGatePost(owner, hit.collider))) continue;
                 closest = hit.distance;
                 best = hit.collider;
             }

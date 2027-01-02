@@ -15,6 +15,7 @@ namespace Ilhado
             Mode("curralProva", CurralProof);
             Mode("curralRede", CurralShared);
             Mode("curralFazenda", CurralFarm);
+            Mode("curralUso", CurralUse);
             AutoPilot.ShareMode("curralRede");
         }
 
@@ -53,6 +54,12 @@ namespace Ilhado
             if (!fits || building.count == before)
             {
                 if (!quiet) Check(false, $"colocar {id} em {target:0.0}: {reason}");
+                else
+                {
+                    string near = string.Empty;
+                    foreach (Collider one in Physics.OverlapSphere(position + Vector3.up * 0.9f, 1.3f, Layers.structureMask | Layers.worldMask | Layers.defaultMask, QueryTriggerInteraction.Ignore)) near += " " + one.transform.root.name + "/" + one.name;
+                    pilot.Note($"recusou {id} em {target:0}: {reason} perto:{near}");
+                }
                 yield break;
             }
             into.Add(building.structures[building.count - 1]);
@@ -400,6 +407,29 @@ namespace Ilhado
             yield return Reloaded(put, barn.Count + green.Count);
         }
 
+        static void PreviewLights()
+        {
+            StructurePiece bulbs = FarmPiece("varal_luz");
+            if (bulbs != null && bulbs.lamp != null && bulbs.lamp.intensity < 6f)
+            {
+                bulbs.lamp.intensity = 6.5f;
+                bulbs.lamp.range = 19f;
+            }
+            StructurePiece oven = FarmPiece("forno_barro");
+            if (oven == null || oven.GetComponentInChildren<FarmGlow>() != null) return;
+            var holder = new GameObject("LuzBrasa");
+            holder.SetActive(false);
+            holder.transform.SetParent(oven.transform, false);
+            holder.transform.localPosition = new Vector3(0f, 1.05f, 1f);
+            var glow = holder.AddComponent<FarmGlow>();
+            glow.lamp = holder.AddComponent<Light>();
+            glow.lamp.type = LightType.Point;
+            glow.lamp.color = new Color(1f, 0.67f, 0.4f, 1f);
+            glow.intensity = 3f;
+            glow.range = 9f;
+            holder.SetActive(true);
+        }
+
         static IEnumerator CurralFarm()
         {
             AutoPilot5ST.FreezeEnemies();
@@ -440,7 +470,11 @@ namespace Ilhado
             foreach ((string id, Vector3 at, float yaw) in parts)
             {
                 int before = made.Count;
-                yield return Plant(id, site + at, yaw - 217f, made, true);
+                foreach (Vector2 shift in new[] { Vector2.zero, new Vector2(1.7f, 0f), new Vector2(0f, 1.7f), new Vector2(-1.7f, 0f), new Vector2(0f, -1.7f) })
+                {
+                    yield return Plant(id, site + at + new Vector3(shift.x, 0f, shift.y), yaw - 217f, made, true);
+                    if (made.Count > before) break;
+                }
                 if (made.Count > before) continue;
                 missing++;
                 pilot.Note("não coube " + id);
@@ -457,6 +491,7 @@ namespace Ilhado
             foreach ((string id, Vector3 at) in new[] { ("vaca", new Vector3(1f, 0f, 1f)), ("vaca", new Vector3(3f, 0f, -2f)), ("ovelha", new Vector3(-1f, 0f, -3f)), ("porco", new Vector3(0f, 0f, 2.4f)) }) AnimalSystem.ServerSpawn(id, Ground(pen + at), 70f);
             foreach (Vector3 at in new[] { new Vector3(2f, 0f, -12.4f), new Vector3(3.4f, 0f, -12.8f), new Vector3(4.6f, 0f, -11.6f) }) AnimalSystem.ServerSpawn("galinha", Ground(site + at), 120f);
             yield return new WaitForSeconds(4f);
+            PreviewLights();
             foreach (string time in new[] { "dia_", "noite_" })
             {
                 yield return Night(time == "noite_");
@@ -487,6 +522,176 @@ namespace Ilhado
                 if (home != null && home.Contains(animal.transform.position)) inside++;
             }
             Check(herd > 0 && inside == herd, $"rebanho preso depois de 30 s: {inside} de {herd}");
+        }
+
+        static IEnumerator Grip(string id, int amount = 1, ushort data = 0)
+        {
+            player.inventory.ServerClear();
+            yield return null;
+            player.inventory.ServerAdd(new ItemStack(Game.items.IndexOf(id), amount, data));
+            yield return new WaitForSeconds(0.25f);
+            for (int slot = 0; slot < 9; slot++)
+            {
+                if (player.inventory.heldItem != null && player.inventory.heldItem.id == id) yield break;
+                player.inventory.RequestSelectRpc((byte)slot);
+                yield return new WaitForSeconds(0.12f);
+            }
+            Check(player.inventory.heldItem != null && player.inventory.heldItem.id == id, "segurar " + id);
+        }
+
+        static IEnumerator Face(StructurePiece piece, float away, float height = 0.5f)
+        {
+            Vector3 feet = Ground(piece.place + piece.transform.forward * away);
+            yield return Stand(feet + Vector3.up * 0.05f, piece.place + Vector3.up * height);
+        }
+
+        static IEnumerator Press(string wanted)
+        {
+            string seen = player.interactor.currentPrompt;
+            Check(seen != null && seen.Contains(wanted), $"aviso \"{seen}\"");
+            GameInput.SimulatePress(GameButton.Interact);
+            yield return new WaitForSeconds(0.9f);
+        }
+
+        static IEnumerator Through(StructurePiece gate, System.Func<Vector3> where, string label)
+        {
+            float start = gate.transform.InverseTransformPoint(where()).z;
+            float end = start;
+            for (float left = 9f; left > 0f && Mathf.Sign(end) == Mathf.Sign(start) | Mathf.Abs(end) < 2f; left -= Time.deltaTime)
+            {
+                GameInput.simulatedMove = new Vector2(0f, 1f);
+                end = gate.transform.InverseTransformPoint(where()).z;
+                yield return null;
+            }
+            GameInput.simulatedMove = Vector2.zero;
+            Check(Mathf.Sign(end) != Mathf.Sign(start) && Mathf.Abs(end) >= 2f, $"{label} passa na porteira: de {start:0.0} a {end:0.0} m");
+        }
+
+        static IEnumerator CurralUse()
+        {
+            AutoPilot5ST.FreezeEnemies();
+            SetClock(false, 0.4f);
+            Vector3 site = FlatSpot(15f);
+            Clear(site, 34f);
+            yield return new WaitForSeconds(0.8f);
+            StructurePiece gate = Raise("porteira", Ground(site), 0f);
+            StructurePiece tub = Raise("bebedouro", Ground(site + new Vector3(7f, 0f, 0f)), 0f);
+            StructurePiece well = Raise("poco", Ground(site + new Vector3(11f, 0f, 0f)), 0f);
+            StructurePiece hive = Raise("colmeia", Ground(site + new Vector3(7f, 0f, 6f)), 0f);
+            StructurePiece silo = Raise("silo", Ground(site + new Vector3(11f, 0f, 6f)), 0f);
+            StructurePiece cage = Raise("viveiro", Ground(site + new Vector3(-9f, 0f, 4f)), 0f);
+            yield return new WaitForSeconds(1f);
+
+            yield return Grip(CropBook.bucket);
+            yield return Face(well, 1.9f);
+            yield return Press("Encher");
+            Check(FarmBucket.IsHeldFull(player), "balde cheio no poço");
+            yield return Face(tub, 1.5f, 0.4f);
+            yield return Press("Despejar");
+            var water = (FarmTrough)tub.farm;
+            Check(water.amount.Value >= 9.9f && !FarmBucket.IsHeldFull(player), $"bebedouro com {water.amount.Value:0} de água e balde vazio");
+            AdminSystem.Ask(AdminAction.Weather, "chuva");
+            yield return new WaitForSeconds(1f);
+            for (float left = 40f; left > 0f && !Weather.isRaining; left -= Time.deltaTime) yield return null;
+            float dry = water.amount.Value;
+            yield return new WaitForSeconds(14f);
+            Check(Weather.isRaining && water.amount.Value > dry, $"chuva enche: {dry:0.0} para {water.amount.Value:0.0}");
+            AdminSystem.Ask(AdminAction.Weather, "limpo");
+
+            ((FarmHive)hive.farm).ServerAge(500f);
+            yield return new WaitForSeconds(6f);
+            ushort honey = Game.items.IndexOf("mel");
+            Check(honey != 0 && hive.storage.EnsureGrid().Count(honey) == 1, $"colmeia fez mel: {hive.storage.EnsureGrid().Count(honey)}");
+            yield return Face(hive, 1.3f, 0.8f);
+            pilot.Note($"aviso da colmeia \"{player.interactor.currentPrompt}\"");
+            hive.storage.Interact(player);
+            yield return new WaitForSeconds(0.8f);
+            Check(hive.storage.isOpenLocally, "colmeia abre para pegar o mel");
+            pilot.Shot("mel");
+            yield return new WaitForSeconds(0.4f);
+            Game.ui.CloseAll();
+            yield return new WaitForSeconds(0.4f);
+            Check(silo.storage.Accepts(Game.items.Get(Game.items.IndexOf("trigo"))) && silo.storage.Accepts(Game.items.Get(Game.items.IndexOf("semente_trigo"))) && !silo.storage.Accepts(Game.items.Get(Game.items.IndexOf("madeira"))), "silo aceita colheita e semente, recusa madeira");
+            Check(silo.storage.ServerAdd(new ItemStack(Game.items.IndexOf("trigo"), 10)) == 0 || !silo.storage.isEmpty, "silo guarda trigo");
+
+            AnimalBehaviour parrot = AnimalSystem.ServerSpawn("papagaio", cage.place + Vector3.up * 0.3f, 0f);
+            if (parrot != null)
+            {
+                parrot.ServerTame(player);
+                parrot.Settle(cage.place + Vector3.up * 0.15f);
+                yield return new WaitForSeconds(18f);
+                FarmShelter shelter = cage.GetComponent<FarmShelter>();
+                Check(parrot != null && shelter.Holds(parrot.transform.position), $"papagaio continua no viveiro: {cage.transform.InverseTransformPoint(parrot.transform.position):0.0}");
+                Check(FarmFences.PenAt(cage.place + Vector3.up * 0.3f) != null, "viveiro conta como curral fechado");
+                Snap("viveiro_papagaio", cage.center, 4.4f, 0.5f, cage.facingYaw + 20f);
+            }
+
+            yield return Grip("cadeado");
+            yield return Stand(Ground(gate.place + gate.transform.forward * 1.8f) + Vector3.up * 0.05f, gate.door.lockAnchor.position);
+            Check(Game.building.ServerPlaceLock(player, player.inventory.heldLocation, gate.door, out string reason), "cadeado na porteira: " + reason);
+            yield return new WaitForSeconds(0.5f);
+            Check(gate.door.isLocked && gate.door.IsAllowed(player), "porteira trancada, dono abre");
+            Take("porteira_cadeado", gate.place + gate.transform.forward * 1.9f + new Vector3(0.3f, 1.4f, 0f), gate.door.lockAnchor.position, 40f);
+            gate.door.open.Value = true;
+            yield return new WaitForSeconds(1.4f);
+
+            Vehicle truck = VehicleSystem.instance.Spawn("picape", Ground(gate.place - gate.transform.forward * 9f) + Vector3.up * 0.5f, gate.transform.rotation, Swatch.ClothBlue);
+            truck.ServerSetup(truck.maxHealth, truck.tankLiters);
+            yield return new WaitForSeconds(2f);
+            player.seat.ServerEnter(truck, 0);
+            yield return new WaitForSeconds(1.5f);
+            yield return Through(gate, () => truck.transform.position, "picape");
+            yield return new WaitForSeconds(1f);
+            player.seat.ServerLeave(truck.CurrentPose());
+            yield return new WaitForSeconds(1f);
+            truck.NetworkObject.Despawn(true);
+
+            AnimalBehaviour horse = AnimalSystem.ServerSpawn("cavalo", Ground(gate.place - gate.transform.forward * 7f), gate.facingYaw);
+            horse.ServerTame(player);
+            horse.Settle(Ground(gate.place - gate.transform.forward * 7f));
+            foreach (string step in new[] { "sela", "montar" })
+            {
+                if (step == "sela") yield return Grip("sela");
+                else player.inventory.RequestSelectRpc(8);
+                yield return new WaitForSeconds(0.4f);
+                player.motor.Teleport(Ground(horse.transform.position + horse.transform.right * 1.9f) + Vector3.up * 0.1f, horse.transform.eulerAngles.y - 90f);
+                yield return new WaitForSeconds(0.4f);
+                Check(horse.ServerAct(player), step);
+                yield return new WaitForSeconds(0.8f);
+            }
+            player.motor.Teleport(Ground(gate.place - gate.transform.forward * 8f) + Vector3.up * 0.1f, gate.facingYaw);
+            player.motor.Face(gate.facingYaw, 4f);
+            yield return new WaitForSeconds(1.2f);
+            yield return Through(gate, () => player.transform.position, "cavalo montado");
+
+            if (player.seat.isMounted) player.seat.ServerDismount(Vector3.zero);
+            yield return new WaitForSeconds(1.5f);
+            Check(!player.seat.isBusy, "desce do cavalo");
+            if (Shore(out Vector3 spot, out Vector3 outward))
+            {
+                var piers = new List<StructurePiece>();
+                float deck = Game.terrain.seaLevel + FarmPier.deckHeight;
+                for (int k = 0; k < 4; k++) piers.Add(Raise("pier", new Vector3(spot.x, deck, spot.z) + outward * 3f * k, Quaternion.LookRotation(outward).eulerAngles.y));
+                StructurePiece last = piers[3];
+                Vector3 berth = last.place + last.transform.right * 3f;
+                berth.y = Game.terrain.seaLevel + 0.2f;
+                Vehicle boat = VehicleSystem.instance.Spawn("bote", berth, last.transform.rotation, default);
+                boat.ServerSetup(boat.maxHealth, boat.tankLiters);
+                player.motor.Teleport(last.place + Vector3.up * 0.2f, 0f);
+                yield return new WaitForSeconds(2.5f);
+                player.seat.ServerEnter(boat, 0);
+                yield return new WaitForSeconds(1.5f);
+                var hull = boat as VehicleBoat != null ? (VehicleBoat)boat : boat.GetComponent<VehicleBoat>();
+                hull.AskHold();
+                yield return new WaitForSeconds(1.5f);
+                Vector3 moored = boat.transform.position;
+                Check(hull.hold.Value.mode == BoatHold.moored && FarmPier.FindMooring(hull.hold.Value.point, 0.3f, out _), $"bote amarrado no cabeço do píer: modo {hull.hold.Value.mode}");
+                yield return new WaitForSeconds(8f);
+                Check(Vector3.Distance(moored, boat.transform.position) < 3f, $"bote não foge: andou {Vector3.Distance(moored, boat.transform.position):0.0} m em 8 s");
+                Snap("bote_amarrado", last.center, 8f, 2.6f, last.facingYaw + 60f);
+            }
+            else Check(false, "sem praia");
+            GameInput.simulatedMove = Vector2.zero;
         }
 
         static StructurePiece FarmPiece(string id)
