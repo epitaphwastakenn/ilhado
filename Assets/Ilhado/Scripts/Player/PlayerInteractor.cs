@@ -11,6 +11,7 @@ namespace Ilhado
         public float promptRefresh = 0.2f;
 
         const float mountedReach = 1.6f;
+        const float gateReach = 1.7f;
         const float lampMinDot = 0.93f;
 
         public IInteractable current { get; private set; }
@@ -115,11 +116,30 @@ namespace Ilhado
                 if (interactable != null && !BehindGlass(interactable, eye, hits[i].point) && (Pointed(interactable, eye, hits[i].point, hitCollider) || InteractSight.Reaches(eye, interactable))) return interactable;
                 if (!hitCollider.isTrigger) break;
             }
-            if (mounted) return null;
+            if (mounted) return GateAhead(ray.direction);
             IInteractable near = FindNearby(eye, ray.direction);
             if (near != null) return near;
             IInteractable parcel = FamilyDelivery.Beneath(agent.transform.position);
             return parcel != null ? parcel : BoatOrder.Offer(agent, ray);
+        }
+
+        IInteractable GateAhead(Vector3 forward)
+        {
+            if (forward.y > 0.1f) return null;
+            Vector3 flat = new Vector3(forward.x, 0f, forward.z).normalized;
+            int count = Physics.OverlapSphereNonAlloc(agent.transform.position + Vector3.up + flat * gateReach, gateReach, nearby, Layers.structureMask | Layers.worldMask, QueryTriggerInteraction.Collide);
+            IInteractable best = null;
+            float limit = float.MaxValue;
+            for (int i = 0; i < count; i++)
+            {
+                IInteractable found = nearby[i] != null ? nearby[i].GetComponentInParent<IInteractable>() : null;
+                if (!(found is Door || found is WorldDoor)) continue;
+                float away = (nearby[i].bounds.center - agent.transform.position).sqrMagnitude;
+                if (away >= limit) continue;
+                limit = away;
+                best = found;
+            }
+            return best;
         }
 
         IInteractable FindNearby(Vector3 origin, Vector3 forward)

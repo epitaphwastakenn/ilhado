@@ -150,8 +150,9 @@ namespace Ilhado
 
             UpdateWater();
             float depth = WaterHeight(transform.position) - transform.position.y;
-            bool floats = depth > mountSink - 0.05f && FloorBelow(transform.position) < transform.position.y - 0.05f;
-            if (depth > 0.45f) target = Mathf.Min(target, floats || depth > mountSink ? mountSwim : gallop * 0.45f);
+            eyeDepth = depth - steed.saddleHeight - PlayerSeat.eyeRise;
+            bool floats = depth > mountSink - 0.05f;
+            if (depth > 0.45f) target = Mathf.Min(target, floats ? mountSwim : gallop * 0.45f);
             target *= slowMultiplier * Weather.strideScale;
             if (rears) target = 0f;
 

@@ -17,6 +17,7 @@ namespace Ilhado
         float tugClock;
         float ropeStrain;
         float eatAt;
+        float dry = 20f;
         float wanderAt;
         float penAt;
         Vector3 wanderPoint;
@@ -221,24 +222,28 @@ namespace Ilhado
 
         bool TendMeal(float dt, Vector3 position, ref Vector3 desired)
         {
-            if (fed > 62f && trough == null) return false;
-            if (Time.time >= eatAt && trough == null)
+            if (trough == null)
             {
+                bool hungry = fed < 62f;
+                bool thirsty = dry > 45f;
+                if (!hungry && !thirsty || Time.time < eatAt) return false;
                 eatAt = Time.time + 5f;
-                trough = AnimalTroughs.NearestFood(position, troughRange, kind);
+                if (hungry) trough = AnimalTroughs.NearestFood(position, troughRange, kind);
+                if (trough == null && thirsty) trough = AnimalTroughs.NearestWater(position, troughRange, kind);
+                if (trough == null) return false;
             }
-            if (trough == null) return false;
-            if (trough is Object thing && thing == null || !trough.Offers(kind) || fed >= 97f)
+            bool sated = !(trough is Object thing && thing == null) && (trough.isWater ? dry < 8f : fed >= 97f);
+            if (sated || trough is Object gone && gone == null || !trough.Offers(kind))
             {
                 trough = null;
-                eatAt = Time.time + 12f;
+                eatAt = Time.time + 3f;
                 return false;
             }
             Vector3 mouth = trough.mouth;
-            float reach = kind.length * 0.55f + 0.55f;
-            if (Planar(mouth, position) > reach)
+            Vector3 goal = trough is FarmTrough farm ? farm.EatPoint(position) : mouth;
+            if (Planar(goal, position) > 0.75f && Planar(mouth, position) > kind.length * 0.5f + 0.5f)
             {
-                desired = Go(position, mouth, kind.walk * 1.3f, dt);
+                desired = Go(position, goal, kind.walk * 1.3f, dt);
                 Enter(AnimalState.Roam);
                 if (Time.time > eatAt + 25f)
                 {
@@ -248,16 +253,19 @@ namespace Ilhado
                 return true;
             }
             enemy.Face(mouth - position);
-            Enter(AnimalState.Graze);
+            Enter(trough.isWater ? AnimalState.Drink : AnimalState.Graze);
             if (Time.time < mealAt + 2.5f) return true;
             mealAt = Time.time;
-            if (trough.ServerTake(kind))
+            bool water = trough.isWater;
+            if (!trough.ServerTake(kind))
             {
-                fed = Mathf.Min(100f, fed + 30f);
-                joy = Mathf.Min(100f, joy + 2f);
-                ShowCare();
+                trough = null;
+                return true;
             }
-            else trough = null;
+            if (water) dry = Mathf.Max(0f, dry - 40f);
+            else fed = Mathf.Min(100f, fed + 30f);
+            joy = Mathf.Min(100f, joy + 2f);
+            ShowCare();
             return true;
         }
 
@@ -319,7 +327,8 @@ namespace Ilhado
             if (!IsServer || !enemy.isAlive || !kind.farmed || !isTamed) return;
             float hunger = days * 62f * (kept ? 1f : 0.25f);
             fed = Mathf.Max(kept ? 0f : Mathf.Min(fed, 15f), fed - hunger);
-            joy = Mathf.MoveTowards(joy, fed < 20f ? 10f : 55f, days * 30f);
+            dry = Mathf.Min(100f, dry + days * 70f);
+            joy = Mathf.MoveTowards(joy, fed < 20f ? 10f : dry > 95f ? 42f : dry < 70f ? 68f : 55f, days * 30f);
             breedRest = Mathf.Max(0f, breedRest - days);
             bool full = fed > 25f;
             if (isYoung)

@@ -106,7 +106,7 @@ namespace Ilhado
             MountPose pose = agent.motor.ridePose;
             MountPose sent = ridePose.Value;
             if (Mathf.Abs(Mathf.DeltaAngle(pose.heading, sent.heading)) > 0.4f || Mathf.Abs(pose.pace - sent.pace) > 0.12f || pose.pace == 0f && sent.pace != 0f || pose.breath != sent.breath || pose.rearing != sent.rearing) ridePose.Value = pose;
-            if (Time.time - mountedAt < mountExitDelay || Time.time - exitAsked < 0.3f || !GameInput.interactPressed || AimsAtGate()) return;
+            if (Time.time - mountedAt < mountExitDelay || Time.time - exitAsked < 0.3f || AimsAtGate() || !GameInput.interactPressed) return;
             exitAsked = Time.time;
             GameInput.SpendInteract();
             DismountRpc();
@@ -162,6 +162,7 @@ namespace Ilhado
                 if (Physics.Linecast(feet + Vector3.up * 1.1f, feet + offset + Vector3.up * 1.1f, Layers.groundMask, QueryTriggerInteraction.Ignore)) continue;
                 if (!Physics.Raycast(feet + offset + Vector3.up * 1.6f, Vector3.down, out RaycastHit hit, 3.4f, Layers.groundMask, QueryTriggerInteraction.Ignore)) continue;
                 Vector3 spot = hit.point + Vector3.up * 0.06f;
+                if (Game.terrain != null) spot.y = Mathf.Max(spot.y, Mathf.Min(feet.y, Game.terrain.WaterLevelAt(spot.x, spot.z) - 1.1f));
                 if (!Physics.CheckCapsule(spot + Vector3.up * 0.42f, spot + Vector3.up * 1.4f, 0.32f, Layers.groundMask, QueryTriggerInteraction.Ignore)) return spot;
             }
             return feet + Vector3.up * 0.1f;

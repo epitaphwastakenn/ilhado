@@ -26,6 +26,7 @@ namespace Ilhado
         static void Register()
         {
             AutoPilot.RegisterMode("criaProva", (pilot, player, t) => Drive(pilot, player, t, Prove));
+            AutoPilot.RegisterMode("criaNoite", (pilot, player, t) => Drive(pilot, player, t, Night));
             AutoPilot.RegisterMode("criaVolta", (pilot, player, t) => Drive(pilot, player, t, Reload));
             AutoPilot.RegisterMode("criaRede", (pilot, player, t) => Drive(pilot, player, t, Game.isHost ? Host : Guest));
             AutoPilot.ShareMode("criaRede");
@@ -438,6 +439,181 @@ namespace Ilhado
                 if (good) return spot;
             }
             return fallback;
+        }
+
+        static Vector3 Shore(out Vector3 sea)
+        {
+            sea = Vector3.forward;
+            for (int i = 0; i < 72; i++)
+            {
+                Vector3 way = Quaternion.Euler(0f, i * 5f, 0f) * Vector3.forward;
+                for (float far = Game.terrain.boundaryRadius; far > 60f; far -= 4f)
+                {
+                    Vector3 spot = way * far;
+                    if (!Game.terrain.IsLand(spot.x, spot.z)) continue;
+                    Vector3 deep = spot + way * 34f;
+                    if (Game.terrain.GetHeight(deep.x, deep.z) < Game.terrain.WaterLevelAt(deep.x, deep.z) - 2.2f && deep.magnitude < Game.terrain.boundaryRadius - 20f)
+                    {
+                        sea = way;
+                        return Ground(spot);
+                    }
+                    break;
+                }
+            }
+            return Vector3.zero;
+        }
+
+        static StructurePiece Put(string id, Vector3 place, float yaw)
+        {
+            BuildPiece piece = Game.building.catalog.Find(id);
+            return piece != null ? Game.building.ServerSpawnFor(piece, Ground(place), Quaternion.Euler(0f, yaw, 0f), Game.localPlayer) : null;
+        }
+
+        static IEnumerator Sharp(AutoPilot pilot, string name)
+        {
+            yield return new WaitForEndOfFrame();
+            pilot.Shot(name);
+            yield return new WaitForSeconds(0.3f);
+        }
+
+        static IEnumerator Night(AutoPilot pilot, PlayerAgent player)
+        {
+            player.vitals.godMode = true;
+            Vector3 field = Meadow(player.transform.position, 22f);
+            player.motor.Teleport(field + new Vector3(0f, 0.3f, 4f), 180f);
+            yield return new WaitForSeconds(3f);
+            Fence(field, 10f, true);
+            StructurePiece gatePiece = Put("porteira", field + new Vector3(1.25f, 0f, 10f), 0f);
+            StructurePiece lonePiece = Put("porteira", field + new Vector3(0f, 0f, 17f), 0f);
+            StructurePiece troughPiece = Put("cocho", field + new Vector3(-5f, 0f, -5f), 0f);
+            StructurePiece nestPiece = Put("ninho", field + new Vector3(5f, 0f, -5f), 0f);
+            yield return new WaitForSeconds(2f);
+            FarmPen pen = FarmFences.PenAt(field);
+            Check(pilot, pen != null && pen.closed, "porteira fechada completa o curral");
+            AnimalBehaviour cow = Spawn("vaca", field, 2f, 2f);
+            AnimalBehaviour hen = Spawn("galinha", field, 3f, -2f);
+            AnimalBehaviour horse = Spawn("camelo", field, 0f, -4f);
+            foreach (AnimalBehaviour animal in new[] { cow, hen, horse })
+            {
+                animal.ServerTame(player);
+                animal.ServerOrder(false);
+            }
+            FarmTrough trough = troughPiece != null ? troughPiece.GetComponentInChildren<FarmTrough>() : null;
+            yield return Hold(player, "trigo");
+            if (trough != null)
+            {
+                player.motor.Teleport(Ground(trough.transform.position + Vector3.forward * 1.6f) + Vector3.up * 0.1f, 180f);
+                yield return new WaitForSeconds(0.4f);
+                pilot.Note("cocho: " + trough.GetPrompt(player));
+                trough.Interact(player);
+                yield return new WaitForSeconds(0.4f);
+            }
+            player.inventory.ServerClear();
+            cow.ServerAge(0.5f, true);
+            float hungry = cow.fedNow;
+            float limit = Time.time + 45f;
+            while (Time.time < limit && cow.fedNow < 90f) yield return new WaitForSeconds(0.5f);
+            Check(pilot, cow.fedNow > hungry + 20f, "vaca come sozinha no cocho: " + hungry.ToString("F0") + " para " + cow.fedNow.ToString("F0") + ", sobra " + (trough != null ? trough.amount.Value.ToString("F0") : "sem cocho"));
+            Vector3 eat = cow.transform.position + new Vector3(3f, 0f, 2.4f);
+            player.motor.Teleport(Ground(eat) + Vector3.up * 0.1f, 0f);
+            Vector3 look = cow.transform.position - player.transform.position;
+            player.motor.Face(Mathf.Atan2(look.x, look.z) * Mathf.Rad2Deg, 14f);
+            yield return new WaitForSeconds(0.5f);
+            yield return Sharp(pilot, "cocho");
+            for (int i = 0; i < 4; i++)
+            {
+                hen.ServerFill();
+                hen.ServerAge(0.3f, true);
+            }
+            yield return new WaitForSeconds(0.3f);
+            Check(pilot, !hen.hasProduct && nestPiece != null, "ovo vai para o ninho");
+
+            Near(player, cow, 1.6f);
+            yield return new WaitForSeconds(0.3f);
+            Game.ui.animal.Show(cow);
+            yield return new WaitForSeconds(0.7f);
+            yield return Sharp(pilot, "tela_cuidar");
+            Game.ui.animal.Close();
+
+            player.inventory.ServerClear();
+            DebugCheats.Give(player, "pistola", 1);
+            DebugCheats.Give(player, "sela", 1);
+            yield return Hold(player, "sela");
+            horse.Settle(Ground(field + new Vector3(0f, 0f, -2f)));
+            Near(player, horse);
+            yield return new WaitForSeconds(0.3f);
+            horse.ServerAct(player);
+            yield return Hold(player, "pistola");
+            Near(player, horse);
+            yield return new WaitForSeconds(0.3f);
+            Check(pilot, horse.ServerAct(player), "montar no camelo com pistola na mão");
+            yield return new WaitForSeconds(1f);
+            player.cameraRig.SetThirdPerson(true);
+            player.motor.Face(player.seat.mountHeading + 60f, 4f);
+            yield return new WaitForSeconds(1.2f);
+            yield return Sharp(pilot, "camelo_pistola");
+            int shots = player.inventory.heldStack.data;
+            GameInput.simulatedFireFrame = Time.frameCount + 1;
+            yield return new WaitForSeconds(0.6f);
+            pilot.Note("municao antes " + shots + " depois " + player.inventory.heldStack.data + " bloqueado=" + !player.seat.canShoot);
+            player.cameraRig.SetThirdPerson(false);
+            yield return new WaitForSeconds(0.5f);
+            yield return Sharp(pilot, "camelo_primeira");
+            player.motor.Teleport(Ground(field + new Vector3(0f, 0f, 14.4f)) + Vector3.up * 0.1f, 0f);
+            player.motor.Face(0f, 22f);
+            yield return new WaitForSeconds(0.8f);
+            Door gate = lonePiece != null ? lonePiece.GetComponentInChildren<Door>() : null;
+            string prompt = player.interactor.currentPrompt;
+            if (gate != null) pilot.Note("porteira alcance=" + InteractSight.ServerReaches(player, gate) + " distancia=" + Vector3.Distance(player.eyePosition, gate.transform.position + Vector3.up * (BuildingSystem.doorHeight * 0.5f)).ToString("F2") + " alvo=" + (player.interactor.current == (IInteractable)gate) + " pode=" + player.interactor.canInteract + " dono=" + gate.IsAllowed(player));
+            GameInput.SimulatePress(GameButton.Interact);
+            yield return new WaitForSeconds(1.2f);
+            Check(pilot, gate != null && gate.open.Value && player.seat.isMounted, "abre a porteira sem descer: \"" + prompt + "\"");
+            yield return Sharp(pilot, "porteira_montado");
+            Vector3 shore = Shore(out Vector3 sea);
+            if (shore != Vector3.zero)
+            {
+                player.motor.Teleport(shore + Vector3.up * 0.1f, 0f);
+                player.motor.Face(Mathf.Atan2(sea.x, sea.z) * Mathf.Rad2Deg, 8f);
+                push = new Vector2(0f, 1f);
+                yield return new WaitForSeconds(11f);
+                float wet = Game.terrain.WaterLevelAt(player.transform.position.x, player.transform.position.z) - player.transform.position.y;
+                float floor = Game.terrain.WaterLevelAt(player.transform.position.x, player.transform.position.z) - Game.terrain.GetHeight(player.transform.position.x, player.transform.position.z);
+                Check(pilot, wet < 1.7f && floor > 1.8f, "montado nada no fundo: agua de " + floor.ToString("F1") + " m, afunda " + wet.ToString("F2") + " m");
+                player.cameraRig.SetThirdPerson(true);
+                yield return new WaitForSeconds(0.6f);
+                yield return Sharp(pilot, "nadando");
+                push = Vector2.zero;
+                player.cameraRig.SetThirdPerson(false);
+                player.motor.Teleport(Ground(field) + Vector3.up * 0.1f, 0f);
+                yield return new WaitForSeconds(0.5f);
+            }
+            player.motor.Face(0f, -20f);
+            yield return new WaitForSeconds(0.4f);
+            GameInput.SimulatePress(GameButton.Interact);
+            yield return new WaitForSeconds(1f);
+            Check(pilot, !player.seat.isMounted, "descer olhando para cima");
+
+            Game.world.cycleAnchor.Value = Unity.Netcode.NetworkManager.Singleton.ServerTime.Time - Game.world.dayLength.Value - 20f;
+            cow.Settle(Ground(field + new Vector3(0f, 0f, 22f)));
+            player.motor.Teleport(Ground(field + new Vector3(4f, 0f, 14f)) + Vector3.up * 0.1f, 0f);
+            yield return new WaitForSeconds(2f);
+            AnimalFarm.ServerProwl(cow, 6f);
+            limit = Time.time + 75f;
+            bool came = false;
+            float nearest = 999f;
+            while (Time.time < limit && cow != null && cow.isAlive)
+            {
+                foreach (AnimalBehaviour animal in AnimalSystem.all)
+                {
+                    if (animal == null || animal.hunted != cow) continue;
+                    came = true;
+                    nearest = Mathf.Min(nearest, Vector3.Distance(animal.transform.position, cow.transform.position));
+                }
+                yield return new WaitForSeconds(0.5f);
+            }
+            Check(pilot, came, "predador vem atrás da vaca solta: chegou a " + nearest.ToString("F1") + " m, vaca viva=" + (cow != null && cow.isAlive));
+            Check(pilot, hen.isAlive && horse.isAlive, "os outros ficam em paz");
+            End(pilot);
         }
 
         static IEnumerator Reload(AutoPilot pilot, PlayerAgent player)

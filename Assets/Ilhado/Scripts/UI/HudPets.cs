@@ -97,7 +97,7 @@ namespace Ilhado
         {
             if (hud == null || !hud.isVisible) return;
             PlayerAgent player = Game.localPlayer;
-            bool active = player != null && player.isAlive && player.cameraRig != null && player.cameraRig.worldCamera != null;
+            bool active = player != null && player.isAlive && player.cameraRig != null && player.cameraRig.worldCamera != null && (player.seat == null || !player.seat.isMounted);
             if (active && Time.time >= scanAt)
             {
                 scanAt = Time.time + scanEvery;
