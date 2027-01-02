@@ -221,6 +221,7 @@ namespace Ilhado
                     for (int i = 0; i < recorders.Length; i++) if (recorders[i].Valid) sums[i] += recorders[i].LastValue;
                 }
                 foreach (ProfilerRecorder one in recorders) one.Dispose();
+                if (Option("-luz90Cpu", "") != "") yield return AutoPilot90CPU.Measure(pilot, route.name, 4f);
                 times.Sort();
                 cards.Sort();
                 mains.Sort();
