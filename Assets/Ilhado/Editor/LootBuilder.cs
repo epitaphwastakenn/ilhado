@@ -63,6 +63,7 @@ namespace Ilhado.EditorTools
             {
                 foreach (LootTag tag in System.Enum.GetValues(typeof(LootTag))) Save(WithClothes(Themed(map, tag, context), map, tag));
                 foreach (string kind in kinds) Save(WithClothes(Crate(map, kind, context), map, kind));
+                if (map.id == familyMap) Save(WithClothes(Crate(map, familyCrate, context), map, familyCrate));
                 if (map.id == CavernMap.id) foreach (string kind in cavernKinds) Save(WithClothes(Crate(map, kind, context), map, kind));
                 Save(Enemy(map, context));
             }
@@ -493,6 +494,9 @@ namespace Ilhado.EditorTools
                 case "church":
                     t.rolls = Vector2Int.one;
                     Group(t, 100f, epicMods, 1, 1);
+                    break;
+                case familyCrate:
+                    Family(t, map);
                     break;
                 case "crate_pharmacy":
                     Add(t, "bandagem", 2, 4, 40f);

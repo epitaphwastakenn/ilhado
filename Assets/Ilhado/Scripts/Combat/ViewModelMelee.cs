@@ -85,7 +85,7 @@ namespace Ilhado
 
         void PoseFists(float dt)
         {
-            float idle = weapon.sincePunch;
+            float idle = weapon.knuckled ? 0f : weapon.sincePunch;
             fistsUp = idle < fistsLinger + 0.35f && !swimmingNow;
             if (!fistsUp)
             {

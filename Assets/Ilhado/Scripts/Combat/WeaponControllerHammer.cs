@@ -10,7 +10,7 @@ namespace Ilhado
         public bool StartBlow()
         {
             float time = Time.time;
-            if (!IsOwner || heldWeapon == null || activeMelee != heldWeapon || swingPending || time < drawUntil || time < nextMeleeTime) return false;
+            if (!IsOwner || heldWeapon == null || knuckled || activeMelee != heldWeapon || swingPending || time < drawUntil || time < nextMeleeTime) return false;
             punchSide = -1;
             meleeStep = (byte)(time - swingStart > blowLength + 0.45f ? 0 : (meleeStep + 1) % 2);
             swingStart = time;

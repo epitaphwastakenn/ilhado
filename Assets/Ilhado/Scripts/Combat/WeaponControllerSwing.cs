@@ -18,7 +18,7 @@ namespace Ilhado
 
         void TakeUpTool()
         {
-            heldTool = heldWeapon != null && !heldWeapon.isGun && act.art == null && activeMelee == heldWeapon ? MeleeTools.Of(heldItem.id) : null;
+            heldTool = heldWeapon != null && !knuckled && !heldWeapon.isGun && act.art == null && activeMelee == heldWeapon ? MeleeTools.Of(heldItem.id) : null;
             swing.Stop();
             swingPending = false;
             if (viewStreak != null) viewStreak.Clear();

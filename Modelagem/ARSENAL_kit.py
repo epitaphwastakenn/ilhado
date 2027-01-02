@@ -261,7 +261,7 @@ def shoot(path, eye, target, fov=None, width=None, up=(0, 1, 0), size=(960, 540)
 
 
 def album(folder, name, middle, reach, hip=None, extra=()):
-    base = 'shots/%s/%s_' % (folder, name)
+    base = os.path.join(root, 'shots', folder, name + '_').replace(os.sep, '/')
     middle = Vector(middle)
     shoot(base + '1lado.png', middle + Vector((3000, 0, 0)), middle, width=reach)
     shoot(base + '2outro.png', middle + Vector((-3000, 200, 0)), middle, width=reach)

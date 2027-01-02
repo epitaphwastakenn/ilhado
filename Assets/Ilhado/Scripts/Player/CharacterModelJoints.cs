@@ -385,6 +385,7 @@ namespace Ilhado
         HandShape RightShape()
         {
             if (seatDrives) return gripShape;
+            if (knuckled && holsterBlend < 0.01f) return fistShape;
             if (holsterBlend > 0.01f) return HandShape.Lerp(FreeShape(), triggerShape, holsterBlend);
             if (actionActive && Punching() || fistsRaised > 0.3f && holdStyle == HoldStyle.None) return fistShape;
             if (idleBlend > 0f) return HandShape.Lerp(FreeShape(), idle.handRight, idleBlend);
@@ -410,6 +411,7 @@ namespace Ilhado
         HandShape LeftShape()
         {
             if (seatDrives) return gripShape;
+            if (knuckled) return fistShape;
             if (idleBlend > 0f) return HandShape.Lerp(FreeShape(), idle.handLeft, idleBlend);
             if (leftPalmTurn > 0f && holdsMagic) return HandShape.Lerp(FreeShape(), MagicLeftShape(), leftPalmTurn * magicBlend);
             if (holdsItem && reloadPosed) return HandShape.Lerp(supportShape, holdShape, Mathf.Max(reload.left.weight, reload.left.stow) * 1.5f);

@@ -686,6 +686,9 @@ namespace Ilhado.EditorTools
             tundra.traderHeldItem = Item("machado");
             var tundraStock = new List<ShopEntry>();
             Sell(tundraStock, "carabina_sks", 1, 1800);
+            Sell(tundraStock, MafiaRules.revolverId, 1, 2900);
+            Sell(tundraStock, MafiaRules.knuckleId, 1, 640);
+            Sell(tundraStock, "municao_45", 10, 16);
             Mods(tundraStock, "mod_pulo_duplo", "mod_ricochete", "mod_coracao", "mod_mira_firme", "mod_estomago");
             Sell(tundraStock, "municao_308", 10, 20);
             Sell(tundraStock, "municao_762", 10, 18);

@@ -58,6 +58,9 @@ namespace Ilhado
 
         static readonly Dictionary<string, WeaponMount> table = new Dictionary<string, WeaponMount>
         {
+            { MafiaRules.drumId, Compact(Long(glass, suppressor | hider, 0, 82f, 6f, false, 1.35f, 22f, 256f, -26f, 44f, 150f), 22f, 256f) },
+            { MafiaRules.revolverId, Strapped(Pistol(holo, brake | compensator, 89f, 40f, 1.05f, 22f, 200f, -13f, 36f, 210f)) },
+            { MafiaRules.sawedId, Long(0, 0, 0, 72f, 30f, true, 1f, 0f, 200f, -34f, 34f, 84f) },
             { "revolver", Strapped(Pistol(holo, brake | compensator, 85f, 42f, 1f, 17f, 152f, -11f, 48f, 150f)) },
             { "pistola_22", Pistol(holo, suppressor | compensator, 78f, 34f, 0.8f, 33f, 142f, -13f, 46f, 110f) },
             { "pistola_45", Pistol(holo, suppressor | compensator, 86f, 40f, 0.95f, 13f, 142f, -17f, 34f, 112f) },

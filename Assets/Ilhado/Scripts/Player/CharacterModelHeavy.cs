@@ -15,7 +15,7 @@ namespace Ilhado
 
         void FitHeavyMesh(ItemDefinition item)
         {
-            if (heldGun != null && heldGun.worldMesh != null && heldFilter != null) heldFilter.sharedMesh = heldGun.worldMesh;
+            if (heldGun != null && heldGun.worldMesh != null && heldFilter != null && !Knuckles.Are(item)) heldFilter.sharedMesh = heldGun.worldMesh;
         }
 
         void PoseHeavyGun()

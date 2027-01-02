@@ -17,6 +17,7 @@ namespace Ilhado
             AutoPilot.RegisterMode("r7Rede", (pilot, player, t) => Drive(pilot, player, t, RoundNet));
             AutoPilot.RegisterMode("r7Granada", (pilot, player, t) => Drive(pilot, player, t, RoundLauncher));
             AutoPilot.ShareMode("r7Rede");
+            RegisterFamily();
         }
 
         static int Spare(PlayerAgent player) => player.inventory.model.Count(Game.items.IndexOf(player.weapon.heldWeapon.ammoItem));

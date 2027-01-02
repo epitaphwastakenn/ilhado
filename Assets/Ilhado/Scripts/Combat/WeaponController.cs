@@ -1005,7 +1005,7 @@ namespace Ilhado
                 return;
             }
             WeaponDefinition melee = activeMelee;
-            bool fists = melee != null && heldWeapon == null;
+            bool fists = melee != null && (heldWeapon == null || knuckled);
             RunSwing(melee);
             if (blocked)
             {
@@ -1258,7 +1258,7 @@ namespace Ilhado
 
         public void DigStroke()
         {
-            if (!isGunHeld) PlayAction(heldWeapon != null ? AvatarAction.Swing : AvatarAction.PunchRight);
+            if (!isGunHeld) PlayAction(heldWeapon != null && !knuckled ? AvatarAction.Swing : AvatarAction.PunchRight);
         }
 
         void UpdateTreasureMap(float time, bool blocked)
@@ -1503,7 +1503,7 @@ namespace Ilhado
             bool ownEffect = target is ResourceNode;
             surface = ServerMeleeHit(melee, hit, surface, target, direction);
             if (surface == MeleeSurface.None) return;
-            SfxId hitSound = blade ? SfxId.BladeHit : melee != heldWeapon ? SfxId.PunchHit : SfxId.MeleeHit;
+            SfxId hitSound = blade ? SfxId.BladeHit : melee != heldWeapon || knuckled ? SfxId.PunchHit : SfxId.MeleeHit;
             MeleeFxRpc(hit.point, hit.normal, surface, hitSound, (ownEffect && surface != MeleeSurface.Blocked) || surface == MeleeSurface.Repair);
         }
 

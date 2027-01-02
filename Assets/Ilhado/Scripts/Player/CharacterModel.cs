@@ -337,6 +337,7 @@ namespace Ilhado
             holdStyle = StyleOf(item);
             if (actionActive && currentAction != AvatarAction.Use && !ReloadsFor(item)) actionActive = false;
             Mesh mesh = item == null ? null : holdStyle == HoldStyle.Melee && item.weapon != null && item.weapon.viewMesh != null ? item.weapon.viewMesh : WeaponFit.HeldMesh(item, extra);
+            if (WearKnuckles(item)) mesh = null;
             if (heldFilter != null)
             {
                 heldFilter.sharedMesh = mesh;
@@ -1008,6 +1009,7 @@ namespace Ilhado
             if (heldRenderer == null) return;
             float t = actionProgress;
             bool throwing = actionActive && currentAction == AvatarAction.Throw && t > 0.55f && t < 0.9f;
+            ShowKnuckles();
             bool visible = heldItem != null && heldFilter != null && heldFilter.sharedMesh != null && !isDead && !throwing;
             if (heldRenderer.enabled != visible) heldRenderer.enabled = visible;
         }
@@ -1095,7 +1097,7 @@ namespace Ilhado
 
         static HoldStyle StyleOf(ItemDefinition item)
         {
-            if (item == null) return HoldStyle.None;
+            if (item == null || Knuckles.Are(item)) return HoldStyle.None;
             if (item.weapon != null)
             {
                 switch (item.weapon.weaponClass)

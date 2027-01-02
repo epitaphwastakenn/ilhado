@@ -449,6 +449,7 @@ namespace Ilhado
             if (weaponRenderer != null && material != null) weaponRenderer.sharedMaterial = material;
             SetBoltMesh(held);
             SetPartMeshes(held);
+            WearKnuckles(held);
             PlaceWeapon(item, held, mesh);
             PlaceArms(held);
             bool melee = mode == HoldMode.Melee;
@@ -467,7 +468,7 @@ namespace Ilhado
 
         static HoldMode ModeFor(ItemDefinition item, WeaponDefinition held)
         {
-            if (item == null) return HoldMode.Fists;
+            if (item == null || Knuckles.Are(item)) return HoldMode.Fists;
             if (held != null && held.isEnergy) return HoldMode.Cannon;
             if (held != null && held.isMagic) return HoldMode.Magic;
             if (held != null && held.isGun) return held.weaponClass == WeaponClass.Pistol ? HoldMode.Pistol : HoldMode.Gun;
@@ -577,6 +578,7 @@ namespace Ilhado
             ShowParts(hide);
             weapon.ShowViewGear(weaponRenderer != null && weaponRenderer.enabled);
             ShowHands(right && armsReady, left && armsReady);
+            ShowKnuckles(right && armsReady, left && armsReady);
             SetVisible(rightArmRenderer, right && armsReady && !rightJointed);
             SetVisible(leftArmRenderer, left && armsReady && !leftJointed);
         }
