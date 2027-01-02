@@ -121,18 +121,20 @@ class Morro:
                         if self.altura(x, z) < topo + folga: return o.erro('MORRO BAIXO: o teto de', s.nome, 'sai do morro em (%.1f %.1f): teto %.2f, morro %.2f' % (x, z, topo, self.altura(x, z)))
 
 
-def confere_cova(o, morro, passo=2.5):
+def confere_cova(o, morro, passo=2.5, meio=(0.0, 0.0)):
     def bloco_(q, x, z):
         cx, cz, hx, hz, fundo, borda, yaw = q
-        d = math.hypot(max(0, abs(x - cx) - hx), max(0, abs(z - cz) - hz))
+        g = math.radians(yaw)
+        u, v = (x - cx) * math.cos(g) - (z - cz) * math.sin(g), (x - cx) * math.sin(g) + (z - cz) * math.cos(g)
+        d = math.hypot(max(0, abs(u) - hx), max(0, abs(v) - hz))
         t = min(1.0, max(0.0, d / max(borda, 0.1)))
         return fundo * (1 - t * t * (3 - 2 * t))
-    X, Z = np.meshgrid(np.arange(-26, 26.01, 0.25), np.arange(-26, 26.01, 0.25), indexing='ij')
+    X, Z = np.meshgrid(np.arange(-26, 26.01, 0.25) + meio[0], np.arange(-26, 26.01, 0.25) + meio[1], indexing='ij')
     rng = random.Random(4)
     ruins = {}
     for giro_ in range(0, 90, 9):
         a, ox, oz = math.radians(giro_), rng.uniform(0, passo), rng.uniform(0, passo)
-        n = 20
+        n = 20 + math.ceil(math.hypot(*meio) / passo)
         nos = np.zeros((2 * n + 2, 2 * n + 2))
         for i in range(-n, n + 2):
             for j in range(-n, n + 2):
@@ -147,9 +149,11 @@ def confere_cova(o, morro, passo=2.5):
             if y < -0.03 and (morro.dist(x, z)[0] > 0.985 or z > morro.frente - 0.1):
                 if y < ruins.get('COVA APARECE (15)', (0,))[0]: ruins['COVA APARECE (15)'] = (y, x, z, 'o terreno afunda %.2f m fora do morro' % -y)
             for c in o.corpos:
+                if not any(s.y < -0.5 for s in c.salas.values()): continue
+                p = c.volta @ Vector((x, 0, z))
                 for s in c.salas.values():
                     x0, x1, z0, z1 = s.caixa
-                    if s.y < -0.5 and x0 + 0.1 < x < x1 - 0.1 and z0 + 0.1 < z < z1 - 0.1 and y > s.y - 0.5:
+                    if s.y < -0.5 and x0 + 0.1 < p.x < x1 - 0.1 and z0 + 0.1 < p.z < z1 - 0.1 and y > s.y - 0.5:
                         if s.nome not in ruins or ruins[s.nome][0] < y: ruins[s.nome] = (y, x, z, 'terreno do mundo dentro de %s, em y %.2f' % (s.nome, y))
     for k, (y, x, z, texto) in ruins.items(): o.erro(k if k.startswith('COVA') else 'TERRENO DENTRO DA SALA (13)', '(%.1f %.1f)' % (x, z), texto)
 
@@ -158,7 +162,8 @@ def cova_das_salas(o, c, fundo=-40.0, margem=0.95):
     for s in c.salas.values():
         if s.y > -0.5: continue
         x0, x1, z0, z1 = s.caixa
-        o.cova((x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) / 2 + margem, (z1 - z0) / 2 + margem, fundo, 0.12)
+        meio = c.mundo((x0 + x1) / 2, 0, (z0 + z1) / 2)
+        o.cova(meio[0], meio[2], (x1 - x0) / 2 + margem, (z1 - z0) / 2 + margem, fundo, 0.12, c.yaw)
 
 
 def paredao(o, x0, x1, z, topo, bocas, semente=1, passo=0.62, nome='paredao', joelho=3.9, tons=umida):

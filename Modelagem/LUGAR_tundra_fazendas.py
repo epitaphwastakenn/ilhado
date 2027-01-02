@@ -1,4 +1,5 @@
 from LUGAR_tundra_campo_kit import *
+from OFICINA_gruta import cova_das_salas, confere_cova
 
 guarda = 'guarda_roupa'
 
@@ -680,6 +681,17 @@ def folha_redonda(b, s):
         b.k.tijolo(min(s * 1.6, s * 3.5), 3.86 + 0.1, 0.1, max(s * 1.6, s * 3.5), 4.08, 0.72, 'SteelGrayDark')
 
 
+class PisoDaCasa:
+    frente = math.inf
+
+    def __init__(self, c, x0, x1, z0, z1, sai): self.c, self.lim = c, (x0 - sai, x1 + sai, z0 - sai, z1 + sai)
+
+    def dist(self, x, z):
+        p = self.c.volta @ Vector((x, 0, z))
+        x0, x1, z0, z1 = self.lim
+        return (0.0 if x0 < p.x < x1 and z0 < p.z < z1 else 2.0), 0.0
+
+
 def galpao(o):
     c = o.corpo('galpao', -10, -20, 0, fora=[(1.0, 'neve_pedra'), (None, 'tabua_escura')], te=0.4, moderno=True, cor_soco='StoneBlockDark')
     doca = c.sala('doca', -8, 8, 0.8, 6.5, 0.2, 4.4, piso='cimento', parede='tabua_clara', cobre=0)
@@ -739,9 +751,10 @@ def galpao(o):
     porao.luz(2.0, 1.9, 1.4, 'TorchGlow', 7, 1.6)
     o.ponto(porao, 'gancho', 'pacote', -3.5, porao.y, 1.6, 90, 0.6, 0.6, 0)
     o.ponto(porao, 'gancho', 'sala_proibida', 0.15, porao.y, -1.3, 0, 4.5, 4.3, 0)
-    o.ponto(None, 'seco', 'porao', -10, -12, -21.3, 0, 9.2, 12, 8.8)
-    from OFICINA_gruta import cova_das_salas
+    o.ponto(None, 'seco', 'porao', -10, -6, -21.3, 0, 12, 12, 11)
+    c.soco(-8, 8, -9, 6.5, y0=-1.4, y1=0.03, sai=0.8)
     cova_das_salas(o, c)
+    confere_cova(o, PisoDaCasa(c, -8, 8, -9, 6.5, c.te + 0.8), meio=(c.x, c.z))
     letreiro(c, 'BATATA BOREAL', -2.4, 4.25, 6.92, 0, 5.4, 0.5, 'PaintGreen', 'PlasterCream', 'SÓ BATATA. PODE PERGUNTAR.', moldura='PlasterCream')
     arandela(c, 4.2, 2.5, 6.9, 0, 10, 1.4)
     arandela(c, 8.4, 2.4, -6.2, 90, 9, 1.2)
@@ -830,7 +843,7 @@ def casa_do_plantador(o):
     lampadas(quarto, ((-2.4, -2.4),), alcance=8)
     quarto.caixa_saque('arsenal', 's', -0.2)
     quarto.saque(-3.0, -1.7, 'Bedroom')
-    o.ponto(cozinha, 'gancho', 'entrega', 5.3, 0.2, -3.6, 180, 0.6, 0.6, 0)
+    o.ponto(cozinha, 'gancho', 'entrega', 2.9, 0.2, -1.2, 90, 0.6, 0.6, 0)
     arandela(c, 1.65, 2.2, 4.36, 0, 8, 1.2)
     arandela(c, 6.56, 2.2, -1.4, 90, 8, 1.1)
     o.poe('tc_lenha', -23.4, 6.9, 180)
@@ -880,8 +893,8 @@ def terreiro_boreal(o):
     cerca(o, [(3.9, 43), (13, 41.8)])
     leiras(o, 25.5, 21.0, 21, 21, 14)
     o.poe('tc_batatas', 12.4, 13.0, 70)
-    for x, z, g in ((-31.4, 16.6, 90), (-19.2, -24.5, 90), (-12.0, -30.1, 0)): o.poe('tc_lenha', x, z, g)
-    o.poe(barril_, -19.3, -17.6), o.poe(barril_, -19.3, -16.7, semente=1), o.poe(barril_, 7.4, -15.6)
+    for x, z, g, y in ((-31.4, 16.6, 90, 0.0), (-19.0, -24.5, 90, 0.035), (-12.0, -29.95, 0, 0.035)): o.poe('tc_lenha', x, z, g, y=y)
+    o.poe(barril_, -18.84, -17.6, y=0.035), o.poe(barril_, -18.84, -16.7, y=0.035, semente=1), o.poe(barril_, 7.4, -15.6)
     pasto = [(-24.4, -9.4), (-24.4, -12), (-30, -20), (-38, -18), (-42.5, -8), (-42, 3), (-34, 4.5), (-24.4, 3), (-24.4, -5.8)]
     cerca(o, pasto)
     cancela(o, -24.4, -7.6, 90, 3.2, abre=100, lado=1)
