@@ -167,29 +167,35 @@ namespace Ilhado
             bool Free(Vector2 p) => !Game.pois.IsInsidePoi(new Vector3(p.x, 0f, p.y), 10f);
             Add("mata", (a, b) => Along(a, b, p => Dry(p) && Free(p) ? terrain.ForestAt(p.x, p.y) * 2f : -4f));
             Add("campo", (a, b) => Along(a, b, p => Dry(p) && Free(p) ? 1f - terrain.ForestAt(p.x, p.y) - Mathf.Abs(terrain.GetNormal(p.x, p.y).y - 1f) * 4f : -4f));
+            void Enter(string name, PoiInfo place)
+            {
+                float clearest = float.MinValue;
+                var street = new Route { name = name };
+                for (int k = 0; k < 72; k++)
+                {
+                    Vector3 toward = Quaternion.Euler(0f, k * 5f, 0f) * Vector3.forward;
+                    Vector3 from = place.position - toward * (place.radius * 0.5f + 90f);
+                    Vector3 to = place.position + toward * Mathf.Max(0f, 10f - place.radius * 0.5f);
+                    float value = 0f;
+                    for (int s = 0; s <= 40; s++)
+                    {
+                        Vector3 spot = Vector3.Lerp(from, to, s / 40f);
+                        spot.y = Surface(spot.x, spot.z) + 1.4f;
+                        if (Physics.CheckSphere(spot, 1f, Layers.worldMask | Layers.defaultMask, QueryTriggerInteraction.Ignore)) value -= 1f;
+                        if (!Dry(new Vector2(spot.x, spot.z))) value -= 0.5f;
+                    }
+                    if (value <= clearest) continue;
+                    clearest = value;
+                    street.from = from;
+                    street.to = to;
+                }
+                routes.Add(street);
+            }
             PoiInfo town = Game.pois.pois.Where(one => one.kind == PoiKind.Town).OrderByDescending(one => one.radius).FirstOrDefault();
             if (town.radius <= 0f) town = Game.pois.pois.OrderByDescending(one => one.radius).First();
-            float clearest = float.MinValue;
-            var street = new Route { name = "cidade" };
-            for (int k = 0; k < 72; k++)
-            {
-                Vector3 toward = Quaternion.Euler(0f, k * 5f, 0f) * Vector3.forward;
-                Vector3 from = town.position - toward * (town.radius * 0.5f + 90f);
-                Vector3 to = town.position + toward * Mathf.Max(0f, 10f - town.radius * 0.5f);
-                float value = 0f;
-                for (int s = 0; s <= 40; s++)
-                {
-                    Vector3 spot = Vector3.Lerp(from, to, s / 40f);
-                    spot.y = Surface(spot.x, spot.z) + 1.4f;
-                    if (Physics.CheckSphere(spot, 1f, Layers.worldMask | Layers.defaultMask, QueryTriggerInteraction.Ignore)) value -= 1f;
-                    if (!Dry(new Vector2(spot.x, spot.z))) value -= 0.5f;
-                }
-                if (value <= clearest) continue;
-                clearest = value;
-                street.from = from;
-                street.to = to;
-            }
-            routes.Add(street);
+            Enter("cidade", town);
+            PoiInfo villa = Game.pois.pois.Where(one => one.name != null && one.name.Contains("Bellacorte")).OrderByDescending(one => one.radius).FirstOrDefault();
+            if (villa.radius > 0f) Enter("mansao", villa);
             if (terrain.biome == Biome.Cavern) return routes;
             float sea = terrain.seaLevel;
             Add("praia", (a, b) => Along(a, b, p => Mathf.Abs(terrain.GetHeight(p.x, p.y) - sea - 1.6f) < 1.4f && Free(p) ? 1f : -1f));
@@ -245,7 +251,7 @@ namespace Ilhado
 
         static bool Watched(Renderer one)
         {
-            if (one is ParticleSystemRenderer || one is TrailRenderer || one is LineRenderer) return false;
+            if (one is ParticleSystemRenderer || one is TrailRenderer || one is LineRenderer || one.transform.root.name == "[Pools]") return false;
             int layer = one.gameObject.layer;
             return layer != Layers.viewModel && layer != Layers.ui && layer != Layers.stage && !one.transform.IsChildOf(player.transform);
         }

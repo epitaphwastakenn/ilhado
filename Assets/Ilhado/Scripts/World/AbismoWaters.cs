@@ -8,7 +8,7 @@ namespace Ilhado
     public class AbismoWaters : MonoBehaviour
     {
         const float curtainReach = 95f;
-        const float mistReach = 48f;
+        const float mistReach = 150f;
         const float humApart = 7f;
         const float foamLift = 0.012f;
 
