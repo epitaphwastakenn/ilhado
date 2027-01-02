@@ -96,7 +96,7 @@ namespace Ilhado
 
         bool Dozing() => Game.world != null && !AnimalRoster.IsActive(kind, Game.world.isNight);
 
-        static bool TryPerch(Vector3 near, float range, out Vector3 spot)
+        public static bool TryPerch(Vector3 near, float range, out Vector3 spot)
         {
             spot = near;
             TerrainGenerator terrain = Game.terrain;
@@ -107,8 +107,12 @@ namespace Ilhado
                 Obstacle tree = branches[Random.Range(0, branches.Count)];
                 float ground = terrain.GetHeight(tree.position.x, tree.position.z);
                 var top = new Vector3(tree.position.x, ground + 24f, tree.position.z);
-                if (!Physics.Raycast(top, Vector3.down, out RaycastHit hit, 23.5f, Layers.worldMask | Layers.defaultMask, QueryTriggerInteraction.Ignore) || hit.point.y < ground + 1.6f || hit.normal.y < 0.3f) continue;
-                spot = hit.point;
+                if (!Physics.Raycast(top, Vector3.down, out RaycastHit hit, 23.5f, Layers.worldMask | Layers.defaultMask, QueryTriggerInteraction.Ignore) || hit.point.y < ground + 1.6f) continue;
+                if (!TreeBoughs.TryPick(hit.collider, out spot))
+                {
+                    if (hit.normal.y < 0.3f) continue;
+                    spot = hit.point;
+                }
                 branches.Clear();
                 return true;
             }

@@ -135,7 +135,7 @@ class Bicho(Fera):
         lens['center'] = None
         return pile
 
-    def olho(self, center, radius, look, iris=((190, 130, 40), (90, 50, 20)), pupil=0.42, white=(70, 50, 40), lid=(120, 90, 60), slit=1.0, bone='cabeca', share=0.72, both=True, up=(0, 1, 0), open_=118, rim=(20, 15, 12), shine=0.2, brava=0.0):
+    def olho(self, center, radius, look, iris=((190, 130, 40), (90, 50, 20)), pupil=0.42, white=(70, 50, 40), lid=(120, 90, 60), slit=1.0, bone='cabeca', share=0.72, both=True, up=(0, 1, 0), open_=118, rim=(20, 15, 12), shine=0.2, brava=0.0, luz=None):
         for side in (1, -1) if both else (1,):
             e = 'D' if side > 0 else 'E'
             c, d = vec(center[0] * side, center[1], center[2]), unit(vec(look[0] * side, look[1], look[2]))
@@ -160,6 +160,13 @@ class Bicho(Fera):
                 out = tinge(out, (255, 255, 250), ramp(shine + 0.04, shine - 0.04, spark))
                 return tinge(out, (225, 235, 240), ramp(0.13, 0.06, np.hypot(x + 0.28, y + 0.3)) * 0.7)
             self.layer(ball, tone, 3.2, 0.35)
+            if luz is not None:
+                def glow(p, n, c=c, d=d, r=r, u=u):
+                    q = unit(p - c)
+                    far = np.hypot(q @ r, q @ u) + (q @ d < 0) * 2
+                    return flat(p, luz) * (ramp(share, share * 0.8, far) * (1 - 0.35 * ramp(pupil, pupil * 0.8, np.hypot((q @ r) / slit, q @ u))))[:, None]
+                self.glows = getattr(self, 'glows', {})
+                self.glows[len(self.layers) - 1] = glow
             if lid is None: continue
             name = 'palpebra' + e
             self.bone(name, c, b)
@@ -187,6 +194,7 @@ class Bicho(Fera):
             t.parts[-1]['lens'] = [(vec(*c), g, r) for c, g, r in zoom] if zoom else None
             t.parts[-1]['skins'] = pile.skins
         t.paint(self.size)
+        self.acende(t)
         bend = getattr(self, 'entorta', None)
         if bend:
             for q in t.parts: q['points'] = bend(q['points'])
@@ -204,6 +212,32 @@ class Bicho(Fera):
         t.image = image
         print('BICHO', self.name, 'triangulos', sum(len(q['faces']) for q in t.parts))
         return self
+
+    def acende(self, t, size=512):
+        target = os.path.join(arte, self.name + '_luz.png')
+        if os.path.exists(target): os.remove(target)
+        if not getattr(self, 'glows', None): return
+        picture = np.zeros((size, size, 4), np.float32)
+        picture[..., 3] = 1
+        for i, glow in self.glows.items():
+            q = t.parts[i]
+            for tri, spots in zip(q['uv'] * size, q['points'][q['faces']]):
+                lo, hi = np.maximum(np.floor(tri.min(0)).astype(int) - 1, 0), np.minimum(np.ceil(tri.max(0)).astype(int) + 2, size)
+                x, y = np.meshgrid(np.arange(lo[0], hi[0]) + 0.5, np.arange(lo[1], hi[1]) + 0.5)
+                (ax, ay), (bx, by), (cx, cy) = tri
+                d = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy)
+                if abs(d) < 1e-9 or x.size == 0: continue
+                wa = ((by - cy) * (x - cx) + (cx - bx) * (y - cy)) / d
+                wb = ((cy - ay) * (x - cx) + (ax - cx) * (y - cy)) / d
+                inside_ = (wa > -0.05) & (wb > -0.05) & (wa + wb < 1.05)
+                if not inside_.any(): continue
+                p = wa[inside_][:, None] * spots[0] + wb[inside_][:, None] * spots[1] + (1 - wa - wb)[inside_][:, None] * spots[2]
+                box = picture[lo[1]:hi[1], lo[0]:hi[0]]
+                box[inside_, :3] = np.maximum(box[inside_, :3], glow(p, None) / 255)
+        image = bpy.data.images.new(self.name + '_luz', size, size)
+        image.pixels.foreach_set(picture.ravel())
+        image.filepath_raw, image.file_format = target, 'PNG'
+        image.save()
 
     def exporta(self):
         os.makedirs(pasta, exist_ok=True)

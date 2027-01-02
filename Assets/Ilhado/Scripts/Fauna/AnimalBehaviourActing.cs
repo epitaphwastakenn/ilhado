@@ -24,7 +24,7 @@ namespace Ilhado
             if (isPerched) clip = body.Has("ombro") ? "ombro" : null;
             else if (isRidden) clip = isRearing && body.Has(rearClip) ? rearClip : null;
             else if (floating) clip = pace < 0.3f && body.Has("boia") ? "boia" : "nadar";
-            else if (state == AnimalState.Fly) clip = WingClip(dt);
+            else if (state == AnimalState.Fly) clip = body.Has("voar") ? WingClip(dt) : "pula";
             else if (state == AnimalState.Attack) clip = "atacar";
             else if (state == AnimalState.Ball && pace > 0.7f && body.Has("rola")) clip = "rola";
             else if (state == AnimalState.Stalk && pace > 0.15f) clip = "espreitar";
@@ -94,7 +94,7 @@ namespace Ilhado
             shownHold -= dt;
             if (clip == shownClip && (clip == null || body.action == clip)) return;
             if (clip == null && body.action != null && body.action != shownClip) return;
-            bool urgent = clip == "atacar" || clip == "voar" || clip == "decolar" || clip == null;
+            bool urgent = clip == "atacar" || clip == "voar" || clip == "pula" || clip == "decolar" || clip == null;
             if (shownHold > 0f && !urgent) return;
             if (clip == null) body.Stop(0.22f);
             else

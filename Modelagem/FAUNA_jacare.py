@@ -107,7 +107,7 @@ def make(f):
                 tip = vec(s * (x + 0.006 + u * 0.062 * big), 0.013, z + (0.104 - 0.035 * abs(u)) * big)
                 ponta(claws, tip, tip + (s * u * 0.01, -0.009, 0.024), 0.0075, leg + ('D' if s > 0 else 'E'), 4)
     f.layer(claws, lambda p, n: flat(p, (62, 52, 38)), 0.8, 0.4)
-    f.olho((0.0745, 0.291, 0.842), 0.0205, (1, 0.34, 0.42), ((214, 206, 70), (110, 120, 30)), 0.52, (70, 70, 30), (84, 90, 50), slit=0.24, open_=112, share=0.93, shine=0.15)
+    f.olho((0.0745, 0.291, 0.842), 0.0205, (1, 0.34, 0.42), ((214, 206, 70), (110, 120, 30)), 0.52, (70, 70, 30), (84, 90, 50), slit=0.24, open_=112, share=0.93, shine=0.15, luz=(190, 70, 16))
 
 
 f.esculpe(make)
@@ -172,7 +172,7 @@ def solto_na_agua(t, k, legs=1.0):
 
 def boia(t):
     b = onda(t)
-    return Pose((0, 0.006 * onda(t, 2), 0), {**solto_na_agua(t, 1), **rabo(t, 0.8, -12), 'corpo': (1.5, 0, 0.8 * b), 'pescoco': (-3, 4 * b, 0), 'cabeca': (1, 4 * onda(t, 1, 0.1), 0), **piscada(f, t, (0.3, 0.8), 0.02, 0.1)}, limp=1.0)
+    return Pose((0, 0.006 * onda(t, 2), 0), {**solto_na_agua(t, 1), **rabo(t, 0.8, -3), 'corpo': (1.5, 0, 0.8 * b), 'pescoco': (-3, 4 * b, 0), 'cabeca': (1, 4 * onda(t, 1, 0.1), 0), **piscada(f, t, (0.3, 0.8), 0.02, 0.1)}, limp=1.0)
 
 
 f.clip('boia', 6.0, [boia(i / 48) for i in range(48)], True)

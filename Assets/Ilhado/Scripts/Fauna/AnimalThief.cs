@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Ilhado
 {
-    public class AnimalThief : AnimalBehaviour
+    public class AnimalThief : AnimalClimber
     {
         public NetworkVariable<ushort> loot = new NetworkVariable<ushort>(0);
 
@@ -66,6 +66,7 @@ namespace Ilhado
                     Hold(AnimalState.Graze, 5f, 8f);
                 }
             }
+            if (isAloft || isLeaping) return base.ServerLive(dt, position);
             if (state == AnimalState.Steal) return Sneak(dt, position);
             if (!hasLoot && isCalm && state != AnimalState.Sleep && Time.time > stealAt && !isTamed)
             {

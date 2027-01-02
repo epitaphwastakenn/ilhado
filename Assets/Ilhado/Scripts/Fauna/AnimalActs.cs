@@ -26,6 +26,7 @@ namespace Ilhado
             { "capivara.Idle", ",,senta" },
             { "macaco.Rest", "senta,senta,descansar" },
             { "macaco.Idle", ",senta" },
+            { "macaco.Perch", "senta,senta,comer,descansar,avisar" },
             { "macaco.Alert", ",avisar" },
             { "urso_pardo.Warn", "rugir,rugir,levantar" },
             { "urso_polar.Warn", "rugir" },
