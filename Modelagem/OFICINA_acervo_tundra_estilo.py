@@ -193,7 +193,7 @@ def desenha_modulo(k, u0, u1, y0, y1, livre, e, rng, lugar):
     for viva, u, s in ((ev, u0, -1), (dv, u1, 1)):
         if viva:
             p, q = sorted((u + s * 0.05, u - s * 0.1))
-            k.tijolo(p, y0, 0, q, y1, 0.05, e['quina_cor'], sem='t')
+            for lo, hi in Livres(livre, y0, y1).prumo(*sorted((u, u - s * 0.1))): k.tijolo(p, lo, 0, q, hi, 0.05, e['quina_cor'], sem='t')
 
 
 def cobre_escama(b, p, fora, e, rng):

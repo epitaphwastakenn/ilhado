@@ -136,3 +136,10 @@ TUNDRA/pf_mercado LUGAR_tundra_pf_comercio.py pf_mercado
 TUNDRA/pf_cinema LUGAR_tundra_pf_comercio.py pf_cinema
 # TUNDRA: cassino da Villa Bellacorte (T_CASSINO)
 TUNDRA/mansao_cassino LUGAR_tundra_mansao_cassino.py mansao_cassino
+# TUNDRA: seis chales (T_CHALES)
+TUNDRA/chale_a LUGAR_tundra_chales.py chale_a
+TUNDRA/chale_b LUGAR_tundra_chales.py chale_b
+TUNDRA/chale_c LUGAR_tundra_chales.py chale_c
+TUNDRA/chale_d LUGAR_tundra_chales.py chale_d
+TUNDRA/chale_e LUGAR_tundra_chales.py chale_e
+TUNDRA/chale_f LUGAR_tundra_chales.py chale_f
