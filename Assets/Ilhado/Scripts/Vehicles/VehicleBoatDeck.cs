@@ -8,6 +8,7 @@ namespace Ilhado
     {
         const float rideRange = 22f;
         const float chairReach = 2.1f;
+        const float deckReach = 2.4f;
 
         static readonly Collider[] crowd = new Collider[8];
 
@@ -93,6 +94,12 @@ namespace Ilhado
             return true;
         }
 
+        bool Ashore(PlayerAgent viewer, out Vector3 land)
+        {
+            land = default;
+            return speed < 2f && DryExit(viewer.transform.position + Vector3.up * 0.4f, out land);
+        }
+
         bool DryExit(Vector3 from, out Vector3 point)
         {
             point = from;
@@ -144,7 +151,8 @@ namespace Ilhado
             if (!holdsCrew || !Aboard(viewer, out _)) return base.GetPrompt(viewer);
             int seat = PickSeat(viewer.eyePosition);
             if (!IsAllowed(viewer)) return displayName + ": trancada";
-            return seat < 0 ? null : seat == 0 ? isSail ? "[E] Pegar o leme" : "[E] Pilotar " + displayName : "[E] Sentar: " + seats[seat].title;
+            if (seat < 0) return Ashore(viewer, out _) ? "[E] Desembarcar" : null;
+            return seat == 0 ? isSail ? "[E] Pegar o leme" : "[E] Pilotar " + displayName : "[E] Sentar: " + seats[seat].title;
         }
 
         public override void Interact(PlayerAgent viewer)
@@ -170,7 +178,11 @@ namespace Ilhado
                 ShoveRpc();
                 return;
             }
-            if (holdsCrew && Aboard(viewer, out _) && PickSeat(viewer.eyePosition) < 0) return;
+            if (holdsCrew && Aboard(viewer, out _) && PickSeat(viewer.eyePosition) < 0)
+            {
+                if (Ashore(viewer, out Vector3 land)) viewer.motor.Teleport(land, viewer.motor.yaw);
+                return;
+            }
             base.Interact(viewer);
         }
 

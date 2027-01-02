@@ -157,7 +157,7 @@ namespace Ilhado
 
         protected override void TickCrew(float step)
         {
-            if (simulates) rides.Follow(transform, rideRange);
+            if (simulates) RideAlong();
             TellRide();
             if (!drivenHere || !isRunnable) return;
             bool tie = GameInput.crouchHeld;

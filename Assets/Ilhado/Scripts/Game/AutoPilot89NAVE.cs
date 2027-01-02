@@ -422,6 +422,27 @@ namespace Ilhado
                     Vector3? bed = Game.building.FindBed(me.displayName);
                     Check(bed.HasValue && Vector3.Distance(bed.Value, boat.transform.position) < 9f, "cama do barco é ponto de renascer");
                 }
+                me.motor.Teleport(boat.stands[0].position + Vector3.up * 0.1f, 0f);
+                boat.ServerHold(BoatHold.anchored, boat.transform.position);
+                boat.body.linearVelocity = Vector3.zero;
+                GameObject pier = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                pier.layer = Layers.world;
+                pier.transform.SetPositionAndRotation(boat.transform.position + boat.transform.right * (boat.spec.beam * 0.5f + 2.4f) + Vector3.up * 0.6f, Quaternion.Euler(0f, boat.transform.eulerAngles.y, 0f));
+                pier.transform.localScale = new Vector3(3f, 0.4f, 16f);
+                yield return Wait(1f);
+                string prompt = boat.GetPrompt(me);
+                bool could = prompt == "[E] Desembarcar";
+                for (int i = 0; i < boat.stands.Length && !could; i++)
+                {
+                    me.motor.Teleport(boat.stands[i].position + Vector3.up * 0.1f, 0f);
+                    yield return Wait(0.5f);
+                    prompt = boat.GetPrompt(me);
+                    could = prompt == "[E] Desembarcar";
+                }
+                boat.Interact(me);
+                yield return Wait(0.6f);
+                Check(could && !boat.localAboard && !me.motor.isSwimming, $"desembarca no píer: \"{prompt}\", a bordo {boat.localAboard}, nadando {me.motor.isSwimming}");
+                Object.Destroy(pier);
                 me.motor.Teleport(sea + Vector3.up * 20f, 0f);
                 yield return Wait(0.3f);
                 boat.NetworkObject.Despawn(true);

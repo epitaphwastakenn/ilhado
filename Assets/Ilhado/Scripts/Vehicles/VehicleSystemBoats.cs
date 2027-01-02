@@ -10,7 +10,7 @@ namespace Ilhado
         const string boatKey = "barco-";
 
         static readonly string[] moored = { BoatBook.row, BoatBook.speed, BoatBook.row, BoatBook.sail, BoatBook.trawler, BoatBook.ski, BoatBook.row, BoatBook.speed };
-        static readonly string[] beached = { BoatBook.row, BoatBook.ski, BoatBook.row, BoatBook.sail };
+        static readonly string[] beached = { BoatBook.sail, BoatBook.trawler, BoatBook.ski, BoatBook.row, BoatBook.speed, BoatBook.row };
 
         List<VehicleSpot> BoatSpots()
         {

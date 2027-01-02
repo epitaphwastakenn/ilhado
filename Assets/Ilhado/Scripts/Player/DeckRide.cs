@@ -21,7 +21,7 @@ namespace Ilhado
         public bool riding => part != null && Time.frameCount - frame <= 2;
         public Transform surface => riding ? part : null;
 
-        public void Follow(Transform root, float range)
+        public void Follow(Transform root, float range, float depth = probeDrop)
         {
             PlayerAgent player = Game.localPlayer;
             PlayerMotor motor = player != null && player.isAlive ? player.motor : null;
@@ -39,7 +39,7 @@ namespace Ilhado
                 float spin = Mathf.DeltaAngle(0f, 2f * Mathf.Atan2(change.y, change.w) * Mathf.Rad2Deg);
                 if (shift.sqrMagnitude < longestJump * longestJump) motor.Carry(shift, Mathf.Abs(spin) < 40f ? spin : 0f);
             }
-            Transform found = Probe(root, feet.position, riding && !motor.isGrounded ? airReach : probeDrop);
+            Transform found = Probe(root, feet.position, riding && !motor.isGrounded ? Mathf.Max(airReach, depth) : depth);
             if (found == null)
             {
                 Release(motor);

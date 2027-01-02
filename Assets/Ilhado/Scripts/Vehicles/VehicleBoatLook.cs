@@ -94,7 +94,7 @@ namespace Ilhado
 
         protected override void Animate(float step)
         {
-            if (!simulates) rides.Follow(transform, rideRange);
+            if (!simulates) RideAlong();
             VehicleMotion state = motion.Value;
             steerShown = Mathf.Lerp(steerShown, simulates ? steer : state.steer01, 1f - Mathf.Exp(-9f * step));
             shownPower = Mathf.Lerp(shownPower, simulates ? isSail ? sailSet : throttle : state.power01, 1f - Mathf.Exp(-6f * step));

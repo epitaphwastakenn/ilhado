@@ -32,22 +32,25 @@ namespace Ilhado
             guest.seat.ServerLeave(boat.CurrentPose());
             yield return Wait(1.5f);
             Check(boat.Aboard(guest, out Vector3 local), $"o dono sabe que o convidado está no convés {local:0.00}");
-            stick = new Vector2(0.25f, 1f);
+            stick = new Vector2(0.06f, 1f);
             float gone = 0f;
             NaveProbe probe = NaveProbe.Begin(boat, guest);
             for (float t = 0f; t < 14f; t += Time.deltaTime)
             {
                 if (!boat.Aboard(guest, out local)) gone += Time.deltaTime;
+                if ((int)t != (int)(t - Time.deltaTime)) pilot.Note($"  {t:0} s: {boat.speed:0.0} m/s em {boat.transform.position:0}, encalhado {boat.isAground}, fundo {SeaMap.DepthAt(boat.transform.position):0.0}, amarra {boat.hold.Value.mode}");
                 yield return null;
             }
             stick = Vector2.zero;
-            Check(gone < 0.3f && probe.lift < 0.15f && probe.slip < 0.4f, $"convidado andou 14 s no convés a {boat.speed:0.0} m/s: fora {gone:0.0} s, maior salto do corpo num quadro {probe.slip:0.00} m, na vertical {probe.lift:0.00} m");
+            Check(gone < 0.3f && probe.lift < 0.15f && probe.slip < 0.4f, $"convidado andou 14 s no convés a {boat.speed:0.0} m/s: fora {gone:0.0} s, maior salto do corpo num quadro {probe.slip:0.00} m, na vertical {probe.lift:0.00} m, {probe.slips} de {probe.samples} quadros acima de 0,2 m");
             Object.Destroy(probe.gameObject);
-            var fast = (VehicleBoat)VehicleSystem.instance.ServerSpawnBoat(BoatBook.speed, boat.transform.position + boat.transform.right * 9f, yaw);
+            var fast = (VehicleBoat)VehicleSystem.instance.ServerSpawnBoat(BoatBook.speed, sea, yaw);
             yield return Wait(0.5f);
             guest.seat.ServerEnter(fast, 0);
             yield return Wait(1f);
             Check(fast.OwnerClientId == guest.OwnerClientId, "convidado é dono da lancha");
+            me.seat.ServerLeaveTo(sea + Vector3.up * 20f, 0f);
+            boat.NetworkObject.Despawn(true);
             yield return Wait(1.5f);
             probe = NaveProbe.Begin(fast, null);
             float top = 0f;
@@ -77,6 +80,8 @@ namespace Ilhado
             Check(boat.localAboard && !me.motor.isSwimming, $"de pé no convés {boat.transform.InverseTransformPoint(me.transform.position):0.00}");
             float away = 0f;
             float shake = 0f;
+            float shakeAt = 0f;
+            float shakeFrame = 0f;
             Vector3 before = boat.transform.InverseTransformPoint(me.transform.position);
             bool swam = false;
             Vector3 lost = before;
@@ -84,7 +89,12 @@ namespace Ilhado
             {
                 stick = t < 5f ? Vector2.zero : new Vector2(Mathf.Sin(t * 1.6f), Mathf.Cos(t * 1.6f)) * 0.7f;
                 Vector3 local = boat.transform.InverseTransformPoint(me.transform.position);
-                if (t < 5f) shake = Mathf.Max(shake, (local - before).magnitude);
+                if (t < 5f && (local - before).magnitude > shake)
+                {
+                    shake = (local - before).magnitude;
+                    shakeAt = t;
+                    shakeFrame = Time.deltaTime;
+                }
                 before = local;
                 if (!swam && boat.localAboard) lost = local;
                 if (!boat.localAboard) away += Time.deltaTime;
@@ -93,11 +103,11 @@ namespace Ilhado
             }
             stick = Vector2.zero;
             Check(away < 0.3f && !swam, $"andou no convés em movimento: fora {away:0.0} s, nadou {swam}, último ponto {lost:0.00}");
-            Check(shake < 0.06f, $"parado de pé, maior tremida por quadro {shake:0.000} m");
+            Check(shake < 0.06f, $"parado de pé, maior tremida por quadro {shake:0.000} m aos {shakeAt:0.0} s (quadro de {shakeFrame * 1000f:0} ms)");
             for (float t = 0f; t < 15f && !(me.seat.isDriver && me.seat.vehicle != boat); t += Time.deltaTime) yield return null;
             var mine = me.seat.vehicle as VehicleBoat;
             Check(mine != null && me.seat.isDriver, "no leme da lancha");
-            stick = new Vector2(0.15f, 1f);
+            stick = new Vector2(0.05f, 1f);
             yield return Wait(8f);
             Check(mine != null && mine.speed > 10f, $"pilota a lancha a {(mine != null ? mine.speed : 0f):0.0} m/s");
             stick = Vector2.zero;

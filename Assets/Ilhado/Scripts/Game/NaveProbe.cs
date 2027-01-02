@@ -12,6 +12,7 @@ namespace Ilhado
         public float slip;
         public int samples;
         public int rough;
+        public int slips;
         public float jumpFrame;
 
         Vector3 place;
@@ -46,6 +47,7 @@ namespace Ilhado
             {
                 lift = Mathf.Max(lift, Mathf.Abs(local.y - seat.y));
                 slip = Mathf.Max(slip, (local - seat).magnitude);
+                if ((local - seat).magnitude > 0.2f) slips++;
             }
             seat = local;
         }
