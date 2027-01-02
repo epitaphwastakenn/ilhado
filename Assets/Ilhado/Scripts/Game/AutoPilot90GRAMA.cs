@@ -69,17 +69,21 @@ namespace Ilhado
             GrassField.Mow(Ahead(80f), turn, new Vector2(12f, 8f));
             yield return Wait(4f);
             yield return Take("corte_1");
+            GrassField field = Object.FindAnyObjectByType<GrassField>();
+            Vector3 place = Ahead(62f);
+            int open = field.FarAt(place);
             var wall = new GameObject("Laje") { layer = Layers.structure };
             wall.transform.SetPositionAndRotation(Ahead(62f) + Vector3.up * 1f, turn);
             wall.AddComponent<BoxCollider>().size = new Vector3(24f, 0.3f, 8f);
-            GrassField field = Object.FindAnyObjectByType<GrassField>();
             field.Replant();
             yield return Wait(4f);
             yield return Take("corte_2_laje");
+            int covered = field.FarAt(place);
             Object.Destroy(wall);
             field.Replant();
             yield return Wait(4f);
             yield return Take("corte_3_sem_laje");
+            Tell($"laje: pedaço com {open} tufos, {covered} com a laje, {field.FarAt(place)} sem ela");
             var scope = new GameObject("Mira").AddComponent<Scope>();
             foreach (float angle in new[] { 30f, 12f })
             {
@@ -117,7 +121,7 @@ namespace Ilhado
             GroundStyle style = terrain.PaintAt(x, z);
             if (style != GroundStyle.None && style != GroundStyle.Yard) return 0f;
             if (terrain.biome == Biome.Desert) return 0.5f + Mathf.InverseLerp(0.01f, 0.1f, color.g - color.r);
-            if (terrain.biome == Biome.Tundra) return (color.b - color.r > 0.13f ? 0f : 0.4f) + Mathf.InverseLerp(0.01f, 0.1f, color.g - Mathf.Max(color.r, color.b)) * 0.6f;
+            if (terrain.biome == Biome.Tundra) return Mathf.InverseLerp(0.13f, 0.05f, color.b - color.r);
             return Mathf.InverseLerp(0.01f, 0.1f, terrain.biome == Biome.Cavern ? color.g - color.r : color.g - Mathf.Max(color.r, color.b));
         }
 

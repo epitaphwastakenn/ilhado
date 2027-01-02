@@ -16,6 +16,7 @@ namespace Ilhado
             public int slot;
             public int version;
             public int count;
+            public int blooms;
             public bool growing;
             public float born;
             public readonly int[] steps = new int[farSteps + 1];
@@ -32,6 +33,7 @@ namespace Ilhado
             public int side;
             public Tuft[] tufts;
             public float[] roofs;
+            public bool[] blooms;
             public Vector4 glow;
             public Task task;
             public NativeArray<RaycastCommand> rays;
@@ -43,22 +45,25 @@ namespace Ilhado
         const float farSize = 32f;
         const int farSteps = 16;
         const int farWorks = 6;
-        const int farBlades = 8;
-        const int farThin = 5;
+        const int farBlades = 6;
+        const int farThin = 4;
         const float farThinAway = 105f;
         const float farZoom = 1.9f;
         const float farFirst = 0.34f;
         const float farRise = 0.62f;
         const float farSky = 14f;
         const float farPause = 1.5f;
+        const float bloomRank = 0.35f;
+        const float bloomShare = 0.8f;
+        const float bloomAway = 128f;
 
         static readonly int farId = Shader.PropertyToID("_GrassFar");
         static readonly int farShapeId = Shader.PropertyToID("_GrassFarShape");
         static readonly int plotsId = Shader.PropertyToID("_GrassPlots");
         static readonly int pageId = Shader.PropertyToID("_GrassPage");
         static readonly int tipDeadId = Shader.PropertyToID("_GrassTipDead");
-        static readonly float[] farReaches = { 0f, 0f, 95f, 155f, 220f };
-        static readonly float[] farSpacings = { 1f, 1.35f, 1f, 0.8f };
+        static readonly float[] farReaches = { 0f, 0f, 85f, 150f, 220f };
+        static readonly float[] farSpacings = { 1f, 1.9f, 1.15f, 0.8f };
 
         public Vector2 farLook = new Vector2(1.1f, 0.6f);
         public Vector2 farHeights = new Vector2(0.2f, 0.36f);
@@ -73,7 +78,11 @@ namespace Ilhado
         GraphicsBuffer farBuffer;
         GraphicsBuffer farPlots;
         Material farSkin;
+        bool rigid;
         Mesh farShape;
+        Mesh bloomShape;
+        readonly List<Tuft> blooming = new List<Tuft>(256);
+        readonly List<Patch> bloomed = new List<Patch>();
         float farReach;
         float farSpacing;
         float farSpan;
@@ -90,6 +99,7 @@ namespace Ilhado
 
         public int drawnFar { get; private set; }
         public int plantedFar => patches.Count;
+        public int FarAt(Vector3 spot) => patches.TryGetValue(Key(Mathf.FloorToInt(spot.x / farSize), Mathf.FloorToInt(spot.z / farSize)), out Patch patch) ? patch.count : -1;
         public float farSpanNow => farReach * FarGain();
 
         void DropFar()
@@ -153,13 +163,15 @@ namespace Ilhado
             farBlock.SetBuffer(plotsId, farPlots);
             farBlock.SetFloat(pageId, farPage);
             for (int i = slots - 1; i >= 0; i--) farSpare.Push(new Patch { slot = i });
-            for (int i = 0; i < farWorks; i++) works.Add(new Work { tufts = new Tuft[farPage], roofs = new float[farPage], side = side, rays = new NativeArray<RaycastCommand>(farPage, Allocator.Persistent), hits = new NativeArray<RaycastHit>(farPage, Allocator.Persistent) });
+            for (int i = 0; i < farWorks; i++) works.Add(new Work { tufts = new Tuft[farPage], roofs = new float[farPage], blooms = new bool[farPage], side = side, rays = new NativeArray<RaycastCommand>(farPage, Allocator.Persistent), hits = new NativeArray<RaycastHit>(farPage, Allocator.Persistent) });
             if (farSkin == null)
             {
                 farSkin = new Material(library.tuft) { name = "GramaDeLonge" };
                 farSkin.EnableKeyword("_GRASS_FAR");
             }
             if (farShape == null) farShape = FarTuft();
+            if (bloomShape != null) Destroy(bloomShape);
+            bloomShape = Bloom(biome == Biome.Cavern ? new[] { Swatch.LumeCyan, Swatch.LumeCyan, Swatch.LumeCyan } : new[] { Swatch.ClothYellow, Swatch.ClothPink, Swatch.White });
         }
 
         static Mesh FarTuft()
@@ -171,12 +183,12 @@ namespace Ilhado
             var corners = new List<int>();
             for (int n = 0; n < farBlades; n++)
             {
-                int i = n * 3 % farBlades;
+                int i = n * 5 % farBlades;
                 float angle = i * 2.399963f;
                 float apart = 1.7f * Mathf.Sqrt((i + 0.3f) / farBlades);
                 var foot = new Vector3(Mathf.Cos(angle) * apart, -0.08f, Mathf.Sin(angle) * apart);
                 float turn = (float)random.NextDouble() * Mathf.PI;
-                var side = new Vector3(Mathf.Cos(turn), 0f, Mathf.Sin(turn)) * (0.24f + 0.1f * (float)random.NextDouble());
+                var side = new Vector3(Mathf.Cos(turn), 0f, Mathf.Sin(turn)) * (0.29f + 0.12f * (float)random.NextDouble());
                 float height = Mathf.Lerp(1f, 0.62f, apart / 1.7f) * (0.85f + 0.3f * (float)random.NextDouble());
                 var tip = new Vector3(foot.x * 1.12f + side.z * 0.7f, height, foot.z * 1.12f - side.x * 0.7f);
                 corners.Add(points.Count);
@@ -202,11 +214,41 @@ namespace Ilhado
             return mesh;
         }
 
+        static Mesh Bloom(Swatch[] petals)
+        {
+            var points = new List<Vector3>();
+            var normals = new List<Vector3>();
+            var paints = new List<Vector2>();
+            var corners = new List<int>();
+            for (int i = 0; i < petals.Length; i++)
+            {
+                float angle = i * 2.4f + 0.6f;
+                var head = new Vector3(Mathf.Cos(angle) * (0.2f + i * 0.55f), 1.05f + i * 0.08f, Mathf.Sin(angle) * (0.2f + i * 0.55f));
+                for (int k = 0; k < 6; k++)
+                {
+                    float turn = angle + (k % 3) * Mathf.PI * 2f / 3f + k / 3 * Mathf.PI / 3f;
+                    corners.Add(points.Count);
+                    points.Add(head + new Vector3(Mathf.Cos(turn) * 0.27f, 0.1f, Mathf.Sin(turn) * 0.27f));
+                    normals.Add(Vector3.up);
+                    paints.Add(Palette.Uv(petals[i]));
+                }
+            }
+            var mesh = new Mesh { name = "FlorDeLonge" };
+            mesh.SetVertices(points);
+            mesh.SetNormals(normals);
+            mesh.SetUVs(0, paints.ConvertAll(paint => new Vector2(paint.x, paint.y)));
+            mesh.SetUVs(1, points);
+            mesh.SetTriangles(corners, 0);
+            mesh.RecalculateBounds();
+            mesh.UploadMeshData(true);
+            return mesh;
+        }
+
         Mesh Lean(Mesh source, int rings)
         {
             if (!source.isReadable)
             {
-                thinAway = new Vector2(9998f, 9999f);
+                rigid = true;
                 return source;
             }
             Vector3[] points = source.vertices;
@@ -445,6 +487,12 @@ namespace Ilhado
                 }
             }
             System.Array.Sort(work.tufts, 0, work.count, byRank);
+            for (int k = 0; k < work.count; k++)
+            {
+                Tuft tuft = work.tufts[k];
+                Vector3 root = tuft.position;
+                work.blooms[k] = (island || biome == Biome.Cavern) && tuft.size > 0f && tuft.tone < bloomRank && Frac(tuft.tone * 91.7f) < bloomShare && Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(clumping.x, clumping.y, SeaLife.Noise(root.x * 0.13f, root.z * 0.13f, 83) * 0.62f + SeaLife.Noise(root.x * 0.42f, root.z * 0.42f, 97) * 0.38f)) >= 0.4f;
+            }
             if (!work.laid) return;
             for (int k = 0; k < work.count; k++) work.roofs[k] = work.tufts[k].position.y + farSky * 2.5f;
         }
@@ -476,6 +524,7 @@ namespace Ilhado
             float bottom = float.MaxValue;
             float top = float.MinValue;
             int kept = 0;
+            blooming.Clear();
             for (int i = 0; i < patch.steps.Length; i++) patch.steps[i] = 0;
             for (int k = 0; k < work.count; k++)
             {
@@ -492,12 +541,15 @@ namespace Ilhado
                 top = Mathf.Max(top, tuft.position.y);
                 patch.steps[Mathf.Min(farSteps - 1, (int)(tuft.tone * farSteps))]++;
                 work.tufts[kept++] = tuft;
+                if (work.blooms[k] && tuft.size > 0.1f) blooming.Add(tuft);
             }
             for (int i = farSteps - 1; i >= 0; i--) patch.steps[i] += patch.steps[i + 1];
             patch.count = kept;
+            patch.blooms = Mathf.Min(blooming.Count, farPage - kept);
             if (kept == 0) return;
             if (patch.born == -1f) patch.born = clock;
-            farBuffer.SetData(work.tufts, 0, patch.slot * farPage, kept);
+            blooming.CopyTo(0, work.tufts, kept, patch.blooms);
+            farBuffer.SetData(work.tufts, 0, patch.slot * farPage, kept + patch.blooms);
             patch.bounds = new Bounds(new Vector3((patch.x + 0.5f) * farSize, (bottom + top) * 0.5f + 0.3f, (patch.z + 0.5f) * farSize), new Vector3(farSize + 2f, top - bottom + 1.6f, farSize + 2f));
             farPlot[0] = new Plot { glow = work.glow, born = new Vector4(patch.born, 0f, 0f, 0f) };
             farPlots.SetData(farPlot, 0, patch.slot, 1);
@@ -534,6 +586,7 @@ namespace Ilhado
             if (farReach <= 0f || nearOnly) return;
             int first = commandCount;
             uint whole = farShape.GetIndexCount(0);
+            bloomed.Clear();
             foreach (KeyValuePair<long, Patch> pair in patches)
             {
                 Patch patch = pair.Value;
@@ -545,8 +598,13 @@ namespace Ilhado
                 if (count == 0) continue;
                 Command(away > farThinAway ? farThin * 3 : whole, count, patch.slot * farPage);
                 drawnFar += count;
+                if (patch.blooms > 0 && away < bloomAway * FarGain()) bloomed.Add(patch);
             }
             Send(farSkin, farBlock, farShape, first);
+            first = commandCount;
+            whole = bloomShape.GetIndexCount(0);
+            for (int i = 0; i < bloomed.Count; i++) Command(whole, bloomed[i].blooms, bloomed[i].slot * farPage + bloomed[i].count);
+            Send(farSkin, farBlock, bloomShape, first);
         }
     }
 }

@@ -270,6 +270,7 @@ namespace Ilhado
             Vector2 field = level == 1 ? mediumField : level == 2 ? highField : ultraField;
             reach = field.x;
             spacing = field.y;
+            thinAway = level == 1 ? new Vector2(7f, 11f) : level == 2 ? new Vector2(10f, 16f) : new Vector2(13f, 21f);
             biome = terrain.biome;
             cavern = biome == Biome.Cavern ? AbismoFloraLibrary.instance : null;
             Shape(cavern != null && cavern.tufts.Length > 0 ? cavern.tufts : library.tufts);
@@ -507,7 +508,7 @@ namespace Ilhado
             float limit = reach;
             Push(3, lightId, biome == Biome.Tundra ? new Vector4(1.08f, 1.1f, 1.12f, 0f) : islandLight);
             Push(4, tipId, TipOf(false));
-            Push(5, reachId, nearOnly ? new Vector4(reach * 0.62f, reach, 9998f, 9999f) : new Vector4(reach * 0.62f, reach, thinAway.x, thinAway.y));
+            Push(5, reachId, nearOnly || rigid ? new Vector4(reach * 0.62f, reach, 9998f, 9999f) : new Vector4(reach * 0.62f, reach, thinAway.x, thinAway.y));
             Push(6, grassLookId, grassLook);
             thick[0].Clear();
             thick[1].Clear();
@@ -519,7 +520,7 @@ namespace Ilhado
                 for (int s = 0; s < shapes.Length && s < maxShapes; s++) drawn += chunk.counts[s];
                 if (!InSight(chunk.bounds)) continue;
                 chunk.away = Mathf.Sqrt(away);
-                thick[!nearOnly && chunk.away > thinAway.y ? 1 : 0].Add(chunk);
+                thick[!nearOnly && !rigid && chunk.away > thinAway.y ? 1 : 0].Add(chunk);
             }
             for (int thin = 0; thin < 2; thin++)
             {
