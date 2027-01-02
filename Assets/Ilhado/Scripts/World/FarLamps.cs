@@ -33,8 +33,8 @@ namespace Ilhado
         const float poolLeast = 2.5f;
         const float lowestSeat = 0.6f;
         const float deadDark = 0.05f;
-        const float indoorEnd = 110f;
-        const float indoorStart = 94f;
+        const float indoorEnd = 100f;
+        const float indoorStart = 76f;
         const float roamReach = 600f;
         const int indoorWalls = 5;
 
@@ -55,8 +55,8 @@ namespace Ilhado
         static Material material;
         static CommandBuffer commands;
         static TerrainGenerator terrain;
-        static Vector4 halo = new Vector4(1f, 1.7f, 1.2f, 0.7f);
-        static Vector4 wall = new Vector4(1.1f, 0.035f, 0f, 0f);
+        static Vector4 halo = new Vector4(0.38f, 1.6f, 1.1f, 0.7f);
+        static Vector4 wall = new Vector4(1.9f, 0.035f, 0f, 0f);
         static int still;
         static int moving;
         static int cursor;
@@ -202,7 +202,7 @@ namespace Ilhado
             Glow glow = default;
             glow.seat = new Vector4(spot.x, spot.y, spot.z, Mathf.Max(poolLeast, lamp.reach));
             glow.color = new Vector4(color.r * power, color.g * power, color.b * power, 1f);
-            glow.mark = new Vector4(lamp.farHeight, 1f, Mathf.Clamp(0.28f + 0.16f * Mathf.Sqrt(power), 0.35f, 1.4f), lamp.place == roaming ? 1f : 0f);
+            glow.mark = new Vector4(lamp.farHeight, 1f, Mathf.Clamp(0.24f + 0.1f * Mathf.Sqrt(power), 0.28f, 0.85f), lamp.place == roaming ? 1f : 0f);
             if (light.type != LightType.Spot) return glow;
             float outer = Mathf.Cos(light.spotAngle * 0.5f * Mathf.Deg2Rad);
             float inner = Mathf.Cos(light.innerSpotAngle * 0.5f * Mathf.Deg2Rad);
@@ -260,7 +260,7 @@ namespace Ilhado
                 Vector2 span = swap;
                 return 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(span.x, span.y, lamp.distance));
             }
-            return lamp.place == indoor ? 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(indoorStart, indoorEnd, lamp.distance)) : 1f;
+            return terrain != null && lamp.place != roaming && !lamp.beacon && lamp.steadyPower >= 0f ? 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(indoorStart, indoorEnd, lamp.distance)) : 1f;
         }
     }
 }

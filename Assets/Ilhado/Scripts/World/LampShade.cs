@@ -115,6 +115,7 @@ namespace Ilhado
         {
             if (target == null) target = GetComponent<Light>();
             Learn();
+            distance = 0f;
             all.Add(this);
             if (listed) return;
             listed = true;

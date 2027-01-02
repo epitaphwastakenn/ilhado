@@ -32,6 +32,7 @@ namespace Ilhado
         const float reach = 110f;
         const float roomReach = 52f;
         const float fadeSpan = 12f;
+        const float earlier = 8f;
         const float hallStrength = 3.4f;
         const float lensRoom = 2.2f;
         const float smokeReach = 60f;
@@ -131,7 +132,7 @@ namespace Ilhado
 
         bool Near()
         {
-            if (local && Game.localPlayer != null) return (Game.localPlayer.transform.position - transform.position).sqrMagnitude < Horizon() * Horizon();
+            if (local && Game.localPlayer != null) return (Game.localPlayer.transform.position - transform.position).sqrMagnitude < (Horizon() + earlier) * (Horizon() + earlier);
             if (!nightOnly || spinner != null || Game.localPlayer == null) return true;
             return (Game.localPlayer.transform.position - transform.position).sqrMagnitude < (shades.Length > 0 && shades[0] != null && shades[0].place == FarLamps.pool ? Horizon() * Horizon() : reach * reach);
         }
