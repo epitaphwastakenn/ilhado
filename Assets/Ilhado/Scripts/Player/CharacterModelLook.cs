@@ -15,6 +15,8 @@ namespace Ilhado
 
         public Material viewMaterial { get; private set; }
         public bool rushLook { get; set; }
+        public bool bodyHidden { get; set; }
+        public System.Action afterPose { get; set; }
         public bool closeUp { get; set; }
         public bool lookReady { get; private set; }
         public bool isCrowd { get; private set; }
@@ -242,7 +244,7 @@ namespace Ilhado
             Kindle(order.wear);
             if (order.wantsView) TakeView(order);
             lookReady = skinMesh != null && lookTexture != null;
-            if (lookReady && !skin.enabled) skin.enabled = true;
+            if (lookReady && skin.enabled == bodyHidden) skin.enabled = !bodyHidden;
             return true;
         }
 

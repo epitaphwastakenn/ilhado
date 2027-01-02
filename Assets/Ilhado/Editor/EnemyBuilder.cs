@@ -71,6 +71,7 @@ namespace Ilhado.EditorTools
             BuildOcos();
             BuildPolicial();
             BuildFamilia();
+            BuildDom();
             BuildTrader();
             BuildShops();
             AssetDatabase.SaveAssets();

@@ -26,6 +26,7 @@ namespace Ilhado
         public string nextBossId;
         public int announcedDay;
         public int omen;
+        public int domReadyDay;
     }
 
     [Serializable]
@@ -162,6 +163,7 @@ namespace Ilhado
             TickNews(world);
             TickSchedule(world);
             TickRuin(world);
+            TickDom(world);
         }
 
         void LoadSavedState()
@@ -606,7 +608,7 @@ namespace Ilhado
 
         public string CaptureState()
         {
-            var state = new BossDirectorSave { cycle = cycle.Value, lastBossDay = lastBossDay, drawFormat = bagReady ? 1 : 0, bagRound = bagRound, lastBossId = lastBossId, nextBossId = nextBossId, announcedDay = Mathf.Max(0, announcedDay), omen = omen.Value };
+            var state = new BossDirectorSave { cycle = cycle.Value, lastBossDay = lastBossDay, drawFormat = bagReady ? 1 : 0, bagRound = bagRound, lastBossId = lastBossId, nextBossId = nextBossId, announcedDay = Mathf.Max(0, announcedDay), omen = omen.Value, domReadyDay = domReadyDay };
             state.bag.AddRange(bag);
             BossBase boss = activeBoss;
             if (boss != null)
@@ -660,6 +662,7 @@ namespace Ilhado
             nextBossId = state.nextBossId;
             if (bagReady && state.bag != null) bag.AddRange(state.bag);
             omen.Value = Mathf.Max(0, state.omen);
+            domReadyDay = Mathf.Max(0, state.domReadyDay);
             pendingChests.Clear();
             if (state.chests != null)
             {

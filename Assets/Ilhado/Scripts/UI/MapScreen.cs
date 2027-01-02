@@ -762,6 +762,21 @@ namespace Ilhado
                 Place(marker, terrain);
                 Pulse(marker, time, 3f);
             }
+            if (BossDirector.TryShowDom(Game.localPlayer, out Enemy dom))
+            {
+                if (used >= bossMarkers.Count)
+                {
+                    Marker made = CreateMarker(dynamicLayer, MapIcons.circleSprite, 34f, new Color(0.9f, 0.12f, 0.16f, 1f), "!", "Chefe");
+                    made.clamp = true;
+                    made.halo = CreateHalo(made, new Color(1f, 0.2f, 0.2f, 1f));
+                    bossMarkers.Add(made);
+                }
+                Marker marker = bossMarkers[used++];
+                SetMarkerLabel(marker, dom.displayName);
+                marker.world = dom.transform.position;
+                Place(marker, terrain);
+                Pulse(marker, time, 3f);
+            }
             for (int i = used; i < bossMarkers.Count; i++) Hide(bossMarkers[i]);
         }
 

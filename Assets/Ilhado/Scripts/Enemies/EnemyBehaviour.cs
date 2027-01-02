@@ -64,6 +64,10 @@ namespace Ilhado
 
         protected virtual void Animate(float dt) { }
 
+        public virtual bool plainBody => false;
+
+        public virtual bool DriveModel(float dt) => false;
+
         public void TickLook(float dt)
         {
             phaseAge += dt;

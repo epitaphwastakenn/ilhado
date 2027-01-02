@@ -601,6 +601,7 @@ namespace Ilhado
             PoseCabinArms();
             SpinBody();
             TendCosmetics(dt);
+            afterPose?.Invoke();
         }
 
         float CurrentStride() => Mathf.Lerp(Mathf.Lerp(walkStride, runStride, sprintBlend) * Mathf.Lerp(1f, 0.7f, crouchBlend), 0.85f, proneBlend);

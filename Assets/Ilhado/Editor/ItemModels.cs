@@ -63,6 +63,7 @@ namespace Ilhado.EditorTools
                 case "cartao_azul":
                 case "cartao_amarelo":
                 case "cartao_vermelho": return SecretBuilder.Card(id);
+                case MafiaRules.vaultKeyId: return EnemyBuilder.DomKey();
                 case "radio_aereo": return WeaponModels.FieldRadio().Shift(new Vector3(0f, 0.126f, 0f));
                 case FuelCan.smallId:
                 case FuelCan.largeId:

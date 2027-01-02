@@ -524,17 +524,18 @@ namespace Ilhado
         {
             BossDirector director = Game.bosses;
             var boss = director != null ? director.HudBoss(Game.localPlayer) : null;
-            bool active = boss != null;
+            Enemy dom = null;
+            bool active = boss != null || BossDirector.TryShowDom(Game.localPlayer, out dom);
             shownBoss = boss;
             if (active != bossShown) SetBossShown(active);
             if (!active) return;
-            string title = boss.displayName;
+            string title = boss != null ? boss.displayName : dom.displayName;
             if (title != shownBossName)
             {
                 shownBossName = title;
                 bossName.text = string.IsNullOrEmpty(title) ? "CHEFE" : title.ToUpperInvariant();
             }
-            float health = Mathf.Clamp01(boss.health01);
+            float health = Mathf.Clamp01(boss != null ? boss.health01 : dom.health01);
             bossIntro = Mathf.Min(1f, bossIntro + dt / 1.2f);
             float shown = Mathf.Min(health, 1f - (1f - bossIntro) * (1f - bossIntro));
             UiKit.Fill(bossFill, shown);

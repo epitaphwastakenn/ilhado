@@ -53,7 +53,7 @@ namespace Ilhado.EditorTools
             item.price = spec.price;
             item.icon = existing != null ? existing.icon : null;
             item.mesh = mesh;
-            item.material = FishingBuilder.IsPainted(spec.id) ? FishingBuilder.Skin(spec.id) : lit;
+            item.material = FishingBuilder.IsPainted(spec.id) ? FishingBuilder.Skin(spec.id) : spec.id == MafiaRules.vaultKeyId ? EnemyBuilder.DomMaterial("dom_moveis", "DomMoveis") : lit;
             if (spec.id == FishBook.commonId) item.wornMesh = BuildKit.SaveMesh(ItemModels.PlainFish(), meshFolder + "/" + spec.id + "_simples.asset");
             item.iconEuler = spec.iconEuler;
             Bounds bounds = mesh.bounds;

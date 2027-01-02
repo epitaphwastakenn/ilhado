@@ -425,6 +425,11 @@ namespace Ilhado
                 Track(blip, list[i].transform.position);
                 blip.icon.rectTransform.localScale = Vector3.one * (1f + 0.12f * Mathf.Sin(clock * 5f));
             }
+            if (BossDirector.TryShowDom(Game.localPlayer, out Enemy dom))
+            {
+                Blip blip = BlipAt(bosses, used++, MapIcons.circleSprite, 26f, bossColor, "!");
+                Track(blip, dom.transform.position);
+            }
             HideFrom(bosses, used);
         }
 
