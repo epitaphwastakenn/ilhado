@@ -350,6 +350,18 @@ namespace Ilhado
             }
             if (GasMask.Is(definition)) Line(sb, "Vida", stack.isEmpty ? GasMask.Clock(GasMask.life) : "<color=" + InventoryUi.Hex(GasMask.Tone(GasMask.Left01(stack))) + ">" + GasMask.Clock(GasMask.Left(stack)) + "</color> de " + GasMask.Clock(GasMask.life));
             if (Meals.Shares(definition) && !stack.isEmpty) Line(sb, "Sobram", "<b>" + Meals.Left(definition, stack) + "</b> de " + definition.portions + " porções");
+            if (FarmRules.IsCan(definition))
+            {
+                Line(sb, "Água", FarmRules.CanLeft(stack) + " de " + FarmRules.canUses + " regadas");
+                Line(sb, "Encher", "Na água, no poço ou na neve");
+            }
+            CropPlant sown = FarmRules.SeedOf(definition);
+            if (sown != null)
+            {
+                float minutes = sown.days * (Game.world != null ? Game.world.cycleLength : 1800f) / 60f;
+                Line(sb, "Cresce em", "uns " + Mathf.RoundToInt(minutes) + " min, se regada");
+                Line(sb, "Rende", sown.yield.x + " a " + sown.yield.y + " por quadrado" + (sown.regrows ? ", várias vezes" : string.Empty));
+            }
             if (FuelCan.Is(definition))
             {
                 Line(sb, "Gasolina", stack.isEmpty ? Mathf.RoundToInt(FuelCan.Capacity(definition)) + " L" : "<color=" + InventoryUi.Hex(FuelCan.Tone(FuelCan.Left01(definition, stack))) + "><b>" + FuelCan.Whole(FuelCan.Left(definition, stack)) + "</b></color> de " + Mathf.RoundToInt(FuelCan.Capacity(definition)) + " L");

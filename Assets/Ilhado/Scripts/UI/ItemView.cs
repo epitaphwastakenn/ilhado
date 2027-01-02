@@ -206,7 +206,8 @@ namespace Ilhado
             bool fuel = FuelCan.Is(definition);
             bool crystal = OverCrystal.Is(definition);
             bool dagger = Obsidian.IsDagger(definition);
-            bool showWear = fuel || crystal || dagger || GasMask.Is(definition);
+            bool watering = FarmRules.IsCan(definition);
+            bool showWear = watering || fuel || crystal || dagger || GasMask.Is(definition);
             if (wearBar.gameObject.activeSelf != showWear) wearBar.gameObject.SetActive(showWear);
             if (!showWear) return;
             if (crystal)
@@ -215,8 +216,8 @@ namespace Ilhado
                 wearFill.color = OverCrystal.Tone(OverCrystal.WearOf(stack));
                 return;
             }
-            wearFill.fillAmount = fuel ? FuelCan.Left01(definition, stack) : dagger ? Obsidian.Left01(stack) : GasMask.Left01(stack);
-            wearFill.color = fuel ? FuelCan.Tone(wearFill.fillAmount) : GasMask.Tone(wearFill.fillAmount);
+            wearFill.fillAmount = watering ? FarmRules.CanLeft(stack) / (float)FarmRules.canUses : fuel ? FuelCan.Left01(definition, stack) : dagger ? Obsidian.Left01(stack) : GasMask.Left01(stack);
+            wearFill.color = watering ? new Color(0.35f, 0.72f, 0.95f) : fuel ? FuelCan.Tone(wearFill.fillAmount) : GasMask.Tone(wearFill.fillAmount);
         }
 
         public void SetHotkey(int key)
