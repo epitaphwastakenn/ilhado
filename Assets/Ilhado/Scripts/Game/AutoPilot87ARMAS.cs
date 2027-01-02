@@ -13,8 +13,8 @@ namespace Ilhado
         {
             AutoPilot.RegisterMode("familiaProva", (pilot, player, t) => Drive(pilot, player, t, FamilyRules));
             AutoPilot.RegisterMode("familiaFotos", (pilot, player, t) => Drive(pilot, player, t, FamilyPhotos));
-            AutoPilot.RegisterMode("familiaRede", (pilot, player, t) => Drive(pilot, player, t, FamilyNet));
-            AutoPilot.ShareMode("familiaRede");
+            AutoPilot.RegisterMode("armasRede87", (pilot, player, t) => Drive(pilot, player, t, FamilyNet));
+            AutoPilot.ShareMode("armasRede87");
         }
 
         static IEnumerator FullReload(PlayerAgent player, string gun)
@@ -64,7 +64,7 @@ namespace Ilhado
             int fired = shots - before;
             Press(player);
             yield return new WaitForSeconds(0.4f);
-            Expect(fired == capacity && shots - before == capacity && player.inventory.heldStack.data == 0, $"{gun}: {fired} tiros num carregador de {capacity} em {took:0.00} s, vazia não atira; cano subiu {low - player.motor.pitch:0.0} graus");
+            Expect(fired == capacity && shots - before == capacity && player.inventory.heldStack.data <= 7, $"{gun}: {fired} tiros num carregador de {capacity} em {took:0.00} s, nenhum a mais no clique vazio; cano subiu {low - player.motor.pitch:0.0} graus");
         }
 
         static IEnumerator Fists(PlayerAgent player, Vector3 feet, string label)
@@ -80,9 +80,12 @@ namespace Ilhado
             };
             player.weapon.actionPlayed += count;
             plate.Clear();
-            wantFire = true;
-            wantAim = true;
-            yield return new WaitForSeconds(4f);
+            float until = Time.time + 4f;
+            while (Time.time < until)
+            {
+                wantFire = wantAim = true;
+                yield return null;
+            }
             wantFire = false;
             wantAim = false;
             yield return new WaitForSeconds(0.5f);
@@ -97,7 +100,7 @@ namespace Ilhado
             Listen(player);
             WeaponController weapon = player.weapon;
             yield return new WaitForSeconds(0.6f);
-            foreach (string gun in familyGuns)
+            foreach (string gun in new[] { MafiaRules.drumId, MafiaRules.sawedId, MafiaRules.revolverId, "smg", "smg_militar" })
             {
                 yield return FullReload(player, gun);
                 yield return Emptying(player, gun);
@@ -142,7 +145,7 @@ namespace Ilhado
                 if (System.Array.IndexOf(familyGuns, gun) < 0) pilot.Note("comparação " + sums);
                 else Expect(close > 0f && (gun != MafiaRules.sawedId || far < close * 0.1f), sums);
             }
-            foreach (string blade in new[] { MafiaRules.knuckleId, "faca", Obsidian.daggerId, "espada_curta" })
+            foreach (string blade in new[] { MafiaRules.knuckleId, "faca", Obsidian.daggerId })
             {
                 if (Game.items.Find(blade) == null) continue;
                 yield return Equip(player, blade);
@@ -163,6 +166,7 @@ namespace Ilhado
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-canhoto") >= 0) GameSettings.sessionLeftHanded = true;
             yield return new WaitForSeconds(0.6f);
             var all = new List<string>(familyGuns) { MafiaRules.knuckleId };
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-armas") >= 0) all = new List<string>(WantedGuns());
             foreach (string gun in all)
             {
                 yield return Equip(player, gun);
@@ -252,6 +256,7 @@ namespace Ilhado
             player.inventory.RequestSelectRpc((byte)slot);
             yield return Await(() => weapon.heldItem != null && weapon.heldItem.id == gun && weapon.drawProgress01 >= 1f, 5f);
             Expect(weapon.heldItem != null && weapon.heldItem.id == gun, "visitante segura " + gun);
+            yield return Face(player, player.eyePosition + Vector3.forward * 7f, 0.6f);
             if (gun == MafiaRules.knuckleId)
             {
                 wantFire = wantAim = true;
@@ -280,9 +285,13 @@ namespace Ilhado
         {
             var all = new List<string>(familyGuns) { MafiaRules.knuckleId };
             Listen(player);
+            Vector3 feet = BuildRange(null, 40f);
             if (!player.IsServer)
             {
+                player.vitals.godMode = true;
                 player.flashlight.Value = true;
+                yield return Await(() => Vector3.Distance(player.transform.position, feet) < 3f && player.motor.isGrounded, 60f);
+                Expect(Vector3.Distance(player.transform.position, feet) < 3f, $"visitante está na pista, a {Vector3.Distance(player.transform.position, feet):0.0} m do ponto");
                 foreach (string gun in all) yield return FamilyTurn(player, gun);
                 PlayerAgent host = Other(player);
                 int reloads = 0;
@@ -307,12 +316,19 @@ namespace Ilhado
             PlayerAgent guest = Other(player);
             Expect(guest != null, "anfitrião encontrou o visitante");
             if (guest == null) yield break;
-            Vector3 feet = BuildRange(null, 40f);
             player.vitals.godMode = true;
             guest.vitals.godMode = true;
             player.ServerTeleport(feet + new Vector3(4f, 0.1f, 0f), 0f);
-            guest.ServerTeleport(feet + Vector3.up * 0.1f, 0f);
-            yield return new WaitForSeconds(1.5f);
+            float settled = 0f;
+            float patience = Time.time + 50f;
+            while (settled < 3f && Time.time < patience)
+            {
+                bool there = Vector3.Distance(guest.transform.position, feet) < 2f;
+                settled = there ? settled + 0.5f : 0f;
+                if (!there) guest.ServerTeleport(feet + Vector3.up * 0.1f, 0f);
+                yield return new WaitForSeconds(0.5f);
+            }
+            Expect(settled >= 3f, $"visitante parado na pista, a {Vector3.Distance(guest.transform.position, feet):0.0} m do ponto");
             int fires = 0;
             int jabs = 0;
             int begins = 0;

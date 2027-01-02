@@ -44,7 +44,7 @@ namespace Ilhado.EditorTools
             Ballistics(weapon, 17f, 245f, 150f, new Vector3(18f, 62f, 0.42f));
             Handling(weapon, new Vector4(2.7f, 0.6f, 1.2f, 3.4f), new Vector3(0.13f, 2f, 7f), new Vector3(60f, 0.2f, 0.64f));
             Presentation(weapon, SfxId.ShootSmg, new Color(1f, 0.74f, 0.36f, 1f), 1.7f, 0.04f);
-            Recoil(weapon, Spray(1.2f, 1.24f, 0.42f, 0.5f, 1.4f, 0.1f), 0.36f, new Vector2(0.34f, 7f), 0.8f, 0.72f);
+            Recoil(weapon, Spray(0.95f, 0.42f, 0.34f, 0.5f, 1.4f, 0.06f), 0.28f, new Vector2(0.34f, 7f), 0.8f, 0.72f);
             Voice(weapon, GunVoice.Smg, 0.72f, 1.05f);
             Layer(weapon, GunVoice.Revolver, 0.86f, 0.26f);
             Pvp(weapon, 9.9f);
