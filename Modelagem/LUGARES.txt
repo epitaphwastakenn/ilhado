@@ -128,3 +128,5 @@ TUNDRA/cofre_volante LUGAR_tundra_mansao_adega.py cofre_volante
 TUNDRA/pf_hospital LUGAR_tundra_pf_publicos.py pf_hospital
 TUNDRA/pf_delegacia LUGAR_tundra_pf_publicos.py pf_delegacia
 TUNDRA/pf_prefeitura LUGAR_tundra_pf_publicos.py pf_prefeitura
+# TUNDRA: Vale Branco (T_VALE)
+TUNDRA/vale_branco LUGAR_tundra_vale.py vale_branco
