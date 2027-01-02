@@ -202,7 +202,7 @@ def pardo():
     m.stain('pele', 'BarkDark', ragged(lambda p: 0.58 - p[:, 1], 9, 0.25, 0.08))
     m.stain('pele', 'CharFurDark', ragged(inside(brush((0, 1.24, 0.22), (0.24, 0.17, 0.36)), stroke((0, 1.18, 0.0), (0, 1.14, -0.5), 0.11, 0.08)), 7, 0.22, 0.05))
     m.stain('pele', 'RootDark', ragged(any_of(lambda p: 0.44 - p[:, 1], inside(brush((0, 0.5, -0.05), (0.26, 0.16, 0.6)))), 6, 0.2, 0.06))
-    skin = m.mesh(3300)
+    skin = m.mesh(3200)
     skin.join(cara(f, m, Place((0, 1.02, 0.9), euler(7), 1.12), c))
     garras(skin, 'Bone', 0.085, 0.045)
     f.part('Corpo', skin)
@@ -228,7 +228,7 @@ def polar():
     for s, e in lados:
         for p, d, r, b in (((0.3, 0.5, 0.28), (0.03, -0.1, -0.1), 0.065, 'canelaF'), ((0.3, 0.32, 0.33), (0.02, -0.1, -0.08), 0.055, 'canelaF'), ((0.27, 0.48, -0.56), (0.02, -0.09, -0.12), 0.075, 'pernaT'), ((0.26, 0.28, -0.6), (0.01, -0.09, -0.08), 0.055, 'canelaT')): m.cone((p[0] * s, p[1], p[2]), ((p[0] + d[0]) * s, p[1] + d[1], p[2] + d[2]), r, 0.01, b + e, 0.05)
     m.stain('pele', 'BirchBark', ragged(any_of(lambda p: 0.3 - p[:, 1], inside(brush((0, 0.47, -0.05), (0.27, 0.13, 0.62)), brush((0, 0.8, -0.92), (0.2, 0.25, 0.14)))), 6, 0.2, 0.06))
-    skin = m.mesh(3300)
+    skin = m.mesh(3200)
     skin.join(cara(f, m, Place((0, 1.03, 1.12), euler(8), 1.06), c))
     garras(skin, 'Soot', 0.055, 0.035, 1.16)
     f.part('Corpo', skin)

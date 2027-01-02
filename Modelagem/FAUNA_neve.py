@@ -276,9 +276,9 @@ def olhos(pile, m, start, way, r, iris='EyeBlack', rim='Black', bone='cabeca', s
         fr = facing(unit(n * (1 - ahead) + front * ahead))
         c = spot - n * r * sink
         pile.sphere(c, r, iris, bone, fr, rings, sides)
-        if pupil: pile.sphere(c + fr @ vec(0, 0, r * 0.72), (r * pupil, r * pupil, r * 0.36), 'EyeBlack', bone, fr, 4, 9)
+        if pupil: pile.sphere(c + fr @ vec(0, 0, r * 0.84), (r * pupil, r * pupil, r * 0.2), 'EyeBlack', bone, fr, 6, 12)
         if shine:
-            lift = 0.95 if not pupil else 1.0
+            lift = 0.95 if not pupil else 1.03
             pile.sphere(c + fr @ unit(vec(0.34, 0.5, 0.95)) * r * lift, r * shine, 'EyeWhite', bone, fr, 3, 6)
             pile.sphere(c + fr @ unit(vec(-0.4, -0.35, 0.95)) * r * lift, r * shine * 0.5, 'EyeWhite', bone, fr, 3, 5)
         if rim:
