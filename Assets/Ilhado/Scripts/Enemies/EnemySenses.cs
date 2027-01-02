@@ -148,7 +148,7 @@ namespace Ilhado
             }
             mood = returning ? EnemyMood.Return : engaged ? EnemyMood.Combat : mood == EnemyMood.Combat || mood == EnemyMood.Return ? EnemyMood.Patrol : mood;
             bool wasSleeping = sleeping;
-            sleeping = !engaged && hunted == null && !isRoamer && !returning && !dismissed && nearestPlayerDistance > sleepDistance;
+            sleeping = !engaged && hunted == null && !isRoamer && !returning && !dismissed && nearestPlayerDistance > sleepDistance && !(behaviour != null && behaviour.ownsSpace);
             if (!sleeping || wasSleeping) return;
             planarVelocity = Vector3.zero;
             knockback = Vector3.zero;

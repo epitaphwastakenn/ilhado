@@ -41,7 +41,7 @@ namespace Ilhado
             CastleGarrison garrison = null;
             for (int i = 0; i < plan.Count; i++)
             {
-                if (plan[i].poi != site.info.index) continue;
+                if (plan[i].poi != site.info.index || plan[i].enemyId == SeaSystem.guardPost) continue;
                 if (Game.enemies == null || Game.enemies.PrefabFor(plan[i].enemyId) == null)
                 {
                     Debug.LogWarning("[Abismo] Posto com inimigo desconhecido: " + plan[i].enemyId);

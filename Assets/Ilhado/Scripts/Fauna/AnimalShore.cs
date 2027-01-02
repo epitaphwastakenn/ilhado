@@ -1,6 +1,4 @@
 namespace Ilhado
 {
-    public class AnimalShore : AnimalBehaviour
-    {
-    }
+    public class AnimalShore : SeaAnimal { }
 }

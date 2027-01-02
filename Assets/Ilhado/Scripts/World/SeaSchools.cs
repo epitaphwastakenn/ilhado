@@ -37,6 +37,8 @@ namespace Ilhado
         Matrix4x4[][] shoals = new Matrix4x4[0][];
         RenderParams[] shoalLooks = new RenderParams[0];
         int[] shoalCounts = new int[0];
+        readonly Vector4[] threats = new Vector4[16];
+        int threatCount;
 
         void RestartSchools()
         {
@@ -61,6 +63,7 @@ namespace Ilhado
             int z = Mathf.FloorToInt(eye.z / schoolCell);
             if (x != schoolX || z != schoolZ) Recruit(x, z);
             for (int i = 0; i < shoalCounts.Length; i++) shoalCounts[i] = 0;
+            FindThreats();
             for (int i = 0; i < schoolCount; i++) Move(ref schools[i], dt);
             int total = 0;
             for (int i = 0; i < shoalCounts.Length; i++)
@@ -69,6 +72,25 @@ namespace Ilhado
                 total += shoalCounts[i];
             }
             fishCount = total;
+        }
+
+        void FindThreats()
+        {
+            threatCount = 0;
+            for (int i = 0; i < SeaAnimal.all.Count && threatCount < threats.Length; i++)
+            {
+                SeaAnimal animal = SeaAnimal.all[i];
+                if (animal.threat <= 0f || (animal.position - watcher).sqrMagnitude > schoolReach * schoolReach * 1.5f) continue;
+                Vector3 spot = animal.middle;
+                threats[threatCount++] = new Vector4(spot.x, spot.y, spot.z, animal.threat);
+            }
+            for (int i = 0; i < Vehicle.all.Count && threatCount < threats.Length; i++)
+            {
+                Vehicle boat = Vehicle.all[i];
+                if (boat == null || boat.velocity.sqrMagnitude < 2f || (boat.transform.position - watcher).sqrMagnitude > schoolReach * schoolReach * 1.5f || !SeaRoom.IsAfloat(boat)) continue;
+                Vector3 spot = boat.transform.position;
+                threats[threatCount++] = new Vector4(spot.x, spot.y, spot.z, 8f);
+            }
         }
 
         void Recruit(int x, int z)
@@ -149,6 +171,14 @@ namespace Ilhado
                 if (distance >= nearest || distance < 0.01f) continue;
                 nearest = distance;
                 away = gap / distance;
+            }
+            for (int i = 0; i < threatCount; i++)
+            {
+                Vector3 gap = center - new Vector3(threats[i].x, threats[i].y, threats[i].z);
+                float distance = gap.magnitude * scareReach / threats[i].w;
+                if (distance >= nearest || distance < 0.01f) continue;
+                nearest = distance;
+                away = gap.normalized;
             }
             float wanted = Mathf.Clamp01((scareReach - nearest) / (scareReach * 0.6f));
             school.fear = Mathf.MoveTowards(school.fear, wanted, dt * (wanted > school.fear ? 5f : 0.4f));

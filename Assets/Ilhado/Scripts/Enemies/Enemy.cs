@@ -542,8 +542,9 @@ namespace Ilhado
                 else if (engaged) desired = isRanged ? Shoot(dt, position) : Chase(dt, position);
                 else desired = Wander(dt, position);
                 if (desired.sqrMagnitude > 0.0001f && !(special && behaviour.holdsCourse)) desired = AvoidWalls(position, desired, dt);
-                desired += Separation(position) * (moveSpeed * (navigating ? 0.6f : 1f));
-                if (!navigating) desired = AvoidObstacles(position, desired);
+                bool free = special && behaviour.ownsSpace;
+                if (!free) desired += Separation(position) * (moveSpeed * (navigating ? 0.6f : 1f));
+                if (!navigating && !free) desired = AvoidObstacles(position, desired);
                 if (dodgeTimer > 0f)
                 {
                     dodgeTimer -= dt;
@@ -552,7 +553,7 @@ namespace Ilhado
                 Locomote(position, desired, dt);
                 Turn(dt);
                 if (!special) TrackProgress(dt, desired);
-                Recover(dt);
+                if (!free) Recover(dt);
                 UpdateAnimState();
                 resting = CanRest(position);
             }

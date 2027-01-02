@@ -64,6 +64,7 @@ namespace Ilhado
         {
             Game.enemies = this;
             if (GetComponent<AnimalSystem>() == null) gameObject.AddComponent<AnimalSystem>();
+            if (GetComponent<SeaSystem>() == null) gameObject.AddComponent<SeaSystem>();
         }
 
         void OnEnable()

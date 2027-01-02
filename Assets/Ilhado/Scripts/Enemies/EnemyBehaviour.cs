@@ -33,6 +33,8 @@ namespace Ilhado
 
         public virtual bool holdsCourse => false;
 
+        public virtual bool ownsSpace => false;
+
         public virtual void ServerBegin() { }
 
         public virtual void Enlarge(float scale) { }

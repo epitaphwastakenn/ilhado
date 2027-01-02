@@ -21,6 +21,7 @@ namespace Ilhado
         }
 
         public const int cap = 40;
+        public const int landCap = 26;
         public const int perPlayer = 18;
         const float nearest = 48f;
         const float farthest = 112f;
@@ -29,7 +30,6 @@ namespace Ilhado
         const int tries = 14;
 
         static readonly AnimalHome[] landHomes = { AnimalHome.Forest, AnimalHome.Field, AnimalHome.Beach, AnimalHome.Fresh, AnimalHome.Ice, AnimalHome.Mountain, AnimalHome.Dunes, AnimalHome.Cave, AnimalHome.Air, AnimalHome.Farm };
-        static readonly AnimalHome[] seaHomes = { AnimalHome.Shallows, AnimalHome.OpenSea, AnimalHome.Deep };
 
         readonly Queue<Order> orders = new Queue<Order>();
         readonly List<AnimalKind> candidates = new List<AnimalKind>(16);
@@ -73,17 +73,24 @@ namespace Ilhado
             directorTimer -= dt;
             if (directorTimer > 0f || orders.Count > 0) return;
             directorTimer = 1.3f;
-            int living = Count();
-            if (living >= cap) return;
+            int living = CountLand();
+            if (living >= landCap) return;
             for (int i = 0; i < Game.players.Count; i++)
             {
                 PlayerAgent player = Game.players[(i + Time.frameCount) % Game.players.Count];
                 if (player == null || !player.IsSpawned || !player.isAlive || !player.isIdentified) continue;
                 int near = 0;
-                for (int k = 0; k < animals.Count; k++) if (animals[k] != null && animals[k].isAlive && (animals[k].transform.position - player.transform.position).sqrMagnitude < 125f * 125f) near++;
+                for (int k = 0; k < animals.Count; k++) if (animals[k] != null && animals[k].isAlive && !AnimalRoster.IsSea(animals[k].kind) && (animals[k].transform.position - player.transform.position).sqrMagnitude < 125f * 125f) near++;
                 if (near >= perPlayer) continue;
-                if (Populate(player, Mathf.Min(cap - living, perPlayer + 4 - near))) return;
+                if (Populate(player, Mathf.Min(landCap - living, perPlayer + 4 - near))) return;
             }
+        }
+
+        static int CountLand()
+        {
+            int sum = 0;
+            for (int i = 0; i < animals.Count; i++) if (animals[i] != null && animals[i].isAlive && !AnimalRoster.IsSea(animals[i].kind)) sum++;
+            return sum;
         }
 
         void Sweep()
@@ -92,15 +99,14 @@ namespace Ilhado
             for (int i = animals.Count - 1; i >= 0; i--)
             {
                 AnimalBehaviour animal = animals[i];
-                if (animal == null || !animal.IsSpawned || !animal.isAlive || !animal.isWild || animal.kept) continue;
+                if (animal == null || !animal.IsSpawned || !animal.isAlive || !animal.isWild || animal.kept || AnimalRoster.IsSea(animal.kind)) continue;
                 float gap = float.MaxValue;
                 for (int k = 0; k < Game.players.Count; k++)
                 {
                     PlayerAgent player = Game.players[k];
                     if (player != null && player.IsSpawned) gap = Mathf.Min(gap, (player.transform.position - animal.transform.position).magnitude);
                 }
-                float limit = AnimalRoster.IsSea(animal.kind) ? vanish + 45f : vanish;
-                if (gap > limit) animal.NetworkObject.Despawn(true);
+                if (gap > vanish) animal.NetworkObject.Despawn(true);
             }
         }
 
@@ -113,13 +119,12 @@ namespace Ilhado
         {
             Vector3 center = player.transform.position;
             int map = Game.world != null ? Game.world.mapIndex.Value : 0;
-            bool sea = IsAtSea(center);
             for (int attempt = 0; attempt < tries; attempt++)
             {
                 float angle = Random.Range(0f, Mathf.PI * 2f);
                 float reach = Random.Range(nearest, farthest);
                 var spot = new Vector3(center.x + Mathf.Sin(angle) * reach, 0f, center.z + Mathf.Cos(angle) * reach);
-                AnimalKind kind = PickFor(map, ref spot, sea);
+                AnimalKind kind = PickFor(map, ref spot);
                 if (kind == null || !Hidden(spot, kind)) continue;
                 int size = Mathf.Min(room, Random.Range(kind.herd.x, kind.herd.y + 1));
                 if (size < Mathf.Min(kind.herd.x, 3)) continue;
@@ -130,27 +135,25 @@ namespace Ilhado
             return false;
         }
 
-        static bool IsAtSea(Vector3 point) => Game.terrain.GetHeight(point.x, point.z) < Game.terrain.WaterLevelAt(point.x, point.z) - 1f || SeaWithin(Game.terrain, point.x, point.z, 30f);
-
         bool Ready(string id)
         {
             if (!known.TryGetValue(id, out bool ready)) known[id] = ready = Exists(id);
             return ready;
         }
 
-        AnimalKind PickFor(int map, ref Vector3 spot, bool sea)
+        AnimalKind PickFor(int map, ref Vector3 spot)
         {
             TerrainGenerator terrain = Game.terrain;
             float ground = terrain.GetHeight(spot.x, spot.z);
             float water = terrain.WaterLevelAt(spot.x, spot.z);
             bool wet = ground < water - 1.4f;
-            if (wet && !sea || spot.x * spot.x + spot.z * spot.z > terrain.boundaryRadius * terrain.boundaryRadius) return null;
+            if (wet || spot.x * spot.x + spot.z * spot.z > terrain.boundaryRadius * terrain.boundaryRadius) return null;
             if (!wet && !IsFree(spot)) return null;
             bool night = Game.world != null && Game.world.isNight && !terrain.hasCeiling;
             candidates.Clear();
             weights.Clear();
             float total = 0f;
-            foreach (AnimalHome home in wet ? seaHomes : landHomes)
+            foreach (AnimalHome home in landHomes)
             {
                 atHome.Clear();
                 AnimalBook.Collect(map, home, atHome);
