@@ -544,7 +544,7 @@ def torreNeve(o):
     depois(c, coroa)
     for sala_ in (ab, dep, rad): sala_.encosta('lanterna_parede', 'n', 3.4, y=2.2)
     ab.poe('tt_salamandra', -3.3, -2.8, 45, livre='salamandra no canto, com o cano na parede')
-    ab.poe('beliche', -3.24, -1.35, 0)
+    ab.poe('beliche', -3.24, -1.1, 0)
     ves.encosta('lanterna_parede', 'o', 5.0, y=1.7)
     q = ab.poe('mesa_redonda', -0.9, 0.5)
     volta(ab, q, ('f', 'd'), 'banqueta')
