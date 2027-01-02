@@ -36,6 +36,7 @@ namespace Ilhado
         const float shoveWindup = 0.6f;
         const float shoveRest = 0.55f;
         const float voiceRange = 26f;
+        const float perchReach = 4f;
 
         static readonly string[][] lines =
         {
@@ -56,12 +57,14 @@ namespace Ilhado
         float shoveTimer;
         float clangTimer;
         bool fought;
+        bool perched;
+        bool blind;
         bool greeted;
         PlayerAgent guest;
         float glintSize;
         float greetClock;
 
-        public bool anchored => role == HenchmanRole.Sniper;
+        public bool anchored => role == HenchmanRole.Sniper && !blind;
         public bool presses => role == HenchmanRole.Rusher;
         public float sight => role == HenchmanRole.Sniper ? 58f : 0f;
         public float nightSight => role == HenchmanRole.Sniper ? 30f : 17f;
@@ -79,6 +82,7 @@ namespace Ilhado
             if (shoveTimer > 0f) shoveTimer -= dt;
             if (clangTimer > 0f) clangTimer -= dt;
             if (phase.Value != calm) return Shove(dt, position);
+            if (anchored && !perched && enemy.isGrounded) SeekPerch(position);
             if (enemy.target != null)
             {
                 guest = null;
@@ -111,6 +115,52 @@ namespace Ilhado
             gazeLeft -= dt;
             enemy.GazeAt(guest.transform.position);
             return true;
+        }
+
+        void SeekPerch(Vector3 position)
+        {
+            perched = true;
+            Vector3 forward = enemy.facing;
+            float reach = Mathf.Min(perchReach, enemy.leashRange * 0.5f);
+            Vector3 best = position;
+            int top = Outlook(position, forward);
+            if (top > 0) top++;
+            for (int i = 0; i < 8; i++)
+            {
+                Vector3 side = Quaternion.Euler(0f, i * 45f, 0f) * forward;
+                for (float away = 0.8f; away <= reach; away += 0.8f)
+                {
+                    Vector3 spot = position + side * away;
+                    if (Physics.CheckCapsule(spot + Vector3.up * 0.75f, spot + Vector3.up * 1.4f, 0.34f, Layers.worldMask | Layers.structureMask, QueryTriggerInteraction.Ignore)) break;
+                    if (!Physics.Raycast(spot + Vector3.up * 0.8f, Vector3.down, out RaycastHit floor, 1.1f, Layers.groundMask, QueryTriggerInteraction.Ignore) || Mathf.Abs(floor.point.y - position.y) > 0.25f) break;
+                    int open = Outlook(floor.point, forward);
+                    if (open <= top) continue;
+                    top = open;
+                    best = floor.point;
+                }
+            }
+            blind = top <= 1;
+            if (blind) return;
+            enemy.patrolRadius = 0f;
+            enemy.Rehome(best);
+        }
+
+        static int Outlook(Vector3 position, Vector3 forward)
+        {
+            if (Game.terrain == null) return 0;
+            Vector3 eye = position + Vector3.up * 1.42f;
+            int open = 0;
+            for (int i = -2; i <= 2; i++)
+            {
+                Vector3 side = Quaternion.Euler(0f, i * 25f, 0f) * forward;
+                for (float away = 16f; away <= 46f; away += 15f)
+                {
+                    Vector3 spot = position + side * away;
+                    spot.y = Game.terrain.GetHeight(spot.x, spot.z) + 1.1f;
+                    if (!Physics.Linecast(eye, spot, Layers.worldMask | Layers.structureMask, QueryTriggerInteraction.Ignore)) open++;
+                }
+            }
+            return open;
         }
 
         void Watch(Vector3 position)

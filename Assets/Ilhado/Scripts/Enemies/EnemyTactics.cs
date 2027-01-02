@@ -307,13 +307,13 @@ namespace Ilhado
 
         bool Innocent(PlayerAgent player) => player != null && player != target && player.isAlive && !PoliceWatch.IsWanted(player.OwnerClientId);
 
-        Vector3 MuzzleAt(Vector3 position, Vector3 direction) => position + Quaternion.LookRotation(direction) * (muzzleOffset * bodyScale);
+        Vector3 MuzzleAt(Vector3 position, Vector3 direction) => position + Quaternion.LookRotation(direction) * ((muzzleOffset + (isFamily && family.anchored ? new Vector3(0f, 0.2f, 0f) : Vector3.zero)) * bodyScale);
 
         bool FindAim(Vector3 position, Vector3 direction, out Vector3 aim)
         {
             Vector3 muzzle = MuzzleAt(position, direction);
             aim = PreyChest();
-            if (Physics.Linecast(EyePoint(), muzzle, blockMask, QueryTriggerInteraction.Ignore)) return false;
+            if (Physics.Linecast(isFamily && family.anchored ? position + Vector3.up * 1.62f : EyePoint(), muzzle, blockMask, QueryTriggerInteraction.Ignore)) return false;
             if (ClearLine(muzzle, aim)) return true;
             aim = PreyHead() + Vector3.down * 0.06f;
             return ClearLine(muzzle, aim);

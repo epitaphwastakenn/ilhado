@@ -74,7 +74,7 @@ namespace Ilhado.EditorTools
 
         static void Outfit(Enemy enemy, string model, Swatch shirt, Swatch pants)
         {
-            enemy.GetComponent<EnemyAnimator>().costumes = new[] { Suit(model, true, 0, Costume("regata", "traje_" + model + "_camisa", shirt), Costume("calca_social", "traje_" + model + "_calca", pants)) };
+            enemy.GetComponent<EnemyAnimator>().costumes = new[] { Suit(model, true, 0, Costume("camiseta", "traje_" + model + "_camisa", shirt), Costume("calca_social", "traje_" + model + "_calca", pants)) };
         }
 
         static void BuildCapanga()
@@ -86,7 +86,7 @@ namespace Ilhado.EditorTools
             EnemyGun revolver = FamilyGun(Either(MafiaRules.revolverId, "pistola"), 21f, 1.8f, 1, 0.3f, 29f, 190f, 0.7f, 1.6f, 4, 8, 0.02f);
             EnemyGun drum = FamilyGun(Either(MafiaRules.drumId, "smg"), 8f, 4.2f, 7, 0.09f, 23f, 170f, 0.7f, 1.9f, 14, 28, 0.035f);
             enemy.guns = Guns(pistol, pistol, revolver, drum, drum);
-            Outfit(enemy, "capanga", Swatch.White, Swatch.ClothBlack);
+            Outfit(enemy, "capanga", Swatch.ClothBlack, Swatch.ClothBlack);
             Effects(enemy, HitVfx("CapangaAcerto", Swatch.Blood, Swatch.Red), SaveVfx(DeathVfx("CapangaMorte", Swatch.ClothBlack, Swatch.Blood, 18, 0.2f, 5f), 0.9f));
             SaveEnemy(enemy, "Capanga");
         }
@@ -127,7 +127,7 @@ namespace Ilhado.EditorTools
             if (animator.visual != null) animator.visual.localScale *= heavyScale;
             animator.strideLength *= heavyScale;
             animator.voicePitch = 0.82f;
-            Outfit(enemy, "capanga_pesado", Swatch.ClothBlack, Swatch.ClothBlack);
+            Outfit(enemy, "capanga_pesado", Swatch.RootDark, Swatch.ClothBlack);
             Effects(enemy, HitVfx("CapangaPesadoAcerto", Swatch.Blood, Swatch.MetalLight), SaveVfx(DeathVfx("CapangaPesadoMorte", Swatch.RootDark, Swatch.Blood, 24, 0.24f, 5f), 0.9f));
             SaveEnemy(enemy, "CapangaPesado");
         }
@@ -141,7 +141,7 @@ namespace Ilhado.EditorTools
             rifle.aimSound = SfxId.BoltCycle;
             rifle.muzzleOffset = new Vector3(0.16f, 1.42f, 0.9f);
             enemy.guns = Guns(rifle);
-            Outfit(enemy, "capanga_atirador", Swatch.ClothBlack, Swatch.SlateDark);
+            Outfit(enemy, "capanga_atirador", Swatch.CharFurDark, Swatch.SlateDark);
             GameObject glint = BuildKit.NewObject("BrilhoMira", enemy.transform, Layers.enemy);
             glint.transform.localPosition = new Vector3(0.16f, 1.52f, 0.62f);
             BuildKit.AddMesh(glint, SaveMesh(GlintKit(), "CapangaBrilhoMira"), glow, false);

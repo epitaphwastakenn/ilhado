@@ -1273,7 +1273,7 @@ namespace Ilhado
                 return;
             }
             float ground = terrain.GetHeight(position.x, position.z);
-            if (position.y > ground - 4f) return;
+            if (position.y > ground - 4f || camp is CastleGarrison && isGrounded) return;
             Place(new Vector3(position.x, Mathf.Max(ground, terrain.WaterLevelAt(position.x, position.z)) + 0.3f, position.z));
         }
 

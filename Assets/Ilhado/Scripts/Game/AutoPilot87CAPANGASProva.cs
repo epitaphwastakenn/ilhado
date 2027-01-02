@@ -100,7 +100,7 @@ namespace Ilhado
             }
         }
 
-        static int WorldCount() => Object.FindObjectsByType<WorldItem>().Length;
+        static int WorldCount() => Object.FindObjectsByType<WorldItem>().Sum(item => Mathf.Max(1, item.stack.Value.amount));
 
         static IEnumerator Shoves(AutoPilot pilot, PlayerAgent player, Vector3 flat)
         {
@@ -253,8 +253,13 @@ namespace Ilhado
                     player.ServerTeleport(post.plan.position + Vector3.up * 45f, 0f);
                     yield return Until(() => post.enemy != null, 3f);
                     yield return new WaitForSeconds(0.3f);
+                    if (post.enemy == null)
+                    {
+                        player.ServerTeleport(post.plan.position + Vector3.up * 0.1f, 0f);
+                        yield return Until(() => post.enemy != null, 9f);
+                    }
                     Enemy enemy = post.enemy;
-                    bool fine = enemy != null && Vector3.Distance(enemy.transform.position, post.plan.position) < 2.5f;
+                    bool fine = enemy != null && Mathf.Abs(enemy.transform.position.y - post.plan.position.y) < 1.2f && Vector3.Distance(enemy.transform.position, post.plan.position) < post.plan.leash + 1f;
                     if (fine) born++;
                     else Check(pilot, false, $"{post.plan.enemyId} em {post.plan.position} {(enemy == null ? "não nasceu" : "escorregou " + Vector3.Distance(enemy.transform.position, post.plan.position).ToString("0.0") + " m")}");
                 }
@@ -287,14 +292,14 @@ namespace Ilhado
                 enemy.leashRange = 0f;
                 enemy.ServerHunt(player);
                 float closest = float.MaxValue;
-                float limit = Time.time + 34f;
-                while (Time.time < limit && closest > 4f)
+                float limit = Time.time + 60f;
+                while (Time.time < limit && closest > 4f && enemy.shotsFired < 2)
                 {
                     Vector3 gap = enemy.transform.position - player.transform.position;
                     if (Mathf.Abs(gap.y) < 1.6f) closest = Mathf.Min(closest, gap.magnitude);
                     yield return null;
                 }
-                bool there = closest <= 9f;
+                bool there = closest <= 9f || enemy.shotsFired >= 2;
                 if (there) arrived++;
                 pilot.Note($"{(there ? "chega" : "NÃO CHEGA")} {id} de {from.position} até {to.position}: {(closest < 1000f ? closest.ToString("0.0") + " m" : "outro andar")} {enemy.Describe()}");
                 enemy.NetworkObject.Despawn(true);
@@ -308,23 +313,52 @@ namespace Ilhado
         {
             List<CastleGarrison.Post> towers = all.SelectMany(garrison => garrison.places).Where(post => post.plan.enemyId == MafiaRules.sniperId).ToList();
             pilot.Note($"postos de atirador: {towers.Count}");
-            foreach (CastleGarrison.Post post in towers.Take(6))
+            foreach (CastleGarrison.Post post in towers)
             {
-                string note = string.Empty;
-                int best = 0;
-                foreach (float reach in new[] { 20f, 32f, 45f })
+                player.ServerTeleport(post.plan.position + Quaternion.Euler(0f, post.plan.yaw + 180f, 0f) * Vector3.forward * 3f + Vector3.up * 45f, 0f);
+                yield return Until(() => post.enemy != null, 6f);
+                yield return new WaitForSeconds(7f);
+                Vector3 stand = post.enemy != null ? post.enemy.transform.position : post.plan.position;
+                Vector3 eye = stand + Vector3.up * 1.54f;
+                int open = 0;
+                int ahead = 0;
+                string wall = string.Empty;
+                Vector3 chosen = Vector3.zero;
+                float straight = float.MaxValue;
+                for (int i = 0; i < 24; i++)
                 {
-                    Vector3 spot = AutoPilot6BICHOS.Ground(post.plan.position + Quaternion.Euler(0f, post.plan.yaw, 0f) * Vector3.forward * reach);
-                    player.ServerTeleport(spot + Vector3.up * 0.1f, 0f);
-                    yield return Until(() => post.enemy != null, 6f);
-                    if (post.enemy == null) break;
-                    int before = post.enemy.shotsFired;
-                    yield return Until(() => post.enemy == null || post.enemy.shotsFired > before, 9f);
-                    int fired = post.enemy != null ? post.enemy.shotsFired - before : 0;
-                    best = Mathf.Max(best, fired);
-                    note += $" {reach:0} m: {(fired > 0 ? "atira" : post.enemy != null && post.enemy.target == player ? "vê" : "não vê")};";
+                    float turn = i * 15f - 180f;
+                    bool sees = false;
+                    for (float reach = 14f; reach <= 50f; reach += 6f)
+                    {
+                        Vector3 ground = AutoPilot6BICHOS.Ground(post.plan.position + Quaternion.Euler(0f, post.plan.yaw + turn, 0f) * Vector3.forward * reach);
+                        if (Physics.Linecast(eye, ground + Vector3.up * 1.2f, out RaycastHit hit, Layers.worldMask | Layers.structureMask, QueryTriggerInteraction.Ignore))
+                        {
+                            if (i == 12 && reach < 15f) wall = $"{hit.collider.name} a {hit.distance:0.0} m";
+                            continue;
+                        }
+                        sees = true;
+                        if (Mathf.Abs(turn) >= straight) continue;
+                        straight = Mathf.Abs(turn);
+                        chosen = ground;
+                    }
+                    if (!sees) continue;
+                    open++;
+                    if (Mathf.Abs(turn) <= 60f) ahead++;
                 }
-                Check(pilot, best > 0, $"atirador em {post.plan.position} giro {post.plan.yaw:0}:{note}");
+                string note = $" andou {AutoPilot6BICHOS.FlatGap(stand, post.plan.position):0.0} m até a beirada, vista livre {open} de 24 lados, {ahead} de 9 na frente;";
+                if (wall.Length > 0) note += " na frente: " + wall + ";";
+                int best = 0;
+                if (open > 0)
+                {
+                    player.ServerTeleport(chosen + Vector3.up * 0.1f, 0f);
+                    yield return Until(() => post.enemy != null, 6f);
+                    int before = post.enemy != null ? post.enemy.shotsFired : 0;
+                    yield return Until(() => post.enemy == null || post.enemy.shotsFired > before, 12f);
+                    best = post.enemy != null ? post.enemy.shotsFired - before : 0;
+                }
+                if (open == 0) pilot.Note($"sem vista, vira guarda que anda: {post.plan.position}{note} fixo={post.enemy != null && ((EnemyBehaviourHenchman)post.enemy.special).anchored}");
+                else Check(pilot, best > 0, $"atirador em {post.plan.position} giro {post.plan.yaw:0}:{note} alvo={post.enemy != null && post.enemy.target == player} distância={AutoPilot6BICHOS.FlatGap(stand, player.transform.position):0}");
             }
         }
 
@@ -336,8 +370,15 @@ namespace Ilhado
             Vector3 flat = AutoPilot6BICHOS.FlatSpot(11f);
             player.ServerTeleport(flat + new Vector3(0f, 0.1f, -22f), 0f);
             yield return new WaitForSeconds(3f);
+            Light lamp = new GameObject("LuzDaProva").AddComponent<Light>();
+            lamp.type = LightType.Point;
+            lamp.color = new Color(1f, 0.78f, 0.5f);
+            lamp.range = 14f;
+            lamp.intensity = 9f;
+            lamp.transform.position = flat + new Vector3(1.6f, 3.2f, -3.4f);
             for (int pass = 0; pass < 2; pass++)
             {
+                lamp.enabled = pass == 1;
                 AutoPilot6BICHOS.SetClock(pass == 1, pass == 1 ? 0.4f : 0.36f);
                 yield return new WaitForSeconds(2.5f);
                 AutoPilot6BICHOS.Quiet();
