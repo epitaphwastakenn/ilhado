@@ -114,7 +114,7 @@ def baleeiro_gelo():
     for x, z, g in ((11, -6, 90), (-12, 5, -90), (9, 14, 30)): o.posto(x, z, g, 'bicho', 16)
     o.poe('pesca_gelo', 14, -12, 30)
     o.ponto(None, 'saque', 'Outdoor', 13.2, gelo_y(13.2, -9.4) + 0.02, -9.4, 0)
-    desce_agua(o, 20, 18.2, 48, 0.5, w=2.0, lado='WoodDark')
+    desce_agua(o, 22.1, 19.9, 48, 0.5, w=2.0, lado='WoodDark')
     o.ponto(None, 'veiculo', 'barco', 31, 0, 12, 20)
     olhares(o, ('chegada', (27, 5, -26), (0, 6, 0), 24), ('rombo', (13, 2.4, -6), (2, 2, -3.6), 20), ('proa', (-12, 2.6, -25), (0, 5, -8), 22), ('conves_', (-3, 6.2, -11), (1, 5.4, 6), 18))
     o.termina()

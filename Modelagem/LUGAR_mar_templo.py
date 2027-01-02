@@ -5,22 +5,24 @@ def templo_raso():
     o = Obra('templo_raso', 'MAR/', 'Templo da Maré')
     tona(o, 0.0, 32, 6)
     o.alcance = 38
-    cor = dict(fora='castelo', te=0.7)
+    areia_ = dict(base='Sandstone', tons=('Sandstone', 'SandstoneDark', 'DesertSandDark'), raros=('MossRock', 'DesertSandDark'), topo='Sandstone', moldura='SandstoneDark', vao='SandstoneDark')
+    estilos['ruina_mar'], estilos['ruina_mar_dentro'] = dict(estilos['castelo'], **areia_), dict(estilos['sala'], **areia_)
+    cor = dict(fora='ruina_mar', te=0.7)
     c = o.corpo('templo', 0, 0, 0, **cor)
-    pedra_ = dict(piso='laje', parede='sala', teto='SandstoneDark')
-    patio = c.sala('patio', -10, 10, -4, 16, -1.1, ceu=True, piso='laje', laje=0.7, fundo=6)
+    pedra_ = dict(piso='laje', parede='ruina_mar_dentro', teto='SandstoneDark')
+    patio = c.sala('patio', -10, 10, -4, 16, -0.6, ceu=True, piso='laje', laje=0.7, fundo=6)
     c.sala('terraco', -10, 10, -9.0, -4.0, 1.0, ceu=True, piso='laje', laje=0.6, fundo=8)
     san = c.sala('santuario', -6, 6, -19.5, -9.7, 1.0, 5.2, laje=0.7, fundo=1, **pedra_)
     cri = c.sala('cripta', -6, 6, -19.5, -9.7, -4.6, 4.9, laje=0.8, **pedra_)
     c.sala('soleira', -3.2, 3.2, -24, -20.2, -4.6, ceu=True, piso='laje', laje=0.6, fundo=3)
     cri.luz(0, 3.9, -14.6, 'LumeTeal', 11, 2.4)
     c.sala('telhado', -6.7, 6.7, -20.2, -9.0, 6.9, ceu=True, piso='laje', laje=0.7)
-    c.parapeito(c.salas['telhado'], 0.9, 0.5, 1.2)
+    c.parapeito(c.salas['telhado'], 0.7, 0.6)
     c.abre('santuario', 'terraco', 'n', 0, 4.2, 4.2, 'arco')
     c.abre('cripta', 'fora', 's', 0, 3.0, 2.8, 'vao')
     for l in 'lo':
         c.janela('santuario', l, -14.6, 1.6, 2.2, 1.6, 'vazia')
-    c.escada('patio', 'terraco', 0, -0.9, 's', 6.0, material='pedra', guarda=None)
+    c.escada('patio', 'terraco', 0, -1.7, 's', 6.0, material='pedra', guarda=None)
     c.vazio(-4.9, -2.1, -18.6, -15.8, 0.2, 1.1, c.salas['cripta'])
     bolsa_de_ar(o, 'cripta', -5.9, 5.9, -19.4, -9.8, -1.5, 0.3, c)
 
@@ -42,7 +44,7 @@ def templo_raso():
             b.k.tijolo(s * 8.6 - 0.8, 5.8, z0 - 0.9, s * 8.6 + 0.8, 6.1, z1 + 0.9, 'SandstoneDark')
             b.solido(s * 8.6 - 0.7, 5.1, z0 - 0.8, s * 8.6 + 0.7, 6.1, z1 + 0.8)
         for x, z, g, t in ((-3.6, 8.5, 64, 4.4), (4.6, 12.4, 20, 3.2)):
-            with b.frame(x, -0.66, z, g):
+            with b.frame(x, -0.14, z, g):
                 anel = lambda r, v: [(math.cos(math.tau * j / 12) * r, math.sin(math.tau * j / 12) * r, v) for j in range(12)]
                 b.k.rings([anel(r, v) for r, v in ((0.44, 0), (0.48, 0.1), (0.52, t * 0.5), (0.5, t - 0.1), (0.42, t))], lambda i, j: 'MossRock' if j % 4 == 0 else 'Sandstone', (True, True))
                 b.solido(-0.42, -0.42, 0, 0.42, 0.42, t)
@@ -85,7 +87,7 @@ def templo_raso():
     san.posto(2.6, -13.4, 0, 'bicho', 10)
     c.salas['terraco'].saque(8, -6, 'Outdoor')
     patio.saque(-5.5, 12, 'Outdoor')
-    desce_agua(o, 0, 16, 0, -1.1, ate=-2.4, w=5, cor='Sandstone', lado='SandstoneDark', guarda=False)
+    desce_agua(o, 0, 16, 0, -0.6, ate=-2.4, w=5, cor='Sandstone', lado='SandstoneDark', guarda=False)
     o.ponto(None, 'veiculo', 'barco', 0, 0, 24, 180)
     jardim(o, [(12.5, -5.9, -14), (-15, -5.9, 14), (15, -5.9, 18), (-3, -5.9, -25)], 'fundo', 1.2, 2)
     cabo_guia(o, [(0, -0.3, -26), (0.9, -2.4, -20.8), (1.0, -2.2, -14)])

@@ -58,6 +58,12 @@ class Rotas:
         volta = dijkstra(self.g.T.tocsr(), indices=fora, min_only=True)
         self.vale = np.isfinite(ida) & np.isfinite(volta)
         frente = fora[self.vale[fora]]
+        nado = m.do_mar(y)
+        if len(nado):
+            from scipy.sparse.csgraph import connected_components
+            grupo = connected_components(self.g, True, 'strong')[1]
+            seco = np.bincount(grupo[y > y[nado].max() + 0.3], minlength=grupo.max() + 1)
+            frente = nado[grupo[nado] == grupo[nado][np.argmax(seco[grupo[nado]])]]
         self.entrada = int(frente[np.argmin(np.hypot(x[frente], z[frente] - z[frente].max()))])
 
     def perto(self, p, r, dy, longe=0.0):
