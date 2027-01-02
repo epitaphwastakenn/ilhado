@@ -164,7 +164,8 @@ class Mapa:
                 y = q[0][1] - (n[0] * (x - q[0][0]) + n[2] * (z - q[0][2])) / n[1]
                 cols.append((I * self.nz + J)[ok])
                 macico = p.campos[1].startswith('chao')
-                lo.append(np.minimum(y[ok] - 0.1, solo[I[ok], J[ok]] - 0.3) if macico else y[ok] - 0.1)
+                solo_ = solo[I[ok], J[ok]]
+                lo.append(np.where(solo_ > y[ok] - 8, np.minimum(y[ok] - 0.1, solo_ - 0.3), y[ok] - 0.1) if macico else y[ok] - 0.1)
                 hi.append(y[ok])
                 I, J, y = I[ok], J[ok], y[ok]
                 if abs(n[1]) > 0.35 * np.linalg.norm(n): gordos += [((I + i) * self.nz + J + j, lo[-1], y) for i, j in disco]

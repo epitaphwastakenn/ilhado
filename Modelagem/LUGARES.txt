@@ -120,6 +120,11 @@ ILHA/posto_mare_alta LUGAR_ilha_postos.py posto_mare_alta
 ILHA/posto_estrada LUGAR_ilha_postos.py posto_estrada
 ILHA/posto_ze LUGAR_ilha_ze.py posto_ze
 ILHA/balneario LUGAR_ilha_balneario.py balneario
+# TUNDRA: Rede Aurora e retransmissores (T_ANTENAS)
+TUNDRA/rede_aurora LUGAR_tundra_antenas.py rede_aurora
+TUNDRA/retransmissor_a LUGAR_tundra_retransmissores.py retransmissor_a
+TUNDRA/retransmissor_b LUGAR_tundra_retransmissores.py retransmissor_b
+TUNDRA/retransmissor_c LUGAR_tundra_retransmissores.py retransmissor_c
 # TUNDRA: fazendas (T_CAMPO)
 TUNDRA/fazenda_geada LUGAR_tundra_fazendas.py fazenda_geada
 TUNDRA/sitio_do_alce LUGAR_tundra_fazendas.py sitio_do_alce
