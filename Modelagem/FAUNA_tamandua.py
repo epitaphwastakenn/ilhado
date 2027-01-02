@@ -123,7 +123,7 @@ f.clip('comer', 3.0, [f.chao(p, 0, lift) for p in eats], True)
 
 def descansar(t):
     b = onda(t, 2)
-    return Pose((0, -0.3 + 0.004 * b, 0), {**f.pisca(1), 'pescoco': (-2 + b, 36, 0), 'cabeca': (-8, 30, 0), 'cauda1': (4, 30, 86), 'cauda2': (6, 0, 0), 'cauda3': (8 + 2 * b, 0, 0)}, **esfinge(0.16, 0.1, -60, 0.03))
+    return Pose((0, -0.3 + 0.004 * b, 0), {**f.pisca(1), 'pescoco': (-2 + b, 36, 0), 'cabeca': (-8, 30, 0), 'cauda1': (-9, 30, 86), 'cauda2': (6, 0, 0), 'cauda3': (8 + 2 * b, 0, 0)}, **esfinge(0.16, 0.1, -60, 0.03))
 
 
 f.clip('descansar', 6.0, f.deita([descansar(i / 44) for i in range(44)]), True)
