@@ -37,6 +37,7 @@ namespace Ilhado
         float unit = 1f;
 
         public float girth { get; private set; }
+        public float speck => 1f / inner;
         public float slide { get; set; }
         public float low => region.low;
         public float high => region.high;

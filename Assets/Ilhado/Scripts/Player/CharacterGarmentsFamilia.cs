@@ -9,6 +9,7 @@ namespace Ilhado
         public const int familyPants = 21;
         public const int familyCuff = 40;
         public const float coatHem = 0.43f;
+        public const float coatHip = 0.8f;
         public const float coatCuff = 0.86f;
 
         public static bool WearsCoat(in CharacterWear wear) => wear.vest == familyCoat;
@@ -23,7 +24,7 @@ namespace Ilhado
     {
         static readonly Vector3 chalk = new Vector3(206f, 212f, 224f);
 
-        public static Color32 Pinstripe(float across, float girth, Vector3 cloth)
+        public static Color32 Pinstripe(float across, float girth, float speck, Vector3 cloth)
         {
             const float torsoGirth = 1f;
             const float ironed = 0.0047f;
@@ -32,7 +33,10 @@ namespace Ilhado
             Vector3 tone = cloth;
             if (!torso && Mathf.Abs(across) < ironed) tone *= 1.32f;
             else if (!torso && across >= ironed && across < ironed * 2f) tone *= 0.8f;
-            if (Mathf.Repeat(across * count + count * 0.5f + 0.5f, 1f) < 0.125f) tone = Vector3.Lerp(tone, chalk, 0.5f);
+            float half = Mathf.Min(0.49f, speck * count * 0.5f);
+            float at = Mathf.Repeat(across * count + count * 0.5f + 0.5f + half, 1f) - half;
+            float seen = Mathf.Max(0f, Mathf.Min(at + half, 0.125f) - Mathf.Max(at - half, 0f)) / (half * 2f);
+            tone = Vector3.Lerp(tone, chalk, 0.5f * Mathf.Min(1f, seen));
             return new Color32((byte)Mathf.Clamp(tone.x, 0f, 255f), (byte)Mathf.Clamp(tone.y, 0f, 255f), (byte)Mathf.Clamp(tone.z, 0f, 255f), 255);
         }
     }
@@ -44,8 +48,9 @@ namespace Ilhado
             Vector3 cloth = ClothWeave.Tone(tint);
             float girth = canvas.girth;
             const float collarFrom = 1.3f;
-            const float collarHalf = 0.1f;
-            canvas.Dye((across, along, under) => along > collarFrom && Mathf.Abs(across) * girth < collarHalf ? under : ClothWeave.Pinstripe(across, girth, cloth), from, to);
+            const float collarHalf = 0.04f;
+            float speck = canvas.speck;
+            canvas.Dye((across, along, under) => along > collarFrom && Mathf.Abs(across) * girth < collarHalf ? under : ClothWeave.Pinstripe(across, girth, speck, cloth), from, to);
         }
 
         static void CoatArm(in CharacterWear wear, bool view)
@@ -59,10 +64,12 @@ namespace Ilhado
     {
         void UnderCoat(int start, int first, in CharacterWear wear)
         {
+            const float shoulderLow = 1.2f;
+            const float shoulderOut = 0.19f;
             float cuff = wear.shirt == CharacterGarments.familyShirt ? CharacterGarments.coatCuff : 0f;
-            Cut(start, first, index => positions[index].y > cuff && OnArm(index));
+            Cut(start, first, index => positions[index].y > cuff && OnArm(index) || positions[index].y > shoulderLow && Mathf.Abs(positions[index].x) > shoulderOut);
             if (wear.shirt == CharacterGarments.poncho) Cut(start, first, index => positions[index].y < 1.3f && (positions[index].z < 0f || Mathf.Abs(positions[index].x) > openHalf));
-            Squeeze(start, CharacterGarments.coatHem, 0.94f);
+            Squeeze(start, CharacterGarments.coatHem, 0.94f, CharacterGarments.coatHip);
             for (int i = start; i < vertexCount; i++) Tighten(i);
         }
 
