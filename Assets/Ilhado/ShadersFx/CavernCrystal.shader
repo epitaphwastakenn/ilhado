@@ -26,6 +26,7 @@ Shader "Ilhado/CavernCrystal"
             #pragma target 3.5
             #pragma vertex CavernVert
             #pragma fragment CavernFrag
+            #pragma multi_compile_fragment _ LOD_FADE_CROSSFADE
             #pragma multi_compile_instancing
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
@@ -68,6 +69,7 @@ Shader "Ilhado/CavernCrystal"
             #pragma target 3.5
             #pragma vertex CavernDepthVert
             #pragma fragment CavernDepthFrag
+            #pragma multi_compile_fragment _ LOD_FADE_CROSSFADE
             #pragma multi_compile_instancing
             #define CAVERN_GEM 1
             #include "CavernFlora.hlsl"

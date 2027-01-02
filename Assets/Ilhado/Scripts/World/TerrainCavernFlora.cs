@@ -160,11 +160,12 @@ namespace Ilhado
             if (prefab == null) return null;
             featureCount++;
             if (scatterBackdrop) return null;
+            Soften(prefab, far != null);
             ResourceNode node = PlaceInstance(prefab, position, rotation, scale, featureNodes + featureCount);
             Transform instance = propsRoot.GetChild(propsRoot.childCount - 1);
             Matrix4x4 place = Matrix4x4.TRS(position, rotation, scale);
             if (lume != null) lume.Add(prefab.GetComponent<LumeBody>(), place, node);
-            if (far != null) farForest.Add(far, cavernFlora.flora, place, node);
+            if (far != null) farForest.Add(far, cavernFlora.flora, place, node, SeatOf(prefab, instance));
             else KeepCover(instance);
             return instance;
         }

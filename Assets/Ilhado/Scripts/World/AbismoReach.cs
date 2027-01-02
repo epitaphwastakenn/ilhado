@@ -91,8 +91,8 @@ namespace Ilhado
                 if (layer.dusk) wanted &= night && plain > layer.near + (layer.shown ? 0f : slack);
                 if (wanted == layer.shown) continue;
                 layer.shown = wanted;
-                layer.renderer.enabled = wanted;
-                if (layer.other != null) layer.other.enabled = !wanted;
+                VistaFade.Show(layer.renderer, wanted);
+                if (layer.other != null) VistaFade.Show(layer.other, !wanted, true);
             }
         }
     }

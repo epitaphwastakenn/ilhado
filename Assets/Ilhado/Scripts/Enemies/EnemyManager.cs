@@ -474,7 +474,8 @@ namespace Ilhado
             TerrainGenerator terrain = Game.terrain;
             if (terrain == null || !terrain.isGenerated) return false;
             float keepAway = roamerMinDistance * 0.7f;
-            int attempts = terrain.hasCeiling ? 32 : 16;
+            int attempts = terrain.hasCeiling ? 32 : 20;
+            bool found = false;
             for (int attempt = 0; attempt < attempts; attempt++)
             {
                 if (!terrain.TrySpawnPoint(around, roamerMinDistance, roamerMaxDistance, out Vector3 point)) continue;
@@ -483,7 +484,24 @@ namespace Ilhado
                 if (Game.pois != null && Game.pois.IsSafeZone(point) || Deadzone.Contains(point, zoneClearance + 3.5f)) continue;
                 if (NearAnyPlayer(point, keepAway) || Game.building != null && Game.building.IsBuiltNear(point, 6f)) continue;
                 spot = point;
-                return true;
+                if (!SeenByAnyone(point)) return true;
+                found = true;
+            }
+            return found;
+        }
+
+        static bool SeenByAnyone(Vector3 point)
+        {
+            Vector3 chest = point + Vector3.up * 1.2f;
+            List<PlayerAgent> players = Game.players;
+            for (int i = 0; i < players.Count; i++)
+            {
+                PlayerAgent player = players[i];
+                if (player == null || !player.isAlive) continue;
+                Vector3 eye = player.transform.position + Vector3.up * 1.6f;
+                Vector3 toward = chest - eye;
+                if (Vector3.Dot(toward.normalized, player.transform.forward) < 0.45f) continue;
+                if (!Physics.Linecast(eye, chest, Layers.worldMask | Layers.defaultMask, QueryTriggerInteraction.Ignore)) return true;
             }
             return false;
         }

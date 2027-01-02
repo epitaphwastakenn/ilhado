@@ -165,6 +165,7 @@ namespace Ilhado
             lodGroup.RecalculateBounds();
             float threshold = Mathf.Clamp(assumedLodBias * lodGroup.size / (referenceViewSpan * bucket.cullDistance), 0.002f, 0.95f);
             lodGroup.SetLODs(new[] { new LOD(threshold, new Renderer[] { chunkRenderer }) });
+            VistaFade.Soften(lodGroup);
             if (loose) looseChunks.Add(new LooseChunk { holder = chunk, mesh = mesh });
             else
             {

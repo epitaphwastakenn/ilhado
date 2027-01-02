@@ -286,6 +286,7 @@ namespace Ilhado
                 if (behaviour != null) behaviour.ServerBegin();
             }
             if (animator != null) animator.OnSpawned();
+            VistaFade.Enter(gameObject);
         }
 
         public override void OnNetworkDespawn()

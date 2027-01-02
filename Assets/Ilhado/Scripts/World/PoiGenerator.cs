@@ -22,7 +22,9 @@ namespace Ilhado
         public GameObject torchPrefab;
         public float safeZoneRadius = 25f;
         public float spawnCampDistance = 45f;
-        const float detailCull = 0.09f;
+        const float detailPerSize = 8f;
+        const float detailShortest = 40f;
+        const float detailLongest = 90f;
         const float stainedAlpha = 0.5f;
         const float pieceSize = 48f;
         const int pieceAbove = 30000;
@@ -933,7 +935,8 @@ namespace Ilhado
             var group = holder.AddComponent<LODGroup>();
             group.localReferencePoint = Vector3.zero;
             group.size = size;
-            group.SetLODs(new[] { new LOD(detailCull, new Renderer[] { meshRenderer }) });
+            group.SetLODs(new[] { new LOD(Mathf.Clamp(size / (0.839f * Mathf.Clamp(size * detailPerSize, detailShortest, detailLongest)), 0.01f, 0.9f), new Renderer[] { meshRenderer }) });
+            VistaFade.Soften(group);
         }
 
         static void AlignBottom(GameObject instance, float floor)

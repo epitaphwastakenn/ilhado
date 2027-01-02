@@ -41,7 +41,8 @@ namespace Ilhado
             }
         }
 
-        const float reach = 170f;
+        const float reach = 210f;
+        const float growRoom = 45f;
         const float shadowReach = 42f;
         const float swayReach = 48f;
         const float popSeconds = 0.45f;
@@ -112,13 +113,14 @@ namespace Ilhado
                 bool wet = tile.Has(FarmMark.Wet);
                 Mesh soil = bed ? wet ? library.soilWet : library.soilDry : FarmSoil.Shape(tile.id, wet);
                 Quaternion lie = bed || tile.id % 2 == 0 ? turn : turn * Quaternion.Euler(0f, 180f, 0f);
-                Put(soil, Matrix4x4.TRS(tile.spot, lie, new Vector3(1f, Mathf.Lerp(0.2f, 1f, rise), 1f)), close, library.plant);
+                float grow = Mathf.SmoothStep(0f, 1f, (reach - away) / growRoom);
+                Put(soil, Matrix4x4.TRS(tile.spot, lie, new Vector3(grow, Mathf.Lerp(0.2f, 1f, rise) * grow, grow)), close, library.plant);
                 if (tile.crop == 0) continue;
-                float size = Size(tile);
+                float size = Size(tile) * grow;
                 float pop = Mathf.Clamp01((Time.time - look.changed) / popSeconds);
                 if (pop < 1f) size *= Mathf.Max(0.05f, OutBack(pop));
                 Matrix4x4 place = Matrix4x4.TRS(tile.spot, turn, Vector3.one * size);
-                if (away < swayReach) Sway(ref place, tile, feet, gust);
+                if (away < swayReach) Sway(ref place, tile, feet, gust * Mathf.Clamp01((swayReach - away) / 12f));
                 Put(library.Crop(tile.crop, tile.stage), place, close, library.plant);
                 Put(library.Glow(tile.crop, tile.stage), place, false, library.glow);
             }

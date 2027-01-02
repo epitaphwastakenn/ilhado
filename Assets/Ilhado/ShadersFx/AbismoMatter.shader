@@ -26,6 +26,7 @@ Shader "Ilhado/AbismoMatter"
             #pragma target 3.5
             #pragma vertex MatterVert
             #pragma fragment MatterFrag
+            #pragma multi_compile_fragment _ _VISTA_FADE
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHTS
@@ -64,6 +65,7 @@ Shader "Ilhado/AbismoMatter"
             #pragma target 3.5
             #pragma vertex MatterDepthVert
             #pragma fragment MatterDepthFrag
+            #pragma multi_compile_fragment _ _VISTA_FADE
             #include "AbismoMatter.hlsl"
             ENDHLSL
         }

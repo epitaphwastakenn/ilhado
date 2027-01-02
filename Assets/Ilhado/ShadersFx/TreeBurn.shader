@@ -25,6 +25,7 @@ Shader "Ilhado/TreeBurn"
             #pragma target 3.5
             #pragma vertex FloraVert
             #pragma fragment FloraFrag
+            #pragma multi_compile_fragment _ LOD_FADE_CROSSFADE
             #pragma multi_compile_instancing
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
@@ -67,6 +68,7 @@ Shader "Ilhado/TreeBurn"
             #pragma target 3.5
             #pragma vertex FloraVert
             #pragma fragment FloraDepthFrag
+            #pragma multi_compile_fragment _ LOD_FADE_CROSSFADE
             #pragma multi_compile_instancing
             #define FLORA_TREE 1
             #include "FxFlora.hlsl"

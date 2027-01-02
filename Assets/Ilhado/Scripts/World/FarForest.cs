@@ -10,12 +10,16 @@ namespace Ilhado
         {
             public readonly List<CombineInstance> instances = new List<CombineInstance>();
             public readonly List<ResourceNode> nodes = new List<ResourceNode>();
+            public readonly List<Vector4> seats = new List<Vector4>();
+            public float nearest = float.MaxValue;
+            public bool hidden;
             public MeshFilter filter;
             public Mesh mesh;
             public int signature;
             public MeshRenderer renderer;
-            public LODGroup group;
             public Region region;
+            public Vector3 middle;
+            public float radius;
         }
 
         sealed class Region
@@ -36,9 +40,18 @@ namespace Ilhado
         const int regionSide = 3;
         const float regionRoom = 50f;
         const float regionSlack = 12f;
+        const float handing = 0.84f;
+        const int seatChannel = 3;
+        const string farShader = "VistaArvore";
+        const string farKeyword = "_VISTA_FAR";
+        const float patience = 0.8f;
+
+        static readonly int treesId = Shader.PropertyToID("_VistaTrees");
 
         readonly List<Chunk> chunks = new List<Chunk>();
         readonly List<CombineInstance> active = new List<CombineInstance>();
+        readonly List<Vector4> seated = new List<Vector4>();
+        readonly List<Vector4> spread = new List<Vector4>();
         readonly List<Region> regions = new List<Region>();
         Region[] regionGrid;
         Chunk[] grid;
@@ -47,12 +60,18 @@ namespace Ilhado
         float handover;
         Material material;
         int cursor;
+        float reachNow;
+        float reachNext;
+        float askedAt;
+        Vector3 lastEye;
+        Material dressed;
 
         public int chunkCount => chunks.Count;
         public int treeCount { get; private set; }
         public int rebuildCount { get; private set; }
 
         public static FarForest current { get; private set; }
+        public static bool isSeated => current != null && current.dressed != null;
 
         void OnEnable() => current = this;
 
@@ -71,10 +90,10 @@ namespace Ilhado
             regionGrid = grouped ? new Region[wide * wide] : null;
         }
 
-        public void Add(Mesh mesh, Material sharedMaterial, Matrix4x4 matrix, ResourceNode node)
+        public void Add(Mesh mesh, Material sharedMaterial, Matrix4x4 matrix, ResourceNode node, Vector4 seat = default)
         {
             if (grid == null || mesh == null) return;
-            if (material == null) material = sharedMaterial;
+            if (material == null) material = Dress(sharedMaterial);
             Vector3 position = matrix.GetColumn(3);
             int cx = Mathf.Clamp(Mathf.FloorToInt((position.x - gridOrigin) / chunkSize), 0, gridSize - 1);
             int cz = Mathf.Clamp(Mathf.FloorToInt((position.z - gridOrigin) / chunkSize), 0, gridSize - 1);
@@ -89,7 +108,26 @@ namespace Ilhado
             }
             chunk.instances.Add(new CombineInstance { mesh = mesh, transform = matrix });
             chunk.nodes.Add(node);
+            chunk.seats.Add(seat);
+            chunk.nearest = Mathf.Min(chunk.nearest, seat.w);
             treeCount++;
+        }
+
+        Material Dress(Material shared)
+        {
+            if (shared == null) return null;
+            if (shared.shader.keywordSpace.FindKeyword(farKeyword).isValid)
+            {
+                dressed = new Material(shared) { name = shared.name + " Longe" };
+                dressed.EnableKeyword(farKeyword);
+                return dressed;
+            }
+            Shader shader = Resources.Load<Shader>(farShader);
+            if (shader == null || !shared.HasProperty("_BaseMap")) return shared;
+            dressed = new Material(shader) { name = shared.name + " Longe" };
+            dressed.SetTexture("_BaseMap", shared.GetTexture("_BaseMap"));
+            dressed.SetColor("_BaseColor", shared.GetColor("_BaseColor"));
+            return dressed;
         }
 
         Region RegionAt(int x, int z, Chunk chunk)
@@ -123,12 +161,8 @@ namespace Ilhado
                 renderer.receiveShadows = true;
                 chunk.signature = Signature(chunk);
                 Rebuild(chunk);
-                var lodGroup = holder.AddComponent<LODGroup>();
-                chunk.group = lodGroup;
-                lodGroup.SetLODs(new[] { new LOD(0.9f, new Renderer[0]), new LOD(0.0001f, new Renderer[] { renderer }) });
-                lodGroup.RecalculateBounds();
-                float threshold = Mathf.Clamp(assumedLodBias * lodGroup.size / (referenceViewSpan * handover), 0.001f, 0.99f);
-                lodGroup.SetLODs(new[] { new LOD(threshold, new Renderer[0]), new LOD(0.0001f, new Renderer[] { renderer }) });
+                chunk.middle = renderer.bounds.center;
+                chunk.radius = renderer.bounds.extents.magnitude;
                 plan.Advance(2f);
                 yield return LoadPause.slice;
             }
@@ -171,6 +205,26 @@ namespace Ilhado
         public void Look(Camera view)
         {
             Vector3 eye = view.transform.position;
+            float span = QualitySettings.lodBias / (2f * Mathf.Max(0.01f, Mathf.Tan(view.fieldOfView * 0.5f * Mathf.Deg2Rad)));
+            if (span <= reachNow || (eye - lastEye).sqrMagnitude > 625f) reachNow = span;
+            else if (Mathf.Approximately(span, reachNext)) reachNow = Time.unscaledTime - askedAt > patience ? span : reachNow;
+            if (!Mathf.Approximately(span, reachNext)) askedAt = Time.unscaledTime;
+            reachNext = span;
+            lastEye = eye;
+            Shader.SetGlobalVector(treesId, new Vector4(reachNow, 0f, 0f, 0f));
+            for (int i = 0; i < chunks.Count; i++)
+            {
+                Chunk chunk = chunks[i];
+                bool hidden = chunk.region != null && chunk.region.far;
+                if (!hidden && chunk.nearest > 0f)
+                {
+                    float limitNear = chunk.nearest * reachNow * handing - chunk.radius;
+                    hidden = limitNear > 0f && (chunk.middle - eye).sqrMagnitude < limitNear * limitNear;
+                }
+                if (hidden == chunk.hidden) continue;
+                chunk.hidden = hidden;
+                chunk.renderer.enabled = !hidden;
+            }
             float limit = handover * QualitySettings.lodBias / assumedLodBias * referenceViewSpan / (2f * Mathf.Max(0.01f, Mathf.Tan(view.fieldOfView * 0.5f * Mathf.Deg2Rad))) + regionRoom;
             for (int i = 0; i < regions.Count; i++)
             {
@@ -184,7 +238,7 @@ namespace Ilhado
                 region.renderer.enabled = far;
                 for (int k = 0; k < region.chunks.Count; k++)
                 {
-                    region.chunks[k].group.enabled = !far;
+                    region.chunks[k].hidden = far;
                     region.chunks[k].renderer.enabled = !far;
                 }
             }
@@ -237,6 +291,7 @@ namespace Ilhado
         {
             region.stale = false;
             active.Clear();
+            seated.Clear();
             int vertexCount = 0;
             for (int i = 0; i < region.chunks.Count; i++) vertexCount += Collect(region.chunks[i]);
             Mesh mesh = Merge(vertexCount);
@@ -256,6 +311,7 @@ namespace Ilhado
                 CombineInstance instance = chunk.instances[i];
                 if (state == 2) instance.mesh = node.burntFarMesh;
                 active.Add(instance);
+                seated.Add(chunk.seats[i]);
                 vertexCount += instance.mesh.vertexCount;
             }
             return vertexCount;
@@ -265,7 +321,13 @@ namespace Ilhado
         {
             var mesh = new Mesh { name = "FlorestaDistante" };
             mesh.indexFormat = vertexCount > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16;
-            if (active.Count > 0) mesh.CombineMeshes(active.ToArray(), true, true, false);
+            if (active.Count > 0)
+            {
+                mesh.CombineMeshes(active.ToArray(), true, true, false);
+                spread.Clear();
+                for (int i = 0; i < active.Count; i++) for (int k = active[i].mesh.vertexCount; k > 0; k--) spread.Add(seated[i]);
+                mesh.SetUVs(seatChannel, spread);
+            }
             mesh.UploadMeshData(true);
             return mesh;
         }
@@ -273,6 +335,7 @@ namespace Ilhado
         void Rebuild(Chunk chunk)
         {
             active.Clear();
+            seated.Clear();
             Mesh mesh = Merge(Collect(chunk));
             Release(chunk.mesh);
             chunk.mesh = mesh;
@@ -290,6 +353,7 @@ namespace Ilhado
             chunks.Clear();
             for (int i = 0; i < regions.Count; i++) Release(regions[i].mesh);
             regions.Clear();
+            if (dressed != null) Destroy(dressed);
         }
 
         static void Release(Mesh mesh)

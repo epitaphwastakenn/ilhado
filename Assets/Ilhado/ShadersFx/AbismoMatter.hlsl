@@ -2,6 +2,7 @@
 #define ILHADO_ABISMO_MATTER
 
 #include "FxLit.hlsl"
+#include "VistaFade.hlsl"
 
 CBUFFER_START(UnityPerMaterial)
     float4 _BaseMap_ST;
@@ -91,6 +92,7 @@ MatterVaryings MatterVert(MatterInput v)
 
 half4 MatterFrag(MatterVaryings i) : SV_Target
 {
+    VistaDither(i.positionCS);
     half3 face = normalize(i.normalWS.xyz);
     half4 detail = SAMPLE_TEXTURE2D_ARRAY(_Detail, sampler_Detail, i.plan.xy, i.trait.x);
     half blotch = SAMPLE_TEXTURE2D_ARRAY(_Detail, sampler_Detail, i.plan.zw, 0).a;
@@ -141,6 +143,7 @@ float4 MatterDepthVert(MatterInput v) : SV_POSITION
 
 half4 MatterDepthFrag(float4 positionCS : SV_POSITION) : SV_Target
 {
+    VistaDither(positionCS);
     return positionCS.z;
 }
 

@@ -26,6 +26,7 @@ Shader "Ilhado/TownMatter"
             #pragma target 3.5
             #pragma vertex MatterVert
             #pragma fragment MatterFrag
+            #pragma multi_compile_fragment _ LOD_FADE_CROSSFADE
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHTS
@@ -66,6 +67,7 @@ Shader "Ilhado/TownMatter"
             #pragma target 3.5
             #pragma vertex MatterDepthVert
             #pragma fragment MatterDepthFrag
+            #pragma multi_compile_fragment _ LOD_FADE_CROSSFADE
             #define MATTER_PACKED
             #include "AbismoMatter.hlsl"
             ENDHLSL

@@ -25,7 +25,9 @@ Shader "Ilhado/CavernFlora"
             HLSLPROGRAM
             #pragma target 3.5
             #pragma vertex CavernVert
+            #pragma multi_compile_vertex _ _VISTA_FAR
             #pragma fragment CavernFrag
+            #pragma multi_compile_fragment _ LOD_FADE_CROSSFADE
             #pragma multi_compile_instancing
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
@@ -48,6 +50,7 @@ Shader "Ilhado/CavernFlora"
             HLSLPROGRAM
             #pragma target 3.5
             #pragma vertex CavernShadowVert
+            #pragma multi_compile_vertex _ _VISTA_FAR
             #pragma fragment CavernShadowFrag
             #pragma multi_compile_instancing
             #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
@@ -65,7 +68,9 @@ Shader "Ilhado/CavernFlora"
             HLSLPROGRAM
             #pragma target 3.5
             #pragma vertex CavernDepthVert
+            #pragma multi_compile_vertex _ _VISTA_FAR
             #pragma fragment CavernDepthFrag
+            #pragma multi_compile_fragment _ LOD_FADE_CROSSFADE
             #pragma multi_compile_instancing
             #include "CavernFlora.hlsl"
             ENDHLSL

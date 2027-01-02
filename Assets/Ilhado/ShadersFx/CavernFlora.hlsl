@@ -2,9 +2,11 @@
 #define ILHADO_CAVERN_FLORA
 
 #include "FxLit.hlsl"
+#include "VistaFade.hlsl"
 #include "BurnMap.hlsl"
 #include "PlantWind.hlsl"
 #include "Lume.hlsl"
+#include "VistaSeat.hlsl"
 
 CBUFFER_START(UnityPerMaterial)
     half4 _Char;
@@ -25,6 +27,9 @@ struct CavernInput
     float3 normalOS : NORMAL;
     half4 color : COLOR;
     float4 look : TEXCOORD1;
+    #if defined(_VISTA_FAR)
+    float4 seat : TEXCOORD3;
+    #endif
     UNITY_VERTEX_INPUT_INSTANCE_ID
 };
 
@@ -76,6 +81,9 @@ CavernVaryings CavernVert(CavernInput v)
     float4x4 place = GetObjectToWorldMatrix();
     float3 root = float3(place._m03, place._m13, place._m23);
     float3 positionWS = CavernGrow(TransformObjectToWorld(v.positionOS.xyz), root);
+    #if defined(_VISTA_FAR)
+    positionWS = VistaSeat(positionWS, v.seat);
+    #endif
     float phase = dot(root.xz, float2(0.137, 0.211)) + dot(positionWS.xz - root.xz, float2(0.11, 0.083));
     float tone = floor(v.look.w + 0.0001);
     o.positionWS = CavernSway(positionWS, root, v.look.z, v.look.w - tone, phase);
@@ -134,6 +142,7 @@ half CavernBurnt(float3 positionWS, out half blaze)
 
 half4 CavernFrag(CavernVaryings i) : SV_Target
 {
+    VistaDither(i.positionCS);
     half3 normalWS = normalize(i.normalWS);
     half3 albedo = i.color.rgb;
     half3 glow = i.glow;
@@ -182,6 +191,9 @@ float3 CavernPlace(CavernInput v)
     float4x4 place = GetObjectToWorldMatrix();
     float3 root = float3(place._m03, place._m13, place._m23);
     float3 positionWS = CavernGrow(TransformObjectToWorld(v.positionOS.xyz), root);
+    #if defined(_VISTA_FAR)
+    positionWS = VistaSeat(positionWS, v.seat);
+    #endif
     float phase = dot(root.xz, float2(0.137, 0.211)) + dot(positionWS.xz - root.xz, float2(0.11, 0.083));
     return CavernSway(positionWS, root, v.look.z, frac(v.look.w + 0.0001), phase);
 }
@@ -216,6 +228,7 @@ half4 CavernShadowFrag(CavernShade i) : SV_Target
 
 half4 CavernDepthFrag(CavernShade i) : SV_Target
 {
+    VistaDither(i.positionCS);
     return i.positionCS.z;
 }
 

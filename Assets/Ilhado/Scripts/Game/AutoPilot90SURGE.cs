@@ -22,6 +22,8 @@ namespace Ilhado
             public bool casting;
             public int shape;
             public bool known;
+            public bool lively;
+            public Bounds last;
         }
 
         sealed class Cluster
@@ -273,7 +275,7 @@ namespace Ilhado
             foreach (Renderer one in Object.FindObjectsByType<Renderer>(FindObjectsInactive.Include))
             {
                 if (!seen.Add(one) || !Watched(one)) continue;
-                things.Add(new Thing { renderer = one, place = one.transform, name = Called(one.transform), layer = one.gameObject.layer, loose = !grouped.Contains(one) });
+                things.Add(new Thing { renderer = one, place = one.transform, name = Called(one.transform), layer = one.gameObject.layer, loose = !grouped.Contains(one), lively = one is SkinnedMeshRenderer });
             }
             foreach (Light one in Object.FindObjectsByType<Light>(FindObjectsInactive.Include)) if (one.type != LightType.Directional && seen.Add(one)) glows.Add(new Glow { light = one });
         }
@@ -327,10 +329,11 @@ namespace Ilhado
                 Thing one = things[i];
                 if (one.renderer == null)
                 {
+                    if (one.lively && one.shown) Consider("removido", one.name, one.last, null, false);
                     things.RemoveAt(i);
                     continue;
                 }
-                bool shown = one.renderer.enabled && !one.renderer.forceRenderingOff && one.place.gameObject.activeInHierarchy;
+                bool shown = VistaFade.Shown(one.renderer) && !one.renderer.forceRenderingOff && one.place.gameObject.activeInHierarchy;
                 bool casting = one.renderer.shadowCastingMode != ShadowCastingMode.Off;
                 int shape = one.renderer.forceMeshLod;
                 if (shown && limits[one.layer] > 0f && Vector3.Distance(one.renderer.bounds.center, eye) - one.renderer.bounds.extents.magnitude > limits[one.layer]) shown = false;
@@ -339,11 +342,12 @@ namespace Ilhado
                 if (known && one.loose && shown != one.shown) Consider(shown ? "surge" : "some", one.name, one.renderer.bounds, one.renderer, VistaFade.Soft(one.renderer));
                 else if (known && shown && one.shown && shape != one.shape)
                 {
-                    float feature = (one.name.EndsWith("Moveis") ? FarShapes.insideSizes : FarShapes.outsideSizes)[Mathf.Clamp(Mathf.Max(shape, one.shape) - 1, 0, 1)];
+                    float feature = (one.name.EndsWith("Moveis") ? FarShapes.insideSizes : FarShapes.shellSizes)[Mathf.Clamp(Mathf.Max(shape, one.shape) - 1, 0, one.name.EndsWith("Moveis") ? 1 : 2)];
                     Consider("simplifica", one.name, new Bounds(one.renderer.bounds.ClosestPoint(eye), Vector3.one * feature), null, false);
                 }
                 if (known && shown && one.shown && casting != one.casting) Consider(casting ? "sombra liga" : "sombra apaga", one.name, one.renderer.bounds, one.renderer, false);
-                if (!known && !fresh && shown && one.loose) Consider("nasce", one.name, one.renderer.bounds, one.renderer, false);
+                if (!known && !fresh && shown && one.loose) Consider("nasce", one.name, one.renderer.bounds, one.renderer, VistaFade.Came(one.renderer));
+                if (one.lively) one.last = one.renderer.bounds;
                 one.shown = shown;
                 one.casting = casting;
                 one.shape = shape;
@@ -378,6 +382,7 @@ namespace Ilhado
         {
             if (fresh) return;
             if (model != null && Game.terrain.TryDecorPart(model, eye, out Bounds part)) bounds = part;
+            if (name.Contains("FlorestaDistante") || name.Contains("FlorestaDaRegiao")) soft |= FarForest.isSeated;
             if (!Fits(bounds, out float away, out float size)) return;
             bool covered = true;
             for (int i = 0; i < 2 && covered; i++) covered = Physics.Linecast(eye, bounds.center + Vector3.up * (bounds.extents.y * 0.85f * i), out RaycastHit hit, Layers.worldMask | Layers.defaultMask, QueryTriggerInteraction.Ignore) && hit.distance < away - 1f;

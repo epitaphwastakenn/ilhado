@@ -72,6 +72,7 @@ namespace Ilhado
             group.localReferencePoint = Vector3.up * (doorway.height * 0.5f);
             group.size = doorway.height;
             group.SetLODs(new[] { new LOD(cullHeight, renderers) });
+            VistaFade.Soften(group);
             return door;
         }
 

@@ -82,6 +82,7 @@ namespace Ilhado
 
         protected virtual void Awake()
         {
+            if (TryGetComponent(out LODGroup shapes) || (shapes = GetComponentInChildren<LODGroup>()) != null) VistaFade.Soften(shapes);
             body = GetComponent<Rigidbody>();
             sync = GetComponent<NetworkTransform>();
             body.centerOfMass = centerOfMass;

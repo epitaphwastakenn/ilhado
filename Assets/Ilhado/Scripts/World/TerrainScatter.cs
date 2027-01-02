@@ -41,12 +41,14 @@ namespace Ilhado
         const float defaultCullDistance = 180f;
         const float referenceViewSpan = 1.678f;
         const float farHandover = 105f;
+        const float middleStretch = 1.12f;
 
         static readonly Vector2[] ring = Ring(8);
         public static readonly List<Vector4> scatterTrace = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-ilhaConfere") >= 0 ? new List<Vector4>() : null;
 
         readonly Dictionary<long, Vector2> spacing = new Dictionary<long, Vector2>();
         readonly List<CombineBucket> buckets = new List<CombineBucket>();
+        readonly Dictionary<GameObject, float> softened = new Dictionary<GameObject, float>();
         readonly List<VariantState> variantStates = new List<VariantState>();
         readonly List<int> candidateCells = new List<int>();
         List<Canopy>[] canopyCells;
@@ -368,7 +370,7 @@ namespace Ilhado
                 {
                     ResourceNode node = PlaceInstance(variant.prefab, seating.position, seating.rotation, scale3, (ruleIndex + 1) * nodeIdStride + (scatterIslet != null ? seaNodeStart + scatterIsletIndex * seaNodeStride : 0) + attempt);
                     if (lume != null) lume.Add(variant.prefab.GetComponent<LumeBody>(), seating.matrix, node);
-                    if (variant.farMesh != null) farForest.Add(variant.farMesh, state.material, seating.matrix, node);
+                    if (variant.farMesh != null) farForest.Add(variant.farMesh, state.material, seating.matrix, node, SeatOf(variant.prefab, propsRoot.GetChild(propsRoot.childCount - 1)));
                     else KeepCover(propsRoot.GetChild(propsRoot.childCount - 1));
                 }
                 scatterTrace?.Add(new Vector4(x, ground, z, footprint));
@@ -423,6 +425,7 @@ namespace Ilhado
         VariantState StateOf(ScatterVariant variant, ScatterRule rule)
         {
             var state = new VariantState { variant = variant, isNode = variant.prefab.GetComponent<ResourceNode>() != null };
+            Soften(variant.prefab, variant.farMesh != null);
             var renderer = variant.prefab.GetComponent<MeshRenderer>();
             if (renderer != null) state.material = cavernFlora != null ? cavernFlora.flora : variant.farMesh != null ? terrainMaterial : renderer.sharedMaterial;
             ScatterSeat seat = ScatterSeat.Of(variant.prefab);
@@ -602,8 +605,40 @@ namespace Ilhado
             PlaceInstance(rule.prefab, position, rotation, rule.prefab.transform.localScale * scale, nodeId);
         }
 
+        float Soften(GameObject prefab, bool handed = false)
+        {
+            if (softened.TryGetValue(prefab, out float last) && (!handed || last > 0f)) return last;
+            last = 0f;
+            if (prefab.TryGetComponent(out LODGroup group))
+            {
+                VistaFade.Soften(group);
+                LOD[] steps = group.GetLODs();
+                if (handed && steps.Length > 0)
+                {
+                    LOD end = steps[steps.Length - 1];
+                    if (steps.Length > 1) end.screenRelativeTransitionHeight = Mathf.Max(end.screenRelativeTransitionHeight, steps[0].screenRelativeTransitionHeight / middleStretch);
+                    steps[steps.Length - 1] = end;
+                    group.SetLODs(steps);
+                    last = end.screenRelativeTransitionHeight;
+                }
+            }
+            softened[prefab] = last;
+            return last;
+        }
+
+        static Vector4 SeatOf(Transform instance, float last)
+        {
+            if (last <= 0f || !instance.TryGetComponent(out LODGroup group)) return default;
+            Vector3 scale = instance.lossyScale;
+            Vector3 middle = instance.TransformPoint(group.localReferencePoint);
+            return new Vector4(middle.x, middle.y, middle.z, group.size * Mathf.Max(Mathf.Abs(scale.x), Mathf.Max(Mathf.Abs(scale.y), Mathf.Abs(scale.z))) / last);
+        }
+
+        Vector4 SeatOf(GameObject prefab, Transform instance) => SeatOf(instance, Soften(prefab, true));
+
         ResourceNode PlaceInstance(GameObject prefab, Vector3 position, Quaternion rotation, Vector3 scale, int nodeId)
         {
+            Soften(prefab);
             GameObject instance = Instantiate(prefab, position, rotation, propsRoot);
             instance.name = prefab.name;
             instance.transform.localScale = scale;

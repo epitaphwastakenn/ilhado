@@ -2,6 +2,7 @@
 #define ILHADO_FX_FLORA
 
 #include "FxLit.hlsl"
+#include "VistaFade.hlsl"
 #include "BurnMap.hlsl"
 #include "PlantWind.hlsl"
 #include "PlantShove.hlsl"
@@ -150,6 +151,7 @@ FloraVaryings FloraVert(FloraInput v)
 
 half4 FloraFrag(FloraVaryings i, bool outside : SV_IsFrontFace) : SV_Target
 {
+    VistaDither(i.positionCS);
     half blaze;
     half burnt = FloraBurnt(i.positionWS, i.burn, blaze);
     half3 albedo = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).rgb * _BaseColor.rgb;
@@ -203,6 +205,7 @@ half4 FloraShadowFrag(FloraVaryings i) : SV_Target
 
 half4 FloraDepthFrag(FloraVaryings i) : SV_Target
 {
+    VistaDither(i.positionCS);
     half blaze;
     FloraBurnt(i.positionWS, i.burn, blaze);
     return i.positionCS.z;

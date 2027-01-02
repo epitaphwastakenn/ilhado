@@ -86,6 +86,7 @@ namespace Ilhado
             lods.localReferencePoint = group.localReferencePoint;
             lods.size = group.size;
             lods.SetLODs(levels.ToArray());
+            VistaFade.Soften(lods);
             return true;
         }
 

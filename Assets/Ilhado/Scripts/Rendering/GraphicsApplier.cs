@@ -221,6 +221,7 @@ namespace Ilhado
             if (world)
             {
                 sight.Adapt(view);
+                VistaFade.Tick(view);
                 FarShapes.Tick(view, sight.detail);
                 AbismoReach.Tick(view, sight.detail);
                 FlameReach.Tick(view, sight.detail);

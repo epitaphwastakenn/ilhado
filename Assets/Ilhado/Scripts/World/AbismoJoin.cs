@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -26,16 +27,23 @@ namespace Ilhado
             public override int GetHashCode() => System.HashCode.Combine(material, shadows, reach, cell);
         }
 
+        static readonly List<Mesh> made = new List<Mesh>();
         static readonly Dictionary<Key, List<MeshRenderer>> groups = new Dictionary<Key, List<MeshRenderer>>();
+
+        const int shellAbove = 400;
 
         public static bool apart;
 
         static bool joining => !apart && SystemInfo.graphicsDeviceType != GraphicsDeviceType.Null && !PoiBuild.recordAll;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() => groups.Clear();
+        static void ResetStatics() => Clear();
 
-        public static void Clear() => groups.Clear();
+        public static void Clear()
+        {
+            groups.Clear();
+            made.Clear();
+        }
 
         public static void Add(Renderer skin, float reach)
         {
@@ -60,6 +68,8 @@ namespace Ilhado
         public static IEnumerator<LoadPause> Finish(Transform holder, List<Object> owned)
         {
             var joined = new HashSet<MeshRenderer>();
+            var shells = new List<MeshRenderer>();
+            var cuts = new Dictionary<Mesh, Task<MeshLevels.Cut>>();
             foreach (KeyValuePair<Key, List<MeshRenderer>> pair in groups)
             {
                 Key key = pair.Key;
@@ -67,9 +77,29 @@ namespace Ilhado
                 MeshRenderer shown = members.Count > 1 ? Join(holder, key, members, owned) : members[0];
                 if (members.Count > 1) joined.UnionWith(members);
                 if (key.reach > 0f) AbismoReach.Add(shown, shown.bounds, key.reach);
+                else
+                {
+                    Mesh mesh = shown.GetComponent<MeshFilter>().sharedMesh;
+                    shells.Add(shown);
+                    if (mesh.isReadable && mesh.subMeshCount == 1 && mesh.GetIndexCount(0) > shellAbove * 3 && !cuts.ContainsKey(mesh))
+                    {
+                        Vector3[] spots = mesh.vertices;
+                        int[] corners = mesh.triangles;
+                        cuts[mesh] = Task.Run(() => MeshLevels.Drop(spots, corners, FarShapes.shellSizes));
+                    }
+                }
                 yield return LoadPause.slice;
             }
             groups.Clear();
+            foreach (KeyValuePair<Mesh, Task<MeshLevels.Cut>> pair in cuts)
+            {
+                if (!pair.Value.IsCompleted) yield return LoadPause.Wait(pair.Value);
+                MeshLevels.Apply(pair.Key, pair.Value.GetAwaiter().GetResult());
+                yield return LoadPause.slice;
+            }
+            foreach (MeshRenderer shell in shells) FarShapes.Add(shell, shell.GetComponent<MeshFilter>().sharedMesh, false);
+            foreach (Mesh mesh in made) mesh.UploadMeshData(true);
+            made.Clear();
             yield return LoadPause.Run(AbismoPack.Release(holder.parent, joined, owned));
         }
 
@@ -91,7 +121,7 @@ namespace Ilhado
                 joined = new Mesh { name = "Conjunto", indexFormat = count > smallIndices ? IndexFormat.UInt32 : IndexFormat.UInt16 };
                 joined.CombineMeshes(parts, true, true, false);
             }
-            joined.UploadMeshData(true);
+            made.Add(joined);
             owned.Add(joined);
             var host = new GameObject("Conjunto " + key.material.name) { layer = Layers.world };
             host.transform.SetParent(holder, false);
