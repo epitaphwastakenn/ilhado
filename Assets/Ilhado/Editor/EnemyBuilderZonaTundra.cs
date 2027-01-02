@@ -107,6 +107,7 @@ namespace Ilhado.EditorTools
                 skin.shadowCastingMode = shine ? ShadowCastingMode.Off : ShadowCastingMode.On;
                 float reach = Mathf.Max(enemy.height, enemy.radius * 2f) * 1.4f;
                 skin.localBounds = new Bounds(Vector3.up * enemy.height * 0.55f, new Vector3(reach * 1.5f, reach * 1.4f, reach * 2.4f));
+                PaintSkin(skin, source, file, part.name);
                 beast.skins[part.name] = skin;
             }
             beast.look.visual = beast.visual;
