@@ -177,7 +177,7 @@ def toalheiro(p, rng, i):
 
 @fino('pf_mural_bellacorte', 3.0, 0.09, 1.7, 'mural do caso Bellacorte: fotos, mapa, recortes e barbante vermelho; base a 0,9 m', onde='parede', solido=None)
 def muralBellacorte(p, rng, i):
-    cx(p, -1.5, 0, 0, 1.5, 1.7, 0.03, 'DuneShadow', 0.006)
+    cx(p, -1.47, 0.03, 0, 1.47, 1.67, 0.03, 'DuneShadow', 0.0)
     for a in ((-1.5, 0, 1.5, 0.07), (-1.5, 1.63, 1.5, 1.7), (-1.5, 0.07, -1.43, 1.63), (1.43, 0.07, 1.5, 1.63)): cx(p, a[0], a[1], 0, a[2], a[3], 0.055, 'WoodDark', 0.008)
     folhas = ((-1.05, 1.28, 0.34, 0.42, 0, -4), (-0.62, 0.86, 0.34, 0.42, 1, 5), (-1.12, 0.52, 0.34, 0.42, 2, 3), (0.0, 1.27, 0.46, 0.54, 3, 0), (0.62, 1.3, 0.34, 0.42, 4, -5), (1.12, 1.2, 0.34, 0.42, 5, 4), (0.15, 0.48, 0.78, 0.6, 'mapa', -2), (1.02, 0.55, 0.5, 0.62, 'jornal', 3), (-0.55, 0.32, 0.4, 0.3, 'nota', -6))
     for x, y, w, h, tipo, giro in folhas:
@@ -200,7 +200,7 @@ def muralBellacorte(p, rng, i):
                 t.ret(0, 0, 1, 1, 'BlossomYellow')
                 for k in range(4): t.ret(0.1, 0.18 + k * 0.18, 0.9 if k != 0 else 0.5, 0.24 + k * 0.18, 'BossReserved02', False)
             else:
-                chapeu, pele, terno = (('CharLens', 'WormSkin', 'CharLens'), ('BarkDark', 'DeepSkin', 'BossReserved02'), ('WolfGray', 'WormSkin', 'BarkDark'), ('CharLens', 'WormSkin', 'CastleBannerDark'), (None, 'DeepSkin', 'CastleBanner'), ('Bone', 'BruteLight', 'CharLens'))[tipo]
+                chapeu, pele, terno = (('CharLens', 'Skin', 'CharLens'), ('BarkDark', 'SkinDark', 'BossReserved02'), ('WolfGray', 'Skin', 'BarkDark'), ('CharLens', 'Skin', 'CastleBannerDark'), (None, 'Skin', 'CastleBanner'), ('Bone', 'SkinDark', 'CharLens'))[tipo]
                 t.faixas(0, 1, ('WolfGray', 'StoneDust', 'Bone'))
                 t.pol([(0.08, 0), (0.14, 0.24), (0.36, 0.34), (0.64, 0.34), (0.86, 0.24), (0.92, 0)], terno)
                 t.pol([(0.4, 0.34), (0.5, 0.1), (0.6, 0.34)], 'EyeWhite')
