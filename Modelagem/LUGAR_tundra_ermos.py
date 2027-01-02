@@ -50,8 +50,8 @@ class PeleFria(Pele):
             self.pinta(k, a, d, e, n, (a + d + e) / 3, rng)
             if self.sinal < 0:
                 self.__dict__.setdefault('pele', []).extend((a, d, e))
-                m = (a + d + e) / 3
-                if m.z < self.z0 + 3.5 or m.y > self.y0 + 0.5 * (self.y1 - self.y0): k.tri(*[v - n * 0.1 for v in (d, a, e)], 'SlateDark')
+                miolo = Vector(((self.x0 + self.x1) / 2, self.y0 + (self.y1 - self.y0) * 0.35, (self.z0 + self.z1) / 2))
+                if self.forro: k.tri(*[v + (miolo - v).normalized() * 0.12 for v in (d, a, e)], 'SlateDark')
 
     def nevado(self, m, n):
         alto = (m.y - self.y0) / (self.y1 - self.y0)
@@ -59,7 +59,7 @@ class PeleFria(Pele):
 
 
 class PeleGelo(PeleFria):
-    aros = True
+    aros, forro = True, False
 
     def pinta(self, k, a, d, e, n, m, rng):
         if self.sinal < 0 and self.nevado(m, n): return k.tri(a, d, e, 'Snow')
@@ -71,7 +71,14 @@ class PeleGelo(PeleFria):
 
 
 class PeleNeve(PeleFria):
-    aros = False
+    aros, forro = False, True
+
+    def ponto(self, p):
+        if self.sinal > 0: return super().ponto(p)
+        inteiro = self.passo
+        self.passo = inteiro * 0.3
+        try: return super().ponto(p)
+        finally: self.passo = inteiro
 
     def pinta(self, k, a, d, e, n, m, rng): k.tri(a, d, e, 'Snow' if self.nevado(m, n) else super().cor(m, n, rng))
 
@@ -337,11 +344,13 @@ def abrigo_neve_a():
         duna(b, -7.9, 0, -2.6, 1.3, 0.8, 7)
         b.casco([(-15.0 + math.cos(a) * r, h, 0.3 + math.sin(a) * r) for r, h in ((2.3, 0), (1.1, 1.3)) for a in (0, 0.8, 1.6, 2.4, 3.2, 4.0, 4.8, 5.6)])
         luz(b, -6.6, 1.5, -1.6, 'Ember', 6, 1.3, 0.1, 2)
+        luz(b, -14.6, 3.9, 0.3, 'TorchGlow', 9, 1.5)
     o.depois.append(linha)
     for s in (-1, 1): o.ponta_livre(1.4 - 7.3 * math.cos(math.radians(6)) + (s * 0.72 + 2.5) * math.sin(math.radians(6)), 1.5 + s * 0.3, -2.4 + 7.3 * math.sin(math.radians(6)) + (s * 0.72 + 2.5) * math.cos(math.radians(6)))
     o.ponto(None, 'fumaca', '', -12.9, 4.7, -0.2, 0, 0.35, 8)
     m = o.poe('mesa_taverna', -6.4, 4.0, 14)
-    posta(o, m, (('pao', -0.65, 0.1), ('pao', -0.1, -0.12), ('cesto_pao', 0.5, 0.05)))
+    posta(o, m, (('pao', -0.65, 0.1), ('pao', -0.1, -0.12), ('lampiao', 0.25, 0.1), ('cesto_pao', 0.65, 0.0)))
+    o.depois.append(lambda: luz(bloco('padaria'), -6.2, 1.9, 4.3, 'TorchGlow', 6, 1.2))
     placas_no_poste(o, -8.4, 3.4, 20, (('PÃO QUENTE', 'Bone', 'HullRed', 0), ('SAI DA FORNALHA', 'PlankLight', 'WoodDark', -4)))
     o.poe('fogueira_panela', 2.6, 5.6)
     bancos_de_tora(o, 2.6, 5.6, 2.1, (60, 180, 300))
@@ -698,7 +707,7 @@ def abrigo_neve_d():
             pingentes(b, (-1.2, 3.3, 0), (1.2, 3.3, 0), 0.3, 2.4, 6)
     o.depois.append(sino)
     o.ponta_livre(-7.0, 1.15, 7.6)
-    coloca(o, ('erm_treno', 11.4, 7.2, -30, {'semente': 0}), ('mato_recados', 3.2, 13.4, 12, {'semente': 1}), ('erm_boneco_neve', -4.6, 10.2, 170, {'semente': 2}), ('pilha_lenha', 11.2, 3.4, 0))
+    coloca(o, ('erm_treno', 11.4, 7.2, -30, {'semente': 0}), ('mato_recados', 5.0, 13.0, 16, {'semente': 1}), ('erm_boneco_neve', -4.6, 10.2, 170, {'semente': 2}), ('pilha_lenha', 11.2, 3.4, 0))
     o.caixa(None, 'ferramentas', 10.8, 10.2, -130)
     o.caixa(None, 'mercado', -8.6, 5.0, 60)
     for q in ((5.2, 11.4), (9.4, 7.0), (-5.6, 5.6), (-2.8, 11.6), (3.8, 6.4), (-9.6, 9.4)): achado(o, 'Camp', *q)
@@ -745,7 +754,7 @@ def ninho_neve_a():
     c.abre('covil', 'ninhada', 'l', -2.4, 2.0, 2.6, 'vao')
     c.abre('ninhada', 'fora', 'n', 6.3, 1.8, 2.6, 'vao')
     for s, raio, quina in ((sala, (2.4, 1.6), 1.0), (cria, (1.0, 0.6), 0.6)): escava(o, s, raio, quina, 0.2, 0.18, 0.8, tons=('SlateDark', 'RockDark'), brita_=0.25, baixo=0.22, solo=('Soil', 'AshBark'))
-    penhasco(o, c, (-7.6, 9.6, -0.3, 6.6, -7.6, 3.72), ((1, (-2.12, 0.92), (0.04, 3.0), 3.72), (1, (5.38, 7.22), (0.04, 2.7), 3.72)), PeleNeve, 7, (3.2, 2.6), 1.8, 0.7, 0.6, 1.25, ('SlateDark', 'RockDark'))
+    penhasco(o, c, (-7.6, 9.6, -0.3, 6.6, -7.6, 3.72), ((1, (-2.12, 0.92), (0.04, 3.0), 3.72), (1, (5.38, 7.22), (0.04, 2.7), 3.72)), PeleNeve, 7, (3.2, 2.6), 1.8, 0.7, 0.45, 1.25, ('SlateDark', 'RockDark'))
 
     def arvore():
         b = bloco('arvore_mae')
@@ -763,7 +772,7 @@ def ninho_neve_a():
         alisa(b.k, b.k.rings([[(x + math.cos(math.tau * k / 14) * r * q, y + h, z + math.sin(math.tau * k / 14) * r * q * 0.86) for k in range(14)] for q, h in ((1.04, -0.05), (1.0, 0.1), (0.84, 0.17), (0.6, 0.09), (0.25, 0.06))], lambda a, k: ('TreantBark', 'AshBark', 'AshBark', 'Soil')[min(3, a)], (True, True), smooth=True))
         for i in range(30):
             a, q, w = rng.uniform(0, math.tau), r * rng.uniform(0.84, 0.96), rng.uniform(0.3, 0.45)
-            b.d.path([(x + math.cos(a + w * t / r) * q, y + 0.1 + 0.08 * math.sin(t * 3) + 0.02 * (i % 4), z + math.sin(a + w * t / r) * q * 0.86) for t in (0, 0.5, 1)], [0.022, 0.02, 0.008], 4, ('TreantBark', 'BarkGray', 'DeadWood')[i % 3], (True, True), False)
+            b.d.path([(x + math.cos(a + w * t / r) * q, y + 0.085 + 0.04 * math.sin(t * 3) + 0.015 * (i % 3), z + math.sin(a + w * t / r) * q * 0.86) for t in (0, 0.5, 1)], [0.022, 0.02, 0.008], 4, ('TreantBark', 'BarkGray', 'DeadWood')[i % 3], (True, True), False)
 
     def camas():
         b = bloco('camas')
@@ -809,7 +818,7 @@ def ninho_neve_b():
     c.abre('salao', 'fora', 'l', -1.6, 2.0, 2.7, 'vao')
     escava(o, salao, (3.0, 2.6), 1.2, 0.24, 0.24, 1.0, tons=('SlateDark', 'RockDark'), brita_=0.2, baixo=0.24, solo=neveSuja)
     escava(o, toca, (1.7, 1.3), 0.8, 0.2, 0.18, 0.85, tons=('SlateDark', 'RockDark'), brita_=0.2, baixo=0.22, solo=neveSuja)
-    penhasco(o, c, (-9.2, 6.12, -0.3, 9.6, -11.4, 4.72), ((1, (-2.22, 2.22), (0.04, 4.1), 4.72), (0, (-2.62, -0.58), (0.04, 2.8), 6.12)), PeleNeve, 9, (3.8, 4.4), 2.0, 0.8, 0.8, 1.35, ('SlateDark', 'RockDark'))
+    penhasco(o, c, (-9.2, 6.12, -0.3, 9.6, -11.4, 4.72), ((1, (-2.22, 2.22), (0.04, 4.1), 4.72), (0, (-2.62, -0.58), (0.04, 2.8), 6.12)), PeleNeve, 9, (3.8, 4.4), 2.0, 0.8, 0.5, 1.35, ('SlateDark', 'RockDark'))
 
     def bocarra(b):
         z = 4.72
@@ -955,6 +964,8 @@ def ninho_neve_c():
             asa = [pt(-1.4, l * 0.5, -0.1), pt(-2.0, l * 2.0, -0.15), pt(-2.9, l * 2.3, -0.2), pt(-2.5, l * 0.5, -0.15)]
             placa_dupla(b.k, asa, 0.08, 'BossReserved01')
         luz(b, -6.6, -0.5, -1.2, 'LumeCyan', 6, 1.6, 0.25, 0.35)
+        luz(b, 3.9, 1.1, -3.6, 'LumeBlue', 10, 2.0, 0.1, 0.3)
+        luz(b, -1.6, -0.5, -1.4, 'LumeBlue', 8, 1.5, 0.1, 0.3)
         ponta = espinha[-1]
         vao, corda_ = Vector((0.9, 0.0, 0.43)), Vector((-0.1, 0.97, -0.2)).normalized()
         grosso = vao.cross(corda_).normalized()
@@ -1000,10 +1011,13 @@ def ninho_neve_c():
     casa = c.sala('casinha', -1.9, 1.9, -1.6, 1.6, 0.16, 2.6, piso='tabua', parede='m_tabua', teto='PlankLight', laje=0.4, cobre=0.12)
     c.telhado(-1.9, 1.9, -1.6, 1.6, 2.88, 1.3, 'x', 'taubilha', 0.42)
     c.abre('casinha', 'fora', 'n', 0.6, 1.4, 2.42, tipo='vao')
+    for x in (-2.04, 2.04):
+        for z in (-1.74, 1.74): c.solido(x - 0.09, x + 0.09, z - 0.09, z + 0.09, -0.3, 2.84, 'PlasterCream', fora=True)
     c.janela('casinha', 'l', 0.0, 1.0, 1.0, 1.0)
     casa.canto('mato_catre', 'so', 's', semente=2)
     casa.poe('lampiao', 0.2, -1.2)
     casa.luz(0.2, 1.9, 0, 'TorchGlow', 7, 0.8)
+    poste(o, 2.6, 9.4, 0, False)
     casa.encosta('mesa_pequena', 'o', 1.1)
     casa.encosta('panelas_parede', 's', -0.9, y=1.5)
     casa.saque(0.5, 0.0, 'Fishing')
