@@ -236,6 +236,7 @@ namespace Ilhado
             UpdateAllies(local);
             UpdateBoss();
             UpdateSupplies();
+            UpdateAurora();
         }
 
         void Bind(TerrainGenerator terrain)

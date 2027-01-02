@@ -93,6 +93,7 @@ namespace Ilhado
             drops.Clear();
             landed.Clear();
             calls.Clear();
+            hasPlan = false;
             for (int i = SupplyCrate.all.Count - 1; i >= 0; i--) SupplyCrate.all[i].ServerRemove();
         }
 

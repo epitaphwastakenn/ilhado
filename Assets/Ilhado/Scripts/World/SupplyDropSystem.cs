@@ -51,6 +51,7 @@ namespace Ilhado
             landed.Clear();
             calls.Clear();
             restored = false;
+            hasPlan = false;
             ClearShows();
         }
 
@@ -77,7 +78,7 @@ namespace Ilhado
             float today = worldDays;
             if (nextDay <= 0f || nextDay > today + SupplyPlan.intervalDays + 0.01f) nextDay = today + SupplyPlan.intervalDays;
             if (today < nextDay || isBusy || !AnyoneAlive()) return;
-            if (!SupplySpots.Choose(out Vector3 spot))
+            if (!TakePlan(out Vector3 spot) && !SupplySpots.Choose(out spot))
             {
                 nextLook = Time.unscaledTime + retrySeconds;
                 return;

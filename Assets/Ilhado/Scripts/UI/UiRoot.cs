@@ -68,6 +68,7 @@ namespace Ilhado
         public JournalScreen journal { get; private set; }
         public PaperScreen paper { get; private set; }
         public TreasureScreen treasure { get; private set; }
+        public AuroraScreen aurora { get; private set; }
 
         public UiMode mode { get; private set; } = UiMode.Menu;
         public bool headless { get; private set; }
@@ -189,6 +190,7 @@ namespace Ilhado
             journal = CreateScreen<JournalScreen>(menuCanvas, "Journal");
             paper = CreateScreen<PaperScreen>(menuCanvas, "Paper");
             treasure = CreateScreen<TreasureScreen>(menuCanvas, "Treasure");
+            aurora = CreateScreen<AuroraScreen>(menuCanvas, "Aurora");
             dialog = CreateScreen<MenuDialog>(menuCanvas, "Dialog");
             naming = CreateScreen<NameScreen>(menuCanvas, "Naming");
             loading = CreateScreen<LoadingScreen>(loadingCanvas, "Loading");
@@ -434,7 +436,7 @@ namespace Ilhado
             return null;
         }
 
-        bool ModalOpen() => IsOpen(pause) || IsOpen(settings) || IsOpen(creator) || IsOpen(dialog) || IsOpen(journal) || IsOpen(paper) || IsOpen(treasure) || IsOpen(death) || IsOpen(mainMenu) || IsOpen(loading);
+        bool ModalOpen() => IsOpen(pause) || IsOpen(settings) || IsOpen(creator) || IsOpen(dialog) || IsOpen(journal) || IsOpen(paper) || IsOpen(treasure) || IsOpen(aurora) || IsOpen(death) || IsOpen(mainMenu) || IsOpen(loading);
 
         bool AnyGameScreenOpen() => IsOpen(inventory) || IsOpen(trader) || IsOpen(map) || IsOpen(buildMenu) || IsOpen(group) || IsOpen(doorLock) || IsOpen(attachments) || IsOpen(admin);
 

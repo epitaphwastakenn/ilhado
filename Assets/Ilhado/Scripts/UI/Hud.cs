@@ -39,6 +39,7 @@ namespace Ilhado
         public HudBreath breath { get; private set; }
         public HudVehicle vehicle { get; private set; }
         public HudWeather weather { get; private set; }
+        public HudAurora aurora { get; private set; }
         public HudStack stack { get; private set; }
         public HudHazard hazard { get; private set; }
         public HudBurn burn { get; private set; }
@@ -95,6 +96,7 @@ namespace Ilhado
             breath = Add<HudBreath>("Breath", rect);
             Add<HudParachute>("Parachute", rect);
             Add<HudFishing>("Fishing", rect);
+            aurora = Add<HudAurora>("Aurora", rect);
             vehicle = Add<HudVehicle>("Vehicle", rect);
             weather = Add<HudWeather>("Weather", rect);
             hazard = Add<HudHazard>("Hazard", rect);

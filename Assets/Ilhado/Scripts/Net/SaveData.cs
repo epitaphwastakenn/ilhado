@@ -53,6 +53,7 @@ namespace Ilhado
         public List<MarkSave> marks = new List<MarkSave>();
         public int mapRevision;
         public string treasureState;
+        public string auroraState;
         [NonSerialized] public bool refitted;
 
         public void Normalize()

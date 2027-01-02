@@ -221,6 +221,7 @@ namespace Ilhado
             listRect.offsetMin = Vector2.zero;
             listRect.offsetMax = new Vector2(0f, -y - 34f);
             BuildMarkList(side, width, marksTop);
+            BuildAurora(side);
         }
 
         const float legendTop = 36f;
@@ -660,6 +661,7 @@ namespace Ilhado
             UpdateAltars(terrain);
             UpdateBosses(terrain, time);
             UpdateSupplies(terrain, time);
+            UpdateAurora(terrain, time);
             UpdateMarks(terrain, time);
             ArrangeLabels();
             refreshNames = false;
@@ -679,6 +681,7 @@ namespace Ilhado
             taken.Clear();
             taken.Add(new Rect(viewSize * 0.5f - buttonsWidth, -viewSize * 0.5f, buttonsWidth, buttonsHeight));
             foreach (Marker marker in bossMarkers) Occupy(marker);
+            foreach (Marker marker in auroraMarkers) Occupy(marker);
             foreach (Marker marker in supplyMarkers) Occupy(marker);
             foreach (Marker marker in altarMarkers) Occupy(marker);
             foreach (Marker marker in flagMarkers) Occupy(marker);
@@ -689,6 +692,7 @@ namespace Ilhado
             OccupyMarks();
             foreach (Marker marker in bossMarkers) SeatLabel(marker);
             foreach (Marker marker in supplyMarkers) SeatLabel(marker);
+            foreach (Marker marker in auroraMarkers) SeatLabel(marker);
             SeatMarkLabels();
             foreach (Marker marker in poiMarkers) SeatLabel(marker);
             foreach (Marker marker in altarMarkers) SeatLabel(marker);

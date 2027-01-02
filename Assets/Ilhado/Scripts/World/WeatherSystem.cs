@@ -156,9 +156,7 @@ namespace Ilhado
             }
             if (nextAt < 0.0) nextAt = time + Random.Range(gapMin, gapMax);
             if (time < nextAt || !AnyoneHome()) return;
-            bool mild = world.day.Value <= 1;
-            bool sunny = !world.isNight && world.timeUntilPhaseChange > 110f;
-            WeatherKind kind = !mild && last != WeatherKind.Eruption && Random.value < VolcanoPlan.chance && canErupt && !Contested() ? WeatherKind.Eruption : WeatherPlan.Pick(Game.terrain.biome, last, mild, sunny, Random.value);
+            WeatherKind kind = TakePlan();
             float duration = Random.Range(durationMin, durationMax);
             if (kind == WeatherKind.Tornado) duration = Random.Range(170f, 215f);
             if (kind == WeatherKind.Eruption) duration = Random.Range(VolcanoPlan.shortest, VolcanoPlan.longest);
