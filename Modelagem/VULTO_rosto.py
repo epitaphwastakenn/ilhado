@@ -22,6 +22,19 @@ def noise(x, seed=0):
     return roll(cell) * (1 - f) + roll(cell + 1) * f
 
 
+def cloud(p, seed=0):
+    p = np.asarray(p, float) + seed * 17.3
+    cell = np.floor(p)
+    f = p - cell
+    f = f * f * (3 - 2 * f)
+    total = np.zeros(len(p))
+    for i in range(8):
+        corner = np.array([i & 1, i >> 1 & 1, i >> 2 & 1])
+        n = np.modf(np.abs(np.sin((cell + corner) @ np.array([127.1, 311.7, 74.7])) * 43758.5453))[0]
+        total += n * np.prod(np.where(corner, f, 1 - f), axis=1)
+    return total
+
+
 class Fissure:
     def __init__(self, side, open_up, open_low, k=0.0016):
         self.side, self.open_up, self.open_low, self.k = side, open_up, open_low, k
@@ -53,22 +66,75 @@ class Lip:
     def distance(self, p): return np.min(np.stack([part.distance(p) for part in self.parts]), axis=0)
 
 
+grooves = [
+    ([(0.0120, 1.7665), (0.0190, 1.7560), (0.0262, 1.7435), (0.0285, 1.7360)], 0.0050, 0.00070),
+    ([(0.0268, 1.7310), (0.0282, 1.7205), (0.0270, 1.7110)], 0.0044, 0.00028),
+    ([(0.0172, 1.8000), (0.0230, 1.8046), (0.0320, 1.8064), (0.0415, 1.8042), (0.0482, 1.7992)], 0.0017, 0.00085),
+    ([(0.0186, 1.7922), (0.0245, 1.7878), (0.0325, 1.7860), (0.0410, 1.7876), (0.0470, 1.7918)], 0.0024, 0.00062),
+    ([(0.0162, 1.7930), (0.0225, 1.7842), (0.0305, 1.7792), (0.0390, 1.7785)], 0.0040, 0.00110),
+    ([(0.0058, 1.8105), (0.0064, 1.8160), (0.0060, 1.8215)], 0.0022, 0.00014),
+    ([(0.0, 1.8330), (0.0150, 1.8322), (0.0330, 1.8345)], 0.0024, 0.00008),
+    ([(0.0, 1.8425), (0.0170, 1.8415), (0.0360, 1.8440)], 0.0024, 0.00009),
+    ([(0.0, 1.8520), (0.0150, 1.8508), (0.0300, 1.8530)], 0.0024, 0.00006),
+    ([(0.0, 1.7530), (0.0, 1.7415)], 0.0030, 0.00050),
+    ([(0.0505, 1.8010), (0.0545, 1.8030), (0.0580, 1.8060)], 0.0014, 0.00016),
+    ([(0.0508, 1.7985), (0.0550, 1.7984), (0.0590, 1.7990)], 0.0014, 0.00018),
+    ([(0.0498, 1.7958), (0.0535, 1.7932), (0.0565, 1.7900)], 0.0014, 0.00015),
+    ([(0.0, 1.6350), (0.0200, 1.6335), (0.0400, 1.6420)], 0.0026, 0.00030),
+    ([(0.0, 1.6120), (0.0220, 1.6095), (0.0420, 1.6190)], 0.0026, 0.00025),
+]
+
+
+def near_line(line, x, y):
+    best = np.full(x.shape, 1.0)
+    for (ax, ay), (bx, by) in zip(line, line[1:]):
+        wx, wy = bx - ax, by - ay
+        t = np.clip(((x - ax) * wx + (y - ay) * wy) / (wx * wx + wy * wy), 0, 1)
+        best = np.minimum(best, np.hypot(x - ax - wx * t, y - ay - wy * t))
+    return best
+
+
+def worn(p):
+    x, y, z = np.abs(p[..., 0]), p[..., 1], p[..., 2]
+    ahead = smoothstep(-0.005, 0.030, z)
+    out = np.zeros(x.shape)
+    for line, width, depth in grooves: out = out + depth * np.exp(-(near_line(line, x, y) / width) ** 2)
+    return out * ahead
+
+
+class Worn:
+    def __init__(self, clay): self.clay, self.voxel, self.shapes = clay, clay.voxel, clay.shapes
+
+    def value(self, p): return self.clay.value(p) + worn(p)
+
+    def gradient(self, p, h=0.0008):
+        g = np.zeros_like(p)
+        for i in range(3):
+            step = np.zeros(3)
+            step[i] = h
+            g[:, i] = self.value(p + step) - self.value(p - step)
+        return unit(g)
+
+    def bounds(self): return self.clay.bounds()
+
+
 def head_clay(look):
-    clay = Clay(0.0019, 0.05)
+    clay = Clay(0.0016, 0.05)
     clay.ball((0, 1.832, -0.014), (0.0720, 0.0830, 0.0950), k=0)
     clay.ball((0, 1.778, 0.022), (0.0585, 0.0820, 0.0590), k=0.045)
     clay.ball((0, 1.853, 0.034), (0.0560, 0.0450, 0.0500), k=0.04)
-    clay.cone((0.0462, 1.7325, 0.0030), (0.0165, 1.6950, 0.0630), 0.0115, 0.0130, k=0.036, both=True)
-    clay.cone((0.0555, 1.7750, -0.0040), (0.0474, 1.7335, 0.0010), 0.0120, 0.0112, k=0.026, both=True)
-    clay.ball((0, 1.6945, 0.0730), (0.0195, 0.0135, 0.0135), k=0.022)
-    clay.ball((0.0455, 1.7730, 0.0470), (0.0180, 0.0115, 0.0185), k=0.030, rot=euler(0, 0, 0), both=True)
-    clay.cone((0.0500, 1.7760, 0.0430), (0.0640, 1.7830, 0.0060), 0.0080, 0.0060, k=0.022, both=True)
+    clay.cone((0.0455, 1.7320, 0.0025), (0.0165, 1.6945, 0.0632), 0.0106, 0.0126, k=0.034, both=True)
+    clay.cone((0.0555, 1.7750, -0.0040), (0.0466, 1.7330, 0.0008), 0.0117, 0.0106, k=0.028, both=True)
+    clay.ball((0, 1.6945, 0.0740), (0.0190, 0.0130, 0.0135), k=0.016)
+    clay.ball((0.0460, 1.7735, 0.0470), (0.0170, 0.0105, 0.0182), k=0.028, rot=euler(0, 0, 0), both=True)
+    clay.cone((0.0505, 1.7762, 0.0430), (0.0650, 1.7832, 0.0060), 0.0076, 0.0058, k=0.022, both=True)
     clay.cone((0.0100, 1.8150, 0.0785), (0.0330, 1.8160, 0.0730), 0.0070, 0.0080, k=0.018, both=True)
     clay.cone((0.0330, 1.8155, 0.0735), (0.0510, 1.8100, 0.0550), 0.0082, 0.0065, k=0.016, both=True)
     clay.ball((0.0290, 1.7985, 0.0985), (0.0165, 0.0095, 0.0195), k=0.014, both=True, cut=True)
     clay.ball((0.0170, 1.7960, 0.0920), (0.0060, 0.0085, 0.0120), k=0.010, both=True, cut=True)
-    clay.ball((0, 1.7345, 0.0665), (0.0300, 0.0260, 0.0195), k=0.030)
-    clay.ball((0.0365, 1.7440, 0.0500), (0.0130, 0.0220, 0.0150), k=0.034, both=True)
+    clay.ball((0, 1.7345, 0.0665), (0.0300, 0.0260, 0.0195), k=0.028)
+    clay.ball((0.0685, 1.7470, 0.0500), (0.0110, 0.0190, 0.0230), k=0.036, both=True, cut=True)
+    clay.ball((0.0830, 1.8330, 0.0380), (0.0120, 0.0200, 0.0260), k=0.028, both=True, cut=True)
     clay.cone((0, 1.8080, 0.0800), (0, 1.7850, 0.0905), 0.0056, 0.0066, k=0.012)
     clay.cone((0, 1.7850, 0.0905), (0, 1.7665, 0.0985), 0.0066, 0.0070, k=0.006)
     clay.cone((0.0060, 1.7960, 0.0790), (0.0110, 1.7630, 0.0850), 0.0060, 0.0060, k=0.014, both=True)
@@ -85,13 +151,13 @@ def head_clay(look):
     for i in range(8): clay.cone(helix[i], helix[i + 1], 0.0021, 0.0021 if i < 5 else 0.0032, k=0.004, both=True)
     clay.cone((0.0790, 1.7980, -0.0180), (0.0790, 1.7760, -0.0160), 0.0024, 0.0022, k=0.004, both=True)
     clay.ball((0.0770, 1.7845, -0.0030), (0.0030, 0.0070, 0.0035), k=0.004, both=True)
-    clay.cone((0, 1.5400, -0.036), (0, 1.7300, -0.024), 0.0540, 0.0485, k=0.022)
-    clay.cone((0.0480, 1.7420, -0.030), (0.0120, 1.5700, 0.0140), 0.0105, 0.0105, k=0.024, both=True)
-    clay.ball((0, 1.6420, 0.0195), (0.0065, 0.0130, 0.0070), k=0.022)
+    clay.cone((0, 1.5400, -0.036), (0, 1.7300, -0.030), 0.0530, 0.0465, k=0.014)
+    clay.cone((0.0470, 1.7420, -0.034), (0.0130, 1.5700, 0.0060), 0.0085, 0.0070, k=0.020, both=True)
+    clay.ball((0, 1.6430, 0.0125), (0.0070, 0.0140, 0.0075), k=0.018)
     for side in (-1, 1):
         clay.ball(eye(side), 0.0141, k=0.0045)
         clay.shapes.append(Fissure(side, look['alto'], look['baixo']))
-    return clay
+    return Worn(clay)
 
 
 rim = [(0, 1.8705), (18, 1.8720), (32, 1.8765), (44, 1.8690), (55, 1.8480), (64, 1.8220), (71, 1.7900), (76, 1.7690), (86, 1.7690), (92, 1.8120), (108, 1.8120), (118, 1.7940), (132, 1.7600), (150, 1.7430), (180, 1.7400)]
@@ -192,15 +258,22 @@ def face_tone(points, look):
     m = hairline(points)
     s, _ = flow(points)
     fringe = m + 0.0052 * (noise(s * 700, 11) - 0.5) + 0.0040 * (noise(s * 1500, 12) - 0.5)
+    rough = 0.55 * (cloud(points * 95, 21) - 0.5) + 0.45 * (cloud(points * 260, 22) - 0.5)
+    red = np.exp(-(x / 0.014) ** 2 - ((y - 1.763) / 0.011) ** 2) * (z > 0.08) + 0.7 * np.exp(-((x - 0.046) / 0.017) ** 2 - ((y - 1.768) / 0.014) ** 2) * (z > 0.02) + 0.8 * (x > 0.0735)
+    mix(red * (0.8 + rough), (0.470, 0.290, 0.245), 0.34)
+    mix(np.exp(-(near_line(grooves[4][0], x, y) / 0.0065) ** 2) * (z > 0.03), (0.250, 0.185, 0.190), 0.42)
+    mix(np.clip(worn(points) / 0.0010, 0, 1), (0.270, 0.180, 0.155), 0.42)
+    mix(beard * (0.5 + 0.9 * cloud(points * 900, 23)), (0.235, 0.205, 0.200), 0.30)
+    tone *= 1 + 0.22 * rough[:, None] * np.array([0.8, 1.1, 1.15])
     ear = (x > 0.0735) & (np.abs(y - 1.788) < 0.035) & (z > -0.036) & (z < 0.008)
     mix(smoothstep(-0.0042, 0.0050, fringe) * ~ear, hair, 0.96)
     return tone
 
 
 def neck_skin(points):
-    y = points[:, 1] - points[:, 2] * 0.35
-    up = smoothstep(1.615, 1.705, y)
-    low = 1 - smoothstep(1.55, 1.62, y)
+    y, z = points[:, 1], points[:, 2]
+    up = smoothstep(1.600, 1.698, y + z * 0.5)
+    low = 1 - smoothstep(1.55, 1.62, y - z * 0.35)
     return {'cabeca': up, 'pescoco': (1 - up) * (1 - low), 'peito': (1 - up) * low}
 
 
@@ -234,11 +307,14 @@ def build(body, look, count=17000):
         x, y, z = np.abs(p[:, 0]), p[:, 1], p[:, 2]
         size = np.full(len(p), 1.0)
         mouth = (x < 0.030) & (np.abs(y - 1.7335) < 0.0115) & (z > 0.055)
-        sight = (np.abs(x - 0.0315) < 0.0175) & (np.abs(y - 1.7985) < 0.0085) & (z > 0.040)
+        sight = (np.abs(x - 0.0325) < 0.0190) & (np.abs(y - 1.7965) < 0.0125) & (z > 0.040)
         brow = (np.abs(x - 0.0310) < 0.0245) & (np.abs(y - look['sobrancelha']) < 0.0075) & (z > 0.030)
         nose = (x < 0.019) & (np.abs(y - 1.7590) < 0.0120) & (z > 0.075)
         edge = (np.abs(hairline(p)) < 0.0075) & (y > 1.735)
-        return np.where(mouth, 0.00085, np.where(sight, 0.00080, np.where(brow, 0.00085, np.where(nose, 0.0012, np.where(edge, 0.0014, size)))))
+        lobe = (x > 0.0715) & (np.abs(y - 1.788) < 0.036) & (z > -0.038) & (z < 0.010)
+        size = np.where(lobe, 0.0013, size)
+        size = np.where(worn(p) > 0.00012, 0.0017, np.where((z > 0.02) & (y > 1.68), 0.0034, size))
+        return np.where(mouth, 0.00085, np.where(sight, 0.00095, np.where(brow, 0.00085, np.where(nose, 0.0012, np.where(edge, 0.0014, size)))))
 
     def settle(p):
         for _ in range(3): p = p - np.clip(head.value(p), -0.0015, 0.0015)[:, None] * head.gradient(p, 0.0006)
@@ -263,14 +339,86 @@ def build(body, look, count=17000):
     mane = Hair(scalp)
     points, faces, normals = clay_mesh(mane, int(count * 1.3), 0, 3)
     m = hairline(points)
-    keep = (m[faces] > -0.0030).any(axis=1) & (points[faces][:, :, 1].min(axis=1) > 1.735)
+    keep = (m[faces] > 0.0012).any(axis=1) & (points[faces][:, :, 1].min(axis=1) > 1.735)
     faces = faces[keep]
     used = np.unique(faces)
     remap = np.full(len(points), -1)
     remap[used] = np.arange(len(used))
     points, normals, faces = points[used], normals[used], remap[faces]
+    points = points - scalp_normal(points) * (0.30 * np.maximum(thickness(points), 0))[:, None]
     s, top = flow(points)
     streak = 0.45 * noise(s * 420, 4) + 0.35 * noise(s * 950, 5) + 0.20 * noise(s * 1900, 6)
-    shade = (0.55 + 1.05 * streak) * (0.72 + 0.28 * smoothstep(0.0, 0.012, hairline(points)))
-    tone_hair = np.array(hair) * shade[:, None]
-    body.add(points + sink, faces, normals, lambda p: tone_hair, (0.50, 0.30), 'cabeca')
+    tone_hair = np.array(hair) * (0.30 + 0.30 * streak)[:, None]
+    body.add(points + sink, faces, normals, lambda p: tone_hair, (0.22, 0.20), 'cabeca')
+    strands(body, mane, points, faces)
+
+
+def comb(p):
+    h = 0.0008
+    grad = np.stack([(flow(p + step)[0] - flow(p - step)[0]) / (2 * h) for step in np.eye(3) * h], axis=1)
+    n = scalp_normal(p)
+    grad = grad - n * np.sum(grad * n, axis=1)[:, None]
+    way = unit(np.cross(n, grad))
+    back = np.where(flow(p)[1] > 0.5, way[:, 2] + 0.35 * way[:, 1] * 0, way[:, 1] * 0.7 + way[:, 2] * 0.7)
+    return way * np.where(back > 0, -1.0, 1.0)[:, None]
+
+
+def scalp_normal(p, h=0.0015):
+    g = np.stack([scalp(p + step) - scalp(p - step) for step in np.eye(3) * h], axis=1)
+    return unit(g)
+
+
+def strands(body, mane, points, faces, count=10500, steps=7):
+    rng = np.random.default_rng(11)
+    a, b, c = points[faces[:, 0]], points[faces[:, 1]], points[faces[:, 2]]
+    middle = (a + b + c) / 3
+    area = np.linalg.norm(np.cross(b - a, c - a), axis=1)
+    edge = np.exp(-(hairline(middle) / 0.010) ** 2)
+    chance = area * (1.0 + 3.0 * edge * (middle[:, 2] > -0.02) + 1.2 * edge + 1.6 * smoothstep(0.015, 0.06, middle[:, 2]))
+    pick = rng.choice(len(faces), count, p=chance / chance.sum())
+    u, v = rng.random(count), rng.random(count)
+    flip_over = u + v > 1
+    u[flip_over], v[flip_over] = 1 - u[flip_over], 1 - v[flip_over]
+    root_at = a[pick] + (b - a)[pick] * u[:, None] + (c - a)[pick] * v[:, None]
+    near = np.exp(-(hairline(root_at) / 0.007) ** 2)
+    root_at = root_at - scalp_normal(root_at) * scalp(root_at)[:, None]
+    root_at[:, 1] -= near * rng.random(count) ** 2 * 0.0065 * smoothstep(0.0, 0.03, root_at[:, 2])
+    top = flow(root_at)[1]
+    length = (0.016 + 0.034 * top) * rng.uniform(0.7, 1.25, count)
+    wide = rng.uniform(0.00042, 0.00080, count) * (1 - 0.45 * near)
+    lift = rng.uniform(0.75, 1.16, count)
+    stray = rng.normal(0, 0.10, count) + 0.25 * (noise(flow(root_at)[0] * 160, 31) - 0.5)
+    rows, sides, norms = [], [], []
+    p = root_at.copy()
+    way = comb(p)
+    for k in range(steps):
+        t = k / (steps - 1)
+        n = scalp_normal(p)
+        side = unit(np.cross(way, n))
+        depth = np.maximum(thickness(p), 0.0016)
+        high = p - n * scalp(p)[:, None] + n * (depth * lift * (1 - (1 - min(1, 0.45 + t * 3.0)) ** 2) + 0.0002)[:, None]
+        rows.append(high)
+        sides.append(side)
+        norms.append(unit(n + side * rng.uniform(-0.55, 0.55, count)[:, None] * 0.6 if k == 0 else norms[0]))
+        fresh = comb(p)
+        fresh = unit(fresh + side * stray[:, None])
+        way = unit(way * 0.55 + fresh * 0.45)
+        p = p + way * (length / (steps - 1))[:, None]
+    spots, turned, tones, tris = [], [], [], []
+    base = np.array(hair) * rng.uniform(0.55, 2.3, count)[:, None] * np.array([1.0, 1.0, 1.05])
+    for k in range(steps):
+        t = k / (steps - 1)
+        half = (wide * (1 - t ** 2.2 * 0.92))[:, None]
+        for sign in (-1, 1):
+            spots.append(rows[k] + sides[k] * half * sign)
+            turned.append(unit(norms[k] + sides[k] * sign * 0.35))
+            tones.append(base * (0.62 + 0.5 * t))
+    for k in range(steps - 1):
+        i = np.arange(count)
+        q = [2 * k * count + i, (2 * k + 1) * count + i, (2 * k + 2) * count + i, (2 * k + 3) * count + i]
+        tris += [np.column_stack([q[0], q[1], q[3]]), np.column_stack([q[0], q[3], q[2]])]
+    spots, turned, tones, tris = np.concatenate(spots), np.concatenate(turned), np.concatenate(tones), np.concatenate(tris)
+    flat = np.cross(spots[tris[:, 1]] - spots[tris[:, 0]], spots[tris[:, 2]] - spots[tris[:, 0]])
+    wrong = np.sum(flat * turned[tris].sum(axis=1), axis=1) < 0
+    tris[wrong] = tris[wrong][:, ::-1]
+    body.add(spots + sink, tris, turned, lambda _: tones, (0.58, 0.30), 'cabeca')
