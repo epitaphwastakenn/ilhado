@@ -192,3 +192,12 @@ TUNDRA/ninho_neve_b LUGAR_tundra_ermos.py ninho_neve_b
 TUNDRA/ninho_neve_c LUGAR_tundra_ermos.py ninho_neve_c
 TUNDRA/ninho_neve_d LUGAR_tundra_ermos.py ninho_neve_d
 TUNDRA/ninho_neve_e LUGAR_tundra_ermos.py ninho_neve_e
+
+MAR/naufragio LUGAR_mar_naufragio.py
+MAR/posto_flutuante LUGAR_mar_posto.py
+MAR/aviao_afundado LUGAR_mar_fundo.py aviao_afundado
+MAR/ossada LUGAR_mar_fundo.py ossada
+MAR/ilhota_farol LUGAR_mar_ilhota.py
+MAR/plataforma LUGAR_mar_plataforma.py
+MAR/baleeiro_gelo LUGAR_mar_baleeiro.py
+MAR/templo_raso LUGAR_mar_templo.py

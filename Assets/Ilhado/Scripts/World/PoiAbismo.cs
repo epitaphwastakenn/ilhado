@@ -58,7 +58,11 @@ namespace Ilhado
             for (int i = 0; i < set.torches.Length; i++) Torch(b, owner, set.torches[i]);
             for (int i = 0; i < set.fires.Length; i++) Fire(b, owner, set.fires[i]);
             for (int i = 0; i < set.banners.Length; i++) BannerCloth.Hang(b.root, b.World(set.banners[i].position), b.yaw + set.banners[i].yaw, set.banners[i].kind, set.banners[i].size, owner.material);
-            for (int i = 0; i < set.traders.Length; i++) owner.SetTraderSpot(b.World(set.traders[i].position), b.yaw + set.traders[i].yaw);
+            for (int i = 0; i < set.traders.Length; i++)
+            {
+                if (set.traders[i].kind == "mar") owner.AddTrader(b.World(set.traders[i].position), b.yaw + set.traders[i].yaw);
+                else owner.SetTraderSpot(b.World(set.traders[i].position), b.yaw + set.traders[i].yaw);
+            }
             PieceLocals.Bring(b, owner, set, instance);
             for (int i = 0; i < set.solids.Length; i++) b.Obstacle(set.solids[i].position, set.solids[i].size.x);
             for (int i = 0; i < set.marks.Length; i++) Mark(b, set.marks[i]);

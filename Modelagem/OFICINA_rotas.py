@@ -53,6 +53,7 @@ class Rotas:
         self.coluna = {}
         for q in np.where(~preso)[0]: self.coluna.setdefault((i[q], j[q]), []).append(int(q))
         fora = np.where(((i <= 8) | (j <= 8) | (i >= m.nx - 9) | (j >= m.nz - 9)) & (np.abs(y - m.terreno(x, z)) < 0.05))[0]
+        fora = np.concatenate((fora, m.do_mar(y)))
         ida = dijkstra(self.g, indices=fora, min_only=True)
         volta = dijkstra(self.g.T.tocsr(), indices=fora, min_only=True)
         self.vale = np.isfinite(ida) & np.isfinite(volta)
@@ -181,7 +182,7 @@ if __name__ == '__main__':
     os.makedirs(pasta, exist_ok=True)
     zona = 'DEADZONE/' if '-zona' in sys.argv else 'ABISMO/'
     for nome in [a for a in sys.argv[1:] if not a.startswith('-')]:
-        r = Rotas(nome, next((q for q in (zona, 'ILHA/', 'TUNDRA/', 'DESERTO/') if os.path.exists(os.path.join(raiz, 'Assets/Ilhado/Modelos', q + nome + '.bytes'))), zona))
+        r = Rotas(nome, next((q for q in (zona, 'ILHA/', 'TUNDRA/', 'DESERTO/', 'MAR/') if os.path.exists(os.path.join(raiz, 'Assets/Ilhado/Modelos', q + nome + '.bytes'))), zona))
         if canto:
             linhas = r.cantos([q for q in canto.partition('=')[2].split(',') if q])
             with open(os.path.join(pasta, nome + '.txt'), 'w', encoding='utf8') as f: f.write('\n'.join(linhas) + '\n')

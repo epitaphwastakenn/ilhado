@@ -62,6 +62,7 @@ namespace Ilhado
 
         bool hasTraderSpot;
         Vector3 traderSpot;
+        readonly List<Pose> sideTraders = new List<Pose>();
         float traderYaw;
 
         public IReadOnlyList<PoiInfo> pois => poiList;
@@ -332,7 +333,8 @@ namespace Ilhado
             contentSpawned = true;
             Physics.SyncTransforms();
             for (int i = 0; i < crates.Count; i++) SpawnCrate(crates[i]);
-            if (hasTraderSpot) SpawnTrader();
+            if (hasTraderSpot) SpawnTrader(traderSpot, Quaternion.Euler(0f, traderYaw, 0f));
+            for (int i = 0; i < sideTraders.Count; i++) SpawnTrader(sideTraders[i].position, sideTraders[i].rotation);
             for (int i = 0; i < sites.Count; i++)
             {
                 PoiSite site = sites[i];
@@ -481,6 +483,8 @@ namespace Ilhado
         public void AddDoorLeaf(PoiDoorLeaf leaf) => doorLeaves.Add(leaf);
 
         public WorldDoor DoorAt(int doorwayId) => doorwayId >= 0 && doorwayId < doors.Count ? doors[doorwayId] : null;
+
+        public void AddTrader(Vector3 position, float yaw) => sideTraders.Add(new Pose(position, Quaternion.Euler(0f, yaw, 0f)));
 
         public void SetTraderSpot(Vector3 position, float yaw)
         {
@@ -647,11 +651,11 @@ namespace Ilhado
             SpawnNetwork(instance);
         }
 
-        void SpawnTrader()
+        void SpawnTrader(Vector3 spot, Quaternion facing)
         {
             if (traderPrefab == null) return;
-            GameObject instance = Instantiate(traderPrefab, traderSpot, Quaternion.Euler(0f, traderYaw, 0f));
-            AlignBottom(instance, traderSpot.y);
+            GameObject instance = Instantiate(traderPrefab, spot, facing);
+            AlignBottom(instance, spot.y);
             var trader = instance.GetComponent<Trader>();
             if (trader != null) trader.shopId = map.shopId;
             SpawnNetwork(instance);
@@ -804,6 +808,7 @@ namespace Ilhado
             spawnCandidates.Clear();
             records.Clear();
             hasTraderSpot = false;
+            sideTraders.Clear();
         }
 
         Mesh FinishMesh(Transform parent, MeshKit kit, Material meshMaterial, string meshName, bool shadows)

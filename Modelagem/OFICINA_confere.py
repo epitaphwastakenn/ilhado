@@ -280,6 +280,10 @@ class Mapa:
                 y = novo
         return None
 
+    def do_mar(self, y):
+        nivel = next((float(p.pivo[1]) for p in self.partes if p.campos[0] == 'mar' and p.campos[1] == 'tona'), None)
+        return np.zeros(0, int) if nivel is None else np.where((y > nivel - 1.7) & (y < nivel - 0.5))[0]
+
     def confere(self):
         t0 = time.time()
         k, i, j = self.nos(altura)
@@ -287,6 +291,7 @@ class Mapa:
         x, y, z = self.pos(k)
         borda = (i <= 8) | (j <= 8) | (i >= self.nx - 9) | (j >= self.nz - 9)
         fora = np.where(borda & (np.abs(y - self.terreno(x, z)) < 0.05) & (not self.relevo or self.info.get('agua') is not None or y > -3))[0]
+        fora = np.concatenate((fora, self.do_mar(y)))
         raiz_ = n
         anda = tipo == 0
         junta = lambda m: coo_matrix((np.ones(m.sum() + len(fora), np.int8), (np.concatenate((de[m], np.full(len(fora), raiz_))), np.concatenate((para[m], fora)))), (n + 1, n + 1)).tocsr()
