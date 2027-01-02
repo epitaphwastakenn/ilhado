@@ -48,7 +48,7 @@ def faz(mapa):
             n = (Vector(q[2]) - Vector(q[0])).cross(Vector(q[1]) - Vector(q[0])).normalized()
             corpo.append(plate(e, n if n.y > 0 else -n, 0.07, c['estofo'], 0.022, c['vivo']))
     corpo += [drum(noDeque(0, 2.62, 0.0), 0.17, 0.03, 'SteelGrayLight', (0, 1, 0.08), 18, 0.008), drum(noDeque(0, 2.62, 0.012), 0.14, 0.02, 'DrillIron', (0, 1, 0.08), 18, 0.004), tube([noDeque(-0.06, 2.56, 0.02), noDeque(-0.05, 2.56, 0.05), noDeque(0.05, 2.56, 0.05), noDeque(0.06, 2.56, 0.02)], 0.008, 'SteelGrayLight', 5)]
-    corpo += [box(noDeque(0, 3.3, 0.02), (0.13, 0.03, 0.4), 'SteelGrayLight', 0.006), drum(noDeque(0, 3.5, 0.05), 0.035, 0.07, 'Rubber', (1, 0, 0), 10, 0.006)] + leva([deita(o, (1, 0, 0), 90) for o in ancora((0, 0, 0), 0.4, 'SteelGrayDark')], noDeque(0, 3.05, 0.065))
+    corpo += [box(noDeque(0, 3.3, 0.02), (0.13, 0.03, 0.4), 'SteelGrayLight', 0.006), drum(noDeque(0, 3.5, 0.05), 0.035, 0.07, 'Rubber', (1, 0, 0), 10, 0.006)] + [tube([noDeque(0, 3.5, 0.085), noDeque(0, 3.3, 0.06), noDeque(0, 2.95, 0.03)], 0.012, 'Rope', 5)] + rolo(noDeque(0.0, 2.95, 0.0), 0.12, 3, 0.012, 'Rope')
     for lado in (-1, 1):
         linha = []
         for z in (1.15, 1.5, 1.95, 2.4, 2.8, 3.15):
@@ -76,8 +76,9 @@ def faz(mapa):
     for x, r in ((px - 0.17, 0.056), (px + 0.17, 0.056)): interior += [drum(tuple(base + n * 0.014 + Vector((x, 0, 0))), r, 0.012, 'SteelGrayLight', tuple(n), 16, 0.003), drum(tuple(base + n * 0.018 + Vector((x, 0, 0))), r * 0.85, 0.012, 'Black', tuple(n), 16, 0.001)]
     interior += [box(tuple(base + n * 0.012 + Vector((px + x, -0.0, 0))), (0.022, 0.035, 0.014), k, 0.003, (ang, 0, 0)) for x, k in ((-0.045, 'Red'), (0, 'SteelGrayLight'), (0.045, 'SteelGrayLight'))]
     interior += [box(tuple(base + n * 0.006 + Vector((0.5, 0, 0))), (0.4, topoC - 1.02, 0.016), c['vivo'], 0.006, (ang, 0, 0)), tube([tuple(base + n * 0.05 + Vector((0.33, 0.0, 0))), tuple(base + n * 0.05 + Vector((0.67, 0.0, 0)))], 0.011, 'SteelGrayLight', 6)] + [tube([tuple(base + n * 0.0 + Vector((x, 0.0, 0))), tuple(base + n * 0.052 + Vector((x, 0.0, 0)))], 0.01, 'SteelGrayLight', 6) for x in (0.35, 0.65)]
-    bussola = (px, topoC + 0.05, painelZ + 0.14)
-    interior += [lathe(bussola, [(0, -0.05), (0.06, -0.05), (0.055, -0.01), (0.045, 0.0)], 'DrillIron', 12, (0, 1, 0)), lathe(bussola, [(0.046, 0), (0.038, 0.025), (0.02, 0.04), (0, 0.044)], 'ClothWhite', 12, (0, 1, 0), 60)]
+    bus = (px, topoC + 0.05, painelZ + 0.14)
+    interior += [lathe(bus, [(0, -0.05), (0.06, -0.05), (0.055, -0.01), (0.045, 0.0)], 'DrillIron', 12, (0, 1, 0))]
+    bussola((bus[0], bus[1] + 0.006, bus[2]), 0.042)
     acesos = []
     for x, r in ((px - 0.17, 0.045), (px + 0.17, 0.045)):
         m = base + n * 0.0255 + Vector((x, 0, 0))
@@ -185,6 +186,7 @@ def faz(mapa):
         point('Amarra%d' % i, (l * (p[0] - 0.05), p[1] + 0.09, p[2]))
     point('Ancora', noDeque(0, 3.5, 0.0)), point('Bau', (0.62, yp, -2.97)), point('Luz0', (-0.86, 1.79, -3.1)), point('Luz1', noDeque(-0.33, 3.0, 0.02)), point('Luz2', noDeque(0.33, 3.0, 0.02)), point('Farol', (fx, fy + 0.15, fz + 0.1)), point('Tanque', (-0.72, yp + 0.04, -2.78))
     point('Entrada0', (0.72, 0.3, -3.55)), point('Entrada1', (-0.72, 0.3, -3.55))
+    ancoraSolta((0, noDeque(0, 3.5)[1] - 0.05, 3.65), 0.4, 'SteelGrayDark', [(0, noDeque(0, 3.5)[1] + 0.06, 3.58), noDeque(0, 3.5, 0.085)])
     fecha('lancha', mapa, ((-0.5, 1.5, -0.3), (0.5, 1.5, -0.3), (0, 1.5, zb), (0, 1.9, -1.2)))
     fora = [((5.6, 2.6, 5.4), (0, 0.4, 0), 50), ((-5.2, 2.4, -6.0), (0, 0.4, -0.3), 50)]
     retratos('lancha', mapa, fora + [((-0.5, 1.5, -0.28), (-0.45, 1.05, 0.8), 80), ((0, 3.2, -4.4), (0, 0.4, 0), 60), ((4, -2.6, 3.6), (0, 0.1, 0), 62), ((0.3, 1.9, 0.1), (0, 0.4, -2.4), 75)] if mapa == 'ilha' else fora)

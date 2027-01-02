@@ -3,6 +3,20 @@ import sys
 from VEIC_kit import *
 
 
+caixaCheia = box
+
+
+def box(c, tam, cor, chanfro=0.02, giro=None, topo=None, afina=None):
+    return caixaCheia(c, tam, cor, chanfro if chanfro > 0.006 else 0, giro, topo, afina)
+
+
+vigaCheia = beam
+
+
+def beam(a, b, larg, alto, cor, chanfro=0.012, lado=(1, 0, 0)):
+    return vigaCheia(a, b, larg, alto, cor, chanfro if chanfro > 0.006 else 0, lado)
+
+
 def suave(pontos):
     xs, ys = [p[0] for p in pontos], [p[1] for p in pontos]
     n = len(xs)
@@ -248,7 +262,13 @@ class Casco:
         zs = sorted(set(passos(z0, z1, n)) | set(extras))
         partes = []
         for lado in lados:
-            m = [[(lado * s.meia(z, y, th), y, z) for y in passos(chama(y0, z), chama(y1, z), linhas)] for z in zs]
+            m = []
+            for z in zs:
+                coluna = []
+                for y in passos(chama(y0, z), chama(y1, z), linhas):
+                    y = max(y, s.K(s.acha(z, y)) + 0.05)
+                    coluna.append((lado * s.meia(z, y, th), y, min(z, s.z(1, y) - 0.1)))
+                m.append(coluna)
             partes.append(grade(m, lambda i, j: chama(cor, j), lambda q, l=lado: P(-l, 0.2, 0)))
         return partes
 
@@ -475,9 +495,9 @@ def caixote(c, tam, cor='PlankLight', escuro='PlankDark', cheio=None, giro=0):
     partes = [box((0, 0.015, 0), (w - 0.02, 0.03, d - 0.02), escuro, 0)]
     for q in range(2):
         y = 0.07 + (h - 0.11) * q + 0.01
-        for lado in (-1, 1): partes += [box((0, y, lado * (d / 2 - 0.012)), (w, (h - 0.05) / 2 - 0.02, 0.022), cor, 0.004), box((lado * (w / 2 - 0.012), y, 0), (0.022, (h - 0.05) / 2 - 0.02, d - 0.04), cor, 0.004)]
+        for lado in (-1, 1): partes += [box((0, y, lado * (d / 2 - 0.012)), (w, (h - 0.05) / 2 - 0.02, 0.022), cor, 0), box((lado * (w / 2 - 0.012), y, 0), (0.022, (h - 0.05) / 2 - 0.02, d - 0.04), cor, 0)]
     for a in (-1, 1):
-        for b in (-1, 1): partes.append(box((a * (w / 2 - 0.035), h / 2, b * (d / 2 - 0.035)), (0.04, h, 0.04), escuro, 0.004))
+        for b in (-1, 1): partes.append(box((a * (w / 2 - 0.035), h / 2, b * (d / 2 - 0.035)), (0.04, h, 0.04), escuro, 0))
     if cheio: partes += cheio(w, h, d)
     for o in partes: deita(o, (0, 1, 0), giro)
     return leva(partes, c)
@@ -511,7 +531,7 @@ def motor(c, s, cor, faixa, cana=False, perna=0.62, nome=None):
     if nome:
         for l in (-1, 1): partes += letreiro(nome, (l * 0.1395, 0.3, -0.17), 0.055, faixa, l, 0.3)
     for o in partes: o.data.transform(Matrix.Scale(s, 4))
-    return leva(partes, c), (c[0], c[1] + y * s, c[2] - 0.375 * s)
+    return leva(partes, c), (c[0], c[1] + y * s, c[2] - 0.36 * s)
 
 
 def garra(c, s=1.0):
@@ -562,7 +582,8 @@ def batiza(casco, texto, z, y, h, cor, largura=None, sai=0.008, sombra=None):
     for lado in (-1, 1):
         for tinta, dx, dy, s in (((sombra, 0.012, -0.012, sai),) if sombra else ()) + ((cor, 0, 0, sai + (0.004 if sombra else 0)),):
             def onde(u, v, l=lado):
-                q, w = z + u * l + dx, y + v + dy
+                q = z + u * l + dx
+                w = chama(y, q) + v + dy
                 t = casco.acha(q, w)
                 p = casco.ponto(t, casco.vem(t, w), s)
                 return (l * p[0], w, q)
@@ -589,7 +610,7 @@ def gelo(linha, larg, rng, alto=0.05, pingos=14, fora=None, comprido=0.22):
         if fora and lado.dot(Vector(fora(p))) < 0: lado = -lado
         q = p + lado * larg * 0.5
         c, r = comprido * rng.uniform(0.35, 1), rng.uniform(0.013, 0.024)
-        partes.append(lathe(tuple(q + Vector((0, 0.015, 0))), [(0, 0.012), (r, 0), (r * 0.7, -c * 0.45), (0, -c)], ['SnowMid', 'GlacierIce', 'Ice'], 5, (0, 1, 0), 80))
+        partes.append(lathe(tuple(q + Vector((0, 0.015, 0))), [(0, 0.012), (r, 0), (r * 0.7, -c * 0.45), (0, -c)], ['SnowMid', 'GlacierIce', 'Ice'], 4, (0, 1, 0), 80))
     return partes
 
 
@@ -686,7 +707,8 @@ def pes(x, piso, z, frente=1, larg=0.14):
     return [(x - larg * frente, piso + 0.09, z), (x + larg * frente, piso + 0.09, z)]
 
 
-def fecha(nome, mapa, olhos=(), veda=('Corpo', 'Interior')):
+def fecha(nome, mapa, olhos=(), veda=('Corpo', 'Interior'), casco=None):
+    if casco and 'Interior' in bpy.data.objects: vaza(casco)
     lista = [o for o in bpy.context.scene.objects if o.type == 'MESH' and not o.data.polygons]
     for o in lista: bpy.data.objects.remove(o, do_unlink=True)
     seal(veda, olhos, 72)
@@ -712,3 +734,53 @@ def retratos(nome, mapa, vistas):
 def mapas():
     pedidos = [a for a in sys.argv[sys.argv.index('--') + 1:] if a in ('ilha', 'tundra', 'deserto')] if '--' in sys.argv else []
     return pedidos or ['ilha', 'tundra', 'deserto']
+
+
+normalPainel, subidaPainel = Vector((0, 0.763, -0.646)), Vector((0, 0.646, 0.763))
+
+
+def inclina(objs, c, graus=12):
+    a = math.radians(graus)
+    for o in objs:
+        for v in o.data.vertices:
+            x, y, z = -v.co.x - c[0], v.co.z - c[1], -v.co.y - c[2]
+            v.co = P(x + c[0], y * math.cos(a) - z * math.sin(a) + c[1], y * math.sin(a) + z * math.cos(a) + c[2])
+    return objs
+
+
+def naRoda(c, x, y, graus=12):
+    a = math.radians(graus)
+    return (c[0] + x, c[1] + y * math.cos(a), c[2] + y * math.sin(a))
+
+
+def bussola(c, r=0.05):
+    x, y, z = c
+    partes = [drum(c, r, 0.012, 'ClothWhite', (0, 1, 0), 16, 0.002), vira([(x - r * 0.2, y + 0.008, z), (x, y + 0.008, z + r * 0.85), (x + r * 0.2, y + 0.008, z)], [(0, 1, 2)], ['Red'], rumoP(0, 1, 0)), vira([(x - r * 0.2, y + 0.008, z), (x, y + 0.008, z - r * 0.85), (x + r * 0.2, y + 0.008, z)], [(0, 1, 2)], ['DrillIron'], rumoP(0, 1, 0))]
+    join('Bussola', partes, c)
+
+
+def ancoraSolta(c, h, cor='MetalDark', cabo=(), giro=0):
+    partes = ancora((0, 0, 0), h, cor)
+    for o in partes: deita(o, (0, 1, 0), giro)
+    leva(partes, (c[0], 0, c[2]))
+    fundo = max(v.co.z for o in partes for v in o.data.vertices)
+    leva(partes, (0, c[1] - fundo, 0))
+    partes.append(tube([(c[0], c[1] - 0.05, c[2]), *cabo], 0.022 if h > 0.6 else 0.012, 'MetalDark' if h > 0.6 else 'Rope', 6))
+    join('AncoraSolta', partes, c)
+
+
+def olha(i, graus):
+    o = bpy.data.objects['Assento%d' % i].location
+    a = math.radians(graus)
+    point('Assento%dOlha' % i, (-o.x + math.sin(a), o.z, -o.y + math.cos(a)))
+
+
+def vaza(casco, nome='Interior', folga=0.0):
+    o = bpy.data.objects[nome]
+    fora = {}
+    for v in o.data.vertices:
+        x, y, z = -v.co.x, v.co.z, -v.co.y
+        if y > casco.topo(z) - 0.02 or not casco.popa < z < casco.proa: continue
+        m = casco.meia(z, y, 0)
+        if abs(x) > m - folga or y < casco.K(casco.acha(z, y)): fora.setdefault((round(x * 4) / 4, round(y * 4) / 4, round(z * 2) / 2), []).append(round(abs(x) - m, 3))
+    print('VAZA', nome, len(fora), [(k, max(d)) for k, d in sorted(fora.items(), key=lambda q: -max(q[1]))[:14]])
