@@ -79,7 +79,7 @@ class Studio:
                     shade[i] = dark / max(1, len(front))
                 q['ao'] = shade * q['shade']
 
-    def unwrap(self, margin):
+    def unwrap(self, margin, angle=62):
         data = bpy.data.meshes.new('uv')
         points, faces, base = [], [], 0
         for k, q in enumerate(self.parts):
@@ -93,7 +93,7 @@ class Studio:
         obj.select_set(True)
         bpy.ops.object.mode_set(mode='EDIT')
         bpy.ops.mesh.select_all(action='SELECT')
-        bpy.ops.uv.smart_project(angle_limit=math.radians(62), island_margin=margin, correct_aspect=False, scale_to_bounds=False)
+        bpy.ops.uv.smart_project(angle_limit=math.radians(angle), island_margin=margin, correct_aspect=False, scale_to_bounds=False)
         bpy.ops.object.mode_set(mode='OBJECT')
         uv = np.empty(len(data.loops) * 2, np.float32)
         data.uv_layers.active.data.foreach_get('uv', uv)
@@ -110,27 +110,52 @@ class Studio:
             q['uv'] = uv[at:at + len(q['faces'])]
             at += len(q['faces'])
 
-    def paint(self, size, margin=0.0025):
-        self.light()
-        self.unwrap(margin)
-        attrs, owner = np.zeros((size, size, 7), np.float32), np.full((size, size), -1, np.int16)
-        for k, q in enumerate(self.parts):
-            corner = np.concatenate([q['points'][q['faces']], q['normals'], q['ao'][q['faces']][:, :, None]], axis=2)
-            for tri, value in zip(q['uv'] * size, corner):
-                lo = np.maximum(np.floor(tri.min(0)).astype(int) - 1, 0)
-                hi = np.minimum(np.ceil(tri.max(0)).astype(int) + 2, size)
+    def crossed(self, size=1024):
+        taken, extra = np.zeros((size, size), bool), 0
+        for q in self.parts:
+            for tri in q['uv'] * size:
+                lo, hi = np.maximum(np.floor(tri.min(0)).astype(int), 0), np.minimum(np.ceil(tri.max(0)).astype(int) + 1, size)
                 x, y = np.meshgrid(np.arange(lo[0], hi[0]) + 0.5, np.arange(lo[1], hi[1]) + 0.5)
                 (ax, ay), (bx, by), (cx, cy) = tri
                 d = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy)
                 if abs(d) < 1e-9 or x.size == 0: continue
                 wa = ((by - cy) * (x - cx) + (cx - bx) * (y - cy)) / d
                 wb = ((cy - ay) * (x - cx) + (ax - cx) * (y - cy)) / d
-                wc = 1 - wa - wb
-                inside = (wa > -0.06) & (wb > -0.06) & (wc > -0.06)
+                inside = (wa > 0.04) & (wb > 0.04) & (wa + wb < 0.96)
                 box = np.s_[lo[1]:hi[1], lo[0]:hi[0]]
-                made = wa[..., None] * value[0] + wb[..., None] * value[1] + wc[..., None] * value[2]
-                attrs[box][inside] = made[inside]
-                owner[box][inside] = k
+                extra += int((taken[box] & inside).sum())
+                taken[box] |= inside
+        return extra
+
+    def paint(self, size, margin=0.0025):
+        self.light()
+        best = None
+        for angle in (62, 54, 46, 38, 30):
+            self.unwrap(margin, angle)
+            extra = self.crossed()
+            print('DESDOBRA', angle, 'sobreposto', extra)
+            if best is None or extra < best[0]: best = (extra, [q['uv'] for q in self.parts])
+            if extra < 12: break
+        for q, uv in zip(self.parts, best[1]): q['uv'] = uv
+        attrs, owner = np.zeros((size, size, 7), np.float32), np.full((size, size), -1, np.int16)
+        for slack in (-0.06, -0.001):
+            for k, q in enumerate(self.parts):
+                corner = np.concatenate([q['points'][q['faces']], q['normals'], q['ao'][q['faces']][:, :, None]], axis=2)
+                for tri, value in zip(q['uv'] * size, corner):
+                    lo = np.maximum(np.floor(tri.min(0)).astype(int) - 1, 0)
+                    hi = np.minimum(np.ceil(tri.max(0)).astype(int) + 2, size)
+                    x, y = np.meshgrid(np.arange(lo[0], hi[0]) + 0.5, np.arange(lo[1], hi[1]) + 0.5)
+                    (ax, ay), (bx, by), (cx, cy) = tri
+                    d = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy)
+                    if abs(d) < 1e-9 or x.size == 0: continue
+                    wa = ((by - cy) * (x - cx) + (cx - bx) * (y - cy)) / d
+                    wb = ((cy - ay) * (x - cx) + (ax - cx) * (y - cy)) / d
+                    wc = 1 - wa - wb
+                    inside = (wa > slack) & (wb > slack) & (wc > slack)
+                    box = np.s_[lo[1]:hi[1], lo[0]:hi[0]]
+                    made = wa[..., None] * value[0] + wb[..., None] * value[1] + wc[..., None] * value[2]
+                    attrs[box][inside] = made[inside]
+                    owner[box][inside] = k
         picture = np.zeros((size, size, 3), np.float32)
         for k, q in enumerate(self.parts):
             here = owner == k
