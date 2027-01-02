@@ -111,6 +111,11 @@ def hotel(o):
     c.porta('cozinha', 'fora', 'l', -5.2, 1.3, 2.5)
     c.porta('restaurante', 'fora', 'l', 1.4, 1.8, 2.5)
     c.porta('piscina', 'fora', 'l', -12.6, 1.4, 2.5)
+
+    def degrau_da_piscina(b):
+        b.k.quina(-1.58, -0.9, -13.55, -0.62, -0.03, -11.65, 'StoneBlock')
+        b.solido(-1.58, -0.9, -13.55, -0.62, -0.03, -11.65)
+    depois(c, degrau_da_piscina)
     c.escada('saguao', 'galeria', -5.1, 2.0, 's', 1.6, material='madeira')
     c.escada('galeria', 'sala_alta', -0.9, -6.2, 'l', 1.5, material='madeira')
     c.guardas.append(('madeira', [[(-4.2, 3.8, -3.48), (5.95, 3.8, -3.48)]]))

@@ -488,11 +488,16 @@ namespace Ilhado
         void PiecePatches(PoiSite site)
         {
             AbismoSet set = site.set;
-            if (set.follows && !set.sloped) return;
             float radius = site.info.radius;
+            bool snow = settings.biome == Biome.Tundra;
+            if (set.follows && !set.sloped)
+            {
+                if (snow) patches.Add(new TerrainPatch { center = site.center, flatRadius = radius, blend = 10f, snow = true });
+                return;
+            }
             float flat = set.seats.Length > 0 && set.seats[0].size.x > 1f ? set.seats[0].size.x : radius * 0.97f;
             float blend = set.seats.Length > 0 && set.seats[0].size.y > 0.5f ? set.seats[0].size.y : Mathf.Clamp(radius * 0.2f, 10f, 22f);
-            var patch = new TerrainPatch { center = site.center, flatRadius = flat, blend = blend, height = site.level - TerrainGenerator.pieceSettle, flatten = true, style = GroundStyle.None };
+            var patch = new TerrainPatch { center = site.center, flatRadius = flat, blend = blend, height = site.level - TerrainGenerator.pieceSettle, flatten = true, style = GroundStyle.None, snow = snow };
             if (site.carved > flat * 0.12f) patch.blend = Mathf.Clamp(site.carved * 0.9f, blend, carvedBlend);
             if (set.sloped)
             {

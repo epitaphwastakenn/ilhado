@@ -330,7 +330,7 @@ def labirinto_de_sebe(o):
     x, z = labirinto
     o.poe('tj_estatua', x, z, 0)
     for u in (-3.4, 3.4): o.poe('tu_banco', x + u, z, 90 if u < 0 else -90)
-    for u in (-3.3, 3.3): o.poe('tu_poste', x + u, z - 3.3, alcance=10.0, forca=4.0)
+    for u in (-3.3, 3.3): o.poe('tu_poste', x + u * 1.109, z - 3.66, alcance=10.0, forca=4.0)
     o.caixa(None, 'castelo', x + 3.2, z + 3.0, 180)
     o.posto(x - 1.8, z + 2.6, 0, 'capanga', 9)
     o.ponto(None, 'saque', 'Gold', x - 2.8, 0, z - 2.4, 0, 0.6)

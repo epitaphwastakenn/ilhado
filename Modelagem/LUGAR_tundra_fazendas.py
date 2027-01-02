@@ -697,7 +697,7 @@ def galpao(o):
     doca = c.sala('doca', -8, 8, 0.8, 6.5, 0.2, 4.4, piso='cimento', parede='tabua_clara', cobre=0)
     linha = c.sala('engarrafamento', -8, 0.9, -9, 0.4, 0.2, 4.4, piso='tijoleira', parede='tabua_clara', cobre=0)
     fundo = c.sala('deposito', 1.3, 8, -9, 0.4, 0.2, 4.4, piso='tabuao', parede='tabua_natural', cobre=0)
-    porao = c.sala('porao', -4.4, 4.7, -5.6, 3.0, -2.9, 2.6, piso='laje', parede='neve_pedra', teto='WoodDark', vigas='x', laje=0.5, cobre=0.5)
+    porao = c.sala('porao', -4.4, 4.7, -5.6, 3.0, -3.1, 2.95, piso='laje', parede='neve_pedra', teto='WoodDark', vigas='x', laje=0.5, cobre=0.35)
     c.soco(-8, 8, -9, 6.5, y1=0.18, sai=0.05)
     c.abre('doca', 'fora', 'n', -2.4, 4.0, 3.4, 'portao')
     c.porta('doca', 'fora', 'n', 5.2, 1.4, 2.5)

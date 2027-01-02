@@ -32,7 +32,7 @@ def montes(o, lista, nome='neve_monte'):
             b = bloco('verde_%s_%d_%d' % (nome, round(x / 18), round(z / 18)))
             monte_neve(b, x, 0, z, r, h, i + 3, e, g)
             if h > 0.55:
-                with b.frame(x, 0, z, g): b.casco([(math.cos(math.tau * q / 8) * r * e * f, y, math.sin(math.tau * q / 8) * r * f) for q in range(8) for f, y in ((0.92, -0.1), (0.5, h * 0.8))])
+                with b.frame(x, 0, z, g): b.casco([(math.cos(math.tau * q / 8) * r * e * f, y, math.sin(math.tau * q / 8) * r * f) for q in range(8) for f, y in ((0.92, -0.1), (0.22, h * 0.78))])
     o.depois.append(faz)
 
 

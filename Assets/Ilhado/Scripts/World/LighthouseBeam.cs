@@ -8,6 +8,8 @@ namespace Ilhado
         const float lensRoom = 2f;
         const float dip = 2.5f;
         const float farStar = 0.011f;
+        const float nearHaze = 10f;
+        const float fullHaze = 95f;
 
         static readonly Color warm = new Color(1f, 0.93f, 0.74f);
 
@@ -57,10 +59,11 @@ namespace Ilhado
             Vector3 toEye = eye - transform.position;
             float away = toEye.magnitude;
             Vector3 heading = lamp.spinner.forward;
+            float haze = shine * Mathf.Lerp(0.22f, 1f, Mathf.InverseLerp(nearHaze, fullHaze, away));
             float facing = Mathf.Abs(Vector3.Dot(new Vector3(toEye.x, 0f, toEye.z).normalized, heading));
             for (int i = 0; i < 2; i++)
             {
-                beams[i].Glow(shine);
+                beams[i].Glow(haze);
                 if (shine > 0f) beams[i].Face(eye, Quaternion.AngleAxis(dip, Vector3.Cross(Vector3.up, i == 0 ? heading : -heading)) * (i == 0 ? heading : -heading));
             }
             float flash = Mathf.Pow(facing, 60f);

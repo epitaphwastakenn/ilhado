@@ -882,6 +882,7 @@ def terraFria(o):
     chao.liga(igreja, 'atrio', 'n', 0)
     chao.liga(dono, 'entrada', 'n', 3.5)
     o.poe('gd_arco_baleia', 0, 46.5, 0, y=0.0)
+    for z in (44.9, 48.1): o.ponto(None, 'luz', 'TorchGlow', 0, 3.9, z, 0, 7, 1.7, 1.5)
     o.poe('fogueira', 0, 13.0, 0)
     for x, z, g in ((0, 16.4, 180), (-3.3, 12.0, 80), (3.3, 12.0, -80)): o.poe('banco', x, z, g)
     o.poe('p_ancora', -7.0, 17.6, 150)

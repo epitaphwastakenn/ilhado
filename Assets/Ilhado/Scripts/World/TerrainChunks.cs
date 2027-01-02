@@ -60,7 +60,7 @@ namespace Ilhado
 
         IEnumerator<LoadPause> BuildTerrain(int worldSeed)
         {
-            var painter = new TerrainPainter(terrainShape, paintNoise);
+            var painter = new TerrainPainter(terrainShape, paintNoise, patches);
             float skipRadius = boundaryRadius + step * 4f;
             float skipSquared = skipRadius * skipRadius;
             int rollSeed = WorldNoise.Combine(worldSeed, 202);

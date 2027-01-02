@@ -296,7 +296,7 @@ def letreiroHotel(p, rng, i):
         if letra == ' ': continue
         apagada = q == 11
         for lado in (0, 180):
-            with p.frame(0, 0, 0, lado), p.frame(4.4 - q * 0.8, 0.71, 0, 0, 0, 17 if apagada else 0): letreiro(p, letra, (0, -0.07 if apagada else 0, 0.14), 1.02, 'CrabShell' if apagada else 'HotSpark', 'CrabRed', 0.095, 'k' if apagada else 'g', largura=0.74, gordo=0.02)
+            with p.frame(0, 0, 0, lado), p.frame(4.4 - q * 0.8, 0.71, 0, 0, 0, 17 if apagada else 0): letreiro(p, letra, (0, -0.07 if apagada else 0, 0.14), 1.02, 'PlasterCream' if apagada else 'HotSpark', 'CrabRed', 0.095, 'k' if apagada else 'g', largura=0.74, gordo=0.02)
 
 
 @fino('tcm_letreiro_cine', 1.30, 1.62, 6.40, 'letreiro em pé do cinema, aceso dos dois lados; preso à parede em -z', onde='parede', centra='', solido=[(-0.2, 0, 0, 0.2, 6.3, 1.55)], fora=True)

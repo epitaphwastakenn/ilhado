@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Ilhado
@@ -10,8 +11,9 @@ namespace Ilhado
         readonly float beachHeight;
         readonly float maxHeight;
         readonly bool hasPonds;
+        readonly List<Vector3> snowfields = new List<Vector3>();
 
-        public TerrainPainter(TerrainShape shape, WorldNoise noise)
+        public TerrainPainter(TerrainShape shape, WorldNoise noise, List<TerrainPatch> patches = null)
         {
             this.shape = shape;
             this.noise = noise;
@@ -19,6 +21,22 @@ namespace Ilhado
             beachHeight = shape.beachHeight;
             maxHeight = shape.maxHeight;
             hasPonds = shape.pondCount > 0;
+            if (patches == null) return;
+            foreach (TerrainPatch patch in patches) if (patch.snow) snowfields.Add(new Vector3(patch.center.x, patch.flatRadius + patch.blend + 12f, patch.center.y));
+        }
+
+        bool Snowbound(float x, float z, float shade)
+        {
+            if (snowfields.Count == 0) return false;
+            float ragged = (Patch(x, z, 0.05f, 83f) - 0.5f) * 22f + Jitter(shade, 6f);
+            foreach (Vector3 field in snowfields)
+            {
+                float reach = field.y + ragged;
+                float dx = x - field.x;
+                float dz = z - field.z;
+                if (reach > 0f && dx * dx + dz * dz < reach * reach) return true;
+            }
+            return false;
         }
 
         public Swatch Pick(float height, Vector3 normal, float x, float z, float roll, float shade, TerrainTraits traits)
@@ -109,7 +127,7 @@ namespace Ilhado
                 return lee ? (roll < 0.6f ? Swatch.SnowShadow : Swatch.SnowMid) : (roll < 0.7f ? Swatch.Snow : Swatch.SnowMid);
             }
             float moss = Patch(x, z, 0.0085f, 29f) + Jitter(shade, 0.1f);
-            if (height < maxHeight * 0.3f && slope < 20f && moss > 0.6f) return roll < 0.5f ? Swatch.TundraMoss : roll < 0.8f ? Swatch.FrozenGrass : Swatch.SnowShadow;
+            if (height < maxHeight * 0.3f && slope < 20f && moss > 0.6f && !Snowbound(x, z, shade)) return roll < 0.5f ? Swatch.TundraMoss : roll < 0.8f ? Swatch.FrozenGrass : Swatch.SnowShadow;
             if (slope > 24f) return tone < 0.3f ? Swatch.TundraRock : lee ? Swatch.SnowShadow : Swatch.SnowMid;
             float drift = Patch(x, z, 0.02f, 47f) + Jitter(shade, 0.12f);
             if (lee || drift > 0.68f) return roll < 0.78f ? Swatch.SnowMid : Swatch.SnowShadow;

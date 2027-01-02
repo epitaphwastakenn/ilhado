@@ -153,6 +153,7 @@ namespace Ilhado
         public float quayHalf;
         public float seabed;
         public Vector2 rise;
+        public bool snow;
     }
 
     public struct TerrainPond

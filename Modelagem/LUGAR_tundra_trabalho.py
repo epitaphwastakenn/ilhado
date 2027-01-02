@@ -679,6 +679,14 @@ def lencol(o, cx, cz, rx, rz, furos=(), semente=1, n=34, topo=gelo_, fundo=-3.4,
                     dentro__ = None
                 x += 0.2
             z += passo
+        for fx, fz, fr in furos:
+            if fr < 1.2: continue
+            for q in range(4):
+                y, z1 = topo - 0.32 * (q + 1), fz + fr + 0.1
+                z0 = fz + fr - 0.42 * (q + 1)
+                meia = fr * 0.72 - 0.03 * q
+                b.k.tijolo(fx - meia, fundo, z0, fx + meia, y, z1 if q == 0 else z0 + 0.44, ('Frost', 'GlacierIce')[q % 2])
+                b.solido(fx - meia, fundo - 2.2, z0, fx + meia, y, z1)
     o.depois.append(faz)
     antes = o.chao
     o.chao = lambda x, z: topo if dentro_de(volta_, x, z) and z < corte and not any(math.hypot(x - fx, z - fz) < fr for fx, fz, fr in furos) else antes(x, z)
