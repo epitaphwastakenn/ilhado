@@ -186,7 +186,8 @@ namespace Ilhado
         void Free(Quaternion turn)
         {
             bool shoved = Time.time < pushUntil;
-            bool trying = isDriven && (Mathf.Abs(throttle) > 0.15f || isSail && sailSet > 0.2f);
+            bool backing = isSail && isDriven && input.move.y < -0.1f;
+            bool trying = isDriven && (Mathf.Abs(throttle) > 0.15f || isSail && sailSet > 0.2f || backing);
             if (!aground || !shoved && !trying)
             {
                 strandedTime = 0f;
@@ -194,7 +195,7 @@ namespace Ilhado
             }
             strandedTime += dt;
             if (!Deeper(body.position, out Vector3 way)) return;
-            Vector3 wanted = turn * Vector3.forward * Mathf.Sign(isSail ? 1f : throttle);
+            Vector3 wanted = turn * Vector3.forward * (backing ? -1f : isSail ? 1f : Mathf.Sign(throttle));
             if (!shoved && Vector3.Dot(wanted, way) < -0.15f && strandedTime < 1.6f) return;
             float pace = Vector3.Dot(body.linearVelocity, way);
             float gravity = Mathf.Abs(Physics.gravity.y);

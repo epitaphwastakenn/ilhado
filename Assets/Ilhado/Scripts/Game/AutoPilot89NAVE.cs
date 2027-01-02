@@ -96,6 +96,32 @@ namespace Ilhado
             return best >= least;
         }
 
+        static bool Lane(float yaw, float length, out Vector3 start)
+        {
+            TerrainGenerator terrain = Game.terrain;
+            Quaternion turn = Quaternion.Euler(0f, yaw, 0f);
+            start = default;
+            for (int i = 0; i < 900; i++)
+            {
+                float angle = i * 2.39996f;
+                float away = SeaMap.limit * (0.5f + 0.4f * (i / 900f));
+                var spot = new Vector3(Mathf.Cos(angle) * away, terrain.seaLevel, Mathf.Sin(angle) * away);
+                bool clear = true;
+                for (float run = -20f; run <= length && clear; run += 10f)
+                {
+                    for (float side = -20f; side <= 60f && clear; side += 20f)
+                    {
+                        Vector3 point = spot + turn * new Vector3(side, 0f, run);
+                        clear = SeaMap.DepthAt(point) > 3.5f && point.magnitude < SeaMap.limit - 100f;
+                    }
+                }
+                if (!clear || Physics.CheckBox(spot + turn * new Vector3(20f, 0.5f, length * 0.5f), new Vector3(40f, 2f, length * 0.5f + 10f), turn, Layers.groundMask | Layers.vehicleMask)) continue;
+                start = spot;
+                return true;
+            }
+            return false;
+        }
+
         static IEnumerator Board(VehicleBoat boat, int seat)
         {
             me.motor.Teleport(boat.transform.position + Vector3.up * (boat.spec.board + 0.3f), 0f);
@@ -153,7 +179,7 @@ namespace Ilhado
             int berths = SeaMap.berths.Count;
             int placed = 0;
             foreach (VehicleBoat boat in VehicleBoat.boats) placed++;
-            pilot.Note($"vagas {berths}, barcos no mundo {placed}, limite {Game.terrain.boundaryRadius:0} m, onda no mar {WaterSurface.growth}");
+            pilot.Note($"vagas {berths}, barcos no mundo {placed}, limite {SeaMap.limit:0} m, onda no mar {WaterSurface.growth}");
             foreach (VehicleBoat boat in VehicleBoat.boats) pilot.Note($"  {boat.kind} em {boat.transform.position:0} fundo {SeaMap.DepthAt(boat.transform.position):0.0} amarra {boat.hold.Value.mode}");
             Check(placed > 0, "barcos nasceram nos cais e praias");
             if (!OpenWater(60f, 2.6f, out Vector3 sea, out float yaw)) Check(false, "nenhum mar aberto");
@@ -188,8 +214,10 @@ namespace Ilhado
                 Vector3 wind = SeaWind.Now();
                 float side = Mathf.Atan2(wind.x, wind.z) * Mathf.Rad2Deg + 85f;
                 float other = side - 170f;
-                if (Mathf.Abs(Mathf.DeltaAngle(other, yaw)) < Mathf.Abs(Mathf.DeltaAngle(side, yaw))) side = other;
-                boat.ServerPlace(boat.transform.position, Quaternion.Euler(0f, side, 0f), Vector3.zero);
+                bool clear = Lane(side, 190f, out Vector3 start) || Lane(side = other, 190f, out start);
+                if (!clear) start = boat.transform.position;
+                pilot.Note($"  raia do veleiro {(clear ? "livre" : "SEM espaço")} em {start:0} rumo {side:0}, vento {wind:0.0}");
+                boat.ServerPlace(start, Quaternion.Euler(0f, side, 0f), Vector3.zero);
             }
             stick = Vector2.up;
             float seconds = spec.kind == BoatBook.trawler || spec.kind == BoatBook.sail ? 12f : 7f;
@@ -285,7 +313,7 @@ namespace Ilhado
                 yield return null;
             }
             stick = Vector2.zero;
-            Check(stuck && free < 11.5f, $"{boat.kind} encalhou ({stuck}) e saiu de ré em {free:0.0} s, fundo {SeaMap.DepthAt(stop):0.0}");
+            Check(stuck && free < 6f, $"{boat.kind} encalhou ({stuck}) e saiu de ré em {free:0.0} s (até 6), fundo {SeaMap.DepthAt(stop):0.0}");
         }
 
         static IEnumerator Hurt(VehicleBoat boat)
@@ -329,6 +357,7 @@ namespace Ilhado
                 for (int i = 0; i < 400; i++)
                 {
                     float h = WaterSurface.HeightAt(sea.x + i * 0.7f, sea.z + i * 0.3f) - Game.terrain.seaLevel;
+                    if (h < -100f) continue;
                     low = Mathf.Min(low, h);
                     high = Mathf.Max(high, h);
                 }

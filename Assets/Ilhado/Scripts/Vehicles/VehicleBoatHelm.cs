@@ -34,7 +34,7 @@ namespace Ilhado
             float wanted = isRow ? move.y : canRun && free ? move.y : 0f;
             if (!free) wanted = 0f;
             throttle = Mathf.MoveTowards(throttle, wanted, dt * (spec.kind == BoatBook.trawler ? 0.8f : spec.kind == BoatBook.ski ? 6f : 2.6f));
-            if (isSail) sailSet = live && free ? Mathf.Clamp01(sailSet + move.y * dt * 0.55f) : Mathf.MoveTowards(sailSet, 0f, dt * 0.5f);
+            if (isSail) sailSet = live && free ? Mathf.Clamp01(sailSet + move.y * dt * (aground && move.y < 0f ? 2.5f : 0.55f)) : Mathf.MoveTowards(sailSet, 0f, dt * 0.5f);
             if (isRow) Row(free ? move.y : 0f, dt);
         }
 
@@ -100,11 +100,12 @@ namespace Ilhado
         void Turn(Quaternion turn, Vector3 ahead, float along, float ratio, float keel, bool braking, float force)
         {
             float flow = Mathf.Clamp01(Mathf.Abs(along) / (spec.top * 0.28f));
-            float wash = hasMotor ? Mathf.Abs(throttle) * 0.55f : isRow ? 0.75f : 0.22f;
+            float wash = hasMotor ? Mathf.Abs(throttle) * 0.55f : isRow ? 0.75f : 0.5f;
             float rate = steer * spec.turn * Mathf.Max(flow, wash);
-            if (along < -0.5f && !isRow) rate = -rate;
+            if (along < -0.5f && hasMotor) rate = -rate;
             float most = keel * 1.25f / Mathf.Max(1f, Mathf.Abs(along));
-            if (!braking) rate = Mathf.Clamp(rate, -Mathf.Max(most, 0.22f), Mathf.Max(most, 0.22f));
+            float least = isSail ? 0.42f : 0.22f;
+            if (!braking) rate = Mathf.Clamp(rate, -Mathf.Max(most, least), Mathf.Max(most, least));
             float around = body.angularVelocity.y;
             float answer = spec.kind == BoatBook.trawler ? 1.3f : spec.kind == BoatBook.sail ? 1.7f : spec.kind == BoatBook.ski ? 5.5f : 3.4f;
             body.AddTorque(Vector3.up * ((rate - around) * (1f - Mathf.Exp(-answer * dt)) * force), ForceMode.VelocityChange);
