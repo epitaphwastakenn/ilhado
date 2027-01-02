@@ -187,6 +187,10 @@ class Bicho(Fera):
             t.parts[-1]['lens'] = [(vec(*c), g, r) for c, g, r in zoom] if zoom else None
             t.parts[-1]['skins'] = pile.skins
         t.paint(self.size)
+        bend = getattr(self, 'entorta', None)
+        if bend:
+            for q in t.parts: q['points'] = bend(q['points'])
+            self.bones = {name: (bend(pivot[None])[0], parent) for name, (pivot, parent) in self.bones.items()}
         os.makedirs(arte, exist_ok=True)
         old = os.path.join(root, 'Assets/Ilhado/Art/Chefes', self.name + '.png')
         target = os.path.join(arte, self.name + '.png')
@@ -418,3 +422,11 @@ def ponta(pile, base, tip, radius, bone, sides=4, flat=1.0, up=(0, 0, 1)):
     ring = [base + frame[:, 0] * math.cos(a) * radius * flat + frame[:, 1] * math.sin(a) * radius for a in (math.tau * (i + 0.5) / sides for i in range(sides))]
     faces = [(i, (i + 1) % sides, sides) for i in range(sides)] + [(0, i + 1, i) for i in range(1, sides - 1)]
     return pile.raw(ring + [tip], faces, 'White', bone, 50)
+
+
+def crina(m, spots, heights, bones, wide=0.032, lean=0.5, seed=3):
+    random = np.random.default_rng(seed)
+    for share, size in ((0.35, 1.0), (0.8, 0.58)):
+        line_ = [vec(*q) + (0, h * share * random.uniform(0.94, 1.06), -h * share * lean) for q, h in zip(spots, heights)]
+        for i in range(len(line_) - 1): m.cone(line_[i], line_[i + 1], wide * size, wide * size, bones[i], wide * 0.9)
+    return m

@@ -39,7 +39,8 @@ def make(f):
     m.ball((0.068, 0.685, 0.625), (0.066, 0.066, 0.074), c, 0.04, None, True)
     m.cone((0, 0.772, 0.65), (0, 0.724, 0.762), 0.047, 0.036, c, 0.05)
     m.cone((0.03, 0.682, 0.7), (0.027, 0.678, 0.772), 0.047, 0.034, c, 0.03, True)
-    m.ball((0, 0.712, 0.79), (0.028, 0.02, 0.018), c, 0.012)
+    m.ball((0.024, 0.685, 0.772), (0.027, 0.025, 0.03), c, 0.01, None, True)
+    m.cone((0, 0.728, 0.74), (0, 0.716, 0.806), 0.027, 0.0185, c, 0.014)
     m.cone((0.02, 0.775, 0.69), (0.074, 0.772, 0.655), 0.024, 0.029, c, 0.025, True)
     m.ball((0.058, 0.737, 0.69), (0.024, 0.021, 0.022), c, 0.012, None, True, True)
     m.box((0, 0.63, 0.725), (0.09, 0.026, 0.1), c, 0.01, euler(2), 0.01, cut=True)
@@ -88,9 +89,10 @@ def make(f):
         out = tinge(out, black, np.maximum(rings, ramp(-1.0, -1.03, z)) * 0.95)
         whisk = np.minimum.reduce([np.hypot(z - 0.752 + k * 0.014, y - 0.69 + j * 0.011 + k * 0.002) for k in range(3) for j in range(3)])
         out = tinge(out, black, ramp(0.0042, 0.0026, whisk) * (np.abs(x) > 0.035))
-        nose = ramp(0.003, -0.003, np.maximum(np.abs(x) - 0.021 - (y - 0.712) * 0.5, np.abs(y - 0.715) - 0.014)) * (z > 0.78)
+        nose = ramp(0.003, -0.003, np.maximum(np.abs(x) - 0.019 - (y - 0.712) * 0.5, np.abs(y - 0.716) - 0.0135)) * ramp(0.782, 0.79, z)
         out = tinge(out, (196, 104, 92), nose)
-        out = tinge(out, (26, 16, 16), np.maximum(line(np.abs(x) - 0.01 - (0.712 - y) * 0.3, 0.0045) * (np.abs(y - 0.712) < 0.007) * (z > 0.79), line(x, 0.003) * (y < 0.702) * (y > 0.66) * (z > 0.77)))
+        out = tinge(out, (26, 16, 16), np.maximum(line(np.abs(x) - 0.01 - (0.712 - y) * 0.3, 0.0045) * (np.abs(y - 0.712) < 0.007) * (z > 0.79), line(x, 0.0028) * (y < 0.704) * ramp(0.672, 0.684, y) * (z > 0.77)))
+        out = tinge(out, (196, 160, 122), muzzle * np.clip(ramp(0.02, 0.0, np.abs(x)) * 0.4 + ramp(0.045, 0.062, np.abs(x)) * 0.5 + ramp(0.69, 0.668, y) * 0.35, 0, 1))
         lip = ramp(0.6635, 0.6585, y + 0.14 * np.maximum(0, 0.69 - z)) * (z > 0.64) * (z < 0.82) * (y > 0.64)
         out = tinge(out, (26, 16, 16), lip)
         roof = (n[:, 1] < -0.7) * (z > 0.62) * (np.abs(x) < 0.048) * (y > 0.63) * (y < 0.672)
@@ -137,6 +139,16 @@ def make(f):
     f.olho((0.058, 0.737, 0.686), 0.0215, (0.5, 0.1, 1), ((226, 196, 76), (150, 120, 30)), 0.3, (40, 30, 22), (54, 34, 22), open_=117, brava=0.3)
 
 
+def entorta(p):
+    w = ramp(0.33, 0.56, p[:, 2])[:, None]
+    center = vec(0, 0.67, 0.48)
+    out = p + (center + (p - center) * 0.89 - vec(0, 0.012, 0.05) - p) * w
+    lift = np.exp(-((p[:, 2] - 0.24) / 0.13) ** 2 - ((np.abs(p[:, 0]) - 0.055) / 0.06) ** 2) * ramp(0.56, 0.7, p[:, 1])
+    out[:, 1] += 0.045 * lift
+    return out
+
+
+f.entorta = entorta
 f.esculpe(make)
 base = dict(pescoco=(8, 0, 0), cabeca=(-6, 0, 0), cauda1=(-4, 0, 0), cauda4=(-14, 0, 0))
 
@@ -194,4 +206,4 @@ chao = dict(pescoco=(14, 6, 0), cabeca=(10, 0, 14), mandibula=(14, 0, 0), cauda1
 caido = f.chao(deitado(f, 1, 0.15, chao), 0.012)
 f.clip('morrer', 1.5, keyed([(0, solto), (0.3, cede, quick), (0.7, caido, heavy), (0.84, f.chao(deitado(f, 1, 0.17, chao, (0, 0, -6)))), (1.0, caido), (1.5, caido)], 1.5, 34))
 
-if __name__ == '__main__': f.fim(head, 0.27)
+if __name__ == '__main__': f.fim((0, 0.685, 0.58), 0.25)

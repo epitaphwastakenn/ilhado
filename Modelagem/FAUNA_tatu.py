@@ -1,7 +1,17 @@
 from FAUNA_kit import *
 
 f = Bicho('tatu', 768)
-for name, spot, parent in (('corpo', (0, 0.15, 0), None), ('faixaT', (0, 0.13, -0.045), 'corpo'), ('quadril', (0, 0.12, -0.1), 'faixaT'), ('faixaF', (0, 0.13, 0.045), 'corpo'), ('peito', (0, 0.12, 0.1), 'faixaF'), ('pescoco', (0, 0.125, 0.165), 'peito'), ('cabeca', (0, 0.135, 0.205), 'pescoco'), ('mandibula', (0, 0.108, 0.225), 'cabeca')): f.bone(name, spot, parent)
+for name, spot, parent in (('corpo', (0, 0.15, 0), None), ('faixaT', (0, 0.158, -0.024), 'corpo'), ('faixaT2', (0, 0.158, -0.073), 'faixaT'), ('quadril', (0, 0.158, -0.121), 'faixaT2'), ('faixaF', (0, 0.158, 0.024), 'corpo'), ('faixaF2', (0, 0.158, 0.073), 'faixaF'), ('peito', (0, 0.158, 0.121), 'faixaF2'), ('pescoco', (0, 0.125, 0.165), 'peito'), ('cabeca', (0, 0.135, 0.205), 'pescoco'), ('mandibula', (0, 0.108, 0.225), 'cabeca')): f.bone(name, spot, parent)
+spine = ['quadril', 'faixaT2', 'faixaT', 'corpo', 'faixaF', 'faixaF2', 'peito']
+
+
+def dobra(pile):
+    trunk = sum((pile.skins.pop(b) for b in spine if b in pile.skins), np.zeros(len(pile.points)))
+    u = np.clip((pile.points[:, 2] + 0.147) / 0.049, 0, 6)
+    for i, b in enumerate(spine): pile.skins[b] = np.maximum(0, 1 - np.abs(u - i)) * trunk
+    return pile
+
+
 f.bone('orelhaE', (-0.028, 0.168, 0.205), 'cabeca', True)
 for i, spot in enumerate([(0, 0.1, -0.19), (0, 0.07, -0.245), (0, 0.045, -0.3)]): f.bone('cauda%d' % (i + 1), spot, 'cauda%d' % i if i else 'quadril')
 for tag, x, top, mid, low, sole, parent in (('F', 0.062, (0.105, 0.1), (0.06, 0.085), (0.028, 0.1), 0.115, 'peito'), ('T', 0.066, (0.105, -0.105), (0.062, -0.085), (0.03, -0.115), -0.095, 'quadril')):
@@ -32,7 +42,7 @@ def make(f):
     m.cone((0.022, 0.16, 0.205), (0.032, 0.203, 0.192), 0.0125, 0.0115, 'orelhaD', 0.006, True)
     m.ball((0.034, 0.192, 0.207), (0.0085, 0.022, 0.0085), 'orelhaD', 0.004, None, True, True)
     m.chain([(0, 0.105, -0.17), (0, 0.072, -0.24), (0, 0.046, -0.3), (0, 0.034, -0.37)], [0.031, 0.022, 0.015, 0.006], ['cauda1', 'cauda2', 'cauda3'], 0.02)
-    body = f.malha(m, 2700, zoom)
+    body = dobra(f.malha(m, 2700, zoom))
     scales = semeia(body, lambda p, n: np.full(len(p), 0.0085), 3, None, 16000)[0]
 
     def tone(p, n):
@@ -55,13 +65,13 @@ def make(f):
         return out * (0.9 + 0.2 * grain(p, 260, 4))[:, None]
     f.layer(body, tone, 1.0, 1.0, zoom)
     s = f.massa(0.0042, 0.019)
-    s.ball((0, 0.118, 0.095), (0.106, 0.118, 0.104), 'peito', 0.02)
-    s.ball((0, 0.112, -0.1), (0.11, 0.128, 0.112), 'quadril', 0.02)
+    s.ball((0, 0.118, 0.1), (0.106, 0.12, 0.155), 'peito', 0.02)
+    s.ball((0, 0.114, -0.1), (0.108, 0.126, 0.155), 'quadril', 0.02)
     for i, (z, bone) in enumerate(((-0.05, 'faixaT'), (-0.028, 'faixaT'), (-0.006, 'corpo'), (0.016, 'corpo'), (0.038, 'faixaF'), (0.06, 'faixaF'))): s.ball((0, 0.115, z), (0.106, 0.124, 0.03), bone, 0.006)
     s.box((0, 0.0, 0), (0.2, 0.082, 0.4), 'corpo', 0.01, None, 0.01, cut=True)
     s.ball((0, 0.075, 0.0), (0.088, 0.08, 0.3), 'corpo', 0.01, cut=True)
-    s.shapes = [q for q in s.shapes]
-    plate = f.malha(s, 2500)
+    for end in (-1, 1): s.box((0, 0.1, end * 0.27), (0.2, 0.3, 0.1), 'corpo', 0.055, None, 0.01, cut=True)
+    plate = dobra(f.malha(s, 2700))
     hexes = semeia(plate, lambda p, n: np.full(len(p), 0.0125), 9, None, 16000)[0]
 
     def armor(p, n):
@@ -120,15 +130,59 @@ def descansar(t):
 
 
 f.clip('descansar', 5.0, f.deita([descansar(i / 40) for i in range(40)]), True)
-tight = dict(faixaF=(58, 0, 0), peito=(76, 0, 0), pescoco=(92, 0, 0), cabeca=(40, 0, 0), faixaT=(-58, 0, 0), quadril=(-76, 0, 0), cauda1=(-112, 0, 0), cauda2=(-34, 0, 0), cauda3=(-34, 0, 0), orelhaE=(-60, 0, 0), orelhaD=(-60, 0, 0), pernaFE=(60, 0, 24), pernaFD=(60, 0, -24), canelaFE=(-110, 0, 0), canelaFD=(-110, 0, 0), pataFE=(50, 0, 0), pataFD=(50, 0, 0), pernaTE=(-60, 0, 24), pernaTD=(-60, 0, -24), canelaTE=(110, 0, 0), canelaTD=(110, 0, 0), pataTE=(-40, 0, 0), pataTD=(-40, 0, 0), **f.pisca(1))
+bend = 60.5
+tight = {**{b: (bend, 0, 0) for b in ('faixaF', 'faixaF2', 'peito')}, **{b: (-bend, 0, 0) for b in ('faixaT', 'faixaT2', 'quadril')}, 'orelhaE': (-70, 0, 0), 'orelhaD': (-70, 0, 0), **f.pisca(1)}
+cloud = np.concatenate([q['points'] for q in f.paper.parts])
+skins = {b: np.concatenate([q['skins'].get(b, np.zeros(len(q['points']))) for q in f.paper.parts]) for b in f.bones}
+
+
+def centro(turns):
+    frames = f.frames(Pose((0, 0, 0), turns, limp=1.0))[0]
+    return np.mean([frames[b][1] + frames[b][0] @ vec(0, 0, 0) for b in ('faixaF', 'faixaT', 'faixaF2', 'faixaT2', 'peito', 'quadril')], axis=0)
+
+
+middle = centro(tight)
+
+
+def guarda_dentro(names, seed, mirror=False, tries=500):
+    global tight
+    random = np.random.default_rng(seed)
+    every = names + [other(n) for n in names] if mirror else names
+    mine = sum(skins[b] for b in every) > 0.6
+    spots = cloud[mine][::3]
+    table = {b: skins[b][mine][::3] for b in f.bones}
+
+    def cost(values):
+        turns = dict(tight)
+        for n, v in zip(names, values):
+            turns[n] = (v, 0, 0)
+            if mirror: turns[other(n)] = (v, 0, 0)
+        frames = f.frames(Pose((0, 0, 0), turns, limp=1.0))[0]
+        p = sum(w[:, None] * ((spots - f.bones[b][0]) @ frames[b][0].T + frames[b][1]) for b, w in table.items() if w.any())
+        return np.hypot(p[:, 1] - middle[1], p[:, 2] - middle[2]).max(), turns
+    best, state = (9, None), None
+    for i in range(tries):
+        wide = 190 if i < tries * 0.5 else 190 * (1 - i / tries) + 4
+        values = random.uniform(-170, 170, len(names)) if state is None or i < tries * 0.5 else state + random.normal(0, wide * 0.3, len(names))
+        now = cost(values)
+        if now[0] < best[0]: best, state = now, values
+    tight = best[1]
+    print('GUARDA', names, 'raio', round(float(best[0]), 3))
+
+
+guarda_dentro(['pescoco', 'cabeca'], 1)
+guarda_dentro(['cauda1', 'cauda2', 'cauda3'], 2)
+guarda_dentro(['pernaFE', 'canelaFE', 'pataFE'], 3, True)
+guarda_dentro(['pernaTE', 'canelaTE', 'pataTE'], 4, True)
 
 
 def bola(t):
     b = onda(t, 3)
     peek = max(0, 1 - abs(t - 0.66) / 0.14) ** 0.7 if abs(t - 0.66) < 0.14 else 0
     wob = 7 * math.sin(math.tau * t * 5) * max(0, 1 - t / 0.35)
-    turns = {**tight, 'faixaF': (58 + b - 6 * peek, 0, 0), 'peito': (76 - 30 * peek, 0, 0), 'pescoco': (92 - 92 * peek, 0, 0), 'cabeca': (40 - 64 * peek, 10 * peek * onda(t, 6), 0), **f.pisca(1 - peek)}
-    return f.chao(Pose((0, 0, 0), turns, None, (wob - 72, 0, wob * 0.5), limp=1.0))
+    mine = {**tight, 'faixaF': (bend + 0.4 * b, 0, 0), **f.pisca(1 - peek)}
+    for name, value, yaw in (('faixaF2', 36, 0), ('peito', 22, 0), ('pescoco', 4, 0), ('cabeca', -8, 9 * onda(t, 6))): mine[name] = tuple(vec(*mine[name]) * (1 - peek) + vec(value, yaw, 0) * peek)
+    return f.chao(Pose((0, 0, 0), mine, None, (wob - 80, 0, wob * 0.5), limp=1.0))
 
 
 f.clip('bola', 5.0, [bola(i / 70) for i in range(70)], True)

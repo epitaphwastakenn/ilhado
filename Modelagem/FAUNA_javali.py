@@ -39,7 +39,10 @@ def make(f):
     m.box((0, 0.44, 0.71), (0.08, 0.018, 0.11), c, 0.01, euler(8), 0.01, cut=True)
     m.cone((0.066, 0.645, 0.465), (0.108, 0.735, 0.44), 0.036, 0.011, 'orelhaD', 0.02, True)
     m.cone((0.082, 0.668, 0.492), (0.109, 0.725, 0.466), 0.019, 0.006, 'orelhaD', 0.008, True, True)
-    body = f.malha(m, 4300, zoom)
+    line_ = np.linspace(0.5, -0.32, 15)
+    spots = [onto(m, (0, 0.5, z), (0, 1, 0), -0.012, 0.4)[0] for z in line_]
+    crina(m, spots, [0.085 * (0.35 + 0.65 * math.exp(-((z - 0.18) / 0.22) ** 2)) for z in line_], ['cabeca' if z > 0.46 else 'pescoco' if z > 0.28 else 'peito' if z > 0.02 else 'corpo' if z > -0.18 else 'quadril' for z in line_])
+    body = f.malha(m, 4900, zoom)
 
     def tone(p, n):
         x, y, z = p.T
@@ -48,6 +51,10 @@ def make(f):
         out = tinge(flat(p, coat), rust, ramp(0.5, 0.36, y) * ramp(0.25, 0.3, y) * 0.55 + ramp(0.5, 0.75, grain(p * (1, 1, 0.5), 9, 7)) * 0.35)
         out = tinge(out, night, np.clip(ramp(0.3, 0.17, y) + ramp(0.62, 0.72, y) * 0.9, 0, 1))
         out = tinge(out, gray, ramp(0.35, 0.95, hair) * 0.42)
+        ridge = ramp(0.06, 0.03, ax) * ramp(-0.36, -0.2, z) * ramp(0.53, 0.45, z) * ramp(0.008, 0.03, y - np.interp(z, [-0.35, -0.1, 0.14, 0.32, 0.5], [0.62, 0.635, 0.715, 0.7, 0.655]))
+        locks = grain(np.stack([x, y + 0.5 * z, 0.1 * z], axis=1), 330, 9)
+        out = tinge(out, (30, 22, 20), ridge * 0.9)
+        out = tinge(out, (150, 120, 92), ridge * ramp(0.52, 0.8, locks) * 0.75)
         cheek = ramp(0.06, 0.02, np.hypot(z - 0.58, (y - 0.5) * 1.3) - 0.02) * (ax > 0.04)
         out = tinge(out, (176, 146, 116), cheek * 0.45)
         out = tinge(out, night, ramp(0.62, 0.74, z) * 0.55)
@@ -78,15 +85,6 @@ def make(f):
         tusk.tube([(s * 0.032, 0.455, 0.7), (s * 0.058, 0.47, 0.712), (s * 0.075, 0.505, 0.715), (s * 0.077, 0.545, 0.7), (s * 0.07, 0.572, 0.682)], [0.013, 0.0135, 0.0115, 0.0075, 0.0015], 'White', 'mandibula', 7)
         tusk.tube([(s * 0.038, 0.478, 0.672), (s * 0.056, 0.478, 0.676), (s * 0.066, 0.498, 0.674), (s * 0.067, 0.516, 0.666)], [0.011, 0.0105, 0.0075, 0.0015], 'White', 'cabeca', 6)
     f.layer(tusk, lambda p, n: tinge(flat(p, (242, 230, 196)), (150, 112, 66), ramp(0.49, 0.465, p[:, 1]) * 0.8), 1.6, 0.4)
-    crest = Pile()
-    random = np.random.default_rng(5)
-    for i, z in enumerate(np.linspace(0.52, -0.34, 34)):
-        x = (i % 3 - 1) * 0.02
-        bone = 'cabeca' if z > 0.46 else 'pescoco' if z > 0.28 else 'peito' if z > 0.02 else 'corpo' if z > -0.18 else 'quadril'
-        spot, n = onto(m, (x, 0.5, z), (0, 1, 0), -0.014, 0.4)
-        tall = 0.1 * (0.45 + 0.75 * math.exp(-((z - 0.2) / 0.22) ** 2)) * random.uniform(0.85, 1.15) * (0.55 if z > 0.38 else 1.0)
-        ponta(crest, spot, spot + vec(x * 0.9, tall, -tall * 0.8), 0.029, bone, 4, 0.45)
-    f.layer(crest, lambda p, n: tinge(flat(p, (36, 27, 25)), (110, 84, 64), grain(p * (1, 0.2, 0.3), 190, 3) * 0.55), 1.0, 0.4)
     f.olho((0.0705, 0.582, 0.586), 0.0148, (1, 0.05, 0.75), ((150, 74, 30), (70, 30, 14)), 0.46, (34, 20, 18), (50, 36, 30), open_=106, share=0.9, shine=0.22, brava=0.35)
 
 
