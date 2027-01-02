@@ -69,7 +69,7 @@ namespace Ilhado
         readonly List<Work> works = new List<Work>();
         readonly HashSet<long> farMown = new HashSet<long>();
         readonly Plot[] farPlot = new Plot[1];
-        readonly MaterialPropertyBlock farBlock = new MaterialPropertyBlock();
+        MaterialPropertyBlock farBlock;
         GraphicsBuffer farBuffer;
         GraphicsBuffer farPlots;
         Material farSkin;

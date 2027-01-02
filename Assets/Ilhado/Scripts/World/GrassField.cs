@@ -98,7 +98,7 @@ namespace Ilhado
         Mesh[] thinShapes = new Mesh[0];
         Mesh[] shapedFrom;
         readonly Plot[] plot = new Plot[1];
-        readonly MaterialPropertyBlock block = new MaterialPropertyBlock();
+        MaterialPropertyBlock block;
         GraphicsBuffer buffer;
         GraphicsBuffer plots;
         GraphicsBuffer commands;
@@ -134,6 +134,8 @@ namespace Ilhado
         void Awake()
         {
             library = SceneryLibrary.instance;
+            block = new MaterialPropertyBlock();
+            farBlock = new MaterialPropertyBlock();
             for (int i = 0; i < sorted.Length; i++) sorted[i] = new List<Tuft>(256);
         }
 
@@ -182,10 +184,7 @@ namespace Ilhado
             if (pieces != builtPieces)
             {
                 builtPieces = pieces;
-                version++;
-                farVersion++;
-                cursor = 0;
-                farCursor = 0;
+                Replant();
             }
             WatchLitter(terrain, eye);
             WatchMown();
@@ -551,6 +550,14 @@ namespace Ilhado
         void Send(Material skin, MaterialPropertyBlock look, Mesh mesh, int first)
         {
             if (commandCount > first) batches.Add((skin, look, mesh, first, commandCount - first));
+        }
+
+        public void Replant()
+        {
+            version++;
+            farVersion++;
+            cursor = 0;
+            farCursor = 0;
         }
 
         void Submit(Vector3 eye)

@@ -42,6 +42,57 @@ namespace Ilhado
 
         static Taker taker;
 
+        [DefaultExecutionOrder(92)]
+        sealed class Scope : MonoBehaviour
+        {
+            public float angle;
+
+            void LateUpdate()
+            {
+                if (angle > 0f) Game.pixels.sourceCamera.fieldOfView = angle;
+            }
+        }
+
+        static IEnumerator Proofs(Vector3 start, float yaw)
+        {
+            Quaternion turn = Quaternion.Euler(0f, yaw, 0f);
+            Vector3 Ahead(float s)
+            {
+                Vector3 spot = start + turn * Vector3.forward * s;
+                spot.y = Game.terrain.SurfaceHeight(spot.x, spot.z);
+                return spot;
+            }
+            Step(start, yaw, 20f, 0f, 3f);
+            yield return Wait(3f);
+            yield return Take("corte_0");
+            GrassField.Mow(Ahead(34f), turn, new Vector2(5f, 4f));
+            GrassField.Mow(Ahead(80f), turn, new Vector2(12f, 8f));
+            yield return Wait(4f);
+            yield return Take("corte_1");
+            var wall = new GameObject("Laje") { layer = Layers.structure };
+            wall.transform.SetPositionAndRotation(Ahead(62f) + Vector3.up * 1f, turn);
+            wall.AddComponent<BoxCollider>().size = new Vector3(24f, 0.3f, 8f);
+            GrassField field = Object.FindAnyObjectByType<GrassField>();
+            field.Replant();
+            yield return Wait(4f);
+            yield return Take("corte_2_laje");
+            Object.Destroy(wall);
+            field.Replant();
+            yield return Wait(4f);
+            yield return Take("corte_3_sem_laje");
+            var scope = new GameObject("Mira").AddComponent<Scope>();
+            foreach (float angle in new[] { 30f, 12f })
+            {
+                scope.angle = angle;
+                yield return Wait(0.15f);
+                yield return Take($"mira_{angle:0}_ja");
+                yield return Wait(3f);
+                yield return Take($"mira_{angle:0}");
+            }
+            scope.angle = 0f;
+            Tell($"provas: longe {field.drawnFar} pedaços {field.plantedFar} alcance {field.farSpanNow:0}");
+        }
+
         static IEnumerator Take(string name)
         {
             if (taker == null) taker = new GameObject("Fotografo").AddComponent<Taker>();
@@ -108,7 +159,7 @@ namespace Ilhado
                         if (!walked) continue;
                         if (Mathf.Abs(next.y - last) > 2.2f) score -= 3f;
                         last = next.y;
-                        if (Physics.CheckSphere(next + Vector3.up * 1.7f, 1.1f, Layers.groundMask, QueryTriggerInteraction.Ignore)) score -= 2.5f;
+                        if (Physics.CheckSphere(next + Vector3.up * 5f, 4f, Layers.groundMask, QueryTriggerInteraction.Ignore)) score -= 2.5f;
                         if (s < 30f && Physics.Raycast(next + Vector3.up * 1.6f, way, 24f, Layers.groundMask, QueryTriggerInteraction.Ignore)) score -= 1f;
                     }
                     if (score <= best) continue;
@@ -137,13 +188,14 @@ namespace Ilhado
             GraphicsOptions.sync.Set(0);
             Game.pixels.SetPreset(Game.pixels.presetLabels.Length - 1);
             yield return Wait(1f);
-if (Has("-filme")) Game.ui.hud.gameObject.SetActive(false);
+if (Has("-filme") || Has("-provas")) Game.ui.hud.gameObject.SetActive(false);
             Route(out Vector3 start, out float yaw);
             Tell($"tela {Screen.width}x{Screen.height} imagem {Game.pixels.presetName} qualidade {GraphicsOptions.current} distancia {GraphicsOptions.view.value} grama {GraphicsOptions.grass.value}");
             Step(start, yaw, 0f, 0f, 2f);
             if (Has("-semAnel")) Object.FindAnyObjectByType<GrassField>().nearOnly = true;
             yield return Wait(8f);
             if (Has("-filme")) yield return Film(start, yaw);
+            if (Has("-provas")) yield return Proofs(start, yaw);
             if (Has("-custo")) yield return Cost(start, yaw);
             Tell("FIM");
             pilot.Leave();
