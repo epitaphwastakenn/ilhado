@@ -25,7 +25,7 @@ namespace Ilhado
 
         public static void Begin()
         {
-            if (!Environment.GetCommandLineArgs().Any(arg => arg == "-familia" || arg == "-familiaRede")) return;
+            if (!Environment.GetCommandLineArgs().Any(arg => arg == "-familia" || arg == "-regrasRede87")) return;
             var holder = new GameObject("FamiliaProvisoria");
             DontDestroyOnLoad(holder);
             holder.AddComponent<FamilyStandIns>();
@@ -64,8 +64,8 @@ namespace Ilhado
         {
             FamilyStandIns.Begin();
             AutoPilot.RegisterMode("familia", (current, agent, t) => Start(current, agent, t, Alone()));
-            AutoPilot.RegisterMode("familiaRede", (current, agent, t) => Start(current, agent, t, Game.isHost ? Hosted() : Visited()));
-            AutoPilot.ShareMode("familiaRede");
+            AutoPilot.RegisterMode("regrasRede87", (current, agent, t) => Start(current, agent, t, Game.isHost ? Hosted() : Visited()));
+            AutoPilot.ShareMode("regrasRede87");
         }
 
         static void Start(AutoPilot current, PlayerAgent agent, float t, IEnumerator script)
@@ -148,7 +148,7 @@ namespace Ilhado
                 {
                     float angle = k * Mathf.PI / 12f;
                     Vector3 point = Ground(poi.position + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * (poi.radius + 26f));
-                    if (!Game.terrain.IsLand(point.x, point.z) || Game.terrain.IsCaveFootprint(point.x, point.z) || Game.terrain.GetNormal(point.x, point.z).y < 0.97f || Game.pois.IsSafeZone(point) || Deadzone.Contains(point, 90f) || Game.pois.IsInsidePoi(point, 20f)) continue;
+                    if (!Game.terrain.IsLand(point.x, point.z) || Game.terrain.IsCaveFootprint(point.x, point.z) || Game.terrain.GetNormal(point.x, point.z).y < 0.97f || Game.pois.IsSafeZone(point) || Deadzone.Contains(point, 90f) || Game.pois.IsInsidePoi(point, 20f) || MafiaRules.InEstate(point) || PieceHooks.all.Any(one => (one.position - point).sqrMagnitude < 14400f)) continue;
                     if (point.y < Game.terrain.WaterLevelAt(point.x, point.z) + 1f || Physics.CheckSphere(point + Vector3.up * 1.6f, 1.2f, Layers.worldMask | Layers.defaultMask, QueryTriggerInteraction.Ignore)) continue;
                     found.Add(point);
                     break;
@@ -165,9 +165,18 @@ namespace Ilhado
 
         static void HookTown(List<Vector3> sites)
         {
+            if (RealJobs()) return;
             Hook(MafiaRules.packageHook, sites[0]);
             Hook(MafiaRules.deliveryHook, sites[sites.Count - 1]);
             Hook(MafiaRules.deliveryHook, sites[sites.Count / 2]);
+        }
+
+        static bool RealJobs() => FamilyJobs.origins.Count > 0 && FamilyJobs.targets.Count > 1;
+
+        static void Undo(PieceHooks.Hook[] kept)
+        {
+            PieceHooks.Clear();
+            foreach (PieceHooks.Hook hook in kept) PieceHooks.Add(new AbismoSet.Spot { kind = PieceHooks.prefix + hook.tag, size = hook.size }, hook.position, hook.yaw, hook.site);
         }
 
         static WorldItem Parcel()
@@ -175,6 +184,48 @@ namespace Ilhado
             ushort item = Game.items.IndexOf(MafiaRules.packageId);
             return WorldItem.all.FirstOrDefault(one => one != null && one.IsSpawned && one.stack.Value.item == item && one.stack.Value.data != 0);
         }
+
+        static Vector3 Beside(Vector3 spot)
+        {
+            foreach (float away in new[] { 1.1f, 0.8f, 1.5f })
+            {
+                for (int k = 0; k < 16; k++)
+                {
+                    Vector3 place = spot + Quaternion.Euler(0f, k * 22.5f, 0f) * Vector3.forward * away;
+                    if (!Physics.Raycast(place + Vector3.up * 0.9f, Vector3.down, out RaycastHit floor, 2.4f, Layers.groundMask, QueryTriggerInteraction.Ignore)) continue;
+                    Vector3 feet = floor.point + Vector3.up * 0.05f;
+                    if (Physics.CheckCapsule(feet + Vector3.up * 0.45f, feet + Vector3.up * 1.45f, 0.34f, Layers.groundMask, QueryTriggerInteraction.Ignore)) continue;
+                    if (Physics.Linecast(feet + Vector3.up * 1.5f, spot + Vector3.up * 0.25f, Layers.groundMask, QueryTriggerInteraction.Ignore)) continue;
+                    return feet;
+                }
+            }
+            pilot.Note("AVISO sem lugar livre ao lado de " + spot);
+            return spot;
+        }
+
+        static string Where(PieceHooks.Hook hook) => hook.site >= 0 && hook.site < Game.pois.pois.Count ? Game.pois.pois[hook.site].name : "?";
+
+        static void Survey()
+        {
+            ushort item = Game.items.IndexOf(MafiaRules.packageId);
+            foreach (PieceHooks.Hook hook in FamilyJobs.origins)
+            {
+                WorldItem there = WorldItem.all.Where(one => one != null && one.stack.Value.item == item).OrderBy(one => (one.transform.position - hook.position).sqrMagnitude).FirstOrDefault();
+                float off = there != null ? Vector3.Distance(there.transform.position, hook.position) : 999f;
+                bool free = there != null && Beside(there.transform.position) != there.transform.position;
+                Check(off < 1f && free, $"pacote em {Where(hook)}: a {off:0.00} m do gancho, alcançável {free}");
+            }
+            foreach (PieceHooks.Hook hook in FamilyJobs.targets)
+            {
+                bool floor = Physics.Raycast(hook.position + Vector3.up * 0.9f, Vector3.down, out RaycastHit hit, 2f, Layers.groundMask, QueryTriggerInteraction.Ignore);
+                float step = floor ? hit.point.y - hook.position.y : 9f;
+                Vector3 feet = hook.position + Vector3.up * Mathf.Max(0f, step + 0.05f);
+                bool free = !Physics.CheckCapsule(feet + Vector3.up * 0.45f, feet + Vector3.up * 1.4f, 0.3f, Layers.groundMask, QueryTriggerInteraction.Ignore);
+                Check(floor && Mathf.Abs(step) < 0.4f && free, $"entrega em {Where(hook)}: piso a {step:0.00} m, livre {free}");
+            }
+        }
+
+        static WorldItem Near() => WorldItem.all.FirstOrDefault(one => one != null && one.IsSpawned && one.stack.Value.item == Game.items.IndexOf(MafiaRules.packageId) && one.stack.Value.data != 0 && (one.transform.position - player.transform.position).sqrMagnitude < 9f);
 
         static int Coins(PlayerAgent who) => who.inventory.ServerCount(Game.items.IndexOf(Trader.coinId));
 
@@ -291,7 +342,9 @@ namespace Ilhado
 
         static IEnumerator Cover(Vector3 place)
         {
+            PieceHooks.Hook[] kept = PieceHooks.all.ToArray();
             yield return Settle(place);
+            yield return RealGuard(place);
             player.ServerSetCover(0f);
             Enemy guard = Guard(Ground(place + Vector3.forward * 30f), place);
             yield return new WaitForSeconds(0.4f);
@@ -333,8 +386,30 @@ namespace Ilhado
             Check(!MafiaRules.Disguised(player), "capanga olhando para a sala proibida quebra");
             back.ServerVanish();
             Check(FamilyHunt.Shielded(player), "lugar da Família protege da patrulha");
-            PieceHooks.Clear();
+            Undo(kept);
             player.ServerSetCover(0f);
+        }
+
+        static IEnumerator RealGuard(Vector3 place)
+        {
+            if (Game.enemies.PrefabFor(MafiaRules.henchmanId) == null)
+            {
+                pilot.Note("AVISO capanga ainda não existe nesta build");
+                yield break;
+            }
+            Dress(player, 4);
+            player.ServerSetCover(0f);
+            yield return new WaitForSeconds(0.5f);
+            Enemy man = Game.enemies.ServerSpawn(MafiaRules.henchmanId, Ground(place + Vector3.forward * 9f), 3f);
+            man.ServerFace(place - man.transform.position);
+            yield return new WaitForSeconds(7f);
+            Check(man.target == null && MafiaRules.Disguised(player), "capanga de verdade a 9 m não ataca quem está disfarçado");
+            pilot.DroneShot("capanga_disfarce", place + new Vector3(3.5f, 2.2f, -4f), place + new Vector3(0f, 1f, 4f), 60f, 400f);
+            DamageSystem.Apply(man, new DamageInfo(5f, man.center, Vector3.forward, DamageSource.Bullet).WithAttacker(AttackerKind.Player, player.OwnerClientId, 0));
+            yield return Until(() => man.target == player, 8f);
+            Check(man.target == player && !MafiaRules.Disguised(player), "depois do tiro ele ataca e o disfarce cai");
+            man.ServerVanish();
+            yield return new WaitForSeconds(0.5f);
         }
 
         static IEnumerator Shelter(Vector3 place)
@@ -460,16 +535,19 @@ namespace Ilhado
             HookTown(sites);
             yield return Until(() => Parcel() != null, 12f);
             WorldItem parcel = Parcel();
-            Check(parcel != null, "o pacote aparece no gancho");
+            Check(parcel != null, $"o pacote aparece no gancho ({(RealJobs() && FamilyJobs.origins.Count + FamilyJobs.targets.Count > 3 ? "lugares de verdade" : "ganchos de teste")}: {FamilyJobs.origins.Count} de pacote, {FamilyJobs.targets.Count} de entrega)");
             if (parcel == null) yield break;
             ushort code = parcel.stack.Value.data;
             int target = FamilyJobs.TargetOf(code);
             var marks = new List<SupplyMark>();
             FamilyDelivery.AddMarks(marks);
-            Check(marks.Count == 1 && marks[0].label == "Pacote da Família", "quem usa peça da Família vê o pacote no mapa");
+            Check(marks.Count > 0 && marks.All(one => one.label == "Pacote da Família"), "quem usa peça da Família vê o pacote no mapa");
             Dress(player, 0);
-            yield return Settle(parcel.transform.position + Vector3.right * 1.2f);
-            pilot.Shot("pacote_chao");
+            yield return new WaitForSeconds(3.5f);
+            Survey();
+            yield return Settle(Beside(parcel.transform.position));
+            pilot.DroneShot("pacote_chao", parcel.transform.position + new Vector3(0.9f, 0.8f, 0.9f), parcel.transform.position + Vector3.up * 0.08f, 50f, 300f);
+            yield return new WaitForSeconds(0.6f);
             parcel.RequestPickupRpc();
             yield return Until(() => player.family.package != 0, 4f);
             Check(player.family.package == code && Heard("Pacote da Família: entregue em"), $"pegou: {FamilyJobs.Distance(code):0} m, {FamilyJobs.Pay(code)} moedas, prazo {FamilyJobs.Seconds(code) / 60f:0.0} min");
@@ -478,12 +556,26 @@ namespace Ilhado
             FamilyDelivery.AddMarks(marks);
             Check(marks.Count == 1 && (marks[0].position - FamilyJobs.targets[target].position).sqrMagnitude < 1f, "a entrega fica marcada: " + (marks.Count > 0 ? marks[0].label : "nada"));
             Check(FamilyDelivery.current != null && HudFamily.Compose(player, out _, out _).StartsWith("Pacote"), "indicador: " + HudFamily.Compose(player, out _, out _));
+            Game.ui.OpenMap();
+            yield return new WaitForSeconds(1f);
+            pilot.Shot("mapa_entrega");
+            yield return new WaitForSeconds(0.5f);
+            Game.ui.CloseAll();
             Check(player.family.call > 0f, $"polícia avisada em {player.family.call:0} s");
             int before = Coins(player);
             player.DeliverPackageRpc(target);
             yield return new WaitForSeconds(0.4f);
             Check(Coins(player) == before && player.family.package == code, "entregar de longe não vale");
-            Enemy officer = Game.enemies.ServerSpawn(PolicePatrol.officerId, Ground(player.transform.position + Vector3.forward * 12f), 1f);
+            Vector3 beat = player.transform.position + Vector3.forward * 4f;
+            for (int k = 0; k < 48; k++)
+            {
+                Vector3 place = Ground(player.transform.position + Quaternion.Euler(0f, k * 30f, 0f) * Vector3.forward * (12f - k / 12 * 2.5f));
+                if (Mathf.Abs(place.y - player.transform.position.y) > 2.5f || Physics.Linecast(player.eyePosition, place + Vector3.up * 1.6f, Layers.groundMask, QueryTriggerInteraction.Ignore)) continue;
+                beat = place;
+                break;
+            }
+            Enemy officer = Game.enemies.ServerSpawn(PolicePatrol.officerId, beat, 1f);
+            pilot.Note($"policial a {Vector3.Distance(beat, player.transform.position):0} m, caçada {player.family.phase}");
             officer.ServerFace(player.transform.position - officer.transform.position);
             yield return Until(() => PoliceWatch.IsWanted(player.OwnerClientId), 12f);
             Check(PoliceWatch.IsWanted(player.OwnerClientId) && Heard("viu o pacote"), "polícia que vê o pacote vem atrás");
@@ -493,7 +585,9 @@ namespace Ilhado
             yield return Until(() => player.family.phase == HuntPhase.Siren, 14f);
             Check(player.family.phase == HuntPhase.Siren && Heard("contou do pacote"), "sem terno, o pacote também chama a patrulha");
             FamilyHunt.Clear(player);
-            yield return Settle(FamilyJobs.targets[target].position + Vector3.right * 0.9f, -90f);
+            yield return Settle(FamilyJobs.targets[target].position);
+            yield return new WaitForSeconds(1f);
+            Check(player.interactor.currentPrompt == "[E] Entregar o pacote" && player.interactor.canInteract, "no ponto de entrega aparece: " + player.interactor.currentPrompt);
             pilot.Shot("entrega");
             before = Coins(player);
             FamilyDelivery.current.Interact(player);
@@ -584,12 +678,12 @@ namespace Ilhado
             if (parcel == null) yield break;
             int target = FamilyJobs.TargetOf(parcel.stack.Value.data);
             int pay = FamilyJobs.Pay(parcel.stack.Value.data);
-            guest.ServerTeleport(parcel.transform.position + Vector3.right * 1.2f + Vector3.up * 0.2f, -90f);
+            guest.ServerTeleport(Beside(parcel.transform.position) + Vector3.up * 0.1f, -90f);
             yield return Until(() => guest.family.package != 0, 25f);
             Check(guest.family.package != 0, "convidado pegou o pacote");
             yield return new WaitForSeconds(5f);
             int before = Coins(guest);
-            guest.ServerTeleport(FamilyJobs.targets[target].position + Vector3.right * 0.9f + Vector3.up * 0.2f, -90f);
+            guest.ServerTeleport(FamilyJobs.targets[target].position + Vector3.up * 0.15f, -90f);
             yield return Until(() => guest.family.package == 0, 25f);
             Check(Coins(guest) - before == pay, $"convidado recebeu {Coins(guest) - before} de {pay}");
             yield return new WaitForSeconds(5f);
@@ -621,7 +715,7 @@ namespace Ilhado
             Check(MafiaRules.Disguised(player), "convidado se sabe disfarçado: " + HudFamily.Compose(player, out _, out _));
             var marks = new List<SupplyMark>();
             FamilyDelivery.AddMarks(marks);
-            Check(marks.Count == 1, "convidado de terno vê o pacote no mapa");
+            Check(marks.Count > 0, "convidado de terno vê o pacote no mapa");
             yield return Until(() => Heard("apagou o rastro"), 110f);
             Check(Heard("apagou o rastro"), "convidado é avisado de que não perdeu reputação");
             yield return Until(() => player.coverLeft.Value > 0, 110f);
@@ -632,9 +726,9 @@ namespace Ilhado
             Check(player.huntPhase == HuntPhase.Siren && player.sirensHeard > 0 && Heard("Sirene ao longe"), "convidado ouve a sirene e lê o aviso");
             yield return Until(() => player.huntPhase == HuntPhase.Chase, 120f);
             Check(player.huntPhase == HuntPhase.Chase, "convidado: " + HudFamily.Compose(player, out _, out _));
-            yield return Until(() => Parcel() != null && (Parcel().transform.position - player.transform.position).sqrMagnitude < 9f, 40f);
+            yield return Until(() => Near() != null, 40f);
             yield return new WaitForSeconds(1.5f);
-            if (Parcel() != null) Parcel().RequestPickupRpc();
+            if (Near() != null) Near().RequestPickupRpc();
             yield return Until(() => FamilyDelivery.current != null, 8f);
             yield return new WaitForSeconds(0.6f);
             marks.Clear();

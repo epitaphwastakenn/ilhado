@@ -111,7 +111,8 @@ namespace Ilhado
                 if (interactable != null && !BehindGlass(interactable, eye, hits[i].point) && (Pointed(interactable, eye, hits[i].point, hitCollider) || InteractSight.Reaches(eye, interactable))) return interactable;
                 if (!hitCollider.isTrigger) break;
             }
-            return FindNearby(eye, ray.direction);
+            IInteractable near = FindNearby(eye, ray.direction);
+            return near != null ? near : FamilyDelivery.Beneath(agent.transform.position);
         }
 
         IInteractable FindNearby(Vector3 origin, Vector3 forward)

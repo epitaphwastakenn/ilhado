@@ -8,6 +8,7 @@ namespace Ilhado
     public sealed class FamilyDelivery : MonoBehaviour, IInteractable
     {
         const float offerSight = 90f;
+        const float standing = 1.8f;
         static readonly Color offerColor = new Color(0.86f, 0.3f, 0.36f, 1f);
         static readonly Color targetColor = new Color(1f, 0.78f, 0.36f, 1f);
 
@@ -23,6 +24,13 @@ namespace Ilhado
         {
             point = null;
             timer = 0f;
+        }
+
+        public static FamilyDelivery Beneath(Vector3 feet)
+        {
+            if (current == null) return null;
+            Vector3 gap = feet - point.transform.position;
+            return Mathf.Abs(gap.y) < 2f && gap.x * gap.x + gap.z * gap.z < standing * standing ? point : null;
         }
 
         public static void Tick()
