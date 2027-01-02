@@ -29,6 +29,7 @@ namespace Ilhado
             AutoPilot.RegisterMode("capangasEsboco", (pilot, player, t) => { if (t > 1f && pilot.Once("capangasEsboco")) pilot.StartCoroutine(Sketches(pilot, player)); });
             AutoPilot.RegisterMode("capangasProva", (pilot, player, t) => { if (t > 1f && pilot.Once("capangasProva")) pilot.StartCoroutine(AutoPilot87CAPANGASProva.Run(pilot, player)); });
             AutoPilot.RegisterMode("capangasFotos", (pilot, player, t) => { if (t > 1f && pilot.Once("capangasFotos")) pilot.StartCoroutine(AutoPilot87CAPANGASProva.Photos(pilot, player)); });
+            AutoPilot.RegisterMode("capangasLugar", (pilot, player, t) => { if (t > 1f && pilot.Once("capangasLugar")) pilot.StartCoroutine(AutoPilot87CAPANGASProva.Places(pilot, player)); });
             AutoPilot.RegisterMode("capangasRede", (pilot, player, t) => { if (t > 1f && pilot.Once("capangasRede")) pilot.StartCoroutine(AutoPilot87CAPANGASProva.Share(pilot, player)); });
             AutoPilot.ShareMode("capangasRede");
         }

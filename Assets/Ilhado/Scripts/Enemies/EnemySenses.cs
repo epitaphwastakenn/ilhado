@@ -90,7 +90,7 @@ namespace Ilhado
                 if (player != target && Spared(player)) continue;
                 bool provoked = player.OwnerClientId == lastAttackerClientId && now - lastAttackedTime < provokeMemory;
                 if (now < ignoreUntil && !provoked) continue;
-                if (!ordered && !provoked && leashRange > 0f && Flat(playerPosition - home).magnitude > leashRange + 5f) continue;
+                if (!ordered && !provoked && leashRange > 0f && !(isFamily && family.anchored) && Flat(playerPosition - home).magnitude > leashRange + 5f) continue;
                 bool tracked = player == target;
                 PlayerTrace trace = Game.enemies.TraceOf(player);
                 bool seen = ordered || Sees(player, trace, distance, tracked);

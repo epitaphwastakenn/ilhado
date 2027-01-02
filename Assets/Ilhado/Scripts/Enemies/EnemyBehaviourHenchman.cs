@@ -215,8 +215,9 @@ namespace Ilhado
                 Enter(shoved);
                 Vector3 direction = Flat(prey.transform.position - position).normalized;
                 bool ahead = Vector3.Angle(enemy.facing, direction) < 65f;
-                if (ahead && Planar(prey.transform.position, position) <= shoveRange + 0.5f && !IsSheltered(prey) && enemy.Reaches(prey) && enemy.Hurt(prey, 16f, direction, DamageSource.Melee))
+                if (ahead && Planar(prey.transform.position, position) <= shoveRange + 0.5f && !IsSheltered(prey) && enemy.Reaches(prey))
                 {
+                    enemy.Hurt(prey, 16f, direction, DamageSource.Melee);
                     if (prey.motor != null) prey.motor.ServerKnock(direction * 12f + Vector3.up * 3.4f);
                     CryRpc(SfxId.PunchHit, 1f, 0.7f);
                 }

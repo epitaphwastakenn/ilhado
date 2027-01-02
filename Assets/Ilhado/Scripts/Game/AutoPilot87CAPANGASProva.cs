@@ -233,6 +233,101 @@ namespace Ilhado
             pilot.Leave();
         }
 
+        public static IEnumerator Places(AutoPilot pilot, PlayerAgent player)
+        {
+            pilot.Once("timeout");
+            failures = 0;
+            player.vitals.godMode = true;
+            AutoPilot6BICHOS.SetClock(false, 0.3f);
+            yield return Until(() => Game.world.contentReady, 30f);
+            Strip(player);
+            List<CastleGarrison> all = Object.FindObjectsByType<CastleGarrison>().ToList();
+            List<AbismoPost> own = all.SelectMany(garrison => garrison.places).Select(post => post.plan).Where(plan => MafiaRules.IsFamily(plan.enemyId)).ToList();
+            pilot.Note($"postos da Família no mapa: {own.Count} em {own.Select(plan => plan.poi).Distinct().Count()} lugares");
+            int born = 0;
+            foreach (CastleGarrison garrison in all)
+            {
+                foreach (CastleGarrison.Post post in garrison.places)
+                {
+                    if (!MafiaRules.IsFamily(post.plan.enemyId)) continue;
+                    player.ServerTeleport(post.plan.position + Vector3.up * 45f, 0f);
+                    yield return Until(() => post.enemy != null, 3f);
+                    yield return new WaitForSeconds(0.3f);
+                    Enemy enemy = post.enemy;
+                    bool fine = enemy != null && Vector3.Distance(enemy.transform.position, post.plan.position) < 2.5f;
+                    if (fine) born++;
+                    else Check(pilot, false, $"{post.plan.enemyId} em {post.plan.position} {(enemy == null ? "não nasceu" : "escorregou " + Vector3.Distance(enemy.transform.position, post.plan.position).ToString("0.0") + " m")}");
+                }
+            }
+            if (own.Count > 0) Check(pilot, born == own.Count, $"nascem no lugar certo: {born} de {own.Count}");
+            yield return Snipers(pilot, player, all);
+            List<AbismoPost> spots = own.Count > 1 ? own : all.SelectMany(garrison => garrison.places).Select(post => post.plan).ToList();
+            foreach (CastleGarrison garrison in all) Dismiss(garrison);
+            yield return new WaitForSeconds(1f);
+            var pairs = new List<(AbismoPost from, AbismoPost to)>();
+            foreach (AbismoPost from in spots)
+            {
+                foreach (AbismoPost to in spots)
+                {
+                    float rise = Mathf.Abs(from.position.y - to.position.y);
+                    if (from.poi != to.poi || rise < 2.4f || rise > 9f || AutoPilot6BICHOS.FlatGap(from.position, to.position) > 30f || pairs.Count(pair => pair.from.poi == from.poi) >= 3) continue;
+                    pairs.Add((from, to));
+                }
+            }
+            pilot.Note($"pares em andares diferentes: {pairs.Count}");
+            int arrived = 0;
+            int tried = 0;
+            foreach ((AbismoPost from, AbismoPost to) in pairs.Take(8))
+            {
+                AutoPilot6BICHOS.Quiet();
+                player.ServerTeleport(to.position + Vector3.up * 0.1f, 0f);
+                yield return new WaitForSeconds(5f);
+                string id = tried++ % 2 == 0 ? MafiaRules.sawedManId : MafiaRules.heavyId;
+                Enemy enemy = Game.enemies.ServerSpawn(id, from.position + Vector3.up * 0.05f, 1f, true);
+                enemy.leashRange = 0f;
+                enemy.ServerHunt(player);
+                float closest = float.MaxValue;
+                float limit = Time.time + 34f;
+                while (Time.time < limit && closest > 4f)
+                {
+                    Vector3 gap = enemy.transform.position - player.transform.position;
+                    if (Mathf.Abs(gap.y) < 1.6f) closest = Mathf.Min(closest, gap.magnitude);
+                    yield return null;
+                }
+                bool there = closest <= 9f;
+                if (there) arrived++;
+                pilot.Note($"{(there ? "chega" : "NÃO CHEGA")} {id} de {from.position} até {to.position}: {(closest < 1000f ? closest.ToString("0.0") + " m" : "outro andar")} {enemy.Describe()}");
+                enemy.NetworkObject.Despawn(true);
+            }
+            if (tried > 0) Check(pilot, arrived >= Mathf.CeilToInt(tried * 0.75f), $"sobem escada e passam porta: {arrived} de {tried}");
+            pilot.Note($"resultado capangasLugar: {failures} falhas");
+            pilot.Leave();
+        }
+
+        static IEnumerator Snipers(AutoPilot pilot, PlayerAgent player, List<CastleGarrison> all)
+        {
+            List<CastleGarrison.Post> towers = all.SelectMany(garrison => garrison.places).Where(post => post.plan.enemyId == MafiaRules.sniperId).ToList();
+            pilot.Note($"postos de atirador: {towers.Count}");
+            foreach (CastleGarrison.Post post in towers.Take(6))
+            {
+                string note = string.Empty;
+                int best = 0;
+                foreach (float reach in new[] { 20f, 32f, 45f })
+                {
+                    Vector3 spot = AutoPilot6BICHOS.Ground(post.plan.position + Quaternion.Euler(0f, post.plan.yaw, 0f) * Vector3.forward * reach);
+                    player.ServerTeleport(spot + Vector3.up * 0.1f, 0f);
+                    yield return Until(() => post.enemy != null, 6f);
+                    if (post.enemy == null) break;
+                    int before = post.enemy.shotsFired;
+                    yield return Until(() => post.enemy == null || post.enemy.shotsFired > before, 9f);
+                    int fired = post.enemy != null ? post.enemy.shotsFired - before : 0;
+                    best = Mathf.Max(best, fired);
+                    note += $" {reach:0} m: {(fired > 0 ? "atira" : post.enemy != null && post.enemy.target == player ? "vê" : "não vê")};";
+                }
+                Check(pilot, best > 0, $"atirador em {post.plan.position} giro {post.plan.yaw:0}:{note}");
+            }
+        }
+
         public static IEnumerator Photos(AutoPilot pilot, PlayerAgent player)
         {
             pilot.Once("timeout");
