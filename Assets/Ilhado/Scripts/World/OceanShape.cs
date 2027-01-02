@@ -52,6 +52,7 @@ namespace Ilhado
             public float level;
             public float yaw;
             public float floor;
+            public float blend;
         }
 
         public readonly List<SeaSpot> spots = new List<SeaSpot>();
@@ -147,14 +148,18 @@ namespace Ilhado
 
         void PlaceSlots(System.Random random)
         {
+            int[] order = { 4, 7, 1, 2, 5, 0, 3, 6 };
+            int turn = 0;
             foreach (SeaCatalog.Place place in SeaCatalog.For(biome))
             {
                 float best = float.MaxValue;
                 Vector2 center = Vector2.zero;
-                for (int attempt = 0; attempt < 70; attempt++)
+                float wanted = 800f + 430f * (order[turn++ % order.Length] + Range(random, 0f, 1f)) / order.Length;
+                for (int attempt = 0; attempt < 90; attempt++)
                 {
                     if (!Find(random, place.radius, 40f, 1330f, inner + place.radius * 1.4f + 14f, out Vector2 spot)) break;
-                    float miss = Mathf.Abs(-Floor(spot.x, spot.y) - place.water);
+                    float miss = Mathf.Max(0f, Mathf.Abs(-Floor(spot.x, spot.y) - place.water) - 2f) * 0.5f + Mathf.Abs(spot.magnitude - wanted) * 0.06f;
+                    for (int i = 0; i < slots.Count; i++) miss += Mathf.Max(0f, 420f - (slots[i].center - spot).magnitude) * 0.12f;
                     if (miss >= best) continue;
                     best = miss;
                     center = spot;
@@ -163,7 +168,7 @@ namespace Ilhado
                 if (best == float.MaxValue) continue;
                 float level = place.seat == SeaSeat.Afloat ? 0f : -place.water;
                 taken.Add(new Vector3(center.x, center.y, place.radius + 20f));
-                slots.Add(new Slot { place = place, center = center, radius = place.radius, level = level, floor = -place.water, yaw = Range(random, 0f, 360f) });
+                slots.Add(new Slot { place = place, center = center, radius = place.radius, level = level, floor = -place.water, blend = Mathf.Max(place.radius * 0.75f + 12f, Mathf.Abs(-Floor(center.x, center.y) - place.water) * 4f), yaw = Range(random, 0f, 360f) });
                 spots.Add(new SeaSpot { kind = SeaSpotKind.Place, position = new Vector3(center.x, level, center.y), radius = place.radius, name = place.name });
             }
         }
@@ -242,7 +247,7 @@ namespace Ilhado
             {
                 Slot slot = slots[i];
                 float away = new Vector2(x - slot.center.x, z - slot.center.y).magnitude - slot.radius * 0.62f;
-                float blend = slot.radius * 0.75f + 12f;
+                float blend = slot.blend;
                 if (away < blend) height = Mathf.Lerp(slot.floor, height, Step(away / blend));
             }
             for (int i = 0; i < islets.Count; i++) height = Raise(islets[i], x, z, height);

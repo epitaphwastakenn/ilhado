@@ -12,6 +12,7 @@ namespace Ilhado
             AutoPilot.RegisterMode("oceanoFotos", (pilot, player, t) => { if (t > 1.5f && pilot.Once("oceanoFotos")) pilot.StartCoroutine(Shoot(pilot, player)); });
             AutoPilot.RegisterMode("marDupla", (pilot, player, t) => { if (t > 2f && pilot.Once("marDupla")) pilot.StartCoroutine(Pair(pilot, player)); });
             AutoPilot.ShareMode("marDupla");
+            AutoPilot.RegisterMode("oceanoFps", (pilot, player, t) => { if (t > 8f && pilot.Once("oceanoFps")) pilot.StartCoroutine(Measure(pilot, player)); });
         }
 
         static string Option(string key, string fallback)
@@ -150,6 +151,44 @@ namespace Ilhado
             pilot.Leave();
         }
 
+        static IEnumerator Measure(AutoPilot pilot, PlayerAgent player)
+        {
+            pilot.Once("timeout");
+            player.vitals.godMode = true;
+            AutoPilot7ZONAS.SetClock(false, 0.45f);
+            GraphicsOptions.sync.Set(0);
+            Application.targetFrameRate = -1;
+            yield return new WaitForSeconds(6f);
+            var spots = new List<PoiInfo>();
+            foreach (PoiInfo info in Game.pois.pois) if (!Game.terrain.InOcean(info.position.x, info.position.z) && spots.Count < 4 && (spots.Count == 0 || spots.TrueForAll(other => other.kind != info.kind))) spots.Add(info);
+            var total = new List<float>();
+            foreach (PoiInfo spot in spots)
+            {
+                Vector3 outward = new Vector3(spot.position.x, 0f, spot.position.z).normalized;
+                Vector3 stand = spot.position + outward * (spot.radius + 4f);
+                stand.y = Mathf.Max(Game.terrain.SurfaceHeight(stand.x, stand.z), 0f) + 1f;
+                for (int turn = 0; turn < 2; turn++)
+                {
+                    player.motor.Teleport(stand, Mathf.Atan2(outward.x, outward.z) * Mathf.Rad2Deg + turn * 180f);
+                    yield return new WaitForSeconds(3.5f);
+                    var frames = new List<float>();
+                    float until = Time.realtimeSinceStartup + 5f;
+                    while (Time.realtimeSinceStartup < until)
+                    {
+                        yield return null;
+                        frames.Add(Time.unscaledDeltaTime * 1000f);
+                    }
+                    frames.Sort();
+                    total.Add(frames[frames.Count / 2]);
+                    pilot.Note($"{spot.name} {(turn == 0 ? "para o mar" : "para a terra")}: mediana {frames[frames.Count / 2]:0.00} ms, pior 1% {frames[frames.Count * 99 / 100]:0.00} ms");
+                }
+            }
+            float sum = 0f;
+            foreach (float one in total) sum += one;
+            pilot.Note($"OK fps geracao {pilot.worldGeneration}: media das medianas {sum / total.Count:0.00} ms, memoria C# {System.GC.GetTotalMemory(false) / 1048576} MB, reservada {UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() / 1048576} MB, placa {UnityEngine.Profiling.Profiler.GetAllocatedMemoryForGraphicsDriver() / 1048576} MB");
+            pilot.Leave();
+        }
+
         static IEnumerator Pair(AutoPilot pilot, PlayerAgent player)
         {
             player.vitals.godMode = true;
@@ -183,7 +222,7 @@ namespace Ilhado
         {
             pilot.Once("timeout");
             player.vitals.godMode = true;
-            string parts = Option("-partes", "abcdefm");
+            string parts = Option("-partes", "abcmpt");
             AutoPilot7ZONAS.SetClock(Option("-hora", "d") == "n", 0.45f);
             yield return new WaitForSeconds(1.5f);
             TerrainGenerator terrain = Game.terrain;
@@ -205,8 +244,13 @@ namespace Ilhado
             foreach (SeaSpot spot in SeaMap.spots)
             {
                 int kind = (int)spot.kind;
-                if (!parts.Contains("b") || seen[kind] >= (spot.kind == SeaSpotKind.Islet ? 3 : spot.kind == SeaSpotKind.Place ? 6 : 1)) continue;
+                if (!(spot.kind == SeaSpotKind.Place ? parts.Contains("p") : parts.Contains("b")) || seen[kind] >= (spot.kind == SeaSpotKind.Islet ? 3 : spot.kind == SeaSpotKind.Place ? 8 : 1)) continue;
                 seen[kind]++;
+                if (spot.kind == SeaSpotKind.Place)
+                {
+                    yield return Visit(pilot, player, spot);
+                    continue;
+                }
                 Vector3 middle = spot.position;
                 Vector3 home = new Vector3(-middle.x, 0f, -middle.z).normalized;
                 string name = $"b_{spot.kind}{seen[kind]}";
@@ -232,8 +276,47 @@ namespace Ilhado
                 yield return AutoPilot7ZONAS.Gaze(pilot, player, "c_borda", new Vector3(0f, 3f, 1400f), new Vector3(0f, 2f, 1600f), 2.5f);
                 yield return AutoPilot7ZONAS.Gaze(pilot, player, "c_fim", new Vector3(0f, 3f, 1495f), new Vector3(0f, 2f, 1700f), 2.5f);
             }
+            if (parts.Contains("t"))
+            {
+                Game.ui.hud.gameObject.SetActive(true);
+                player.motor.Teleport(new Vector3(0f, 0.5f, 900f), 0f);
+                yield return new WaitForSeconds(3f);
+                pilot.Shot("t_minimapa");
+                yield return new WaitForSeconds(0.6f);
+                Game.ui.OpenMap();
+                yield return new WaitForSeconds(1.5f);
+                pilot.Shot("t_mapaM");
+                yield return new WaitForSeconds(1f);
+                MapScreen screen = Object.FindAnyObjectByType<MapScreen>();
+                typeof(MapScreen).GetMethod("ZoomBy", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)?.Invoke(screen, new object[] { 0.05f, Vector2.zero });
+                yield return new WaitForSeconds(1.5f);
+                pilot.Shot("t_mapaTodo");
+                yield return new WaitForSeconds(1f);
+                Game.ui.CloseAll();
+            }
             pilot.Note("OK fotos do mar");
             pilot.Leave();
+        }
+
+        static IEnumerator Visit(AutoPilot pilot, PlayerAgent player, SeaSpot spot)
+        {
+            TerrainGenerator terrain = Game.terrain;
+            Vector3 middle = spot.position;
+            Vector3 home = new Vector3(-middle.x, 0f, -middle.z).normalized;
+            var side = new Vector3(home.z, 0f, -home.x);
+            bool sunk = middle.y < -0.1f;
+            float floor = terrain.GetHeight(middle.x, middle.z);
+            int index = -1;
+            foreach (PoiInfo info in Game.pois.pois) if (new Vector2(info.position.x - middle.x, info.position.z - middle.z).magnitude < 1f) index = info.index;
+            int crates = 0;
+            foreach (PoiCrateSpot crate in Game.pois.crateSpots) if (crate.poiIndex == index) crates++;
+            int rooms = 0;
+            foreach (PoiLootRoom room in Game.pois.lootRooms) if (room.poiIndex == index) rooms++;
+            pilot.Note($"{(index >= 0 && crates > 0 ? "OK" : "FALHA")} lugar {spot.name}: indice {index}, {crates} caixas, {rooms} comodos de saque, agua {-floor:0.0} m, raio {spot.radius:0}, a {new Vector2(middle.x, middle.z).magnitude:0} m do centro");
+            string name = "p_" + spot.name.Replace(' ', '_');
+            yield return AutoPilot7ZONAS.Gaze(pilot, player, name + "_agua", new Vector3(middle.x, 3f, middle.z) + (home + side * 0.5f) * (spot.radius + 24f), new Vector3(middle.x, sunk ? 0f : 5f, middle.z), 4f);
+            if (sunk) yield return AutoPilot7ZONAS.Gaze(pilot, player, name + "_fundo", new Vector3(middle.x, Mathf.Min(floor + 8f, -1.5f), middle.z) + (home + side * 0.4f) * Mathf.Min(spot.radius, 24f), new Vector3(middle.x, floor + 2f, middle.z), 3f);
+            yield return AutoPilot7ZONAS.Gaze(pilot, player, name + "_cima", new Vector3(middle.x, spot.radius + 14f, middle.z) + home * (spot.radius + 12f), new Vector3(middle.x, 0f, middle.z), 2f);
         }
 
         static void Save(Color32[] pixels, int size, AutoPilot pilot)
