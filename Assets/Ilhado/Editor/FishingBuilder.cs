@@ -47,11 +47,10 @@ namespace Ilhado.EditorTools
             return BuildKit.SaveAsset(material, AssetPaths.materials + "/" + (id == FishBook.bootId ? "BotaVelha" : material.name) + ".mat");
         }
 
-        public static void Hold(ItemDefinition item, Bounds bounds)
+        public static void Hold(ItemDefinition item)
         {
-            Quaternion turn = Quaternion.Euler(-68f, 0f, 0f);
-            item.holdEuler = turn.eulerAngles;
-            item.holdOffset = new Vector3(0f, 0f, 0.03f) - turn * new Vector3(bounds.center.x + bounds.extents.x * 0.12f, bounds.center.y, bounds.center.z);
+            item.gripEuler = (Quaternion.Euler(8f, -24f, -16f) * Quaternion.LookRotation(Vector3.up, Vector3.forward)).eulerAngles;
+            item.gripOffset = new Vector3(-0.055f, 0.035f, 0.03f);
         }
 
         public static Texture2D Picture(string name, bool readable)

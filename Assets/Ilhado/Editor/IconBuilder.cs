@@ -80,7 +80,7 @@ namespace Ilhado.EditorTools
             const int steps = 10;
             var picture = new Texture2D(2, 2, TextureFormat.RGBA32, true);
             picture.LoadImage(File.ReadAllBytes(Path.GetFullPath(AssetDatabase.GetAssetPath(material.GetTexture("_BaseMap")))));
-            Vector3[] points = mesh.vertices;
+            Vector3[] points = System.Array.ConvertAll(mesh.vertices, point => point * 200f);
             Vector2[] uv = mesh.uv;
             int[] triangles = mesh.triangles;
             int count = triangles.Length / 3 * steps * steps;
