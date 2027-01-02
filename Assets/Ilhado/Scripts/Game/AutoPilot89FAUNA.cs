@@ -238,6 +238,8 @@ namespace Ilhado
             yield return Move(player, spot, At(flat, 0f, -30f));
             AnimalBehaviour beast = AnimalSystem.ServerSpawn(hunter, At(flat, 0f, 16f), 180f);
             if (beast == null) yield break;
+            if (Game.world.day.Value <= 1 && !Game.world.isNight) Game.world.SkipToNight();
+            yield return null;
             AnimalSystem.ServerForgetHunts();
             beast.ServerStarve();
             player.vitals.godMode = false;
