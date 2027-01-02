@@ -1,6 +1,5 @@
 using System;
 using System.Collections;
-using System.Diagnostics;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
@@ -285,22 +284,7 @@ namespace Ilhado
         static bool OtherWindowOpen(string install)
         {
             string program = Path.Combine(install, UpdateFiles.executableName);
-            int own = Process.GetCurrentProcess().Id;
-            foreach (Process process in Process.GetProcessesByName(Path.GetFileNameWithoutExtension(UpdateFiles.executableName)))
-            {
-                using (process)
-                {
-                    try
-                    {
-                        if (process.Id != own && string.Equals(process.MainModule.FileName, program, StringComparison.OrdinalIgnoreCase)) return true;
-                    }
-                    catch (Exception exception)
-                    {
-                        Debug.Log("[Atualização] Processo " + process.Id + " não identificado: " + exception.Message);
-                    }
-                }
-            }
-            return false;
+            return WindowsProcess.IsRunning(program);
         }
 
         void Unpack(string zip, UpdateInfo expected, CancellationToken token)
@@ -409,8 +393,8 @@ namespace Ilhado
             {
                 UpdateFiles.WriteJson(Path.Combine(UpdateFiles.folder, UpdateFiles.journalName), new UpdateJournal { install = install, version = info != null ? info.version : string.Empty, attempts = attempt });
                 string program = Path.Combine(UpdateFiles.staging, UpdateFiles.executableName);
-                string arguments = UpdateInstaller.StagedArguments(install, Process.GetCurrentProcess().Id, Environment.GetCommandLineArgs());
-                Process.Start(new ProcessStartInfo(program, arguments) { WorkingDirectory = UpdateFiles.staging, UseShellExecute = false });
+                string arguments = UpdateInstaller.StagedArguments(install, WindowsProcess.currentId, Environment.GetCommandLineArgs());
+                WindowsProcess.Start(program, arguments, UpdateFiles.staging);
                 Debug.Log("[Atualização] Instalador aberto; fechando o jogo.");
                 Application.Quit();
             }

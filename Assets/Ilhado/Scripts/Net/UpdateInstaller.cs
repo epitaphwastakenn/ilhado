@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.IO;
 using System.Text;
 using System.Threading;
@@ -73,32 +72,20 @@ namespace Ilhado
             {
                 string chosen = result.damaged ? Path.Combine(staging, UpdateFiles.executableName) : program;
                 Log("abrindo " + chosen);
-                Process.Start(new ProcessStartInfo(chosen, relaunch) { WorkingDirectory = Path.GetDirectoryName(chosen), UseShellExecute = false });
+                WindowsProcess.Start(chosen, relaunch, Path.GetDirectoryName(chosen));
             }
             catch (Exception exception)
             {
                 Log("não deu para abrir o jogo: " + exception.Message);
             }
-            Process.GetCurrentProcess().Kill();
+            WindowsProcess.Quit();
         }
 
         static void WaitForExit(Action<string> log)
         {
             if (!int.TryParse(SaveFolders.Argument("-waitPid"), out int processId)) return;
-            Process old;
-            try
-            {
-                old = Process.GetProcessById(processId);
-            }
-            catch (ArgumentException)
-            {
-                return;
-            }
-            using (old)
-            {
-                log("esperando o jogo antigo fechar");
-                if (!old.WaitForExit(exitTimeoutMs)) throw new TimeoutException("o jogo antigo não fechou");
-            }
+            log("esperando o jogo antigo fechar");
+            if (!WindowsProcess.WaitForExit(processId, exitTimeoutMs)) throw new TimeoutException("o jogo antigo não fechou");
         }
 
         public static UpdateResult Apply(string install, string staging, string rollback, Action<string> log)

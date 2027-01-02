@@ -167,7 +167,7 @@ namespace Ilhado
             {
                 string path = filePath;
                 Directory.CreateDirectory(Path.GetDirectoryName(path));
-                string temp = path + "." + System.Diagnostics.Process.GetCurrentProcess().Id + ".tmp";
+                string temp = path + "." + WindowsProcess.currentId + ".tmp";
                 using (var writer = new BinaryWriter(File.Create(temp)))
                 {
                     writer.Write(version);

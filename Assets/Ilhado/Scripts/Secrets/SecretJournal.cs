@@ -106,7 +106,7 @@ namespace Ilhado
             try
             {
                 Directory.CreateDirectory(SaveFolders.root);
-                string temp = path + "." + System.Diagnostics.Process.GetCurrentProcess().Id + ".tmp";
+                string temp = path + "." + WindowsProcess.currentId + ".tmp";
                 File.WriteAllText(temp, JsonUtility.ToJson(sheet, true), new UTF8Encoding(false));
                 if (File.Exists(path))
                 {
