@@ -78,10 +78,13 @@ namespace Ilhado
             {
                 pipeline = Instantiate(source);
                 pipeline.name = source.name;
+                QualitySettings.renderPipeline = pipeline;
+            }
+            if (pipeline != null)
+            {
                 string[] asked = System.Environment.GetCommandLineArgs();
                 pipeline.gpuResidentDrawerMode = System.Array.IndexOf(asked, "-semPlaca") >= 0 ? GPUResidentDrawerMode.Disabled : GPUResidentDrawerMode.InstancedDrawing;
                 pipeline.gpuResidentDrawerEnableOcclusionCullingInCameras = System.Array.IndexOf(asked, "-placaOculta") >= 0;
-                QualitySettings.renderPipeline = pipeline;
             }
             CreateVolume();
         }
