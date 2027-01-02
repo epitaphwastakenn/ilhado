@@ -128,9 +128,6 @@ def ruas(o):
     for nome, x, z, yaw, yc in casas:
         for u, v, g, w in portas[nome]: chao.liga((*no_mundo((x, z, yaw), u, v, g), w), piso='laje', y=float(yc), **(dict(alto=0.0) if yc else {}))
     for x, z, w, yaw in ((ruaX, 27.2, 7.4, 0), (ruaX, 10.0, 7.4, 0), (ruaX, -12.6, 7.4, 0), (ruaX, 40.8, 7.4, 0), (-9.2, 34, 7.4, 90), (33.0, 34, 7.4, 90), (47, 34, 7.4, 90), (40, 26.6, 6.4, 0), (40, 4, 6.4, 0), (-23, -20, 7.4, 90), (-9.0, -20, 7.4, 90), (-70, -20, 7.4, 90), (ruaX, -55, 7.4, 0)): chao.pedestre(x, z, w, yaw)
-    for folga_, cor in ((1.5, 'BasaltDark'), (3.0, 'CastleStoneDark')):
-        pts = redondo_(rinque[0], rinque[1], rinque[2] + folga_ * 2, rinque[3] + folga_ * 2, 7.0 + folga_, 7)
-        chao.risca([*pts, pts[0]], 0.45, cor)
     for f, corte in ((norte, None), (sul, None)):
         for lado in (-2.66, -1.34): chao.risca([(px + n[0] * lado, pz + n[1] * lado) for (px, pz), n in zip(f.eixo[:, :2], f.lados)], 0.075, 'SteelGrayLight')
     campo_da_cidade(o, chao)
@@ -248,7 +245,7 @@ def montes(o):
     def faz():
         for i, (pts, h) in enumerate(lista): monte(bloco('montes_%d_%d' % (round(pts[1][0] / 30), round(pts[1][1] / 30))), pts, 1.0, h, 0.05, i * 3)
         for i, (x, z, w, d, h) in enumerate(((-7.2, 25.4, 3.6, 2.2, 1.15), (31.6, -11.6, 3.4, 2.4, 1.2), (31.2, 25.6, 3.2, 2.0, 1.0), (48.4, 21.6, 4.2, 2.6, 1.3), (-53, -12, 3.2, 1.6, 0.95), (-24, 58.6, 2.4, 2.4, 1.0))):
-            monte(bloco('montes_%d_%d' % (round(x / 30), round(z / 30))), [(x - w / 2, z), (x, z), (x + w / 2, z)], d, h, 0.1, 50 + i)
+            monte(bloco('montes_%d_%d' % (round(x / 30), round(z / 30))), [(x - w / 2, z), (x, z), (x + w / 2, z)], d, h + 0.08, 0.03, 50 + i)
             bloco('montes_%d_%d' % (round(x / 30), round(z / 30))).casco([(x + a * w * 0.3, y, z + c * d * f) for a in (-1, 1) for c in (-1, 1) for y, f in ((0.0, 0.36), (h * 0.8, 0.14))])
     o.depois.append(faz)
 
@@ -378,7 +375,7 @@ def varais(o):
             u, v = volta[(i + 1) % 4]
             fio_de_luz(b, (x, 4.85, z), (u, 4.85, v), 1.0, 1)
             a = Vector((rinque[0] - x, 0, rinque[1] - z)).normalized()
-            fio_de_luz(b, (x, 4.85, z), (rinque[0] - a.x * 1.0, 7.4, rinque[1] - a.z * 1.0), 0.8, 2)
+            fio_de_luz(b, (x, 4.85, z), (rinque[0] - a.x * 0.55, 7.4, rinque[1] - a.z * 0.55), 0.8, 2)
     o.depois.append(faz)
     for (x0, z0), (x1, z1) in pares + rua2 + mina: o.ponto(None, 'luz', 'TorchGlow', (x0 + x1) / 2, 4.4, (z0 + z1) / 2, 0, 11.0, 2.0)
     for x, z in volta: o.ponto(None, 'luz', 'TorchGlow', x, 4.0, z, 0, 10.0, 1.6)
@@ -400,7 +397,8 @@ def bairro_alto(o):
             b.k.hull([(xf + u, cota(t) + 0.02 + h - (y - calcadaAlta) * d / L, z0 - L * t + d) for u in (-1.12, 1.12) for h in (0, 0.09) for d in (-0.1, 0.1)], 'WoodDark')
         b.k.hull([(xf + u, cota(t) + h, z0 - L * t) for u in (-1.12, 1.12) for t in (0, 1) for h in (-0.6, 0.0)], 'Gravel')
         b.casco([(xf + u, cota(t) + h, z0 - L * t) for u in (-1.41, 1.41) for t in (0, 1) for h in (-0.6, 0.1)])
-        b.k.tube((xf, cota(0.0) + 0.24, z0 + 0.2), (xf, cota(1.0) + 0.24, z1 + 0.1), 0.025, None, 6, 'SteelGrayDark')
+        b.k.tube((xf, cota(0.0) + 0.24, z0 + 0.5), (xf, cota(1.0) + 0.24, z1 + 0.1), 0.025, None, 6, 'SteelGrayDark')
+        b.k.tube((xf, cota(1.0) + 0.24, z1 + 0.1), (xf, y + 0.5, z1 - 0.5), 0.025, None, 6, 'SteelGrayDark')
         with b.frame(xf, y, z1 - 0.55):
             for s in (-1, 1): b.k.quina(s * 0.42 - 0.08, 0, -0.35, s * 0.42 + 0.08, 0.78, 0.35, 'TrinitDark')
             b.k.tube((-0.5, 0.5, 0), (0.5, 0.5, 0), 0.05, None, 8, 'SteelGrayLight')

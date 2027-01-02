@@ -57,7 +57,7 @@ def arvoreInverno(p, rng, i):
     with p.frame(0, 0.5, 0): lampadinhas(p, 10.2, 3.02, 8.5, ('TorchGlow', 'Flash', 'LightBladeRed', 'TorchGlow', 'LumeCyan'))
     for q in range(26):
         t = rng.random() ** 1.4 * 0.86
-        a, raio = rng.random() * math.tau, (3.0 * (1 - t) ** 0.85 + 0.1) * 0.95
+        a, raio = rng.random() * math.tau, (3.0 * (1 - t) ** 0.85 + 0.1) * 0.78
         bolha(p, (math.cos(a) * raio, 0.5 + 10.2 * (0.12 + 0.8 * t), math.sin(a) * raio), 0.15, ('AgedGold', 'HullRed', 'BossReserved02')[q % 3], 8, 6)
     pontas = [(math.cos(math.tau * q / 10 + math.pi / 2) * (0.46 if q % 2 == 0 else 0.19), 10.95 + math.sin(math.tau * q / 10 + math.pi / 2) * (0.46 if q % 2 == 0 else 0.19)) for q in range(10)]
     for a, c in zip(pontas, pontas[1:] + pontas[:1]):
@@ -224,7 +224,7 @@ def bonde(p, rng, i):
         tor(p, [(0.17, 0), (0.18, 0.05), (0.15, 0.09)] if f > 0 else [(0.15, -0.09), (0.18, -0.05), (0.17, 0)], 'Brass', 16, (0, 1.12, z), 'z')
         tor(p, [(0.13, 0.092), (0.0, 0.1)] if f > 0 else [(0.0, -0.1), (0.13, -0.092)], 'Flash', 14, (0, 1.12, z), 'z', em='g')
         cx(p, -0.62, 2.56, z if f > 0 else z - 0.05, 0.62, 2.84, z + 0.05 if f > 0 else z, 'EyeBlack', 0.008)
-        letreiro(p, '7 PEDRA FRIA', (0, 2.7, z + f * 0.053), 0.15, 'Hay', None if f > 0 else 180, largura=1.05)
+        with p.frame(0, 2.7, z + f * 0.053, 0 if f > 0 else 180): letreiro(p, '7 PEDRA FRIA', (0, 0, 0), 0.15, 'Hay', largura=1.05)
         cx(p, -0.8, 0.36, z if f > 0 else z - 0.2, 0.8, 0.5, z + 0.2 if f > 0 else z, 'SteelGrayDark', 0.03)
         cx(p, -0.9, 0.12, z if f > 0 else z - 0.1, 0.9, 0.3, z + 0.1 if f > 0 else z, 'WoodDark', 0.02)
     def arco(o_, h, y):
@@ -234,7 +234,7 @@ def bonde(p, rng, i):
     corta(p, pol, 'z', -Z - 0.18, Z + 0.18, 'WoodDark', ch=0.0)
     pele(p, [[(x, y + 0.02 + 0.19 * min(1.0, 3.2 * min(q, 10 - q) / 10 + 0.12) * min(1.0, 0.25 + 3 * min(k, 14 - k) / 14) * (1 + 0.2 * math.sin(k * 1.7 + q)), -Z - 0.14 + (2 * Z + 0.28) * k / 14) for q, (x, y) in enumerate(arco(X + 0.1, 0.26, 2.92))] for k in range(15)], lambda a, j: branco, 0.03)
     for x in (-0.55, 0.55):
-        tubo(p, [(x, 2.62, -Z + 0.3), (x, 2.62, Z - 0.3)], 0.016, 'Brass', 6)
+        tubo(p, [(x, 2.62, -Z + 0.04), (x, 2.62, Z - 0.04)], 0.016, 'Brass', 6)
         for q in range(7):
             z = -3.0 + q
             tubo(p, [(x, 2.62, z), (x, 2.89, z)], 0.01, 'Brass', 5)
@@ -250,7 +250,7 @@ def bonde(p, rng, i):
         ripa(p, (-0.55, 1.6, f * 3.72), (-0.37, 1.6, f * 3.6), 0.03, 0.025, 'Brass')
     for z in (-2.8, 2.8):
         cx(p, 1.1, 0.27, z - 0.66, 1.46, 0.33, z + 0.66, 'WoodDark', 0.012)
-        for q in (-0.5, 0.5): ripa(p, (1.0, 0.45, z + q), (1.34, 0.28, z + q), 0.05, 0.03, 'SteelGrayDark')
+        for q in (-0.5, 0.5): ripa(p, (0.86, 0.48, z + q), (1.34, 0.28, z + q), 0.05, 0.03, 'SteelGrayDark')
     for z in (-1.8, 0, 1.8): bolha(p, (0, 2.86, z), (0.13, 0.12, 0.13), 'Flash', 10, 5, em='g', de=-90, ate=0)
     cx(p, -0.4, 3.12, -0.5, 0.4, 3.3, 0.5, 'SteelGrayDark', 0.03)
     tubo(p, [(0, 3.28, 0.2), (0, 3.62, -1.0), (0, 3.44, -3.7)], 0.025, 'SteelGrayDark', 7)
@@ -278,8 +278,8 @@ def quiosque(p, rng, i):
             cx(p, s * 1.4, 0.07, a + 0.004, s * 1.5, 2.4, a + 0.296, listra[q % 2], 0.008)
     for q in range(5): cx(p, -1.4 + q * 0.28 + 0.004, 0.07, -1.2, -1.4 + (q + 1) * 0.28 - 0.004, 2.4, -1.1, listra[q % 2], 0.008)
     cx(p, -1.62, 0.98, 0.72, 1.62, 1.05, 1.38, 'WoodLight', 0.012)
-    cx(p, -1.5, 1.92, 1.08, 1.5, 2.42, 1.2, 'WoodDark', 0.01)
-    with p.frame(0, 2.1, 1.203): letreiro(p, texto_, (0, 0, 0), 0.2, 'BlossomYellow', largura=2.6)
+    cx(p, -1.42, 1.92, 1.06, 1.42, 2.4, 1.23, 'WoodDark', 0.01)
+    with p.frame(0, 2.1, 1.233): letreiro(p, texto_, (0, 0, 0), 0.2, 'BlossomYellow', largura=2.6)
     topo = [(-1.75, -1.45), (1.75, -1.45), (1.75, 1.6), (-1.75, 1.6)]
     anel = lambda f, y: [(x * f, y, 0.07 + (z - 0.07) * f) for x, z in topo]
     p.aneis([anel(1.0, 2.38), anel(1.0, 2.46), anel(0.12, 3.3)], 'TrinitDark')
