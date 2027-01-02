@@ -56,6 +56,8 @@ namespace Ilhado
         Vector3[][] clothRest;
         Vector3[][] clothShape;
         SoundLoop wash;
+        SoundLoop sailHum;
+        float groanBeat = 3f;
 
         void PrepareLook()
         {
@@ -109,6 +111,7 @@ namespace Ilhado
             Machinery(step, state);
             if (isSail) Canvas(step);
             Spray(step, state);
+            Groan(step);
         }
 
         void Machinery(float step, VehicleMotion state)
@@ -254,6 +257,23 @@ namespace Ilhado
             if (system.isEmitting == on) return;
             if (on) system.Play(true);
             else system.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+        }
+
+        void Groan(float step)
+        {
+            bool afloat = isAfloat && !isWreck;
+            if (isSail)
+            {
+                if (sailHum == null && sailShown > 0.06f) sailHum = SoundLoop.Attach(transform, SfxId.SailWind, 40f);
+                if (sailHum != null) sailHum.Set(afloat && sailShown > 0.06f, Mathf.Lerp(0.25f, 0.8f, Mathf.Clamp01(speed / 9f)), Mathf.Lerp(0.9f, 1.15f, Mathf.Clamp01(speed / 9f)));
+            }
+            groanBeat -= step;
+            if (groanBeat > 0f) return;
+            groanBeat = Random.Range(5f, 13f);
+            if (!afloat) return;
+            bool wooden = isSail || spec.kind == BoatBook.row || spec.kind == BoatBook.trawler;
+            if (wooden && Random.value < 0.45f) Sfx.PlayAt(SfxId.HullCreak, transform.position, 0.5f, spec.kind == BoatBook.row ? 1.35f : spec.kind == BoatBook.trawler ? 0.85f : 1f);
+            else if (speed < 2f) Sfx.PlayAt(SfxId.HullSlap, transform.position, 0.45f, spec.kind == BoatBook.trawler ? 0.8f : 1.1f);
         }
 
         void ShowSlam(float pace)

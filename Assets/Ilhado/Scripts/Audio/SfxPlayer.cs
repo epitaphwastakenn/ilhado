@@ -71,6 +71,7 @@ namespace Ilhado
             if (GetComponent<WeatherAudio>() == null) gameObject.AddComponent<WeatherAudio>();
             if (GetComponent<MenuMusic>() == null) gameObject.AddComponent<MenuMusic>();
             if (GetComponent<CastleMusic>() == null) gameObject.AddComponent<CastleMusic>();
+            if (GetComponent<SeaAir>() == null) gameObject.AddComponent<SeaAir>();
         }
 
         void Start()

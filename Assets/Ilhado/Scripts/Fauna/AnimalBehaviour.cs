@@ -294,9 +294,8 @@ namespace Ilhado
 
         protected void Cry(AnimalMood mood, float volume)
         {
-            if (look.muted || !LocalNear(70f)) return;
-            AnimalVoice.Play(id, mood, enemy.center, isYoung, volume);
             callAt = Time.time + AnimalVoice.NextCall(id);
+            if (!look.muted) AnimalVoice.Play(id, mood, enemy.center, isYoung, volume);
         }
 
         void Speak()
@@ -323,6 +322,7 @@ namespace Ilhado
         {
             TendLook(dt);
             Speak();
+            Rustle(dt);
             if (body == null) return;
             if (look.isDead)
             {

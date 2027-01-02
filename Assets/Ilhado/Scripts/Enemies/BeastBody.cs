@@ -63,6 +63,7 @@ namespace Ilhado
         public float[] walkSteps = new float[0];
         public float[] runSteps = new float[0];
         public SfxId stepSound = SfxId.StepPaw;
+        public SfxId? runStepSound { get; set; }
         public float stepVolume = 0.4f;
         public float stepPitch = 1f;
         public float stepShake;
@@ -333,7 +334,7 @@ namespace Ilhado
             for (int i = 0; i < marks.Length; i++)
             {
                 if (Mathf.Floor(after - marks[i]) == Mathf.Floor(before - marks[i])) continue;
-                Sfx.PlayAt(stepSound, transform.position, stepVolume * Mathf.Lerp(0.6f, 1f, pace / runSpeed), stepPitch * Random.Range(0.94f, 1.06f), stepRange);
+                Sfx.PlayAt(running > 0.5f && runStepSound.HasValue ? runStepSound.Value : stepSound, transform.position, stepVolume * Mathf.Lerp(0.6f, 1f, pace / runSpeed), stepPitch * Random.Range(0.94f, 1.06f), stepRange);
                 if (stepShake > 0f) BossFx.Shake(transform.position, 14f, stepShake);
                 return;
             }

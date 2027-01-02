@@ -54,7 +54,8 @@ namespace Ilhado
             if (strength == 0) return;
             if (body != null) body.Kick(Vector3.up, strength == 2 ? 4.5f : 3f);
             if (strength == 2) Sfx.PlayAt(SfxId.LevelUp, transform.position, 0.5f, 1.2f, 18f);
-            else Sfx.PlayAt(strength == 3 ? SfxId.MilkSquirt : strength == 4 ? SfxId.ShearsSnip : strength == 5 ? SfxId.SaddleOn : SfxId.GrazeChew, transform.position, 0.6f, strength == 1 && kind.height < 0.7f ? 1.25f : 1f, 16f);
+            else if (strength == 3) Milk();
+            else Sfx.PlayAt(strength == 4 ? SfxId.ShearsSnip : strength == 5 ? SfxId.SaddleOn : SfxId.GrazeChew, transform.position, 0.6f, strength == 1 && kind.height < 0.7f ? 1.25f : 1f, 16f);
         }
 
         void ShowRope(float dt)

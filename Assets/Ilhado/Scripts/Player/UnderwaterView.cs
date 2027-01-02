@@ -21,6 +21,8 @@ namespace Ilhado
 
         Volume volume;
         AudioSource loop;
+        AudioSource abyss;
+        float evenness = 1f;
         AudioClip hum;
         Task<float[]> brewing;
         ParticleSystem motes;
@@ -81,6 +83,14 @@ namespace Ilhado
                 loop.pitch = Mathf.Lerp(1f, 0.82f, deep);
                 if (muffle > 0f && !loop.isPlaying) loop.Play();
                 else if (muffle <= 0f && loop.isPlaying) loop.Stop();
+                if (abyss != null)
+                {
+                    float whole = loop.volume * evenness;
+                    loop.volume = whole * Mathf.Sqrt(1f - deep);
+                    abyss.volume = whole * Mathf.Sqrt(deep);
+                    if (muffle > 0f && !abyss.isPlaying) abyss.Play();
+                    else if (muffle <= 0f && abyss.isPlaying) abyss.Stop();
+                }
             }
             Drift();
         }
@@ -115,6 +125,28 @@ namespace Ilhado
             hum = AudioClip.Create("FundoDoMar", samples.Length, 1, SfxSynth.sampleRate, false);
             hum.SetData(samples, 0);
             loop.clip = hum;
+            if (Game.terrain == null || Game.terrain.biome != Biome.Cavern) Record(clone, samples);
+        }
+
+        void Record(GameObject clone, float[] samples)
+        {
+            const float recordedLevel = 0.13f;
+            AudioClip[] near = SfxPlayer.instance != null ? SfxPlayer.instance.ClipsOf(SfxId.UnderwaterNear) : null;
+            AudioClip[] deep = SfxPlayer.instance != null ? SfxPlayer.instance.ClipsOf(SfxId.UnderwaterDeep) : null;
+            if (near == null || deep == null || near[0].length < 5f || deep[0].length < 5f) return;
+            double sum = 0.0;
+            for (int i = 0; i < samples.Length; i += 7) sum += samples[i] * samples[i];
+            evenness = Mathf.Sqrt((float)(sum * 7.0 / samples.Length)) / recordedLevel;
+            loop.clip = near[0];
+            abyss = clone.AddComponent<AudioSource>();
+            abyss.clip = deep[0];
+            abyss.loop = true;
+            abyss.playOnAwake = false;
+            abyss.spatialBlend = 0f;
+            abyss.priority = loop.priority;
+            abyss.bypassListenerEffects = loop.bypassListenerEffects;
+            abyss.outputAudioMixerGroup = loop.outputAudioMixerGroup;
+            abyss.reverbZoneMix = loop.reverbZoneMix;
         }
 
         void Surf(Vector3 eye, float dt)

@@ -201,7 +201,9 @@ namespace Ilhado
         [Rpc(SendTo.ClientsAndHost, InvokePermission = RpcInvokePermission.Server)]
         void BangFxRpc(Vector3 point, Vector3 normal, float force)
         {
-            Sfx.PlayAt(force > 0.28f ? SfxId.CarCrash : SfxId.ImpactMetal, point, 0.45f + force * 0.55f, Random.Range(0.92f, 1.08f));
+            bool boat = this is VehicleBoat;
+            if (boat) Sfx.PlayAt(SfxId.HullBump, point, 0.5f + force * 0.5f, Random.Range(0.92f, 1.08f));
+            if (!boat || force > 0.5f) Sfx.PlayAt(force > 0.28f ? SfxId.CarCrash : SfxId.ImpactMetal, point, 0.45f + force * 0.55f, Random.Range(0.92f, 1.08f));
             if (CombatLibrary.canRender) ShotFx.Impact(ShotSurface.Metal, point, normal, 20f + force * 60f, null, false);
             Rattle(0.15f + force * 0.7f);
         }
