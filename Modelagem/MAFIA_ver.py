@@ -29,7 +29,7 @@ def look(pieces, pose, yaw, pitch, center, span, table, size=520, xray=False):
     count = 0
     for mesh in pieces:
         p, n = F.posed(mesh, pose)
-        photo.draw(p, n, mesh.tris[:, ::-1], np.tile(magenta, (len(p), 1)))
+        photo.draw(p - photo.view[2] * 0.004, n, mesh.tris[:, ::-1], np.tile(magenta, (len(p), 1)))
     pic = photo.image()
     return pic
 

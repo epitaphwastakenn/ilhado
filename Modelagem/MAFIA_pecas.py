@@ -45,19 +45,50 @@ def tie(c, shirt, low):
     pad(c, shirt, 0.0, 1.245, 0.0235, 0.0024, 0.0165, 'brass', sq=5, sides=8, sink=-0.008)
 
 
+deepest = 1.178
+neck_of = lambda theta: min(1.372, deepest + 2.15 * max(0.0, abs(arc_of(1.27, theta)) - 0.006))
+posts = sorted((abs(wrap(a)), neck_of(a)) for a in even(1.05, 58) if wrap(a) > -1e-6)
+def sunk(theta, y): return 0.0105 * smooth(0.0, 0.014, float(np.interp(abs(wrap(theta)), [p[0] for p in posts], [p[1] for p in posts])) - y) * smooth(1.375, 1.36, y)
+
+
+def points_collar(c, shirt, lift):
+    gap, corner = 0.085, 0.62
+    half = [gap + (corner - gap) * i / 7 for i in range(8)] + [corner + (math.pi - corner) * i / 7 for i in range(1, 8)]
+    thetas = half + [tau - a for a in half[-2::-1]]
+    rows, skins = [], []
+    for theta in thetas:
+        a = abs(wrap(theta))
+        ahead = max(0.0, 1 - (a - gap) / (corner - gap))
+        reach = 0.024 + 0.04 * ahead ** 1.25
+        top = shirt.point(theta, 1.386, 0.0)
+        n = V(math.sin(theta), 0, math.cos(theta))
+        ridge = V(top[0], 1.39, top[2]) + n * 0.0075
+        at = lambda d, up: shirt.point(theta, descend(theta, d), up - sunk(theta, descend(theta, d)))
+        rows.append([top - n * 0.004 - V(0, 0.012, 0), ridge - n * 0.006 - V(0, 0.005, 0), ridge, at(reach * 0.5, lift + 0.0016), at(reach, lift), at(reach * 0.97, lift - 0.0032), at(reach * 0.5, -0.003)])
+        skins.append([shirt.skin(theta, 1.386)] * 3 + [shirt.skin(theta, descend(theta, d)) for d in (reach * 0.5, reach, reach * 0.97, reach * 0.5)])
+    ids = [[c.add(rows[k][j], skins[k][j]) for k in range(len(thetas))] for j in range(7)]
+    c.weave(ids[:3], cream, False, lambda p: V(-p[0], 0.05, -p[2]))
+    c.weave(ids[2:5], cream, False, lambda p: V(p[0], 0.25, p[2]))
+    c.weave(ids[4:], creamShade, False, lambda p: V(p[0] * 0.2, -1, p[2] * 0.2))
+    for k in (0, len(thetas) - 1):
+        side = [row[k] for row in ids]
+        away = c.p[side[4]] - c.p[ids[4][1 if k == 0 else k - 1]]
+        for i in range(2, 6): c.tri(side[0], side[i], side[i + 1], cream, away)
+
+
 def camisa(tight):
     folds = drape([((0.29, 1.17), (0.19, 1.1), 0.012, 0.003), ((0.12, 1.02), (0.24, 0.985), 0.011, 0.0035)])
 
     def grow(theta, y): return 0.0118 - 0.0015 * bell(y, 1.02, 0.05) + 0.0075 * smooth(0.98, 0.87, y) + folds(theta, y)
 
-    deep = 1.178
+    deep = deepest
 
     def neck(theta): return min(1.372, deep + 2.15 * max(0.0, abs(arc_of(1.27, theta)) - 0.006))
     def tail(theta):
         x = abs(arc_of(0.87, theta))
         return -0.03 * bell(x, 0.05, 0.034) + 0.006 * bell(x, 0.0, 0.014)
 
-    t = Top(tight, grow, hem_y=0.877, step=0.044, neck=1.372, cols=44, mapped=True, top=neck, tail=tail)
+    t = Top(tight, grow, hem_y=0.877, step=0.044, neck=1.372, cols=58, mapped=True, top=neck, tail=tail)
     c = t.c
     t.edge('shirtDark', 0.024, 0.012)
     ring_seam(c, t.t, t.thetas, lambda a: 0.8815 + tail(a), 0.0034, 0.0026, 'shirtDark')
@@ -65,12 +96,16 @@ def camisa(tight):
     ids = [c.add(p, t.t.skin(theta, neck(theta))) for p, theta in zip(rim, t.thetas)]
     c.weave([t.ids[-1], ids], 'shirtTrim', True, lambda p: V(-p[0] * 0.2, 1, 0.3))
     shirt = Torso(lambda a, y: 0.0048)
-    sheet(c, shirt, [theta_of(1.2, x) for x in spread(-0.122, 0.122, 11)], [1.13, 1.18, 1.23, 1.28, 1.31, 1.34, 1.374], cream, 0.0, 0.0)
+    sheet(c, shirt, [theta_of(1.2, x) for x in spread(-0.122, 0.122, 11)], [1.13, 1.18, 1.23, 1.28, 1.31, 1.34, 1.374], cream, lambda a, y: -sunk(a, y), 0.0)
     band(c, shirt, spread(0.9, tau - 0.9, 15), lambda a: descend(a, 0.03), 1.386, 0.004, cream, closed=False, inner=-0.004)
     for side in (-1, 1):
-        path = [(side * theta_of(min(1.33, y), 0.006 + (y - deep) / 2.15), y) for y in spread(deep + 0.002, 1.352, 9)]
+        line_ = sorted((a for a in t.thetas if side * wrap(a) > -1e-6 and abs(wrap(a)) < 1.2), key=lambda a: abs(wrap(a)))
+        path = []
+        for a in line_:
+            path.append((wrap(a), neck(a)))
+            if neck(a) > 1.371: break
         seam(c, t.t, path, 0.0042, 0.0034, 'shirtTrim', True)
-    collar(c, shirt, cream, gap=0.1, fall=0.034, tip=0.07, lift=0.0105, under=creamShade, columns=22)
+    points_collar(c, shirt, 0.0022)
     tie(c, shirt, 1.188)
     seam(c, t.t, [(0.0, y) for y in spread(0.888, deep - 0.002, 9)], 0.0022, 0.0022, 'shirtDark')
     for y in (0.915, 0.965, 1.015, 1.065, 1.115, 1.158): button(c, t.t, theta_of(y, 0.011), y, 0.0054, 'brass', 0.0036 if tight else 0.0046)
@@ -110,15 +145,23 @@ opening = lambda y: 0.078 + 0.034 * smooth(1.0, 0.5, y) + 0.018 * smooth(1.18, 1
 hem_y = 0.43
 
 
+def coat_skin(p):
+    if p[1] >= 0.84: return torso_skin(p)
+    top = column_skin(V(p[0], max(p[1], 0.745), p[2]))
+    drop = max(0.0, legs[0][0][1] - max(p[1], 0.5))
+    pair = mix(Limb(-1, 'leg').skin(drop), Limb(1, 'leg').skin(drop), smooth(-0.075, 0.075, p[0]))
+    return mix(top, pair, smooth(0.84, 0.64, p[1]))
+
+
 def sobretudo():
     folds = drape([((0.3, 1.18), (0.2, 1.08), 0.014, 0.004), ((0.32, 0.92), (0.36, 0.6), 0.024, 0.008), ((0.21, 0.72), (0.23, 0.5), 0.022, 0.006)])
 
     def grow(theta, y): return 0.0245 + 0.006 * smooth(1.05, 0.93, y) + 0.024 * smooth(0.95, 0.45, y) + folds(theta, y) - 0.007 * smooth(1.3, 1.37, y)
 
-    t = Top(False, grow, hem_y=hem_y, step=0.05, open_gap=opening, neck=1.372, cols=36, slot='vest')
+    t = Top(False, grow, hem_y=hem_y, step=0.05, open_gap=opening, neck=1.372, cols=34, slot='vest', skin=lambda p: coat_skin(p))
     c, s = t.c, t.t
-    deep = 0.0085
-    inner = [[c.add(s.point(theta, y, -deep), s.skin(theta, y)) for theta, y in row] for row in t.uv]
+    deep = lambda y: 0.0003 + 0.0082 * (1 - smooth(0.46, 0.6, y) * smooth(0.98, 0.88, y))
+    inner = [[c.add(s.point(theta, y, -deep(y)), s.skin(theta, y)) for theta, y in row] for row in t.uv]
     c.weave(inner[:14], lining, False, lambda p: V(-p[0], 0, -p[2]))
     for k0 in (0, t.cols - 5): c.weave([row[k0:k0 + 6] for row in inner[13:]], lining, False, V(0, 0, -1))
     c.weave([t.ids[0], inner[0]], 'vestTrim', False, V(0, -1, 0))
@@ -130,9 +173,9 @@ def sobretudo():
             rows.append([(side * theta_of(min(1.33, y), g + wide * f - 0.003), y, e) for f, e in ((0.0, -0.004), (0.03, 0.0072), (0.5, 0.0096), (0.96, 0.0072), (1.0, -0.001))])
         c.grid([[s.point(*q) for q in row] for row in rows], [[s.skin(q[0], q[1]) for q in row] for row in rows], velvet, False, V(0, 0, 1))
         for y in (0.965, 0.885, 0.805):
-            for x in ((0.022, 0.078) if side > 0 else (0.022,)): button(c, s, side * theta_of(y, opening(y) + x), y, 0.0088, 'brass', 0.0062)
+            for x in (0.112, 0.162): button(c, s, side * theta_of(y, x), y, 0.0088, 'brass', 0.0062)
         pad(c, s, side * theta_of(0.8, 0.205), 0.775, 0.047, 0.019, 0.0062, 'vestTrim', sq=6, tilt=side * -5, sides=12)
-    collar(c, s, velvet, gap=0.56, fall=0.062, tip=0.062, lift=0.011, crest=0.004, under='wineDark', wide=0.006, columns=20)
+    collar(c, s, velvet, gap=0.66, fall=0.062, tip=0.062, lift=0.011, crest=0.004, under='wineDark', wide=0.006, columns=18)
     u = theta_of(1.2, 0.168)
     pad(c, s, u, 1.16, 0.029, 0.0062, 0.0052, 'vestTrim', sq=6, tilt=6, sides=10)
     for x, tall in ((-0.014, 0.017), (0.0, 0.025), (0.013, 0.018)):
