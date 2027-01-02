@@ -228,7 +228,7 @@ def tampa_cascos(o):
         for p, area_, borda in feitas: print('  tampa em %s (%.1f %.1f) %.1f m2, borda %.1f m acima da agua' % (nome, p.x, p.z, area_, borda))
         if not feitas and any(b in nome for b in barcos) and not nome.startswith(secos) and min(ys) < w - 0.15: o.erro('CASCO SEM TAMPA (9)', nome, 'em %.1f %.1f' % (mat.translation.x, mat.translation.z), 'casco aberto na linha da agua (y %.2f): feche a malha do casco nessa altura' % w)
     resto = []
-    for b in blocos.values():
+    for b in (q for nome, q in blocos.items() if not nome.startswith(('gelo_', 'verde_gelo'))):
         for tag, k in b.kits.items():
             if tag not in ('k', 'd', 'm') or not k.bm.is_valid: continue
             fora, a = [], 0
