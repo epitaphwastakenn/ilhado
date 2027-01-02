@@ -294,6 +294,7 @@ namespace Ilhado
 
         static IEnumerator CurralProof()
         {
+            while (!player.isIdentified) yield return null;
             AutoPilot5ST.FreezeEnemies();
             SetClock(false, 0.4f);
             string map = "m" + Game.world.mapIndex.Value + "_";
@@ -432,6 +433,7 @@ namespace Ilhado
 
         static IEnumerator CurralFarm()
         {
+            while (!player.isIdentified) yield return null;
             AutoPilot5ST.FreezeEnemies();
             SetClock(false, 0.35f);
             string map = "f" + Game.world.mapIndex.Value + "_";
@@ -547,7 +549,16 @@ namespace Ilhado
 
         static IEnumerator Press(string wanted)
         {
+            float asked = Time.time;
+            while (Time.time - asked < 3f && (player.interactor.currentPrompt == null || !player.interactor.currentPrompt.Contains(wanted))) yield return null;
             string seen = player.interactor.currentPrompt;
+            if (seen == null || !seen.Contains(wanted))
+            {
+                Ray look = player.AimRay();
+                string hit = Physics.Raycast(look, out RaycastHit found, 6f, ~0, QueryTriggerInteraction.Collide) ? found.collider.transform.root.name + "/" + found.collider.name + " a " + found.distance.ToString("0.0") : "nada";
+                pilot.Note($"sem aviso: mão {(player.inventory.heldItem != null ? player.inventory.heldItem.id : "vazia")}, mira em {hit}, pés {player.transform.position:0.0}");
+            }
+            else pilot.Note($"aviso em {Time.time - asked:0.00} s");
             Check(seen != null && seen.Contains(wanted), $"aviso \"{seen}\"");
             GameInput.SimulatePress(GameButton.Interact);
             yield return new WaitForSeconds(0.9f);
@@ -569,6 +580,7 @@ namespace Ilhado
 
         static IEnumerator CurralUse()
         {
+            while (!player.isIdentified) yield return null;
             AutoPilot5ST.FreezeEnemies();
             SetClock(false, 0.4f);
             Vector3 site = FlatSpot(15f);
@@ -579,6 +591,7 @@ namespace Ilhado
             StructurePiece well = Raise("poco", Ground(site + new Vector3(11f, 0f, 0f)), 0f);
             StructurePiece hive = Raise("colmeia", Ground(site + new Vector3(7f, 0f, 6f)), 0f);
             StructurePiece silo = Raise("silo", Ground(site + new Vector3(11f, 0f, 6f)), 0f);
+            pilot.Note($"dono na hora de pôr: nome \"{player.displayName}\" grupo {player.groupId.Value} identificado {player.isIdentified}");
             StructurePiece cage = Raise("viveiro", Ground(site + new Vector3(-9f, 0f, 4f)), 0f);
             yield return new WaitForSeconds(1f);
 
@@ -604,6 +617,7 @@ namespace Ilhado
             Check(honey != 0 && hive.storage.EnsureGrid().Count(honey) == 1, $"colmeia fez mel: {hive.storage.EnsureGrid().Count(honey)}");
             yield return Face(hive, 1.3f, 0.8f);
             pilot.Note($"aviso da colmeia \"{player.interactor.currentPrompt}\"");
+            pilot.Note($"dono da colmeia \"{hive.ownerDisplayName}\" grupo {hive.groupId.Value}; jogador \"{player.displayName}\" grupo {player.groupId.Value}; aliado {BuildingSystem.IsAlly(hive, player)}; longe {Vector3.Distance(player.eyePosition, hive.center):0.0}");
             hive.storage.Interact(player);
             yield return new WaitForSeconds(0.8f);
             Check(hive.storage.isOpenLocally, "colmeia abre para pegar o mel");
