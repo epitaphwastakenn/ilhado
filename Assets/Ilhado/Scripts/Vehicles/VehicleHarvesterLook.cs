@@ -70,6 +70,8 @@ namespace Ilhado
             {
                 cropCheck = 0.07f;
                 int cut = CropField.Reap(bladeMiddle, head.rotation, bladeHalf + new Vector3(0f, 0.7f, -0.25f));
+                FarmSystem.ReapField(this);
+                cut += FarmSystem.Reap(bladeMiddle, head.rotation, bladeHalf + new Vector3(0f, 0.7f, -0.25f), this);
                 float lawn = Lawn();
                 harvest = cut > 0 ? 1f : Mathf.Max(Mathf.MoveTowards(harvest, 0f, 0.12f), lawn);
                 if (!simulates) Weed(0.15f);

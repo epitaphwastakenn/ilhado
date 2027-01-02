@@ -351,6 +351,12 @@ namespace Ilhado.EditorTools
                 case LootTag.Farm:
                     Add(t, "frutinhas", 2, 4, 10f);
                     Group(t, 16f, map.harvest, 1, 3);
+                    Group(t, 24f, FarmBuilder.CropsFor(FarmBuilder.MapOf(map.id)), 2, 5);
+                    Group(t, 30f, FarmBuilder.SeedsFor(FarmBuilder.MapOf(map.id), false), 2, 5);
+                    Group(t, 5f, FarmBuilder.SeedsFor(FarmBuilder.MapOf(map.id), true), 1, 1);
+                    Group(t, 9f, new[] { CropBook.hoe, CropBook.wateringCan, CropBook.shears, CropBook.bucket, CropBook.lasso }, 1, 1);
+                    Add(t, FarmRules.manure, 2, 5, 6f);
+                    Add(t, CropBook.hay, 3, 8, 6f);
                     Add(t, "carne_crua", 1, 2, 9f);
                     Add(t, "machado", 1, 1, 7f);
                     Add(t, "picareta", 1, 1, 4f);

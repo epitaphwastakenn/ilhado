@@ -210,7 +210,7 @@ namespace Ilhado
             get
             {
                 if (heldWeapon != null) return heldWeapon.weaponClass == WeaponClass.Melee || heldWeapon.weaponClass == WeaponClass.Tool ? heldWeapon : null;
-                if (heldItem != null && (heldItem.isConsumable || heldItem.category == ItemCategory.Placeable || AirstrikeRadio.Holds(heldItem) || FishingRod.Holds(heldItem))) return null;
+                if (heldItem != null && (heldItem.isConsumable || heldItem.category == ItemCategory.Placeable || AirstrikeRadio.Holds(heldItem) || FishingRod.Holds(heldItem) || FarmRules.Holds(heldItem))) return null;
                 return Fists();
             }
         }

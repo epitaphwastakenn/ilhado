@@ -45,6 +45,7 @@ namespace Ilhado.EditorTools
             root.AddComponent<MapMarks>();
             root.AddComponent<TreasureSystem>();
             root.AddComponent<FishingSystem>();
+            root.AddComponent<FarmSystem>();
             root.AddComponent<AuroraNet>();
             BuildKit.SavePrefab(root, AssetPaths.worldStatePrefab);
             AssetDatabase.SaveAssets();

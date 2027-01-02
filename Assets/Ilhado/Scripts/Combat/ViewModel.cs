@@ -275,6 +275,7 @@ namespace Ilhado
             SwimPose(1f - adsEase, ref targetPosition, ref targetRotation);
             PoseCan(dt, ref targetPosition, ref targetRotation);
             PoseRod(dt, ref targetPosition, ref targetRotation);
+            PoseFarm(dt, ref targetPosition, ref targetRotation);
 
             Vector3 swayOffset = Vector3.ClampMagnitude(new Vector3(-angularVelocity.x, angularVelocity.y, 0f) * swaySensitivity, maxSwayPosition);
             float swayPitch = Mathf.Clamp(-angularVelocity.y * swayRotation, -maxSwayRotation, maxSwayRotation);

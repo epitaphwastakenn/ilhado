@@ -74,7 +74,7 @@ namespace Ilhado
             string text = EnemyBehaviourParasite.Prompt(player);
             if (string.IsNullOrEmpty(text)) text = HudParachute.Prompt(player);
             if (string.IsNullOrEmpty(text)) text = interactor != null ? interactor.currentPrompt : null;
-            if (player != null && string.IsNullOrEmpty(text)) text = AirstrikeRadio.prompt ?? MoleAim.prompt ?? SupplyDropSystem.prompt ?? FishingRod.prompt;
+            if (player != null && string.IsNullOrEmpty(text)) text = AirstrikeRadio.prompt ?? MoleAim.prompt ?? SupplyDropSystem.prompt ?? FishingRod.prompt ?? FarmHand.prompt;
             bool show = !string.IsNullOrEmpty(text);
             if (show && (text != shownPrompt || promptVersion != GameInput.bindingsVersion))
             {

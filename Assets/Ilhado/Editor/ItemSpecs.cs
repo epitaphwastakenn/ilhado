@@ -148,6 +148,7 @@ namespace Ilhado.EditorTools
             all.AddRange(CastSpecs.All());
             all.AddRange(FamilySpecs.All());
             all.AddRange(KitchenBook.Specs());
+            all.AddRange(FarmSpecs.All());
             return all;
         }
 
@@ -173,11 +174,11 @@ namespace Ilhado.EditorTools
                 Spec("agua", "Garrafa d'Água", ItemCategory.Drink, Rarity.Common, "Água limpa. Hidratação é sobrevivência.").Size(1, 2).Stack(3, 15).Eat(0f, 40f, 0f, 0f).Use(2f).View(14f, -28f).Grip(0.2f, 0f, 0.06f, 0.02f, -8f, 180f, 0f),
                 Spec("refrigerante", "Refrigerante", ItemCategory.Drink, Rarity.Common, "Bem gelado. Mata a sede e dá um gás na estamina.").Stack(5, 18).Eat(5f, 25f, 0f, 30f).Use(1.5f).View(22f, -30f).Grip(0.11f, 0f, 0.06f, 0.02f, -8f, 180f, 0f),
                 Spec("cantil", "Cantil", ItemCategory.Drink, Rarity.Uncommon, "Cantil militar cheio até a boca. Muita água num gole só.").Size(2, 2).Stack(1, 60).Eat(0f, 70f, 0f, 0f).Use(2.5f).View(16f, -24f).Grip(0.17f, 0f, 0.08f, 0.02f, 0f, 180f, 0f),
-                Spec("maca", "Maçã", ItemCategory.Food, Rarity.Common, "Maçã vermelha e crocante. Mata a fome e refresca.").Stack(5, 10).Eat(14f, 8f, 0f, 0f).Use(1.2f).View(20f, -30f).Grip(0.095f, 0f, 0.040f, 0.02f, 0f, -20f, 8f),
-                Spec("banana", "Banana", ItemCategory.Food, Rarity.Common, "Uma penca no ponto. Energia rápida para continuar correndo.").Stack(5, 12).Eat(18f, 2f, 0f, 15f).Use(1.2f).View(34f, -30f).Grip(0.17f, 0f, 0.030f, 0.03f, -10f, 30f, 0f),
+                Spec("maca", "Maçã", ItemCategory.Food, Rarity.Common, "Maçã vermelha e crocante. Mata a fome e refresca.").Stack(20, 10).Eat(14f, 8f, 0f, 0f).Use(1.2f).View(20f, -30f).Grip(0.095f, 0f, 0.040f, 0.02f, 0f, -20f, 8f),
+                Spec("banana", "Banana", ItemCategory.Food, Rarity.Common, "Uma penca no ponto. Energia rápida para continuar correndo.").Stack(20, 12).Eat(18f, 2f, 0f, 15f).Use(1.2f).View(34f, -30f).Grip(0.17f, 0f, 0.030f, 0.03f, -10f, 30f, 0f),
                 Spec("coco", "Coco Gelado", ItemCategory.Food, Rarity.Common, "Água de coco de canudinho e a polpa de sobremesa. Mata mais a sede do que a fome.").Stack(3, 14).Eat(12f, 32f, 0f, 0f).Use(2f).View(30f, -30f).Grip(0.17f, 0.02f, 0.055f, 0.02f, 0f, -25f, 0f),
-                Spec("cenoura", "Cenoura", ItemCategory.Food, Rarity.Common, "Cenoura fresca da horta. Vai bem crua, melhor ainda no ensopado.").Stack(5, 8).Eat(12f, 4f, 0f, 0f).Use(1.2f).View(44f, -30f).Grip(0.18f, 0f, 0.022f, 0.03f, -15f, 100f, 0f),
-                Spec("milho", "Milho", ItemCategory.Food, Rarity.Common, "Espiga ainda na palha. Crua é dura; na fogueira fica uma beleza.").Stack(5, 9).Eat(10f, 2f, 0f, 0f).Use(2f).View(40f, -30f).Grip(0.17f, 0f, 0.055f, 0.04f, -35f, 20f, 0f),
+                Spec("cenoura", "Cenoura", ItemCategory.Food, Rarity.Common, "Cenoura fresca da horta. Vai bem crua, melhor ainda no ensopado.").Stack(20, 8).Eat(12f, 4f, 0f, 0f).Use(1.2f).View(44f, -30f).Grip(0.18f, 0f, 0.022f, 0.03f, -15f, 100f, 0f),
+                Spec("milho", "Milho", ItemCategory.Food, Rarity.Common, "Espiga ainda na palha. Crua é dura; na fogueira fica uma beleza.").Stack(20, 9).Eat(10f, 2f, 0f, 0f).Use(2f).View(40f, -30f).Grip(0.17f, 0f, 0.055f, 0.04f, -35f, 20f, 0f),
                 Spec("milho_assado", "Milho Assado", ItemCategory.Food, Rarity.Common, "Milho tostado na brasa com manteiga derretendo. Sustenta e dá disposição.").Stack(5, 18).Eat(32f, 0f, 0f, 15f).Use(2f).View(40f, -34f).Grip(0.19f, 0f, 0.080f, 0.03f, -75f, 0f, 0f),
                 Spec("peixe_assado", "Peixe Assado", ItemCategory.Food, Rarity.Common, "Peixe no espeto, dourado na fogueira. Bem melhor do que cru, e recupera um pouco de vida.").Size(2, 1).Stack(3, 32).Eat(42f, 0f, 8f, 0f).Use(2.5f).View(30f, -14f).Grip(0.25f, 0f, 0.030f, 0.04f, -10f, 70f, 0f),
                 Spec("cogumelo", "Cogumelo", ItemCategory.Food, Rarity.Common, "Cogumelo da mata, dos que não fazem mal. Rende mais no espeto ou no ensopado.").Stack(5, 8).Eat(8f, 2f, 0f, 0f).Use(1.2f).View(20f, -30f).Grip(0.13f, 0f, 0.042f, 0.02f, 0f, 20f, 0f),

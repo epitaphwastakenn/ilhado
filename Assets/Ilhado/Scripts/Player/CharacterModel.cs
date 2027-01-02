@@ -690,6 +690,7 @@ namespace Ilhado
                     poseRightBend = new Vector3(0.16f, -1f, -0.45f);
                     PoseCan(shoulderRight, dt);
                     PoseRod(dt);
+                    PoseFarm(dt);
                     if (actionActive && currentAction == AvatarAction.Use) ApplyUse(t);
                     break;
                 default:

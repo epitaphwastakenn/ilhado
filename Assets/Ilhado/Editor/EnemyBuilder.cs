@@ -675,6 +675,7 @@ namespace Ilhado.EditorTools
             Sell(ilhaStock, "coco", 1, 12);
             Sell(ilhaStock, "banana", 1, 10);
             Supplies(ilhaStock);
+            Farm(ilhaStock, "ilha");
             RareAmmo(ilhaStock);
             Special(ilhaStock);
             Sell(ilhaStock, AirstrikeSystem.itemId, 1, 3500);
@@ -705,6 +706,7 @@ namespace Ilhado.EditorTools
             Sell(tundraStock, "pao", 1, 12);
             Sell(tundraStock, "chocolate", 1, 20);
             Supplies(tundraStock);
+            Farm(tundraStock, "tundra");
             RareAmmo(tundraStock);
             Special(tundraStock);
             Sell(tundraStock, AirstrikeSystem.itemId, 1, 3500);
@@ -732,6 +734,7 @@ namespace Ilhado.EditorTools
             Sell(desertoStock, "milho_assado", 1, 16);
             Sell(desertoStock, "maca", 1, 9);
             Supplies(desertoStock);
+            Farm(desertoStock, "deserto");
             RareAmmo(desertoStock);
             Special(desertoStock);
             Sell(desertoStock, AirstrikeSystem.itemId, 1, 3500);
@@ -765,6 +768,7 @@ namespace Ilhado.EditorTools
             Sell(abismoStock, "suco", 1, 16);
             Sell(abismoStock, "pe_de_cabra", 1, 110);
             Supplies(abismoStock);
+            Farm(abismoStock, "abismo");
             RareAmmo(abismoStock);
             Special(abismoStock);
             Sell(abismoStock, AirstrikeSystem.itemId, 1, 3500);
@@ -894,6 +898,32 @@ namespace Ilhado.EditorTools
             }
         }
 
+        static void Farm(List<ShopEntry> stock, string map)
+        {
+            Sell(stock, CropBook.hoe, 1, 55);
+            Sell(stock, CropBook.wateringCan, 1, 50);
+            Sell(stock, CropBook.bucket, 1, 38);
+            Sell(stock, CropBook.shears, 1, 65);
+            Sell(stock, CropBook.lasso, 1, 50);
+            Sell(stock, CropBook.saddle, 1, 240);
+            Sell(stock, FarmRules.manure, 5, 50);
+            Sell(stock, CropBook.hay, 10, 50);
+            foreach (CropPlant plant in CropBook.all)
+            {
+                if (CropBook.GrowsIn(plant, FarmBuilder.MapOf(map), false)) Sell(stock, plant.seed, plant.tree || plant.seedPrice >= 20 ? 1 : 4, Mathf.CeilToInt(plant.seedPrice * 1.3f) * (plant.tree || plant.seedPrice >= 20 ? 1 : 4));
+            }
+        }
+
+        static void WantFarm(List<ShopEntry> stock, List<ShopEntry> wanted)
+        {
+            foreach (string id in CropBook.all.Select(plant => plant.id).Concat(CropBook.products).Concat(CropBook.all.Select(plant => plant.seed)))
+            {
+                ItemDefinition item = Item(id);
+                if (item == null || stock.Exists(entry => entry.item == item) || wanted.Exists(entry => entry.item == item)) continue;
+                wanted.Add(new ShopEntry { item = item, amount = 1, price = item.price });
+            }
+        }
+
         static void WantFish(List<ShopEntry> stock, List<ShopEntry> wanted)
         {
             foreach (FishKind kind in FishBook.all)
@@ -915,6 +945,7 @@ namespace Ilhado.EditorTools
             if (drum != null && stock.Exists(entry => entry.item.id == FuelCan.smallId)) wanted.Add(new ShopEntry { item = drum, amount = 1, price = drum.price });
             if (shop.id == "shop_abismo") WantTreasures(wanted);
             WantFish(stock, wanted);
+            WantFarm(stock, wanted);
             ItemDefinition obsidian = Item(VolcanoDeposit.itemId);
             if (obsidian != null) wanted.Add(new ShopEntry { item = obsidian, amount = 1, price = obsidian.price });
             shop.wanted = wanted.ToArray();

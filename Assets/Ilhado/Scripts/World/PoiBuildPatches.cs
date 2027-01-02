@@ -10,6 +10,7 @@ namespace Ilhado
         public Vector3 foot;
         public Quaternion facing;
         public Swatch tone;
+        public CropKind crop;
         public BoxCollider solid;
     }
 
@@ -47,7 +48,13 @@ namespace Ilhado
             beforePatch = null;
         }
 
-        public void BeginField() => cropCells.Clear();
+        CropKind sowing;
+
+        public void BeginField(CropKind crop = CropKind.Corn)
+        {
+            sowing = crop;
+            cropCells.Clear();
+        }
 
         public void BeginCrop(Vector3 local, Swatch tone)
         {
@@ -59,7 +66,7 @@ namespace Ilhado
                 cropCells[cell] = target = new PoiPatch();
                 cropPatches.Add(target);
             }
-            Open(target, new PoiPatchPart { foot = world, facing = frameRotation, tone = tone });
+            Open(target, new PoiPatchPart { foot = world, facing = frameRotation, tone = tone, crop = sowing });
         }
 
         public void EndCrop() => Close();

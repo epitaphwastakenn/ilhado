@@ -234,7 +234,7 @@ namespace Ilhado
             int pieces = Mathf.Max(1, Mathf.RoundToInt(depth / segment));
             float piece = depth / pieces;
             b.sown.Add(new Vector4(center.x, center.z, width, depth));
-            b.BeginField();
+            b.BeginField(crop);
             using (b.Group("Plantacao", PartRole.Vegetation))
             {
                 for (int r = 0; r < rows; r++)

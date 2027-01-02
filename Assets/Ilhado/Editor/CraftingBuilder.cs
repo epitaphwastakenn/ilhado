@@ -205,6 +205,7 @@ namespace Ilhado.EditorTools
             yield return Recipe(CraftingStationKind.Campfire, "ensopado", 1, "Comida", ("carne_crua", 1), ("cenoura", 1), ("cogumelo", 1), ("agua", 1));
             foreach (RecipeDraft draft in DecorDrafts()) yield return draft;
             foreach (KitchenRecipe dish in KitchenBook.Recipes()) yield return new RecipeDraft { id = dish.id, result = dish.result, amount = dish.amount, category = "Comida", station = dish.station, ingredients = dish.ingredients, seconds = dish.seconds, burns = dish.burns, pan = dish.pan };
+            foreach (RecipeDraft draft in FarmDrafts()) yield return draft;
             const string defense = "Defesa";
             yield return Recipe(bench, "arame_farpado", 2, defense, ("metal", 8), ("madeira", 6));
             yield return Recipe(bench, "armadilha_escopeta", 1, defense, ("madeira", 20), ("metal", 22), ("corda", 2));
@@ -217,6 +218,34 @@ namespace Ilhado.EditorTools
             yield return four;
             yield return Recipe(anvil, "sentinela", 1, defense, ("metal", 90), ("corda", 4), ("polvora", 10));
             foreach (SuperRelicBuilder.Design design in SuperRelicBuilder.designs) yield return Recipe(bench, design.id, 1, "Relíquias", design.bosses.Select(boss => ("reliquia_" + boss, 1)).ToArray());
+        }
+
+        static RecipeDraft Named(string id, RecipeDraft draft)
+        {
+            draft.id = id;
+            return draft;
+        }
+
+        static IEnumerable<RecipeDraft> FarmDrafts()
+        {
+            const CraftingStationKind hand = CraftingStationKind.Hand;
+            const CraftingStationKind bench = CraftingStationKind.Bench;
+            const string tools = "Ferramentas";
+            const string seeds = "Sementes";
+            yield return Recipe(hand, CropBook.hoe, 1, tools, ("madeira", 6), ("pedra", 5));
+            yield return Recipe(hand, CropBook.lasso, 1, tools, ("corda", 3));
+            yield return Recipe(hand, FarmRules.manure, 3, "Materiais", (CropBook.hay, 2), ("madeira", 2));
+            yield return Recipe(bench, CropBook.wateringCan, 1, tools, ("metal", 5));
+            yield return Recipe(bench, CropBook.bucket, 1, tools, ("madeira", 6), ("metal", 1));
+            yield return Recipe(bench, CropBook.shears, 1, tools, ("metal", 5));
+            yield return Recipe(bench, CropBook.saddle, 1, tools, (CropBook.leather, 6), ("pano", 4), ("metal", 2));
+            yield return Named("pano_de_la", Recipe(hand, "pano", 4, "Materiais", (CropBook.wool, 1)));
+            yield return Named("mochila_de_couro", Recipe(bench, "mochila_pequena", 1, "Roupas", (CropBook.leather, 4), ("corda", 1)));
+            yield return Named("virote_de_pena", Recipe(bench, "virote", 6, "Munição", (CropBook.feather, 2), ("madeira", 3)));
+            yield return Named("tocha_de_gordura", Recipe(hand, "tocha_chao", 2, "Construção", (CropBook.fat, 1), ("madeira", 4)));
+            yield return Named("faca_de_dente", Recipe(bench, "faca", 1, "Armas", (CropBook.sharkTooth, 2), ("madeira", 3), ("corda", 1)));
+            yield return Named("lampiao_de_lume", Recipe(bench, "lampiao_mesa", 1, "Construção", (CropBook.glowGoo, 1), ("metal", 1)));
+            foreach (CropPlant plant in CropBook.all) yield return Recipe(hand, plant.seed, plant.tree ? 1 : 2, seeds, (plant.id, plant.tree ? 4 : 1));
         }
 
         static IEnumerable<RecipeDraft> DecorDrafts()

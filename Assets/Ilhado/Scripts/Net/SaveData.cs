@@ -56,6 +56,7 @@ namespace Ilhado
         public string treasureState;
         public bool mafiaVault;
         public string auroraState;
+        public List<CropSave> crops = new List<CropSave>();
         public List<AnimalSave> herd = new List<AnimalSave>();
         [NonSerialized] public bool refitted;
 

@@ -27,6 +27,8 @@ namespace Ilhado
         float checkAt;
         int cutCount;
 
+        public static readonly int[] taken = new int[6];
+
         public static IReadOnlyList<CropField> all => fields;
         public int plantCount => plants.Length;
         public int cutPlants => cutCount;
@@ -62,23 +64,80 @@ namespace Ilhado
         {
             if (cutCount == plants.Length) return 0;
             Quaternion back = Quaternion.Inverse(rotation);
-            int taken = 0;
+            int fallen = 0;
             for (int i = 0; i < plants.Length; i++)
             {
                 if (cut[i]) continue;
                 Vector3 local = back * (plants[i].foot + Vector3.up * 0.4f - center);
                 if (Mathf.Abs(local.x) > half.x || Mathf.Abs(local.y) > half.y || Mathf.Abs(local.z) > half.z) continue;
-                if (taken == 0) Open();
+                if (fallen == 0) Open();
                 cut[i] = true;
-                taken++;
+                fallen++;
+                Count(plants[i].crop);
                 Flatten(plants[i], i);
             }
-            if (taken == 0) return 0;
-            cutCount += taken;
+            if (fallen == 0) return 0;
+            cutCount += fallen;
             Upload();
             regrowAt = Time.time + (Game.world != null ? Game.world.cycleLength : 1800f);
             enabled = true;
-            return taken;
+            return fallen;
+        }
+
+        static void Count(CropKind kind)
+        {
+            if ((int)kind < taken.Length) taken[(int)kind]++;
+        }
+
+        public static string ItemOf(CropKind kind)
+        {
+            switch (kind)
+            {
+                case CropKind.Wheat: return CropBook.wheat;
+                case CropKind.Cabbage: return CropBook.cabbage;
+                case CropKind.Pumpkin: return CropBook.pumpkin;
+                case CropKind.Cane: return CropBook.cane;
+                case CropKind.Coffee: return CropBook.coffee;
+                default: return CropBook.corn;
+            }
+        }
+
+        public Vector3 PlantAt(int index, out CropKind kind)
+        {
+            kind = plants[index].crop;
+            return plants[index].foot;
+        }
+
+        public static int Pick(Vector3 spot, float reach) => Reap(spot + Vector3.up * 0.4f, Quaternion.identity, new Vector3(reach, 1.2f, reach));
+
+        public static bool Seek(PlayerAgent player, float reach, out Vector3 spot, out CropKind kind)
+        {
+            spot = default;
+            kind = CropKind.Corn;
+            Vector3 feet = player.transform.position;
+            Ray aim = player.AimRay();
+            Vector3 eye = feet + Vector3.up * 1.6f;
+            float best = 0.985f;
+            bool found = false;
+            for (int i = 0; i < fields.Count; i++)
+            {
+                CropField field = fields[i];
+                if (field == null || field.cutCount == field.plants.Length || field.area.SqrDistance(feet) > reach * reach) continue;
+                for (int k = 0; k < field.plants.Length; k++)
+                {
+                    if (field.cut[k]) continue;
+                    Vector3 foot = field.plants[k].foot;
+                    float away = (foot - feet).sqrMagnitude;
+                    if (away > 9.5f) continue;
+                    float score = Mathf.Max(Vector3.Dot((foot + Vector3.up * 0.15f - eye).normalized, aim.direction), Mathf.Max(Vector3.Dot((foot + Vector3.up * 0.7f - eye).normalized, aim.direction), Vector3.Dot((foot + Vector3.up * 1.4f - eye).normalized, aim.direction)));
+                    if (score <= best) continue;
+                    best = score;
+                    spot = foot;
+                    kind = field.plants[k].crop;
+                    found = true;
+                }
+            }
+            return found;
         }
 
         void Open()

@@ -173,7 +173,7 @@ namespace Ilhado.EditorTools
             main.playOnAwake = false;
         }
 
-        static ParticleSystem Burst(GameObject host, int count, float lifetime, float speed, float size, Swatch light, Swatch dark, float gravity, float angle, float radius, float tilt = -90f)
+        internal static ParticleSystem Burst(GameObject host, int count, float lifetime, float speed, float size, Swatch light, Swatch dark, float gravity, float angle, float radius, float tilt = -90f)
         {
             ParticleSystem system = BuildKit.AddBurstParticles(host, BuildKit.Load<Material>(AssetPaths.particleMaterial), count, lifetime, speed, size);
             ParticleSystem.MainModule main = system.main;

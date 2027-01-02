@@ -146,6 +146,7 @@ namespace Ilhado
             int amount = Mathf.Max(1, Mathf.RoundToInt(node.yieldPerHit * GatherMultiplier(player)));
             string itemId = string.IsNullOrEmpty(node.yieldItemId) ? berryItemId : node.yieldItemId;
             GiveShown(player, itemId, amount, node.center + Vector3.up * 0.4f);
+            FarmSystem.ServerWildSeed(player, node.center + Vector3.up * 0.8f);
             NodeFxRpc(nodeId, node.center, Vector3.zero);
             Deplete(nodeId, berryRespawnMin, berryRespawnMax);
             return true;
