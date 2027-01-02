@@ -121,6 +121,8 @@ ILHA/posto_estrada LUGAR_ilha_postos.py posto_estrada
 ILHA/posto_ze LUGAR_ilha_ze.py posto_ze
 ILHA/balneario LUGAR_ilha_balneario.py balneario
 TUNDRA/mansao LUGAR_tundra_mansao.py mansao
+# TUNDRA: estacao polar (T_ESTACAO)
+TUNDRA/estacao_polar LUGAR_tundra_estacao.py estacao_polar
 # TUNDRA: Vila Geada (T_GEADA)
 TUNDRA/vila_geada LUGAR_tundra_geada.py vila_geada
 # TUNDRA: adega, cofre e tunel da Villa Bellacorte (T_COFRE)
