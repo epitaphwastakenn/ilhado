@@ -297,6 +297,11 @@ def olho_vale(c, E):
     agua = c.info.get('agua')
     if agua is not None: terra |= (E[:, 1] - agua < 1.9) & (E[:, 1] - agua > 0.1) & (y < agua) & (E[:, 1] - agua < alto)
     ok = piso | terra
+    if ok.any():
+        k, t = c.malha.raios(E[ok], np.tile((0, 60.0, 0), (int(ok.sum()), 1)))
+        t = np.maximum(t, 0)
+        morro = np.array([q.startswith('terra') for q in c.nomes])[c.parte[c.g[t]]]
+        ok[ok] = ~(np.isfinite(k) & morro)
     ok[ok] = ~np.isfinite(c.malha.perto(E[ok], 0.3)[0])
     ok[ok] = ~c.malha.dentro(E[ok])
     q, m = np.where(ok)[0], len(rosa_ventos)
