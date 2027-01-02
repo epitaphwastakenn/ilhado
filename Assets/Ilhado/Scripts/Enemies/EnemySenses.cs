@@ -230,7 +230,7 @@ namespace Ilhado
 
         public void Investigate(Vector3 point, bool urgent)
         {
-            if (!IsServer || !isAlive || engaged || returning || dismissed || IsForbidden(point)) return;
+            if (!IsServer || isAnimal || !isAlive || engaged || returning || dismissed || IsForbidden(point)) return;
             bool fresh = mood == EnemyMood.Patrol;
             mood = EnemyMood.Suspicious;
             sleeping = false;

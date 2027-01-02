@@ -229,6 +229,7 @@ namespace Ilhado
                 problem = "Já tem criatura demais no mundo. Elimine algumas antes.";
                 return null;
             }
+            giant &= !kind.isAnimal;
             amount = Mathf.Clamp(amount, 1, giant ? 5 : maxCreatures);
             Vector3 center = Ahead(actor, giant ? 16f : 9f + amount * 0.25f);
             int made = 0;

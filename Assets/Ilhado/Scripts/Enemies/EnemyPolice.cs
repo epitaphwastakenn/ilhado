@@ -32,7 +32,7 @@ namespace Ilhado
         public Enemy patrolLeader => leader;
         public int patrolNode => beat;
         public bool walksBeat => onBeat;
-        public bool isBystander => isPolice && (statusFlags.Value & alertFlag) == 0;
+        public bool isBystander => isAnimal || isPolice && (statusFlags.Value & alertFlag) == 0;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetMarksmen() => marksmen.Clear();
@@ -51,7 +51,9 @@ namespace Ilhado
             if (info.attackerKind != AttackerKind.Enemy) return true;
             Enemy attacker = FromAttacker(info);
             Enemy hurt = victim as Enemy;
-            return attacker != null && hurt != null && attacker.isPolice != hurt.isPolice;
+            if (attacker == null || hurt == null) return false;
+            if (attacker.isAnimal || hurt.isAnimal) return attacker.isAnimal && hurt.isAnimal || attacker.isPolice;
+            return attacker.isPolice != hurt.isPolice;
         }
 
         void SetFoe(Enemy enemy)

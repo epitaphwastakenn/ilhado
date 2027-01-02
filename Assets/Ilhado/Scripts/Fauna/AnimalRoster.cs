@@ -1,0 +1,134 @@
+using System;
+using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
+using UnityEngine;
+
+namespace Ilhado
+{
+    public enum AnimalState : byte
+    {
+        Idle,
+        Roam,
+        Graze,
+        Drink,
+        Rest,
+        Sleep,
+        Watch,
+        Curious,
+        Alert,
+        Flee,
+        Warn,
+        Attack,
+        Stalk,
+        Chase,
+        Feed,
+        Steal,
+        Ball,
+        Swim,
+        Fly,
+        Perch,
+        Led,
+        Ridden
+    }
+
+    [NoAutoStaticsCleanup]
+    public static class AnimalRoster
+    {
+        static readonly Dictionary<string, string[]> preyOf = new Dictionary<string, string[]>
+        {
+            { "onca", new[] { "capivara", "tatu", "macaco", "javali" } },
+            { "jacare", new[] { "capivara" } },
+            { "urso_polar", new[] { "foca", "pinguim" } },
+            { "raposa_artica", new[] { "lebre_artica" } },
+            { "coruja_neve", new[] { "lebre_artica" } },
+            { "hiena", new[] { "orix", "suricato", "feneco" } },
+            { "feneco", new[] { "lagarto_sol" } },
+            { "cascavel", new[] { "suricato" } }
+        };
+
+        static readonly string[] none = new string[0];
+
+        public static string[] PreyOf(string id) => id != null && preyOf.TryGetValue(id, out string[] prey) ? prey : none;
+
+        public static bool Hunts(string hunter, string prey) => Array.IndexOf(PreyOf(hunter), prey) >= 0;
+
+        public static bool IsSea(AnimalKind kind) => kind.home == AnimalHome.OpenSea || kind.home == AnimalHome.Deep || kind.home == AnimalHome.Shallows;
+
+        public static Type TypeOf(AnimalKind kind)
+        {
+            if (kind.flies) return typeof(AnimalFlyer);
+            if (IsSea(kind)) return typeof(AnimalSwimmer);
+            switch (kind.id)
+            {
+                case "foca":
+                case "leao_marinho":
+                case "pinguim": return typeof(AnimalShore);
+                case "macaco": return typeof(AnimalThief);
+                default: return typeof(AnimalBehaviour);
+            }
+        }
+
+        public static AnimalKind KindOf(string id, out bool young)
+        {
+            young = false;
+            AnimalKind kind = AnimalBook.Find(id);
+            if (kind != null || string.IsNullOrEmpty(id)) return kind;
+            IReadOnlyList<AnimalKind> all = AnimalBook.all;
+            for (int i = 0; i < all.Count; i++)
+            {
+                if (all[i].young != id) continue;
+                young = true;
+                return all[i];
+            }
+            return null;
+        }
+
+        public static string NameOf(string id)
+        {
+            switch (id)
+            {
+                case "bezerro": return "Bezerro";
+                case "leitao": return "Leitão";
+                case "cordeiro": return "Cordeiro";
+                case "pintinho": return "Pintinho";
+                case "potro": return "Potro";
+                case "camelinho": return "Camelinho";
+                default: return AnimalBook.Find(id)?.name ?? id;
+            }
+        }
+
+        public static bool IsActive(AnimalKind kind, bool night) => kind.hours == AnimalHours.Any || kind.hours == AnimalHours.Night == night;
+
+        public static string ClipOf(AnimalState state)
+        {
+            switch (state)
+            {
+                case AnimalState.Graze:
+                case AnimalState.Feed: return "comer";
+                case AnimalState.Drink: return "beber";
+                case AnimalState.Rest: return "descansar";
+                case AnimalState.Sleep: return "dormir";
+                case AnimalState.Watch: return "vigiar";
+                case AnimalState.Warn: return "avisar";
+                case AnimalState.Attack: return "atacar";
+                case AnimalState.Ball: return "bola";
+                case AnimalState.Swim: return "nadar";
+                case AnimalState.Fly: return "voar";
+                case AnimalState.Stalk: return "espreitar";
+                default: return null;
+            }
+        }
+
+        public static string FallbackOf(string clip)
+        {
+            switch (clip)
+            {
+                case "beber": return "comer";
+                case "dormir":
+                case "bola": return "descansar";
+                case "avisar": return "atacar";
+                default: return null;
+            }
+        }
+    }
+}

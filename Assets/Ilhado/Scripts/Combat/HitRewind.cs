@@ -65,6 +65,7 @@ namespace Ilhado
                 IReadOnlyList<Enemy> enemies = Game.enemies.active;
                 for (int i = 0; i < enemies.Count; i++) Write(enemies[i], now);
             }
+            for (int i = 0; i < AnimalSystem.all.Count; i++) Write(AnimalSystem.all[i].enemyBody, now);
             for (int i = 0; i < BossBase.all.Count; i++)
             {
                 if (BossBase.all[i] is DragaoGeodo dragon && dragon.isFlying) Write(dragon, now);

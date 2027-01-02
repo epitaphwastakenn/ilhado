@@ -196,6 +196,12 @@ namespace Ilhado
                 if (player == null || !player.isAlive || player.vitals == null) continue;
                 Touch(player.vitals, player.transform.position, 0.3f, now);
             }
+            for (int i = AnimalSystem.all.Count - 1; i >= 0; i--)
+            {
+                if (i >= AnimalSystem.all.Count) continue;
+                Enemy beast = AnimalSystem.all[i].enemyBody;
+                if (beast != null && beast.isAlive) Touch(beast, beast.transform.position, beast.radius, now);
+            }
             if (Game.enemies == null) return;
             IReadOnlyList<Enemy> active = Game.enemies.active;
             for (int i = active.Count - 1; i >= 0; i--)

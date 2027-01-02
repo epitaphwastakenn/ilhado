@@ -63,6 +63,7 @@ namespace Ilhado
         void Awake()
         {
             Game.enemies = this;
+            if (GetComponent<AnimalSystem>() == null) gameObject.AddComponent<AnimalSystem>();
         }
 
         void OnEnable()
@@ -205,6 +206,7 @@ namespace Ilhado
         public void ReportShot(Vector3 origin, AttackerKind kind, ulong shooterId, float loudness = 1f, bool flash = true)
         {
             if (!Game.isServer) return;
+            AnimalSystem.ReportShot(origin, loudness);
             bool fromPlayer = kind == AttackerKind.Player;
             if (fromPlayer && loudness >= 0.5f && flash) TraceOf(Game.FindPlayer(shooterId))?.MarkShot();
             if (fromPlayer) MafiaRules.ReportShot(origin, Game.FindPlayer(shooterId), loudness);
@@ -229,7 +231,7 @@ namespace Ilhado
 
         public void Register(Enemy enemy)
         {
-            if (enemy == null || !registered.Add(enemy)) return;
+            if (enemy == null || enemy.isAnimal || !registered.Add(enemy)) return;
             enemies.Add(enemy);
             cellFrame = -1;
         }

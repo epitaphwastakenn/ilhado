@@ -49,9 +49,9 @@ namespace Ilhado.EditorTools
             }
         }
 
-        static BeastMotion LoadMotion(string file, out string[] order)
+        static BeastMotion LoadMotion(string file, out string[] order, string source = "BICHOS")
         {
-            string path = BlenderModel.folder + "/BICHOS/" + file + "_mov.bytes";
+            string path = BlenderModel.folder + "/" + source + "/" + file + "_mov.bytes";
             var motion = ScriptableObject.CreateInstance<BeastMotion>();
             using (var reader = new BinaryReader(File.OpenRead(path)))
             {
@@ -73,14 +73,14 @@ namespace Ilhado.EditorTools
                     motion.clips[i] = clip;
                 }
             }
-            return BuildKit.SaveAsset(motion, motionFolder + "/" + file + ".asset");
+            return BuildKit.SaveAsset(motion, motionFolder + "/" + (source == "BICHOS" ? file : source + "_" + file) + ".asset");
         }
 
         static string MotionText(BinaryReader reader) => Encoding.UTF8.GetString(reader.ReadBytes(reader.ReadInt32()));
 
-        static Beast AddBeast(Enemy enemy, string file, bool moves = true)
+        static Beast AddBeast(Enemy enemy, string file, bool moves = true, string source = "BICHOS", string meshes = beastMeshes)
         {
-            BlenderModel model = BlenderModel.Load("BICHOS/" + file);
+            BlenderModel model = BlenderModel.Load(source + "/" + file);
             var beast = new Beast { enemy = enemy, look = enemy.GetComponent<EnemyAnimator>(), visual = BuildKit.NewObject("Visual", enemy.transform, Layers.enemy).transform };
             foreach (BlenderPart part in model.parts)
             {
@@ -97,7 +97,7 @@ namespace Ilhado.EditorTools
                 bool shine = part.name.StartsWith("Brilho");
                 GameObject piece = BuildKit.NewObject(part.name, beast.visual, Layers.enemy);
                 var skin = piece.AddComponent<SkinnedMeshRenderer>();
-                skin.sharedMesh = SaveSkin(part, beast.pivots, beastMeshes + "/" + file + "_" + part.name + ".asset");
+                skin.sharedMesh = SaveSkin(part, beast.pivots, meshes + "/" + file + "_" + part.name + ".asset");
                 skin.sharedMaterial = shine ? glow : lit;
                 skin.rootBone = beast.visual;
                 skin.bones = System.Array.ConvertAll(part.bones, bone => beast.bones[bone]);
@@ -115,7 +115,7 @@ namespace Ilhado.EditorTools
             enemy.moveStyle = MoveStyle.Walk;
             if (!moves) return beast;
             beast.body = enemy.gameObject.AddComponent<BeastBody>();
-            beast.body.motion = LoadMotion(file, out beast.order);
+            beast.body.motion = LoadMotion(file, out beast.order, source);
             beast.body.bones = System.Array.ConvertAll(beast.order, beast.Bone);
             beast.body.shown = beast.skins["Corpo"];
             return beast;

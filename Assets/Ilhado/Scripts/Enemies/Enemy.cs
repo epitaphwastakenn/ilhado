@@ -258,6 +258,7 @@ namespace Ilhado
             animator = GetComponent<EnemyAnimator>();
             behaviour = GetComponent<EnemyBehaviour>();
             family = behaviour as EnemyBehaviourHenchman;
+            animal = behaviour as AnimalBehaviour;
             Transform shell = transform.Find("Hitbox");
             hitbox = shell != null ? shell.gameObject : null;
             yaw = transform.eulerAngles.y;
@@ -335,7 +336,7 @@ namespace Ilhado
 
         public void ServerHunt(PlayerAgent player)
         {
-            if (!IsServer || player == null) return;
+            if (!IsServer || player == null || isAnimal) return;
             hunted = player;
             sleeping = false;
             returning = false;
@@ -344,7 +345,7 @@ namespace Ilhado
 
         public void ServerAlert(PlayerAgent player)
         {
-            if (!IsServer || !isAlive || player == null || !player.isAlive || engaged || returning || dismissed) return;
+            if (!IsServer || isAnimal || !isAlive || player == null || !player.isAlive || engaged || returning || dismissed) return;
             if (IsSafe(player.transform.position) || IsWarded(player.transform.position)) return;
             suspect = player;
             suspicion = Mathf.Max(suspicion, 0.8f);
@@ -407,7 +408,8 @@ namespace Ilhado
             }
             sleeping = false;
             lastHurtTime = Time.time;
-            if (info.fromPlayer && !(isPolice && info.accidental)) ProvokeBy(info);
+            if (isAnimal) NoteAttacker(info);
+            else if (info.fromPlayer && !(isPolice && info.accidental)) ProvokeBy(info);
             else if (info.attackerKind == AttackerKind.Enemy) ProvokeByCreature(FromAttacker(info));
             else if (Defenses.IsDevice(info)) Resent(info);
             if (behaviour != null && info.source != DamageSource.Debug)
@@ -500,7 +502,8 @@ namespace Ilhado
             if (thinkTimer <= 0f)
             {
                 thinkTimer = sleeping ? 1f : thinkInterval + Random.Range(0f, 0.12f);
-                Think();
+                if (animal != null) ThinkAnimal();
+                else Think();
             }
             if (dismissed)
             {
@@ -1062,6 +1065,7 @@ namespace Ilhado
 
         Vector3 Separation(Vector3 position)
         {
+            if (isAnimal) return Vector3.zero;
             EnemyManager manager = Game.enemies;
             if (manager == null) return Vector3.zero;
             float range = isRanged && engaged && !navigating ? Mathf.Max(fighterSpacing, radius * 2.2f) : radius * 2.2f;
@@ -1120,7 +1124,7 @@ namespace Ilhado
             knockback = Vector3.Lerp(knockback, Vector3.zero, 1f - Mathf.Exp(-knockbackDecay * dt));
             Vector3 step = KeepOnLand(position, (planarVelocity + knockback + perchSlide) * dt);
             perchSlide = Vector3.zero;
-            if (step.sqrMagnitude > 0f && (!IsSafe(position) && IsSafe(position + step * 8f) || IsBarred(position, step)))
+            if (step.sqrMagnitude > 0f && (!roamsFree && !IsSafe(position) && IsSafe(position + step * 8f) || IsBarred(position, step)))
             {
                 step = IsBarred(position, step) ? Skirt(position, step, Mathf.Max(Flat(step).magnitude, Flat(desired).magnitude * speedScale * dt)) : Vector3.zero;
                 planarVelocity = dt > 0f ? Flat(step) / dt : Vector3.zero;
@@ -1150,7 +1154,7 @@ namespace Ilhado
         Vector3 KeepOnLand(Vector3 position, Vector3 step)
         {
             TerrainGenerator terrain = Game.terrain;
-            if (terrain == null || !terrain.isGenerated) return step;
+            if (terrain == null || !terrain.isGenerated || isAnimal && animal.swims) return step;
             if (Walkable(terrain, position + step) || !Walkable(terrain, position)) return step;
             var alongX = new Vector3(step.x, 0f, 0f);
             if (Walkable(terrain, position + alongX))
@@ -1392,7 +1396,7 @@ namespace Ilhado
             pendingCritical = false;
             if (controller != null) controller.enabled = false;
             DropFromLeap();
-            DropLoot(ResolveKiller(info));
+            if (animal == null || animal.LeavesLoot(info)) DropLoot(ResolveKiller(info));
             if (behaviour != null) behaviour.ServerDied(info);
             DiedFxRpc(center, info.direction);
             if (camp != null) camp.Forget(this);
