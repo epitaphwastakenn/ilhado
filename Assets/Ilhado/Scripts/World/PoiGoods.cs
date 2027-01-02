@@ -46,7 +46,8 @@ namespace Ilhado
             if (Game.items == null) return null;
             ItemDefinition item = Game.items.Find(id);
             Stamp stamp = null;
-            if (item != null && item.mesh != null && item.mesh.isReadable) stamp = new Stamp { item = item, mesh = item.mesh, points = item.mesh.vertices, normals = item.mesh.normals, paints = item.mesh.uv, order = item.mesh.triangles, bounds = item.mesh.bounds };
+            Mesh mesh = item == null ? null : item.id == FishBook.commonId && item.wornMesh != null ? item.wornMesh : item.mesh;
+            if (mesh != null && mesh.isReadable) stamp = new Stamp { item = item, mesh = mesh, points = mesh.vertices, normals = mesh.normals, paints = mesh.uv, order = item.mesh.triangles, bounds = item.mesh.bounds };
             stamps[id] = stamp;
             return stamp;
         }

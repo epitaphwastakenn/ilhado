@@ -34,8 +34,9 @@ namespace Ilhado.EditorTools
 
         public static void Everything()
         {
-            var ids = new HashSet<string> { VolcanoDeposit.itemId };
+            var ids = new HashSet<string> { VolcanoDeposit.itemId, Obsidian.daggerId, Obsidian.boltId };
             ItemBuilder.RunOnly(ids);
+            WeaponBuilder.RunObsidian();
             ItemDatabaseBuilder.Run();
             IconBuilder.Run(ids);
             CraftingBuilder.Run();

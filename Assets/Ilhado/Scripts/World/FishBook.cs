@@ -51,6 +51,7 @@ namespace Ilhado
     {
         public const string rodId = "vara_pesca";
         public const string bootId = "bota_velha";
+        public const string commonId = "peixe";
 
         public static readonly FishKind[] all =
         {

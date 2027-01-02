@@ -63,6 +63,7 @@ namespace Ilhado
                 case "picareta_pedra": return pick ??= Pick().With(PickBody());
                 case "martelo": return hammer ??= Hammer().With(HammerBody());
                 case "taco": return bat ??= Bat().With(BatBody());
+                case Obsidian.daggerId:
                 case "faca": return knife ??= Knife().With(KnifeBody());
                 default: return machete ??= Machete().With(MacheteBody());
             }
@@ -80,6 +81,7 @@ namespace Ilhado
                 case "montante_geodo":
                 case "lamina_juramento":
                 case "foice_lume": return 0.019f;
+                case Obsidian.daggerId:
                 case "faca":
                 case "facao":
                 case "martelo":

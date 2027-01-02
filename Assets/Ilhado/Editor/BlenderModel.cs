@@ -61,14 +61,16 @@ namespace Ilhado.EditorTools
             var model = new BlenderModel();
             using (var reader = new BinaryReader(File.OpenRead(path)))
             {
-                if (Encoding.ASCII.GetString(reader.ReadBytes(4)) != "ILHM" || reader.ReadInt32() != 1) throw new InvalidDataException("Modelo inválido: " + path);
+                string mark = Encoding.ASCII.GetString(reader.ReadBytes(4));
+                int version = reader.ReadInt32();
+                if (mark != "ILHM" || version < 1 || version > 2) throw new InvalidDataException("Modelo inválido: " + path);
                 int count = reader.ReadInt32();
-                for (int i = 0; i < count; i++) model.parts.Add(ReadPart(reader));
+                for (int i = 0; i < count; i++) model.parts.Add(ReadPart(reader, version == 2));
             }
             return model;
         }
 
-        static BlenderPart ReadPart(BinaryReader reader)
+        static BlenderPart ReadPart(BinaryReader reader, bool painted)
         {
             var part = new BlenderPart { name = ReadText(reader), parent = ReadText(reader), pivot = ReadPoint(reader) };
             int pointCount = reader.ReadInt32();
@@ -86,7 +88,7 @@ namespace Ilhado.EditorTools
             {
                 part.points[i] = ReadPoint(reader);
                 part.normals[i] = ReadPoint(reader);
-                part.uvs[i] = colors[reader.ReadInt32()];
+                part.uvs[i] = painted ? new Vector2(reader.ReadSingle(), reader.ReadSingle()) : colors[reader.ReadInt32()];
             }
             part.triangles = new int[cornerCount];
             for (int i = 0; i < cornerCount; i++) part.triangles[i] = reader.ReadInt32();

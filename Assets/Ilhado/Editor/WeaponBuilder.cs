@@ -68,6 +68,13 @@ namespace Ilhado.EditorTools
             WeaponChecks.Run();
         }
 
+        public static void RunObsidian()
+        {
+            BuildAmmo();
+            BuildMelee();
+            AssetDatabase.SaveAssets();
+        }
+
         public static void RunExplosives()
         {
             if (FireMaterials.hearth == null) FireMaterials.Run();
@@ -147,6 +154,7 @@ namespace Ilhado.EditorTools
             Ammo(ammo, new ItemInfo("municao_45", "Munição .45", "Munição para pistola .45 e submetralhadora militar.", Rarity.Common, Vector2Int.one, 2) { stack = 50 }, WeaponModels.AmmoBox(Swatch.ClothBlue, Swatch.Gold, Swatch.Rust, 0.013f));
             Ammo(ammo, new ItemInfo("municao_556", "Munição 5.56", "Munição para fuzil M4 e rifle de patrulha.", Rarity.Common, Vector2Int.one, 2) { stack = 60 }, WeaponModels.AmmoBox(Swatch.ClothBlack, Swatch.Gold, Swatch.ClothGreen, 0.02f));
             Ammo(ammo, new ItemInfo("cartucho_12", "Cartucho 12", "Cartucho de escopeta calibre 12.", Rarity.Common, Vector2Int.one, 2) { stack = 24 }, WeaponModels.Shells());
+            Ammo(ammo, new ItemInfo(Obsidian.boltId, "Virote de Obsidiana", "Ponta de vidro de vulcão. Atravessa colete e armadura como se não existissem, bate bem mais forte e se estilhaça lá dentro. A besta comum carrega este primeiro.", Rarity.Rare, Vector2Int.one, 30) { stack = 12 }, WeaponModels.ObsidianBolts());
             Ammo(ammo, new ItemInfo("virote", "Virote", "Flecha curta e pesada para a besta.", Rarity.Common, Vector2Int.one, 2) { stack = 20 }, WeaponModels.Bolts());
             return ammo;
         }
@@ -641,6 +649,9 @@ namespace Ilhado.EditorTools
             WeaponDefinition weapon = NewMelee(WeaponClass.Melee, 30f, 2f, 2.2f, 0.05f);
             weapon.gatherWood = 0.3f;
             Melee(new ItemInfo("faca", "Faca", "Pequena, rápida e sempre útil.", Rarity.Common, new Vector2Int(1, 2), 40), ItemCategory.Melee, WeaponModels.Knife(), weapon);
+
+            weapon = NewMelee(WeaponClass.Melee, 56f, 2f, 2.3f, 0.04f);
+            Melee(new ItemInfo(Obsidian.daggerId, "Adaga de Obsidiana", "Vidro de vulcão lascado até ficar mais fino que navalha. O corte continua sangrando depois. O fio lasca com o uso: aperte R com obsidiana na mochila para afiar.", Rarity.Epic, new Vector2Int(1, 2), 620), ItemCategory.Melee, WeaponModels.ObsidianDagger(), weapon);
 
             weapon = NewMelee(WeaponClass.Melee, 45f, 2.3f, 1.6f, 0.08f);
             weapon.gatherWood = 1f;

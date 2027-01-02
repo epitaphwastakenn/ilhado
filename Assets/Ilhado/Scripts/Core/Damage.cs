@@ -50,6 +50,7 @@ namespace Ilhado
         public ulong attackerClientId;
         public ushort weaponItem;
         public bool indirect;
+        public bool piercing;
 
         public DamageInfo(float amount, Vector3 point, Vector3 direction, DamageSource source, bool critical = false)
         {
@@ -62,6 +63,7 @@ namespace Ilhado
             attackerClientId = noClient;
             weaponItem = 0;
             indirect = false;
+            piercing = false;
         }
 
         public bool accidental => indirect || source == DamageSource.Fire;

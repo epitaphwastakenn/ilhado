@@ -23,7 +23,7 @@ namespace Ilhado.EditorTools
                 case "carne_assada": return CookedMeat();
                 case "enlatado": return CannedFood();
                 case "barra_cereal": return CerealBar();
-                case "peixe": return Fish();
+                case "peixe": return Modeled("PESCA/peixe");
                 case "agua": return WaterBottle();
                 case "refrigerante": return Soda();
                 case "cantil": return Canteen();
@@ -324,23 +324,7 @@ namespace Ilhado.EditorTools
             return kit;
         }
 
-        public static MeshKit Fish()
-        {
-            var kit = new MeshKit();
-            kit.Blob(new Vector3(0f, 0.036f, 0f), new Vector3(0.17f, 0.036f, 0.065f), 1, 0.04f, 3, direction => direction.z > 0.35f ? Swatch.WaterDeep : direction.z < -0.55f ? Swatch.EyeWhite : Swatch.RockLight);
-            kit.matrix = Matrix4x4.TRS(new Vector3(-0.19f, 0.032f, 0f), Quaternion.Euler(90f, 0f, 0f), new Vector3(1.6f, 0.25f, 1f));
-            kit.Prism(Vector3.zero, 0.06f, 0f, 0.001f, 3, Swatch.WaterDeep);
-            kit.matrix = Matrix4x4.identity;
-            kit.Box(new Vector3(-0.2f, 0.032f, 0f), Quaternion.Euler(0f, 0f, 0f), new Vector3(0.07f, 0.01f, 0.1f), Swatch.WaterDeep);
-            kit.Box(new Vector3(-0.235f, 0.032f, 0.035f), Quaternion.Euler(0f, 35f, 0f), new Vector3(0.06f, 0.008f, 0.03f), Swatch.WaterDeep);
-            kit.Box(new Vector3(-0.235f, 0.032f, -0.035f), Quaternion.Euler(0f, -35f, 0f), new Vector3(0.06f, 0.008f, 0.03f), Swatch.WaterDeep);
-            kit.Box(new Vector3(0f, 0.034f, 0.07f), Quaternion.Euler(0f, 0f, 0f), new Vector3(0.12f, 0.008f, 0.04f), Swatch.WaterDeep);
-            kit.Box(new Vector3(0.115f, 0.068f, -0.02f), new Vector3(0.026f, 0.008f, 0.026f), Swatch.EyeWhite);
-            kit.Box(new Vector3(0.118f, 0.072f, -0.02f), new Vector3(0.014f, 0.006f, 0.014f), Swatch.EyeBlack);
-            kit.Box(new Vector3(0.165f, 0.04f, 0f), new Vector3(0.012f, 0.006f, 0.03f), Swatch.EyeBlack);
-            kit.Box(new Vector3(0.07f, 0.07f, 0f), Quaternion.Euler(0f, 0f, 10f), new Vector3(0.012f, 0.004f, 0.11f), Swatch.WaterShallow);
-            return kit;
-        }
+        public static MeshKit PlainFish() => Modeled("PESCA/peixe_simples");
 
         public static MeshKit WaterBottle()
         {

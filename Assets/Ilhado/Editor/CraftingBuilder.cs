@@ -175,6 +175,8 @@ namespace Ilhado.EditorTools
             RecipeDraft shards = Recipe(weapons, "granada", 2, "Explosivos", (VolcanoDeposit.itemId, 2), ("metal", 2), ("polvora", 3));
             shards.id = "granada_obsidiana";
             yield return shards;
+            yield return Recipe(weapons, Obsidian.boltId, 4, "Munição", (VolcanoDeposit.itemId, 1), ("madeira", 2));
+            yield return Recipe(weapons, Obsidian.daggerId, 1, "Armas", (VolcanoDeposit.itemId, 6), ("madeira", 4), ("corda", 1));
             yield return Recipe(weapons, "c4", 1, "Explosivos", ("metal", 8), ("polvora", 10), ("corda", 2));
             yield return Recipe(anvil, "martelo", 1, "Ferramentas", ("madeira", 2), ("metal", 2));
             yield return Recipe(anvil, "machado", 1, "Ferramentas", ("madeira", 3), ("metal", 2));

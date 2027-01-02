@@ -53,12 +53,14 @@ namespace Ilhado.EditorTools
             item.price = spec.price;
             item.icon = existing != null ? existing.icon : null;
             item.mesh = mesh;
-            item.material = lit;
+            item.material = FishingBuilder.IsPainted(spec.id) ? FishingBuilder.Skin(spec.id) : lit;
+            if (spec.id == FishBook.commonId) item.wornMesh = BuildKit.SaveMesh(ItemModels.PlainFish(), meshFolder + "/" + spec.id + "_simples.asset");
             item.iconEuler = spec.iconEuler;
             Bounds bounds = mesh.bounds;
             item.holdOffset = new Vector3(-bounds.center.x, -bounds.center.y, 0.03f - bounds.center.z);
             if (spec.id == AirstrikeSystem.itemId || spec.id == OrbitalSystem.itemId || spec.id == MoleSystem.itemId || spec.id == SupplyDropSystem.itemId) item.holdOffset = new Vector3(0f, 0f, 0.03f) - AirstrikeRadio.grip;
             item.holdEuler = Vector3.zero;
+            if (FishingBuilder.IsPainted(spec.id) && spec.id != FishBook.bootId) FishingBuilder.Hold(item, bounds);
             item.gripSize = spec.gripSize;
             item.gripOffset = spec.gripOffset;
             item.gripEuler = spec.gripEuler;

@@ -232,15 +232,18 @@ namespace Ilhado
             int current = stack.data;
             if (current >= capacity) return false;
             bool endless = AdminSystem.endlessAmmo;
-            int available = endless ? capacity : model.Count(ammo);
+            bool sharp = Obsidian.TakesBolt(definition) && Obsidian.Bolts(model) > 0;
+            if (sharp) ammo = Obsidian.bolt;
+            int available = endless && !sharp ? capacity : model.Count(ammo);
             if (available <= 0)
             {
                 ServerFeedback("Sem munição: " + ItemText.NameOf(weapon.ammoItem) + ".", 2, (byte)SfxId.DryFire);
                 return false;
             }
             int load = Mathf.Min(capacity - current, available);
-            if (!endless && !model.Remove(ammo, load)) return false;
+            if ((!endless || sharp) && !model.Remove(ammo, load)) return false;
             model.TrySetData(location, (ushort)(current + load));
+            if (Obsidian.TakesBolt(definition)) Obsidian.ServerLoaded(OwnerClientId, location, sharp);
             float speed = player != null && player.stats != null ? player.stats.Multiplier(StatId.ReloadSpeedPercent) : 1f;
             serverReloadEndTime = Time.timeAsDouble + weapon.reloadTime / Mathf.Max(0.1f, speed) * reloadServerFactor;
             structureDirty = true;
@@ -260,6 +263,25 @@ namespace Ilhado
             model.TrySetData(location, (ushort)(stack.data + 1));
             structureDirty = true;
             return true;
+        }
+
+        [Rpc(SendTo.Server)]
+        public void RequestSharpenRpc(RpcParams rpcParams = default)
+        {
+            if (!ValidateSender(rpcParams)) return;
+            ItemStack stack = heldStack;
+            if (stack.isEmpty || !Obsidian.IsDagger(model.Definition(stack.item)) || stack.data == 0) return;
+            ushort shard = model.db.IndexOf(VolcanoDeposit.itemId);
+            int wanted = Mathf.Min(Mathf.CeilToInt(Mathf.Min(stack.data, Obsidian.life) / (float)Obsidian.perShard), model.Count(shard));
+            if (wanted <= 0)
+            {
+                ServerFeedback("Precisa de obsidiana para afiar.", 2, (byte)SfxId.UiError);
+                return;
+            }
+            if (!model.Remove(shard, wanted)) return;
+            model.TrySetData(heldLocation, (ushort)Mathf.Max(0, Mathf.Min(stack.data, Obsidian.life) - wanted * Obsidian.perShard));
+            structureDirty = true;
+            ServerFeedback("Adaga afiada.", 1, (byte)SfxId.SwordReady);
         }
 
         public int MagazineCapacity(WeaponDefinition weapon)

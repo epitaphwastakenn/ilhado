@@ -158,6 +158,8 @@ def export(name, objects=None):
                 out.extend(struct.pack('<4i4f', *[b for b, _ in entry], *[w for _, w in entry]))
         total += len(triangles) // 3
     open(path, 'wb').write(out)
+    from FACES_confere import ensure
+    ensure(path, name)
     print('EXPORTADO', name, 'partes', len(objects), 'triangulos', total)
 
 

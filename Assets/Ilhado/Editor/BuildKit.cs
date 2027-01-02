@@ -56,6 +56,7 @@ namespace Ilhado.EditorTools
         {
             EnsureParentFolder(path);
             mesh.name = Path.GetFileNameWithoutExtension(path);
+            if (FaceChecks.Guards(path) && FaceChecks.Close(mesh) is int closed && closed > 0) Debug.Log($"[Faces] {mesh.name}: {closed} faces fechadas");
             Mesh existing = AssetDatabase.LoadAssetAtPath<Mesh>(path);
             if (existing == null)
             {

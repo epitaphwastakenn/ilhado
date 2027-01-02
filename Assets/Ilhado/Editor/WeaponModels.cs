@@ -119,6 +119,66 @@ namespace Ilhado.EditorTools
             return g.Finish().kit;
         }
 
+        public static MeshKit ObsidianDagger()
+        {
+            var g = new Gun(0, 0, 0);
+            g.Down(S.BarkDark, walnut, 7, (-62, -15, 15, 12), (-44, -17, 16, 14), (-8, -15, 14, 13), (30, -16, 16, 14), (52, -19, 19, 15), (62, -15, 15, 11));
+            for (int i = 0; i < 8; i++) Binding(g, i * 12 - 38, 0, 18.5f, 11, i % 4 == 1 ? S.ClothRed : S.Leather, i % 2 == 0 ? 6 : -6);
+            g.Pin(0, -58, 10, 7, brass);
+            Binding(g, 58, 0, 20, 14, S.Leather, 0);
+            var random = new System.Random(23);
+            float Roll(float from, float to) => from + (float)random.NextDouble() * (to - from);
+            const int rows = 9;
+            const float foot = 60f;
+            const float reach = 172f;
+            float Wide(float t) => Mathf.Lerp(15f, 25f, Mathf.Sin(Mathf.Clamp01(t * 2.6f) * Mathf.PI * 0.5f)) * Mathf.Pow(Mathf.Max(0f, 1f - t * t * t), 0.75f);
+            for (int s = -1; s <= 1; s += 2)
+            {
+                var ridge = new Vector3[rows + 1];
+                for (int i = 0; i <= rows; i++)
+                {
+                    float t = i / (float)rows;
+                    ridge[i] = V(s * Mathf.Lerp(8f, 0.8f, t * t), foot + reach * t, i == rows ? 0f : (i % 2 == 0 ? 3.4f : -3.2f) * (1f - t));
+                }
+                for (int e = -1; e <= 1; e += 2)
+                {
+                    var rim = new Vector3[rows + 1];
+                    for (int i = 0; i <= rows; i++)
+                    {
+                        float t = Mathf.Clamp01((i + (i == 0 || i == rows ? 0f : e > 0 ? 0.35f : -0.25f)) / rows);
+                        rim[i] = V(0f, foot + reach * t, e * (Wide(t) - (i % 2 == 0 ? 2.6f : 0f) * (1f - t)));
+                    }
+                    for (int i = 0; i < rows; i++)
+                    {
+                        Vector3 way = V(s, 0f, e * 0.2f);
+                        Vector3 chip = Vector3.Lerp(rim[i], rim[i + 1], 0.5f) + (Vector3.Lerp(ridge[i], ridge[i + 1], 0.5f) - Vector3.Lerp(rim[i], rim[i + 1], 0.5f)) * Roll(0.34f, 0.5f) + V(s * 1.1f, 0f, 0f);
+                        g.kit.TriangleFacing(ridge[i], ridge[i + 1], chip, way, i % 4 == 1 ? S.RoofSlateDark : S.ClothBlack);
+                        g.kit.TriangleFacing(ridge[i], rim[i], chip, way, (i + e + s) % 3 == 0 ? S.SteelGrayDark : S.BasaltDark);
+                        g.kit.TriangleFacing(ridge[i + 1], rim[i + 1], chip, way, S.ClothBlack);
+                        g.kit.TriangleFacing(rim[i], rim[i + 1], chip, way, i % 3 == 0 ? S.SteelGrayLight : S.SteelGrayDark);
+                    }
+                }
+            }
+            return g.Finish().kit;
+        }
+
+        public static MeshKit ObsidianBolts()
+        {
+            var kit = new MeshKit();
+            for (int i = 0; i < 3; i++)
+            {
+                float x = -0.018f + i * 0.018f;
+                float lift = i == 1 ? 0.016f : 0.007f;
+                kit.Box(V(x, lift, 0f), V(0.007f, 0.007f, 0.2f), Swatch.BarkDark);
+                Cone(kit, V(x, lift, 0.088f), 0.0115f, 0.05f, i == 1 ? Swatch.SlateRock : Swatch.BasaltDark, 4);
+                kit.Box(V(x, lift, 0.088f), V(0.011f, 0.011f, 0.014f), Swatch.Leather);
+                kit.Box(V(x, lift + 0.007f, -0.085f), V(0.002f, 0.013f, 0.034f), Swatch.ClothRed);
+                kit.Box(V(x + 0.006f, lift, -0.085f), V(0.012f, 0.002f, 0.034f), Swatch.ClothBlack);
+            }
+            kit.Box(V(0f, 0.009f, 0f), V(0.056f, 0.02f, 0.012f), Swatch.Leather);
+            return kit;
+        }
+
         public static MeshKit Machete()
         {
             var g = new Gun(0, 0, 0);

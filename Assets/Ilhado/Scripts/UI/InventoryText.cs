@@ -327,7 +327,16 @@ namespace Ilhado
                 }
                 else if (weapon.weaponClass == WeaponClass.Throwable) AppendThrowable(sb, weapon);
                 else if (MeleeArts.Of(definition) != null) AppendArt(sb, weapon, MeleeArts.Of(definition));
-                else AppendMelee(sb, weapon);
+                else
+                {
+                    AppendMelee(sb, weapon);
+                    if (Obsidian.IsDagger(definition))
+                    {
+                        Line(sb, "Corte", InventoryUi.Number(Obsidian.bleedDps * Obsidian.bleedSeconds) + " de sangramento em " + InventoryUi.Number(Obsidian.bleedSeconds) + " s");
+                        Line(sb, "Fio", stack.isEmpty ? "100%" : Obsidian.IsBlunt(stack) ? "Lascado: menos da metade do dano" : Mathf.CeilToInt(Obsidian.Left01(stack) * 100f) + "%");
+                        Bullet(sb, "Aperte R com a adaga na mão para afiar. Cada obsidiana devolve metade do fio", infoHex);
+                    }
+                }
             }
             else if (definition.category == ItemCategory.Explosive)
             {

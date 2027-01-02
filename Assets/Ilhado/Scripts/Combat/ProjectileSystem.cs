@@ -45,6 +45,7 @@ namespace Ilhado
         public float blastShare;
         public bool isSurplus;
         public byte jelly;
+        public bool piercesArmor;
 
         public float structurePart => structureShare > 0f ? structureShare : 1f;
         public float blastPart => blastShare > 0f ? blastShare : 1f;
@@ -931,6 +932,7 @@ namespace Ilhado
             if (server)
             {
                 DamageInfo info = new DamageInfo(amount, point, direction, DamageSource.Bullet, headshot).WithAttacker(projectile.spec.attackerKind, projectile.spec.ownerClientId, projectile.spec.weaponItem);
+                info.piercing = projectile.spec.piercesArmor;
                 bool landed = DamageSystem.Apply(contact.damageable, info, projectile.spec.lifeOnHit);
                 blocked |= !landed && contact.kind == DamageTargetKind.Creature;
                 if (landed)

@@ -72,7 +72,7 @@ namespace Ilhado
         public float maxOriginDistance = 6f;
         public float closestConverge = 0.6f;
         public const float punchContact = .32f;
-        bool blade => heldItem != null && (heldItem.id == "faca" || heldItem.id == "facao");
+        bool blade => heldItem != null && (heldItem.id == "faca" || heldItem.id == "facao" || heldItem.id == Obsidian.daggerId);
         public float meleeRadius = 0.35f;
         public float throwWindup = 0.16f;
         public float throwCooldown = 0.9f;
@@ -465,7 +465,7 @@ namespace Ilhado
             if (inventory == null || inventory.model == null || Game.items == null || heldItem == null) return;
             if (isGunHeld)
             {
-                if (heldWeapon.ammoItem != null) ammoInReserve = inventory.model.Count(Game.items.IndexOf(heldWeapon.ammoItem));
+                if (heldWeapon.ammoItem != null) ammoInReserve = inventory.model.Count(Game.items.IndexOf(heldWeapon.ammoItem)) + (Obsidian.TakesBolt(heldItem) ? Obsidian.Bolts(inventory.model) : 0);
                 if (heldWeapon.ammoItem != null && AdminSystem.endlessAmmo) ammoInReserve = Mathf.Max(ammoInReserve, magazineSize);
                 else ammoInReserve = Mathf.Max(0, ammoInReserve - loadsPending);
                 return;
@@ -519,7 +519,11 @@ namespace Ilhado
                 else if (AirstrikeRadio.Holds(heldItem)) UpdateRadio(dt, time, blocked);
                 else if (TreasureSystem.IsMap(heldItem)) UpdateTreasureMap(time, blocked);
                 else if (FishingRod.Holds(heldItem)) UpdateRod(dt, time, blocked);
-                else UpdateMelee(time, blocked);
+                else
+                {
+                    if (!blocked && GameInput.reloadPressed && Obsidian.IsDagger(heldItem) && inventory != null && inventory.heldStack.data > 0) inventory.RequestSharpenRpc();
+                    UpdateMelee(time, blocked);
+                }
             }
             ApplyMotorModifiers();
             UpdateScope();
@@ -1376,6 +1380,11 @@ namespace Ilhado
             ShotPattern pattern = BuildPattern(weapon, stats, data.seed, spread, fan, doubled);
             ProjectileSpec spec = BuildSpec(weapon, held.item, stats, origin, direction, OwnerClientId);
             spec.jelly = ProjectileSystem.JellySpark(player, weapon.ignoresMods ? null : stats);
+            if (Obsidian.TakesBolt(item) && Obsidian.ServerSpend(OwnerClientId, inventory.heldLocation))
+            {
+                spec.damage *= Obsidian.boltGain;
+                spec.piercesArmor = true;
+            }
             bool free = StatsFor(weapon) != null && Random.value * 100f < stats.Get(StatId.FreeAmmoChance);
             if (!free && !AdminSystem.endlessAmmo)
             {
@@ -1503,6 +1512,7 @@ namespace Ilhado
             bool fists = melee != heldWeapon;
             ushort weaponItem = fists ? (ushort)0 : heldIndex;
             float damage = melee.meleeDamage * (stats != null ? stats.Multiplier(StatId.DamagePercent) : 1f);
+            if (!fists && inventory != null) damage *= Obsidian.Edge(heldItem, inventory.heldStack);
             StructurePiece piece = target as StructurePiece;
             if (piece != null)
             {
@@ -1536,6 +1546,7 @@ namespace Ilhado
             bool headshot = DamageSystem.IsHeadshot(target, hit.point);
             var info = new DamageInfo(damage * (headshot ? 1.5f : 1f), hit.point, direction, DamageSource.Melee, headshot).WithAttacker(AttackerKind.Player, OwnerClientId, weaponItem);
             if (!DamageSystem.Apply(damageable, info)) return MeleeSurface.None;
+            if (!fists && inventory != null && Obsidian.IsDagger(heldItem)) Obsidian.ServerCut(inventory, OwnerClientId, target);
             ServerOnHit(target, hit.point, info.amount, Game.projectiles != null ? Game.projectiles.NextShot() : 0, false);
             return surface;
         }

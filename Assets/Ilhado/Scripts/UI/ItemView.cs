@@ -205,7 +205,8 @@ namespace Ilhado
             if (showLevel) levelLabel.SetText("Nv {0}", level);
             bool fuel = FuelCan.Is(definition);
             bool crystal = OverCrystal.Is(definition);
-            bool showWear = fuel || crystal || GasMask.Is(definition);
+            bool dagger = Obsidian.IsDagger(definition);
+            bool showWear = fuel || crystal || dagger || GasMask.Is(definition);
             if (wearBar.gameObject.activeSelf != showWear) wearBar.gameObject.SetActive(showWear);
             if (!showWear) return;
             if (crystal)
@@ -214,7 +215,7 @@ namespace Ilhado
                 wearFill.color = OverCrystal.Tone(OverCrystal.WearOf(stack));
                 return;
             }
-            wearFill.fillAmount = fuel ? FuelCan.Left01(definition, stack) : GasMask.Left01(stack);
+            wearFill.fillAmount = fuel ? FuelCan.Left01(definition, stack) : dagger ? Obsidian.Left01(stack) : GasMask.Left01(stack);
             wearFill.color = fuel ? FuelCan.Tone(wearFill.fillAmount) : GasMask.Tone(wearFill.fillAmount);
         }
 

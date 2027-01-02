@@ -44,7 +44,7 @@ namespace Ilhado.EditorTools
             if (mesh == null || !mesh.isReadable) return null;
             Vector2Int size = PixelSize(cells);
             var request = new IconRequest { viewEuler = viewEuler, width = size.x, height = size.y, supersample = supersample, padding = 0.07f, lit = !IsUnlit(material), emission = IsEmissive(material) ? 0.55f : 0f };
-            Color32[] pixels = IconRaster.Render(mesh.vertices, mesh.triangles, TriangleColors(mesh, material, palette), request);
+            Color32[] pixels = Painted(material, palette) ? Fine(mesh, material, request) : IconRaster.Render(mesh.vertices, mesh.triangles, TriangleColors(mesh, material, palette), request);
             var texture = new Texture2D(size.x, size.y, TextureFormat.RGBA32, false);
             texture.SetPixels32(pixels);
             texture.Apply(false, false);
@@ -67,6 +67,53 @@ namespace Ilhado.EditorTools
             if (database != null && database.items != null && database.items.Length > 1) return database.items.Where(item => item != null);
             if (!AssetDatabase.IsValidFolder(AssetPaths.itemsFolder)) return new ItemDefinition[0];
             return AssetDatabase.FindAssets("t:ItemDefinition", new[] { AssetPaths.itemsFolder }).Select(AssetDatabase.GUIDToAssetPath).Select(AssetDatabase.LoadAssetAtPath<ItemDefinition>).Where(item => item != null);
+        }
+
+        static bool Painted(Material material, Texture2D palette)
+        {
+            Texture main = material != null && material.HasProperty("_BaseMap") ? material.GetTexture("_BaseMap") : null;
+            return main != null && main != palette && main.name != "Palette" && AssetDatabase.GetAssetPath(main).EndsWith(".png");
+        }
+
+        static Color32[] Fine(Mesh mesh, Material material, IconRequest request)
+        {
+            const int steps = 10;
+            var picture = new Texture2D(2, 2, TextureFormat.RGBA32, true);
+            picture.LoadImage(File.ReadAllBytes(Path.GetFullPath(AssetDatabase.GetAssetPath(material.GetTexture("_BaseMap")))));
+            Vector3[] points = mesh.vertices;
+            Vector2[] uv = mesh.uv;
+            int[] triangles = mesh.triangles;
+            int count = triangles.Length / 3 * steps * steps;
+            var vertices = new Vector3[count * 3];
+            var order = new int[count * 3];
+            var colors = new Color[count];
+            int at = 0;
+            for (int t = 0; t < triangles.Length; t += 3)
+            {
+                int a = triangles[t];
+                int b = triangles[t + 1];
+                int c = triangles[t + 2];
+                Vector3 Point(int i, int j) => points[a] + (points[b] - points[a]) * (i / (float)steps) + (points[c] - points[a]) * (j / (float)steps);
+                for (int i = 0; i < steps; i++)
+                {
+                    for (int j = 0; j < steps - i; j++)
+                    {
+                        for (int half = 0; half < (i + j < steps - 1 ? 2 : 1); half++)
+                        {
+                            float along = (i + (half == 0 ? 0.333f : 0.667f)) / steps;
+                            float across = (j + (half == 0 ? 0.333f : 0.667f)) / steps;
+                            Vector2 spot = uv[a] + (uv[b] - uv[a]) * along + (uv[c] - uv[a]) * across;
+                            vertices[at * 3] = half == 0 ? Point(i, j) : Point(i + 1, j);
+                            vertices[at * 3 + 1] = half == 0 ? Point(i + 1, j) : Point(i + 1, j + 1);
+                            vertices[at * 3 + 2] = Point(i, j + 1);
+                            for (int k = 0; k < 3; k++) order[at * 3 + k] = at * 3 + k;
+                            colors[at++] = picture.GetPixelBilinear(spot.x, spot.y, 1);
+                        }
+                    }
+                }
+            }
+            Object.DestroyImmediate(picture);
+            return IconRaster.Render(vertices, order, colors, request);
         }
 
         static Color[] TriangleColors(Mesh mesh, Material material, Texture2D palette)
