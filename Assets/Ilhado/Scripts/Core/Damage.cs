@@ -25,7 +25,8 @@ namespace Ilhado
         Sentry,
         Tornado,
         Crash,
-        Harvester
+        Harvester,
+        Volcano
     }
 
     public enum AttackerKind : byte

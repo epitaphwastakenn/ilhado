@@ -363,6 +363,11 @@ namespace Ilhado
                 case SfxId.WorldGone: return new SfxSettings { volume = 1f, pitchVariance = 0.04f, minInterval = 0.05f, maxVoices = 1, priority = 4, standIn = SfxId.GhostWail, standInPitch = 0.4f };
                 case SfxId.WhiteDoorOpen: return new SfxSettings { volume = 0.9f, pitchVariance = 0.04f, minInterval = 0.05f, maxVoices = 1, priority = 4, standIn = SfxId.LightOn, standInPitch = 0.5f };
                 case SfxId.WhiteDoorClose: return new SfxSettings { volume = 0.9f, pitchVariance = 0.04f, minInterval = 0.05f, maxVoices = 1, priority = 4, standIn = SfxId.VaultClose, standInPitch = 0.8f };
+                case SfxId.VolcanoRumble: return new SfxSettings { volume = 0.9f, priority = 7, maxDistance = 1300f, standIn = SfxId.TornadoRoar };
+                case SfxId.VolcanoRoar: return new SfxSettings { volume = 0.95f, priority = 7, maxDistance = 900f, standIn = SfxId.TornadoRoar };
+                case SfxId.VolcanoBlast: return new SfxSettings { volume = 1f, minInterval = 1f, maxVoices = 2, priority = 8, maxDistance = 2600f, standIn = SfxId.OrbitalImpact };
+                case SfxId.VolcanoBomb: return new SfxSettings { volume = 0.95f, pitchVariance = 0.05f, minInterval = 0.04f, maxVoices = 4, priority = 6, maxDistance = 420f, standIn = SfxId.Explosion };
+                case SfxId.LavaLoop: return new SfxSettings { volume = 0.7f, priority = 5, maxDistance = 42f, standIn = SfxId.FireCrackle };
                 case SfxId.ReelClick: return new SfxSettings { volume = 0.45f, pitchVariance = 0.03f, maxVoices = 6, priority = 4, maxDistance = 12f, standIn = SfxId.GeigerTick };
                 default: return new SfxSettings();
             }

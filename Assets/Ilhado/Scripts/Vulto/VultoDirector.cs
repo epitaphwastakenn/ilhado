@@ -540,6 +540,7 @@ namespace Ilhado
             if (player.seat != null && player.seat.isSeated && player.seat.vehicle.speed > 8f) return "veiculo";
             if (viewer.drift.sqrMagnitude > 14f * 14f) return "pressa";
             if (Tornado.isLive && (Tornado.foot - feet).sqrMagnitude < 420f * 420f) return "tornado";
+            if (Volcano.isAngry && Volcano.Distance(feet) < 520f) return "vulcao";
             IReadOnlyList<BossBase> bosses = BossBase.all;
             for (int i = 0; i < bosses.Count; i++)
             {

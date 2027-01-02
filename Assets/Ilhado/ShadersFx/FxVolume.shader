@@ -17,6 +17,7 @@ Shader "Ilhado/FxVolume"
         _GroundPlane ("Plano do chao", Vector) = (0, 1, 0, 0)
         _GroundSoft ("Suavidade na altura", Float) = 0
         _Flat ("Luz uniforme", Range(0, 1)) = 0
+        _Haze ("Neblina", Range(0, 1)) = 1
     }
     SubShader
     {
@@ -58,6 +59,7 @@ Shader "Ilhado/FxVolume"
                 float4 _GroundPlane;
                 float _GroundSoft;
                 float _Flat;
+                float _Haze;
             CBUFFER_END
 
             struct Attributes
@@ -165,7 +167,7 @@ Shader "Ilhado/FxVolume"
                 half cover = saturate(glow * half(_GlowCover)) * fade;
                 half total = 1.0 - (1.0 - alpha) * (1.0 - cover);
                 half3 smoke = _Albedo.rgb * i.color.rgb * light * (alpha * (1.0 - cover * 0.6));
-                return FxFog(smoke, total, fire, i.positionCS.w);
+                return FxFog(smoke, total, fire, i.positionCS.w * _Haze);
             }
             ENDHLSL
         }

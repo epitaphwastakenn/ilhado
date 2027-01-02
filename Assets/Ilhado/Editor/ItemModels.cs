@@ -13,6 +13,7 @@ namespace Ilhado.EditorTools
                 case "coin": return Coin();
                 case "madeira": return Wood();
                 case "pedra": return Stone();
+                case VolcanoDeposit.itemId: return Obsidian();
                 case "metal": return Scrap();
                 case "pano": return Cloth();
                 case "polvora": return Gunpowder();
@@ -147,6 +148,49 @@ namespace Ilhado.EditorTools
             kit.Blob(new Vector3(0.13f, 0.05f, 0.07f), new Vector3(0.075f, 0.055f, 0.07f), 0, 0.2f, 13, RockPaint);
             kit.Blob(new Vector3(-0.12f, 0.035f, -0.08f), new Vector3(0.05f, 0.04f, 0.05f), 0, 0.2f, 21, RockPaint);
             return kit;
+        }
+
+        public static MeshKit Obsidian()
+        {
+            var kit = new MeshKit();
+            kit.Blob(new Vector3(0f, 0.03f, 0f), new Vector3(0.13f, 0.045f, 0.11f), 1, 0.22f, 5, Swatch.Basalt);
+            Shards(kit, new Vector3(0f, 0.02f, 0f), 1f, 5, 6);
+            return kit;
+        }
+
+        public static void Shards(MeshKit kit, Vector3 root, float scale, int seed, int count)
+        {
+            var random = new System.Random(seed);
+            float Next(float from, float to) => Mathf.Lerp(from, to, (float)random.NextDouble());
+            for (int i = 0; i < count; i++)
+            {
+                float turn = i * 360f / count + Next(-16f, 16f);
+                Quaternion lean = Quaternion.Euler(0f, turn, 0f) * Quaternion.Euler(i == 0 ? 6f : Next(16f, 46f), 0f, 0f);
+                float tall = (i == 0 ? 0.24f : Next(0.11f, 0.19f)) * scale;
+                float wide = tall * Next(0.2f, 0.29f);
+                Vector3 at = root + lean * new Vector3(0f, 0f, 0.012f * scale * i);
+                Vector3 up = lean * Vector3.up;
+                Vector3 side = lean * Vector3.right;
+                Vector3 front = lean * Vector3.forward;
+                Vector3 inside = at + up * (tall * 0.45f);
+                var low = new Vector3[5];
+                var high = new Vector3[5];
+                for (int k = 0; k < 5; k++)
+                {
+                    float around = k * Mathf.PI * 0.4f + Next(-0.2f, 0.2f);
+                    Vector3 away = side * Mathf.Cos(around) + front * (Mathf.Sin(around) * 0.66f);
+                    low[k] = at + away * wide;
+                    high[k] = at + away * (wide * Next(0.72f, 1f)) + up * (tall * Next(0.52f, 0.78f));
+                }
+                Vector3 tip = at + up * tall + side * (wide * Next(-0.4f, 0.4f));
+                for (int k = 0; k < 5; k++)
+                {
+                    int next = (k + 1) % 5;
+                    Swatch tone = k % 3 == 0 ? Swatch.SlateDark : k % 3 == 1 ? Swatch.BasaltDark : Swatch.RoofSlateDark;
+                    kit.QuadAround(low[k], low[next], high[next], high[k], inside, tone);
+                    kit.TriangleAround(high[k], high[next], tip, inside, k % 2 == 0 ? Swatch.SlateRock : Swatch.BasaltDark);
+                }
+            }
         }
 
         public static MeshKit Scrap()

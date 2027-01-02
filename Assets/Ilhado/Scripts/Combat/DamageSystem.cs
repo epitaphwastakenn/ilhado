@@ -363,6 +363,7 @@ namespace Ilhado
                 case DamageSource.Crash: return "acidente de veículo";
                 case DamageSource.Radiation: return "radiação";
                 case DamageSource.Tornado: return "tornado";
+                case DamageSource.Volcano: return "o vulcão";
             }
             if (info.attackerKind == AttackerKind.Player)
             {

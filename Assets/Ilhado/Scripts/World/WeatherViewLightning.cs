@@ -142,6 +142,13 @@ namespace Ilhado
             rumbles.Add(new Rumble { point = point, at = Time.time + distance / soundSpeed, volume = Mathf.Clamp(0.5f + power * 0.5f, 0.4f, 1f), near = distance < 150f });
         }
 
+        public void Crackle(Vector3 point, float power)
+        {
+            Vector3 end = point + Random.onUnitSphere * Random.Range(35f, 70f);
+            Cast(end, point, 1.1f, Random.value);
+            Ignite(point, power, Random.value);
+        }
+
         void Cast(Vector3 foot, Vector3 top, float power, float roll)
         {
             WeatherLibrary library = WeatherLibrary.instance;

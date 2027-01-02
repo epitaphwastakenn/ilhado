@@ -70,7 +70,7 @@ namespace Ilhado.EditorTools
             {
                 if (!bare.Contains(id)) throw new System.InvalidOperationException("[Builder] Fabricação: um jogador pelado não consegue chegar em " + id);
             }
-            HashSet<string> looted = Closure(drafts, new[] { "madeira", "pedra", "pano", "polvora", "carne_crua", "camiseta", "peixe", "milho", "cogumelo", "cenoura", "agua", "galao_gasolina", "supressor" }.Concat(fishDishes.Select(dish => dish.id)).Concat(SuperRelicBuilder.Pieces()).ToArray(), null);
+            HashSet<string> looted = Closure(drafts, new[] { "madeira", "pedra", "pano", "polvora", "carne_crua", "camiseta", "peixe", "milho", "cogumelo", "cenoura", "agua", "galao_gasolina", "supressor", VolcanoDeposit.itemId }.Concat(fishDishes.Select(dish => dish.id)).Concat(SuperRelicBuilder.Pieces()).ToArray(), null);
             string[] stuck = drafts.Where(draft => !looted.Contains(draft.result) || !Usable(draft, looted)).Select(draft => draft.id).ToArray();
             if (stuck.Length > 0) throw new System.InvalidOperationException("[Builder] Fabricação: receitas inalcançáveis " + string.Join(", ", stuck));
             Debug.Log("[Check] Fabricação: só com madeira e pedra do mapa" + log + "; com pano, pólvora e carne achados, todas as " + drafts.Length + " receitas são alcançáveis");
@@ -172,6 +172,9 @@ namespace Ilhado.EditorTools
             yield return Recipe(weapons, "virote_lume", 4, "Munição", ("virote", 4), ("polvora", 3), ("cogumelo", 1));
             yield return Recipe(weapons, "estilhaco_geodo", 6, "Munição", ("pedra", 8), ("metal", 1), ("polvora", 2));
             yield return Recipe(weapons, "granada", 1, "Explosivos", ("metal", 4), ("polvora", 3));
+            RecipeDraft shards = Recipe(weapons, "granada", 2, "Explosivos", (VolcanoDeposit.itemId, 2), ("metal", 2), ("polvora", 3));
+            shards.id = "granada_obsidiana";
+            yield return shards;
             yield return Recipe(weapons, "c4", 1, "Explosivos", ("metal", 8), ("polvora", 10), ("corda", 2));
             yield return Recipe(anvil, "martelo", 1, "Ferramentas", ("madeira", 2), ("metal", 2));
             yield return Recipe(anvil, "machado", 1, "Ferramentas", ("madeira", 3), ("metal", 2));

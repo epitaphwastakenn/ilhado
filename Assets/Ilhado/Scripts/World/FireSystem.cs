@@ -404,6 +404,12 @@ namespace Ilhado
             if (system != null && system.IsSpawned && system.IsServer) system.ServerScar(center, radius, heavy, template.fromPlayer ? template.attackerClientId : DamageInfo.noClient);
         }
 
+        public static void ServerSmoulder(Vector3 center, float radius)
+        {
+            FireSystem system = instance;
+            if (system != null && system.IsSpawned && system.IsServer) system.ServerScar(center, radius, radius >= 6.5f, DamageInfo.noClient);
+        }
+
         public static void ServerBlaze(Vector3 position, float radius, float seconds)
         {
             FireSystem system = instance;

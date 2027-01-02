@@ -18,6 +18,9 @@ namespace Ilhado
         static readonly int growId = Shader.PropertyToID("_Grow");
         static readonly int lowTintId = Shader.PropertyToID("_LowTint");
         static readonly int highTintId = Shader.PropertyToID("_HighTint");
+        static readonly int tintId = Shader.PropertyToID("_Tint");
+        static readonly int widthId = Shader.PropertyToID("_Width");
+        static readonly int snowTintId = Shader.PropertyToID("_SnowTint");
 
         public MeshRenderer rain;
         public MeshRenderer rainFar;
@@ -46,6 +49,7 @@ namespace Ilhado
         readonly Matrix4x4[] cabins = new Matrix4x4[cabinLimit];
         readonly float[] cabinRanks = new float[cabinLimit];
         readonly Dictionary<MeshRenderer, Material> materials = new Dictionary<MeshRenderer, Material>();
+        readonly Dictionary<MeshRenderer, Color> cleanTints = new Dictionary<MeshRenderer, Color>();
         WeatherSystem system;
         WeatherRoof roof;
         ColorAdjustments grading;
@@ -57,6 +61,9 @@ namespace Ilhado
         Transform eye;
         bool ready;
         readonly float[] driven = new float[7];
+        bool sooty;
+        float flakeWidth = 0.04f;
+        float flakeWidthFar = 0.07f;
         readonly Vector4[] shownStates = new Vector4[4];
         readonly bool[] sentStates = new bool[4];
 
@@ -75,6 +82,10 @@ namespace Ilhado
                 if (target != wall) target.localBounds = everywhere;
                 target.enabled = false;
             }
+            foreach (MeshRenderer target in new[] { snow, snowFar }) if (target != null) cleanTints[target] = materials[target].GetColor(tintId);
+            if (surface != null) cleanTints[surface] = materials[surface].GetColor(snowTintId);
+            if (snow != null) flakeWidth = materials[snow].GetFloat(widthId);
+            if (snowFar != null) flakeWidthFar = materials[snowFar].GetFloat(widthId);
             Shader.SetGlobalTexture(noiseId, noise);
             Shader.SetGlobalTexture(puffsId, puffs);
             roof = new WeatherRoof(heightMaterial);
@@ -189,6 +200,9 @@ namespace Ilhado
             float snowy = !dry ? 0f : kind == WeatherKind.Blizzard ? thick : kind == WeatherKind.Snow ? thick * 0.75f : 0f;
             if (tundra && dry && !wet) snowy = Mathf.Max(snowy, flurries);
             float sandy = !dry ? 0f : kind == WeatherKind.Sandstorm ? thick : desert ? motes * (1f - (Game.dayNight != null ? Game.dayNight.nightBlend : 0f)) : 0f;
+            float ash = now.kind == WeatherKind.Eruption && Volcano.isLive ? Volcano.Ash(position) : 0f;
+            Soot(ash > 0f);
+            if (kind == WeatherKind.Eruption && dry) snowy = Mathf.Max(snowy, thick * Volcano.smoke * Mathf.Lerp(0.18f, 0.95f, ash));
             float gale = kind == WeatherKind.Tornado ? Tornado.Grip(position) : 0f;
             if (kind == WeatherKind.Tornado && dry)
             {
@@ -207,7 +221,7 @@ namespace Ilhado
             bool past = age >= 0f && now.kind != WeatherKind.Clear;
             float wetness = past && (now.kind == WeatherKind.Rain || now.kind == WeatherKind.Storm) ? WeatherPlan.Wetness(age, now.duration) * strength : 0f;
             float drifts = past ? WeatherPlan.Drifts(age, now.duration) * strength * Mathf.Max(arrive, system.isLive ? 0f : 1f) : 0f;
-            float snowCover = now.kind == WeatherKind.Blizzard ? drifts : now.kind == WeatherKind.Snow ? drifts * 0.85f : 0f;
+            float snowCover = now.kind == WeatherKind.Blizzard ? drifts : now.kind == WeatherKind.Snow ? drifts * 0.85f : now.kind == WeatherKind.Eruption ? drifts * Mathf.Lerp(0f, 0.86f, Mathf.InverseLerp(0.16f, 0.8f, ash)) : 0f;
             float sandCover = now.kind == WeatherKind.Sandstorm ? drifts : 0f;
             Push(0, wetId, new Vector4(wetness, rainy, snowCover, sandCover));
             float blowing = kind == WeatherKind.Blizzard || kind == WeatherKind.Sandstorm ? thick : kind == WeatherKind.Snow ? thick * 0.25f : kind == WeatherKind.Tornado && !tundra && !desert ? 0f : gale;
@@ -228,6 +242,22 @@ namespace Ilhado
             if (!needed) return;
             roof.Tick(position, eye.forward, dt);
             FindCabins(position);
+        }
+
+        void Soot(bool wanted)
+        {
+            if (sooty == wanted) return;
+            sooty = wanted;
+            Swap(snow, tintId, new Color(0.36f, 0.335f, 0.325f, 1f));
+            Swap(snowFar, tintId, new Color(0.36f, 0.335f, 0.325f, 1f));
+            Swap(surface, snowTintId, new Color(0.085f, 0.079f, 0.077f, 1f));
+            if (snow != null) materials[snow].SetFloat(widthId, flakeWidth * (wanted ? 0.5f : 1f));
+            if (snowFar != null) materials[snowFar].SetFloat(widthId, flakeWidthFar * (wanted ? 0.5f : 1f));
+        }
+
+        void Swap(MeshRenderer target, int id, Color soot)
+        {
+            if (target != null) materials[target].SetColor(id, sooty ? soot : cleanTints[target]);
         }
 
         void FindCabins(Vector3 position)

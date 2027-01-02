@@ -40,6 +40,7 @@ namespace Ilhado
         public float[] route;
         public float pace;
         public float phase;
+        public int mined;
     }
 
     public sealed class WeatherTraits
@@ -190,6 +191,21 @@ namespace Ilhado
                 wind = 7f,
                 gloom = 0.62f,
                 severe = true
+            },
+            new WeatherTraits
+            {
+                title = "Erupção",
+                warning = "O CHÃO ESTÁ TREMENDO! O vulcão vai entrar em erupção: saia da encosta!",
+                effects = "Pedras em chamas caem perto do vulcão e a lava desce pela encosta. Um teto segura as pedras. Quando esfriar, sobra obsidiana na beira da lava.",
+                vision = 0.7f,
+                noise = 0.6f,
+                fire = 1.2f,
+                grip = 0.92f,
+                shake = 0.12f,
+                thirst = 1.3f,
+                wind = 4f,
+                gloom = 0.6f,
+                severe = true
             }
         };
 
@@ -279,6 +295,10 @@ namespace Ilhado
                 case "tornado":
                 case "furacao":
                 case "furacão": kind = WeatherKind.Tornado; return true;
+                case "vulcao":
+                case "vulcão":
+                case "erupcao":
+                case "erupção": kind = WeatherKind.Eruption; return true;
                 default: kind = WeatherKind.Clear; return false;
             }
         }

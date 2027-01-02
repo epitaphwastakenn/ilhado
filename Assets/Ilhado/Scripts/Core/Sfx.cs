@@ -508,7 +508,12 @@ namespace Ilhado
         WorldGone,
         WhiteDoorOpen,
         WhiteDoorClose,
-        ReelClick
+        ReelClick,
+        VolcanoRumble,
+        VolcanoRoar,
+        VolcanoBlast,
+        VolcanoBomb,
+        LavaLoop
     }
 
     public static class Sfx

@@ -30,8 +30,9 @@ namespace Ilhado
         static readonly Color sandColor = new Color(0.93f, 0.74f, 0.45f, 1f);
         static readonly Color sunColor = new Color(1f, 0.72f, 0.28f, 1f);
         static readonly Color boltColor = new Color(1f, 0.88f, 0.4f, 1f);
+        static readonly Color lavaColor = new Color(1f, 0.42f, 0.14f, 1f);
 
-        readonly GameObject[] icons = new GameObject[9];
+        readonly GameObject[] icons = new GameObject[10];
         readonly List<Mover> movers = new List<Mover>();
         Hud hud;
         RectTransform root;
@@ -113,6 +114,12 @@ namespace Ilhado
                     Move(Dot(icon, new Vector2(-12f, -13f), 4f, sandColor), new Vector2(20f, 3f), 1.3f, 0f, false);
                     Move(Dot(icon, new Vector2(9f, -9f), 3.4f, sandColor), new Vector2(-17f, 4f), 1.3f, 0.45f, false);
                     break;
+                case WeatherKind.Eruption:
+                    for (int i = 0; i < 4; i++) Bar(icon, new Vector2(0f, -15f + i * 5.4f), new Vector2(33f - i * 7f, 5.8f), 0f, Color.Lerp(stormColor, cloudColor, i * 0.12f));
+                    Bar(icon, new Vector2(1.5f, 1.4f), new Vector2(9f, 3f), 0f, lavaColor);
+                    Bar(icon, new Vector2(4f, -6f), new Vector2(3f, 12f), 16f, lavaColor);
+                    for (int i = 0; i < 3; i++) Move(Dot(icon, new Vector2(-3f + i * 3f, 4f), 4.4f, i == 1 ? boltColor : lavaColor), new Vector2(-8f + i * 8f, 13f), 1.5f, i * 0.33f, false);
+                    break;
                 case WeatherKind.Heat:
                     Dot(icon, Vector2.zero, 17f, sunColor);
                     for (int i = 0; i < 8; i++) Bar(icon, Quaternion.Euler(0f, 0f, i * 45f) * Vector3.up * 14f, new Vector2(2.6f, 6f), i * 45f, sunColor);
@@ -187,7 +194,7 @@ namespace Ilhado
             state = -1;
             noteAt = 0f;
             title.text = WeatherPlan.Of(kind).title;
-            width = kind == WeatherKind.Tornado ? wide : Mathf.Clamp(title.GetPreferredValues(title.text).x + 68f, narrow, wide);
+            width = kind == WeatherKind.Tornado || kind == WeatherKind.Eruption ? wide : Mathf.Clamp(title.GetPreferredValues(title.text).x + 68f, narrow, wide);
             title.rectTransform.sizeDelta = new Vector2(width - 60f, title.rectTransform.sizeDelta.y);
             detail.rectTransform.sizeDelta = new Vector2(width - 20f, detail.rectTransform.sizeDelta.y);
         }
@@ -223,13 +230,46 @@ namespace Ilhado
             return "A " + metres + " m, " + (closing > 2f ? "vindo para cá!" : closing < -2f ? "se afastando" : "passando ao lado");
         }
 
+        static string VolcanoNote(out Color color, out bool danger)
+        {
+            danger = false;
+            color = UiTheme.textDim;
+            if (!Volcano.isLive || Game.localPlayer == null) return string.Empty;
+            Vector3 feet = Game.localPlayer.transform.position;
+            int metres = Mathf.Max(0, Mathf.RoundToInt(Volcano.Distance(feet) / 10f) * 10);
+            if (Volcano.age < VolcanoPlan.blastAt)
+            {
+                danger = metres < VolcanoPlan.reachMost;
+                color = danger ? UiTheme.bad : UiTheme.accent;
+                return danger ? "Vai explodir! Desça a encosta" : "Tremendo a " + metres + " m";
+            }
+            if (Volcano.burns && Volcano.LavaGap(feet) < 14f)
+            {
+                danger = true;
+                color = UiTheme.bad;
+                return "Lava aqui do lado!";
+            }
+            if (!Volcano.isAngry) return "Esfriando a " + metres + " m";
+            if (metres < VolcanoPlan.reachMost + 10f)
+            {
+                bool roofed = Weather.exposure01 < 0.5f;
+                danger = !roofed;
+                color = roofed ? UiTheme.good : UiTheme.bad;
+                return roofed ? "Abrigado das pedras" : "Pedras caindo aqui! Procure um teto";
+            }
+            color = UiTheme.accent;
+            return "Longe das pedras, a " + metres + " m";
+        }
+
         void Mood()
         {
-            if (shown == WeatherKind.Tornado)
+            if (shown == WeatherKind.Tornado || shown == WeatherKind.Eruption)
             {
                 if (Time.unscaledTime < noteAt) return;
                 noteAt = Time.unscaledTime + 0.4f;
-                string note = TornadoNote(out Color tint, out bool danger);
+                bool danger;
+                Color tint;
+                string note = shown == WeatherKind.Eruption ? VolcanoNote(out tint, out danger) : TornadoNote(out tint, out danger);
                 state = -1;
                 if (detail.text == note && detail.color == tint) return;
                 detail.text = note;

@@ -244,6 +244,7 @@ namespace Ilhado
         {
             MapDefinition map = Game.world != null ? Game.world.map : null;
             if (map != null && map.id != CavernMap.id && (recipe.result.id == "virote_lume" || recipe.result.id == "estilhaco_geodo")) return false;
+            if (map != null && recipe.ingredients[0].item.id == VolcanoDeposit.itemId && !WeatherSystem.canErupt) return false;
             if (recipe.result.category != ItemCategory.Relic || map == null || map.bosses == null) return true;
             string piece = recipe.ingredients[0].item.id;
             return System.Array.Exists(map.bosses, boss => "reliquia_" + boss == piece);
@@ -262,6 +263,7 @@ namespace Ilhado
 
         static string Gathered(string id)
         {
+            if (id == VolcanoDeposit.itemId) return "Beira da lava do vulcão, depois da erupção";
             switch (id)
             {
                 case "madeira": return "Derrube árvores";

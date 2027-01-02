@@ -54,6 +54,8 @@ namespace Ilhado
             new Tone { fog = new Color(0.75f, 0.8f, 0.83f), density = 0.032f, sun = 0.3f, sunTint = new Color(1f, 0.98f, 0.94f), shadow = 0.4f, ambient = 0.92f, ambientTint = new Color(1f, 1f, 1.02f), grey = 0.6f, low = new Color(0.75f, 0.8f, 0.83f), high = new Color(0.8f, 0.84f, 0.87f), clouds = 0.4f, dark = 0.94f, bright = 0.9f, haze = 42f, exposure = -0.04f, contrast = -4f, saturation = -14f, temperature = -3f }
         };
 
+        static readonly Tone ashTone = new Tone { fog = new Color(0.4f, 0.34f, 0.31f), density = 0.0022f, sun = 0.3f, sunTint = new Color(1f, 0.72f, 0.5f), shadow = 0.5f, ambient = 0.62f, ambientTint = new Color(1.06f, 0.94f, 0.88f), grey = 0.6f, low = new Color(0.55f, 0.4f, 0.32f), high = new Color(0.17f, 0.145f, 0.145f), clouds = 1f, dark = 0.5f, bright = 0.45f, haze = 7f, exposure = 0f, contrast = 6f, saturation = -10f, temperature = 7f };
+
         public static readonly Tone[] tornadoTones =
         {
             new Tone { fog = new Color(0.5f, 0.57f, 0.5f), density = 0.0009f, sun = 0.24f, sunTint = new Color(0.9f, 1f, 0.86f), shadow = 0.55f, ambient = 0.66f, ambientTint = new Color(0.9f, 1.02f, 0.92f), grey = 0.55f, low = new Color(0.68f, 0.74f, 0.6f), high = new Color(0.17f, 0.205f, 0.2f), clouds = 1f, dark = 0.52f, bright = 0.42f, haze = 5f, exposure = 0f, contrast = 7f, saturation = -8f, temperature = -3f },
@@ -94,7 +96,7 @@ namespace Ilhado
             Rest();
         }
 
-        public static Tone ToneOf(WeatherKind which) => CavernSky.active ? which == WeatherKind.Clear ? tones[0] : hollowMist : which == WeatherKind.Tornado ? tornadoTones[Game.terrain != null ? Mathf.Clamp((int)Game.terrain.biome, 0, tornadoTones.Length - 1) : 0] : tones[Mathf.Clamp((int)which, 0, tones.Length - 1)];
+        public static Tone ToneOf(WeatherKind which) => CavernSky.active ? which == WeatherKind.Clear ? tones[0] : hollowMist : which == WeatherKind.Eruption ? ashTone : which == WeatherKind.Tornado ? tornadoTones[Game.terrain != null ? Mathf.Clamp((int)Game.terrain.biome, 0, tornadoTones.Length - 1) : 0] : tones[Mathf.Clamp((int)which, 0, tones.Length - 1)];
 
         static void Rest()
         {
@@ -144,7 +146,8 @@ namespace Ilhado
             float shade = Mathf.Max(cover, thick);
             Color spark = Scaled(flashTint, flash);
             float inside = (1f - cycle.indoor * 0.82f) * (1f - cycle.caveDarkness);
-            Color fog = Color.Lerp(horizon, Scaled(tone.fog.linear, level), veil) + Scaled(spark, 0.2f);
+            Color blaze = kind == WeatherKind.Eruption ? Blaze() : Color.clear;
+            Color fog = Color.Lerp(horizon, Scaled(tone.fog.linear, level), veil) + Scaled(spark, 0.2f) + Scaled(blaze, 0.35f);
             fog.a = 1f;
             RenderSettings.fogColor = fog.gamma;
             float calm = density;
@@ -153,12 +156,12 @@ namespace Ilhado
             RenderSettings.fogDensity = Mathf.Sqrt(Mathf.Lerp(density * density, calm * calm, roofed));
             float held = roofed * (density * density - calm * calm);
             Color skySpark = Scaled(spark, 0.12f);
-            RenderSettings.ambientSkyColor = Grade(RenderSettings.ambientSkyColor, tone, shade, Scaled(spark, 0.5f * inside));
-            RenderSettings.ambientEquatorColor = Grade(RenderSettings.ambientEquatorColor, tone, shade, Scaled(spark, 0.34f * inside));
-            RenderSettings.ambientGroundColor = Grade(RenderSettings.ambientGroundColor, tone, shade, Scaled(spark, 0.16f * inside));
+            RenderSettings.ambientSkyColor = Grade(RenderSettings.ambientSkyColor, tone, shade, Scaled(spark, 0.5f * inside) + Scaled(blaze, 0.55f * inside));
+            RenderSettings.ambientEquatorColor = Grade(RenderSettings.ambientEquatorColor, tone, shade, Scaled(spark, 0.34f * inside) + Scaled(blaze, 0.95f * inside));
+            RenderSettings.ambientGroundColor = Grade(RenderSettings.ambientGroundColor, tone, shade, Scaled(spark, 0.16f * inside) + Scaled(blaze, 0.3f * inside));
             Light(cycle.sun, tone, shade);
-            Color low = Color.Lerp(horizon, Scaled(tone.low.linear, level), Mathf.Max(cover, thick)) + skySpark;
-            Color high = Scaled(tone.high.linear, level) + skySpark;
+            Color low = Color.Lerp(horizon, Scaled(tone.low.linear, level), Mathf.Max(cover, thick)) + skySpark + Scaled(blaze, 1.1f);
+            Color high = Scaled(tone.high.linear, level) + skySpark + Scaled(blaze, 0.4f);
             Shader.SetGlobalVector(lowId, new Vector4(low.r, low.g, low.b, cover));
             Shader.SetGlobalVector(highId, new Vector4(high.r, high.g, high.b, tone.clouds));
             Shader.SetGlobalVector(toneId, new Vector4(tone.dark, tone.bright, tone.haze, rainbow));
@@ -167,6 +170,13 @@ namespace Ilhado
             Shader.SetGlobalVector(flashId, new Vector4(way.x, way.y, way.z, flash));
             Shader.SetGlobalVector(airId, new Vector4(held, Billows(kind) * thick, density, GraphicsOptions.effectScale < 0.6f ? 5f : 9f));
             Shader.SetGlobalVector(airTintId, new Vector4(fog.r, fog.g, fog.b, kind == WeatherKind.Fog ? 0.55f : 1f));
+        }
+
+        static Color Blaze()
+        {
+            float power = Mathf.Max(Volcano.fury, 0.45f * Volcano.lake * (1f - Volcano.cool)) * Mathf.Lerp(0.3f, 1f, night) * Mathf.Lerp(0.3f, 1f, Volcano.Ash(eye));
+            power *= 0.86f + 0.14f * Mathf.PerlinNoise(Volcano.age * 1.6f, 4f);
+            return new Color(0.062f * power, 0.0165f * power, 0.004f * power, 0f);
         }
 
         static float Billows(WeatherKind which)
@@ -179,6 +189,7 @@ namespace Ilhado
                 case WeatherKind.Storm: return 0.55f;
                 case WeatherKind.Snow: return 0.35f;
                 case WeatherKind.Rain: return 0.4f;
+                case WeatherKind.Eruption: return 0.2f + 0.7f * Volcano.Ash(eye);
                 case WeatherKind.Tornado: return 0.25f + 1.5f * Tornado.Grip(eye);
                 default: return 0f;
             }

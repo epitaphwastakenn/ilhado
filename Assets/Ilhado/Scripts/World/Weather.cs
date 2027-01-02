@@ -13,7 +13,8 @@ namespace Ilhado
         Sandstorm,
         Heat,
         Fog,
-        Tornado
+        Tornado,
+        Eruption
     }
 
     [NoAutoStaticsCleanup]

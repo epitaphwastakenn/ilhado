@@ -45,6 +45,7 @@ namespace Ilhado
         bool hearthsKnown;
         WeatherView view;
         GameObject whirl;
+        GameObject mountain;
 
         public static WeatherSystem instance { get; private set; }
         public static event Action<WeatherKind> begun;
@@ -87,6 +88,7 @@ namespace Ilhado
                 instance = null;
                 Weather.Clear();
                 Tornado.Clear();
+                Volcano.Clear();
                 WeatherLook.Clear();
             }
             shelters.Clear();
@@ -97,6 +99,8 @@ namespace Ilhado
             view = null;
             if (whirl != null) Destroy(whirl);
             whirl = null;
+            if (mountain != null) Destroy(mountain);
+            mountain = null;
         }
 
         void OnWorldReady()
@@ -108,6 +112,8 @@ namespace Ilhado
             view = Instantiate(library.view).GetComponent<WeatherView>();
             view.Begin(this);
             if (library.tornado != null && whirl == null) whirl = Instantiate(library.tornado);
+            VolcanoLibrary volcano = VolcanoLibrary.instance;
+            if (volcano != null && volcano.view != null && mountain == null && canErupt) mountain = Instantiate(volcano.view);
         }
 
         void Update()
@@ -118,6 +124,7 @@ namespace Ilhado
             if (IsServer) Direct(time);
             Apply(dt);
             TickTornado(dt);
+            TickVolcano(dt);
             if (IsServer)
             {
                 TrackShelter(dt);
@@ -151,9 +158,10 @@ namespace Ilhado
             if (time < nextAt || !AnyoneHome()) return;
             bool mild = world.day.Value <= 1;
             bool sunny = !world.isNight && world.timeUntilPhaseChange > 110f;
-            WeatherKind kind = WeatherPlan.Pick(Game.terrain.biome, last, mild, sunny, Random.value);
+            WeatherKind kind = !mild && last != WeatherKind.Eruption && Random.value < VolcanoPlan.chance && canErupt ? WeatherKind.Eruption : WeatherPlan.Pick(Game.terrain.biome, last, mild, sunny, Random.value);
             float duration = Random.Range(durationMin, durationMax);
             if (kind == WeatherKind.Tornado) duration = Random.Range(170f, 215f);
+            if (kind == WeatherKind.Eruption) duration = Random.Range(VolcanoPlan.shortest, VolcanoPlan.longest);
             if (kind == WeatherKind.Heat) duration = Mathf.Min(duration, Mathf.Max(100f, world.timeUntilPhaseChange - 30f));
             ServerBegin(kind, WeatherPlan.Of(kind).severe ? Random.Range(0.8f, 1f) : Random.Range(0.7f, 1f), duration, Random.Range(0f, 360f));
         }
@@ -180,7 +188,7 @@ namespace Ilhado
         public void ServerBegin(WeatherKind kind, float power, float duration, float heading)
         {
             if (Game.terrain != null && Game.terrain.hasCeiling && kind != WeatherKind.Clear && kind != WeatherKind.Fog) kind = WeatherKind.Fog;
-            if (!IsServer || !IsSpawned) return;
+            if (!IsServer || !IsSpawned || kind == WeatherKind.Eruption && !canErupt) return;
             restored = true;
             if (kind == WeatherKind.Clear)
             {
@@ -190,6 +198,7 @@ namespace Ilhado
             if (BossAlive()) power = Mathf.Min(power, bossStrength);
             last = kind;
             double start = clock;
+            if (kind == WeatherKind.Eruption) mined.Value = 0;
             if (kind == WeatherKind.Tornado)
             {
                 TornadoNow plan = PlanTornado(duration, out duration);
@@ -392,8 +401,8 @@ namespace Ilhado
             begun?.Invoke(now.Value.kind);
             if (age > 8f || Game.localPlayer == null) return;
             WeatherTraits traits = WeatherPlan.Of(now.Value.kind);
-            GameEvents.Notify(traits.warning, now.Value.kind == WeatherKind.Tornado ? UiTheme.bad : traits.severe ? UiTheme.accent : UiTheme.info);
-            if (now.Value.kind == WeatherKind.Tornado) SoundAlarm();
+            GameEvents.Notify(traits.warning, now.Value.kind == WeatherKind.Tornado || now.Value.kind == WeatherKind.Eruption ? UiTheme.bad : traits.severe ? UiTheme.accent : UiTheme.info);
+            if (now.Value.kind == WeatherKind.Tornado || now.Value.kind == WeatherKind.Eruption) SoundAlarm();
         }
 
         void OnCapturing(WorldSave save)
@@ -402,7 +411,7 @@ namespace Ilhado
             WeatherNow current = now.Value;
             bool live = isLive;
             var state = new WeatherSave { last = (int)last, next = nextAt > 0.0 ? Mathf.Max(0f, (float)(nextAt - clock)) : -1f };
-            if (live)
+            if (live || Erupting(current))
             {
                 state.kind = (int)current.kind;
                 state.elapsed = age;
@@ -410,6 +419,7 @@ namespace Ilhado
                 state.strength = current.strength;
                 state.heading = current.heading;
                 if (current.kind == WeatherKind.Tornado) SaveRoute(state);
+                if (current.kind == WeatherKind.Eruption) state.mined = mined.Value;
             }
             save.weatherState = JsonUtility.ToJson(state);
         }
@@ -437,7 +447,9 @@ namespace Ilhado
             last = Known(state.last);
             nextAt = time + (state.next >= 0f ? Mathf.Clamp(state.next, 20f, gapMax + durationMax + WeatherPlan.tail) : Random.Range(gapMin, gapMax));
             WeatherKind kind = Known(state.kind);
-            if (kind == WeatherKind.Clear || WeatherPlan.Over(state.elapsed, state.duration)) return;
+            bool cooling = kind == WeatherKind.Eruption && state.elapsed < state.duration + VolcanoPlan.linger;
+            if (kind == WeatherKind.Clear || WeatherPlan.Over(state.elapsed, state.duration) && !cooling) return;
+            if (kind == WeatherKind.Eruption) mined.Value = state.mined;
             double start = time - Mathf.Max(0f, state.elapsed);
             if (kind == WeatherKind.Tornado)
             {
@@ -449,6 +461,6 @@ namespace Ilhado
             shownStrength = now.Value.strength;
         }
 
-        static WeatherKind Known(int value) => value > 0 && value <= (int)WeatherKind.Tornado ? (WeatherKind)value : WeatherKind.Clear;
+        static WeatherKind Known(int value) => value > 0 && value <= (int)WeatherKind.Eruption ? (WeatherKind)value : WeatherKind.Clear;
     }
 }
