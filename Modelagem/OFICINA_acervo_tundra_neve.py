@@ -2,6 +2,7 @@ from OFICINA_acervo_forma_casa import *
 from OFICINA_acervo_forma_lazer import *
 from ABISMO_base import aguas_feitas, ruido
 import OFICINA_corpo
+from OFICINA_corpo import estilo
 import numpy as np
 
 __all__ = ['neva', 'neve_telhados', 'neve_muros', 'neve_guardas', 'neve_peitoris', 'neve_topo', 'neve_em', 'monte_neve', 'beira_neve', 'pingentes', 'lombada', 'bolo_neve', 'gelinho', 'marca_limpa']
@@ -403,6 +404,7 @@ def neve_muros(o, alto=0.15, largo=1.1, aguas=(), semente=1, corpos=None):
             tapado |= cheio
             if not m.any(): continue
             acima = S[:, :, j + 1] if j + 1 < S.shape[2] else np.zeros(m.shape, int)
+            m &= acima != -999
             for v in {int(q) for q in np.unique(acima[m])}:
                 if v < 0 and v != -999:
                     s = c.salas_id(-v) if -v <= len(c.salas) else None
@@ -425,7 +427,7 @@ def neve_muros(o, alto=0.15, largo=1.1, aguas=(), semente=1, corpos=None):
                     ps, qs = ((a0 + e, (r0 + r1) / 2), (a1 - e, (r0 + r1) / 2)) if w >= d else (((a0 + a1) / 2, r0 + e), ((a0 + a1) / 2, r1 - e))
                     pts = [(ps[0] + (qs[0] - ps[0]) * i / n, y, ps[1] + (qs[1] - ps[1]) * i / n) for i in range(n + 1)]
                 if c.obra.terreno(*c.mundo(*pts[len(pts) // 2])[::2]) > c.y0 + y - 0.25: continue
-                for t in trechos_livres(o, [c.mundo(*q) for q in pts], aguas): lombada(b, t, larg, alto, semente, passo=0.6)
+                for t in trechos_livres(o, [c.mundo(*q) for q in pts], () if y < 1.2 and larg < 0.4 else aguas): lombada(b, t, larg, min(alto, larg * 0.75), semente, passo=0.6, abas=min(0.03, larg * 0.1))
 
 
 def neve_guardas(o, alto=0.07, aguas=(), semente=1):
@@ -445,6 +447,10 @@ def neve_peitoris(o, alto=0.09, semente=1, chance=0.85):
     for c in o.corpos:
         b = bloco('neve_muro_' + c.nome)
         for f in c.furadas:
+            if f['para'] == 'fora' and f['tipo'] == 'porta' and estilo(c.faixa_de(f)).get('verga_neve'):
+                x, z, yaw = f['frente']
+                w = f['w'] / 2 + f.get('larg', 0.24) * 1.5 - 0.06
+                with b.frame(c.x, c.y0, c.z, c.yaw), b.frame(x, f['hi'] + 0.35, z, yaw): lombada(b, [(-w, 0, f['t'] / 2 + 0.05), (0, 0, f['t'] / 2 + 0.05), (w, 0, f['t'] / 2 + 0.05)], 0.1, 0.09, semente, 'd', abas=0.004, passo=0.4)
             if f['para'] != 'fora' or f['passagem'] or not f['tipo'].startswith('janela') or f['w'] < 0.6: continue
             x, z, yaw = f['frente']
             if random.Random(round(x * 13 + z * 7 + f['lo'])).random() > chance: continue

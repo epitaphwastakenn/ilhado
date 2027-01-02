@@ -1,5 +1,5 @@
 from OFICINA_corpo import estilos, pisos, cor_piso, borda_piso, cores_guarda, estilo
-from ABISMO_base import pedras_da_parede, ruido
+from ABISMO_base import ruido
 from OFICINA_acervo_tundra_neve import solta
 import math, random
 from mathutils import Vector
@@ -67,26 +67,6 @@ def desenha_tabuado(k, u0, u1, y0, y1, livre, e, rng, lugar):
         if viva:
             p, q = sorted((u + s * 0.05, u - s * 0.13))
             k.tijolo(p, y0, 0, q, y1, 0.05, e['quina_cor'], sem='t')
-
-
-def neve_na_junta(k, u0, u1, y0, y1, livre, e, rng, lugar):
-    if not lugar[4]: return
-    for lo, hi, linha in pedras_da_parede(k, u0, u1, y0, y1, 0, 1, e['camada']):
-        if lo < y0 or lo > y1 - 0.1: continue
-        vagos = livre(lo - 0.02, lo + 0.1)
-        for p, q in linha:
-            if rng.random() > e.get('neve', 0.32): continue
-            a, c = next(((max(p, x0), min(q, x1)) for x0, x1 in vagos if min(q, x1) - max(p, x0) > 0.3), (0, 0))
-            if c - a < 0.3: continue
-            a, c = max(u0 + 0.25, a + (c - a) * rng.uniform(0.02, 0.2)), min(u1 - 0.25, c - (c - a) * rng.uniform(0.02, 0.2))
-            if c - a < 0.2: continue
-            forca, verts = rng.uniform(0.7, 1.2), []
-            for i in range(6):
-                t = i / 5
-                f = max(0.05, math.sin(math.pi * t) ** 0.45 * forca)
-                u = a + (c - a) * t
-                verts += [(u, lo - 0.02 * f, 0.0), (u, lo + 0.012 * f, 0.09 * f), (u, lo + 0.04 * f, 0.06 * f), (u, lo + 0.055 * f, 0.0)]
-            solta(k, k.m, verts, [(i * 4 + j, i * 4 + 4 + j, i * 4 + 5 + j, i * 4 + 1 + j) for i in range(5) for j in range(3)], 'Snow')
 
 
 def vagas(livre, v0, v1, larg, folga=0.0):
@@ -228,8 +208,8 @@ estilosDoFrio = {
     'tora_escura': dict(madeira, base='RootDark', tons=('RoofShingle',), toras=('RoofShingle', 'RoofShingleDark', 'WoodDark'), desenho=desenha_tora, folga_vao=0.14, moldura='LogLight')}
 for nome, base, tabuas, mata, quina in (('vermelha', 'TimberRedDark', ('TimberRed', 'TimberRed', 'HullRed'), 'TimberRed', 'PlasterWhite'), ('amarela', 'PlasterOchre', ('PlasterOchre', 'PlasterOchre', 'BlossomYellowDark'), 'PlasterOchre', 'PlasterWhite'), ('branca', 'PlasterCream', ('PlasterWhite', 'PlasterWhite', 'PlasterCream'), 'PlasterWhite', 'WoodDark'), ('azul', 'RoofBlue', ('RoofBlue', 'RoofBlue', 'BossReserved05'), 'RoofBlue', 'PlasterWhite'), ('verde', 'PaintGreen', ('PaintGreen', 'PaintGreen', 'RoofGreen'), 'PaintGreen', 'PlasterWhite'), ('escura', 'RootDark', ('RoofShingleDark', 'WoodDark', 'RoofShingleDark'), 'RootDark', 'WoodDark')):
     estilosDoFrio['tabua_' + nome] = dict(madeira, base=base, tons=tabuas, tabuas=tabuas, mata=mata, quina_cor=quina, moldura=quina, desenho=desenha_tabuado, folga_vao=0.13)
-estilosDoFrio['pedra_neve'] = dict(estilos['castelo'], desenho=neve_na_junta, camada='cantaria', quina=True)
-estilosDoFrio['pedra_escura_neve'] = dict(estilos['fundacao'], desenho=neve_na_junta, camada='pedrona', quina=True)
+estilosDoFrio['pedra_neve'] = dict(estilos['castelo'], verga_neve=True)
+estilosDoFrio['pedra_escura_neve'] = dict(estilos['fundacao'], verga_neve=True)
 nobre = dict(topo='WoodDark', moldura='WoodDark', vao='WoodDark', fiada=0.5, pedra=(1.0, 2.0), tinta=0.0, relevo=0.0, alto=0.02, raros=('WoodDark',), pe='RootDark', almofada='WoodDark', folga_vao=0.2)
 estilosDoFrio['nogueira'] = dict(nobre, base='RoofShingleDark', tons=('WoodDark',), desenho=desenha_nogueira)
 estilosDoFrio['vinho'] = dict(nobre, base='BossReserved04', tons=('BossReserved04',), flor='Blood', desenho=desenha_vinho, baixo=('RoofShingleDark', 1.05))
