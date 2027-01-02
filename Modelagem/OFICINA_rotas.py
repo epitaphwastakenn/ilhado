@@ -107,6 +107,7 @@ class Rotas:
             if pe is None or topo is None: faltam.append((nome + (' pe' if pe is None else ' topo'), e['pe'] if pe is None else e['topo']))
             else: lista.append((nome, pe, topo))
         for s in self.m.info['salas']:
+            if s.get('oca'): continue
             r = max(0.8, (s['raio'] or min(s['w'], s['d']) / 2) * 0.8)
             q = self.perto(s['centro'], r, 0.4)
             if q is None: faltam.append(('sala ' + s['nome'], s['centro']))

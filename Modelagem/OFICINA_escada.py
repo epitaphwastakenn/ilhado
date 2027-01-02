@@ -439,7 +439,7 @@ class Lances:
                 caixa(y - 0.12, y, 0.06, q['trim'])
             a, c = self.M(s0, t0, 0), self.M(s1, t1, 0)
             self.c.colunas.append(dict(x0=min(a[0], c[0]), x1=max(a[0], c[0]), z0=min(a[2], c[2]), z1=max(a[2], c[2]), y0=self.y0, y1=alto, segue=e['segue']))
-        if not self.solto: return
+        if not self.solto or self.c.op.get('sem_arcos'): return
         L, w, v = self.L1, e['pilar'], self.v
         la = lambda s: e['y0'] + r + s / self.p * r
         lc = lambda s: self.ym + r + (L - s) / self.p * r

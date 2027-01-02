@@ -370,7 +370,7 @@ class Corpo:
                         alto = y1 if segue else y1 + 1.12 if i == 0 else ym + 1.12 if i == partes else linha(s0) + 1.12
                         nasce = (y1 + r if i == 0 and linha is la else ym if i == partes else linha(s0)) - 1.31
                         e['pilares'].append(((s0, s1, *faixa), alto, nasce))
-                        self.finais.append((cx(s0, s1, *faixa, y0, alto), self.tag('cor', 'CastleStone')))
+                        self.finais.append((cx(s0, s1, *faixa, y0, alto), self.tag('cor', self.op.get('cor_pilar', 'CastleStone'))))
             elif segue: self.finais.append((cx(ini, L1, *esp, y0, y1), self.tag('muro', 'dentro')))
             else:
                 self.finais.append((cx(ini, L1, *esp, y0, ym), self.tag('muro', 'dentro')))
