@@ -85,6 +85,14 @@ def perto(p, seeds):
     return np.array([f[1] for f in found], int), np.array([f[2] for f in found])
 
 
+def celulas(p, seeds):
+    tree = KDTree(len(seeds))
+    for i, s in enumerate(seeds): tree.insert(s, i)
+    tree.balance()
+    found = [tree.find_n(q, 2) for q in p]
+    return np.array([f[0][1] for f in found], int), np.array([f[1][2] - f[0][2] for f in found])
+
+
 class Tinta(Studio):
     def unwrap(self, margin, angle=62):
         keep = [q['points'] for q in self.parts]
@@ -109,7 +117,7 @@ class Bicho(Fera):
             self.bone('perna%sE' % tag, flip(top), parent, True)
             self.bone('canela%sE' % tag, flip(mid), 'perna%sE' % tag, True)
             self.bone('pata%sE' % tag, flip(low), 'canela%sE' % tag, True)
-            for s, e in lados: self.leg(tag + e, 'perna%s%s' % (tag, e), 'canela%s%s' % (tag, e), 'pata%s%s' % (tag, e), (s * sole[0], sole[1], sole[2]), pole)
+            for s, e in lados: self.leg(tag + e, 'perna%s%s' % (tag, e), 'canela%s%s' % (tag, e), 'pata%s%s' % (tag, e), (s * sole[0], sole[1], sole[2]), None if pole is None else (s * pole[0], pole[1], pole[2]))
         return self
 
     def massa(self, voxel=0.008, soft=0.03, tone='White'):
@@ -131,10 +139,11 @@ class Bicho(Fera):
         for side in (1, -1) if both else (1,):
             e = 'D' if side > 0 else 'E'
             c, d = vec(center[0] * side, center[1], center[2]), unit(vec(look[0] * side, look[1], look[2]))
+            b = bone if side > 0 else other(bone)
             r = np.cross(up, d)
             r = unit(r)
             u = np.cross(d, r)
-            ball = Pile().sphere(c, radius, 'White', bone, np.stack([r, d, -u], axis=1), 9, 14)
+            ball = Pile().sphere(c, radius, 'White', b, np.stack([r, d, -u], axis=1), 9, 14)
 
             def tone(p, n, c=c, d=d, r=r, u=u):
                 q = unit(p - c)
@@ -153,7 +162,7 @@ class Bicho(Fera):
             self.layer(ball, tone, 3.2, 0.35)
             if lid is None: continue
             name = 'palpebra' + e
-            self.bone(name, c, bone)
+            self.bone(name, c, b)
             pole = unit(about(r, -open_) @ d - r * side * brava)
             cap = Pile().sphere(c, radius * 1.13, 'White', name, facing(np.cross(r, pole), pole), 6, 14, False, 0.0, 0.5, 0.1)
             self.layer(cap, (lambda p, n, lid=lid: flat(p, lid) * (0.85 + 0.3 * grain(p, 300, 2))[:, None]), 2.0, 0.4)
@@ -267,6 +276,23 @@ class Bicho(Fera):
         low = min(q[0][:, 1].min() for q in self.monta(pose)) if lift is None else -lift
         out.move = out.move + vec(0, -low - (deep if lift is None else 0), 0)
         return out
+
+    def frames(self, pose):
+        out, local = super().frames(pose)
+        if not getattr(pose, 'giro', 0): return out, local
+        spin = euler(0, pose.giro, 0)
+        local[self.root] = spin @ local[self.root]
+        return {name: (spin @ turn, spin @ base) for name, (turn, base) in out.items()}, local
+
+    def firma(self, poses, deep=0.01):
+        out = []
+        for pose in poses:
+            low = min(q[0][:, 1].min() for q in self.monta(pose))
+            out.append(self.chao(pose, 0, -low - deep) if low < -deep else pose)
+        return out
+
+    def clip(self, name, seconds, poses, loop=False, stride=0.0):
+        return super().clip(name, seconds, self.firma(poses) if name == 'morrer' else poses, loop, stride)
 
     def deita(self, poses, deep=0.004):
         low = min(min(q[0][:, 1].min() for q in self.monta(p)) for p in poses[::3])
@@ -384,3 +410,11 @@ def piscada(f, t, when=(0.3, 0.72), wide=0.035, closed=0.0):
 
 def esfinge(front=0.26, back=0.14, roll=-66, wide=0.01, slide=0.0):
     return dict(feet=dict(FE=(-wide, 0.0, front), FD=(wide, 0.0, front - 0.02), TE=(-wide * 2, 0.0, back), TD=(wide * 2, 0.0, back)), pitch=dict(FE=0, FD=0, TE=roll, TD=roll))
+
+
+def ponta(pile, base, tip, radius, bone, sides=4, flat=1.0, up=(0, 0, 1)):
+    base, tip = vec(*base), vec(*tip)
+    frame = facing(tip - base, up)
+    ring = [base + frame[:, 0] * math.cos(a) * radius * flat + frame[:, 1] * math.sin(a) * radius for a in (math.tau * (i + 0.5) / sides for i in range(sides))]
+    faces = [(i, (i + 1) % sides, sides) for i in range(sides)] + [(0, i + 1, i) for i in range(1, sides - 1)]
+    return pile.raw(ring + [tip], faces, 'White', bone, 50)
