@@ -2,6 +2,7 @@ from LUGAR_ilha_naval_kit import *
 from LUGAR_mer_kit import lampadaFora
 import LUGAR_ilha_naval_kit as naval_
 from OFICINA_acervo_tundra_neve import neve_peitoris
+from LUGAR_tundra_coisa import apoiaPoco, broca, coisa
 from OFICINA_chao import Chao, pisosDeChao
 from OFICINA_rocha import escava, onda, suave
 from OFICINA_natureza import manchado
@@ -551,8 +552,8 @@ def perfuracao(o):
     c.abre('poco_2', 'camara', 'l', -8.5, 1.7, 2.6, **passa)
     c.abre('poco_1', 'galeria', 'o', -8.5, 1.7, 2.6, **passa)
     c.porta('poco_2', 'esconderijo', 'o', -8.5, 1.4, 2.5, folha='ferro', cor='Hazard', cor_dentro=aco)
-    c.solido(28.0, 33.8, -23.5, -20.4, fundoY - 0.3, fundoY + 7.4, 'GlacierIce')
-    c.vazio(28.6, 33.2, -23.0, -20.4, fundoY + 0.9, fundoY + 6.6, k)
+    c.solido(27.2, 35.6, -23.8, -20.4, fundoY - 0.3, fundoY + 7.5, 'IceDark')
+    c.vazio(27.6, 35.2, -23.4, -20.4, fundoY, fundoY + 7.2, k)
     c.abre('salao', 'fora', 's', 18.0, 5.0, 3.4, **passa)
     c.porta('salao', 'fora', 'o', -12.0, 1.6, 2.5, folha='ferro', cor='HullRed', cor_dentro=claro_)
     c.abre('varanda', 'fora', 'n', 22.0, 1.8, 2.45, **passa)
@@ -597,18 +598,21 @@ def perfuracao(o):
     g.saque(14.6, -11.6, 'Camp')
     g.poe('te_hastes', 16.6, -6.9, 0)
     g.posto(18.8, -11.6, 90, 'bicho', 10)
-    k.poe('torre_luz', 28.9, -11.6, 200, livre='refletor virado para a parede de gelo', alcance=12, forca=3.0)
-    k.poe('te_treno', 31.4, -14.4, 200)
-    k.poe('cavalete', 29.4, -18.6, 0)
-    k.poe('cavalete', 31.6, -18.7, 8)
-    k.luz(31, 3.0, -15.5, 'LumeWhite', 13, 2.0)
-    k.luz(31, 2.0, -21.6, 'LumeCyan', 7, 2.6)
-    k.luz(31, 5.2, -21.6, 'LumeBlue', 7, 2.0)
-    k.caixa_saque('arsenal', 'o', -16.4)
-    k.saque(33.0, -19.0, 'Pharmacy')
-    k.saque(29.0, -13.8, 'Tools')
-    k.posto(31.0, -16.6, 0, 'bicho', 12)
-    k.posto(29.6, -10.6, 0, 'bicho', 12)
+    k.poe('torre_luz', 31.8, -15.7, 176, livre='refletor virado para a parede de gelo', alcance=13, forca=3.0)
+    k.poe('refletor', 28.5, -17.2, 160)
+    k.poe('refletor', 31.9, -17.6, 190)
+    k.poe('te_andaime', 32.75, -19.3, 0, livre='andaime encostado na parede de gelo irregular')
+    k.poe('te_cadeira_caida', 30.0, -16.9, 0)
+    k.poe('gerador', 32.6, -13.0, -90)
+    k.poe('te_treno', 29.3, -12.3, 200)
+    k.poe('cavalete', 28.9, -18.7, -6)
+    k.poe('cavalete', 30.95, -18.45, 9)
+    k.luz(31, 3.2, -15.5, 'LumeWhite', 13, 1.7)
+    k.caixa_saque('arsenal', 'o', -14.8)
+    k.saque(30.4, -17.7, 'Pharmacy')
+    k.saque(31.4, -11.4, 'Tools')
+    k.posto(30.3, -15.2, 0, 'bicho', 12)
+    k.posto(31.6, -9.9, 0, 'bicho', 12)
     h.poe('mato_catre', 14.0, -18.8, 90)
     h.poe('mato_catre', 14.0, -16.2, 90)
     t = h.poe('com_mesa_bar', 17.6, -17.6)
@@ -627,13 +631,14 @@ def perfuracao(o):
     h.saque(14.0, -14.2, 'Military')
     tons = dict(tons=gelos, solo=('SnowMid', 'GlacierIce'), brita_=0.25, bocas=False)
     escava(o, g, (1.7, 1.3), 1.1, 0.24, 0.16, 0.8, **tons)
-    escava(o, k, (2.0, 1.8), 1.2, 0.24, 0.18, 0.85, livres=[(28.3, 33.5, fundoY + 0.6, fundoY + 6.9, -21, -20.2), (27.5, 35.3, meioY - 0.5, meioY + 2.7, -10.6, -7.1), (33.0, 35.3, fundoY, fundoY + 2.5, -19.4, -16.4)], sobe=7.0, **tons)
+    escava(o, k, (2.0, 1.8), 1.2, 0.24, 0.18, 0.85, livres=[(27.5, 35.3, meioY - 0.5, meioY + 2.7, -10.6, -7.1), (33.0, 35.3, fundoY, fundoY + 2.5, -18.6, -16.4)], sobe=7.0, **tons)
     escava(o, h, (1.7, 1.3), 1.1, 0.24, 0.16, 0.8, **tons)
-    o.depois += [lambda: cascoDaSonda(c), lambda: torreDaSonda(o), aCoisa]
+    o.depois += [lambda: cascoDaSonda(c), lambda: torreDaSonda(o), lambda: coisa(fundoY), lambda: apoiaPoco(meioY, fundoY), lambda: broca(c, m, 'sonda_poco_1'), lambda: broca(c, f, 'sonda_poco_2')]
+    for dx, dy in ((-0.95, 0.08), (-0.86, -0.46), (-0.42, -0.86), (0.16, -0.82)): o.ponta_livre(33.2 + dx, fundoY + 2.6 + dy, -20.58)
     for u in c.salas.values():
         if u.y > -0.5 or u.nome == 'mirador': continue
         a, d, e, w = u.caixa
-        if u.nome == 'camara': e = -23.0
+        if u.nome == 'camara': e = -23.4
         o.cova((a + d) / 2, (e + w) / 2, (d - a) / 2 + 0.95, (w - e) / 2 + 0.95, -40.0, 0.12)
         o.ponto(None, 'seco', u.nome, (a + d) / 2, -14, (e + w) / 2, 0, d - a + 1, 16, w - e + 1)
     confereCova(o, (8.5, 40.0, -28.2, 0.4))
@@ -728,69 +733,27 @@ def torreDaSonda(o):
     b.k.tube((cx_, fundoY + 0.03, furo), (cx_, fundoY + 0.24, furo), 0.62, 0.42, 16, aco)
     b.casco([(cx_ + math.cos(math.tau * q / 8) * 0.24, y, furo + math.sin(math.tau * q / 8) * 0.24) for q in range(8) for y in (fundoY, 4.9)])
     b.d.tube((cx_, y1 + 0.95, cz_ + 0.16), (28.6, 1.4, -16.9), 0.022, None, 5, 'Black')
-    for y in (meioY + 2.0, fundoY + 2.0):
-        for z in (-15.17,):
-            for x in (22.2, 24.0, 25.8): b.d.tube((x, y - 1.9, z), (x, y + 1.9, z), 0.05, None, 6, aco)
-        for x in (21.24, 26.76):
-            for z in (-14.2, -12.2, -10.4): b.d.tube((x, y - 1.9, z), (x, y + 1.9, z), 0.05, None, 6, aco)
 
 
-def aCoisa():
-    b = bloco('sonda_camara_gelo')
-    x0, x1, y0, y1, z = 28.6, 33.2, fundoY + 0.9, fundoY + 6.6, -20.42
-    vira(b.v, ((x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)), 'Glass', (0, 0, 1))
-    for p_, f_ in (((29.0, y0 + 0.5, -21.0), 2.2), ((32.6, y0 + 5.2, -20.9), 2.2), ((31.2, y0 + 3.3, -22.7), 3.0)): luz(b, *p_, 'LumeCyan', 6, f_)
-    b.solido(x0, y0, z - 0.1, x1, y1, z + 0.02)
-    cx_, rng = (x0 + x1) / 2, random.Random(5)
-    def borda_(t):
-        w, h = x1 - x0, y1 - y0
-        t = (t % 1.0) * 2 * (w + h)
-        return (x0 + t, y0, 0, 1) if t < w else (x1, y0 + t - w, -1, 0) if t < w + h else (x1 - (t - w - h), y1, 0, -1) if t < 2 * w + h else (x0, y1 - (t - 2 * w - h), 1, 0)
-    n = 34
-    for i in range(n):
-        x, y, dx, dy = borda_((i + 0.5) / n)
-        comp, larg = rng.uniform(0.35, 1.0), rng.uniform(0.34, 0.52)
-        lado = (-dy, dx)
-        base_ = [Vector((x - dx * 0.3 + lado[0] * larg * a, y - dy * 0.3 + lado[1] * larg * a, z + c)) for a, c in ((-1, -0.05), (-0.4, 0.3), (0.5, 0.26), (1, -0.05))]
-        ponta = Vector((x + dx * comp + lado[0] * rng.uniform(-0.2, 0.2), y + dy * comp, z + 0.05))
-        for a, c in zip(base_, base_[1:]): vira(b.k, (a, c, ponta), gelos[(i + (a.z > z)) % 3], (dx * 0.2, dy * 0.2, 1))
-        vira(b.k, (base_[0], base_[-1], ponta), 'IceDark', (0, 0, -1))
-        vira(b.k, base_, 'IceDark', (-dx, -dy, 0))
-    corpo_ = [Vector(q) for q in ((28.2, y0 + 5.4, -22.3), (29.4, y0 + 4.9, -21.9), (31.0, y0 + 4.9, -21.6), (32.2, y0 + 3.9, -21.55), (32.2, y0 + 2.5, -21.5), (31.2, y0 + 1.7, -21.35), (30.2, y0 + 1.55, -21.2))]
-    pts = [corpo_[0]]
-    for i in range(len(corpo_) - 1):
-        a, p, q, d = corpo_[max(0, i - 1)], corpo_[i], corpo_[i + 1], corpo_[min(len(corpo_) - 1, i + 2)]
-        for s in range(1, 6):
-            t = s / 5
-            pts.append(0.5 * (2 * p + (q - a) * t + (2 * a - 5 * p + 4 * q - d) * t * t + (3 * p - a - 3 * q + d) * t ** 3))
-    n = len(pts)
-    raio = lambda i: (0.98 - 0.62 * i / (n - 1)) * (1.0 + 0.07 * (i % 2))
-    tuboGrosso(b.k, pts, [raio(i) for i in range(n)], 12)
-    for i in range(3, n - 1, 2):
-        for s in (-0.55, 0.1):
-            f = Vector((0, 0, 1)) * math.cos(s) + Vector((0, 1, 0)) * math.sin(s)
-            b.g.blob(pts[i] + f * raio(i) * 0.97, raio(i) * 0.13, 'DeepGlow', 1, 0, i)
-    corte = pts[-1] + Vector((-0.12, 0, 0))
-    b.k.tube(corte + Vector((0.14, 0, 0)), corte, 0.37, None, 14, 'DeepMaw')
-    b.k.tube(corte + Vector((0.02, 0, 0)), corte + Vector((-0.02, 0, 0)), 0.17, None, 10, 'Bone')
-    with b.frame(29.4, y0, -20.36):
-        for a, c, e, d in ((-0.8, 0.8, 0.1, 0.16), (-0.8, 0.8, 1.94, 2.0), (-0.8, -0.74, 0.16, 1.94), (0.74, 0.8, 0.16, 1.94)): b.k.tijolo(a, e, -0.02, c, d, 0.05, 'Hazard')
+def duna(b, a, c, fora, semente, livres=(), alto=0.5, larg=1.5):
+    L, u = math.dist(a, c), Vector((c[0] - a[0], 0, c[1] - a[1])).normalized()
+    n, d = max(3, round(L / 0.8)), Vector((fora[0], 0, fora[1]))
+    linhas = []
+    for i in range(n + 1):
+        t = L * i / n
+        m = suave(min([1.0, t / 1.4, (L - t) / 1.4] + [max(0.0, abs(t - q) - w) / 1.3 for q, w in livres]))
+        h, w = alto * (0.5 + 0.9 * abs(onda((t, semente, 0), 0.35, 1.0)) + 0.25 * math.sin(t * 0.8 + semente)) * m, larg * (0.65 + 0.5 * math.sin(t * 0.55 + semente * 2) ** 2) * m
+        p = Vector((a[0], 0, a[1])) + u * t
+        linhas.append([p + d * (w * f - 0.05) + Vector((0, h * g - 0.05 + 0.06 * m * (1 - f), 0)) for f, g in ((0.0, 1.0), (0.22, 0.72), (0.52, 0.3), (1.0, 0.0))])
+        linhas[-1][-1].y = 0.03 if m < 0.05 else -0.04
+    for p, q in zip(linhas, linhas[1:]):
+        if max(p[0].y, q[0].y) < 0.04: continue
+        for i in range(3): vira(b.k, (p[i], q[i], q[i + 1], p[i + 1]), 'Snow', d * 0.5 + Vector((0, 1, 0)))
 
 
-def tuboGrosso(k, pts, raios, n):
-    aneis = []
-    for i, p in enumerate(pts):
-        d = (pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]).normalized()
-        u = d.cross(Vector((0, 0, 1))).normalized()
-        w = u.cross(d)
-        aneis.append([p + (u * math.cos(math.tau * q / n) + w * math.sin(math.tau * q / n)) * raios[i] for q in range(n)])
-    for i, (a, c) in enumerate(zip(aneis, aneis[1:])):
-        m = (pts[i] + pts[i + 1]) / 2
-        for q in range(n):
-            f = (a[q], a[(q + 1) % n], c[(q + 1) % n], c[q])
-            vira(k, f, 'DeepBlack' if (i + q) % 5 else 'DeepBlue', sum(f, Vector()) / 4 - m)
-    vira(k, aneis[0], 'DeepBlack', pts[0] - pts[1])
-    vira(k, aneis[-1], 'DeepBlack', pts[-1] - pts[-2])
+def aosPes():
+    b = bloco('neve_aos_pes')
+    for i, (a, c, fora, livres) in enumerate((((13.58, -20.4), (13.58, -3.6), (-1, 0), ((8.4, 1.3), (14.8, 1.1))), ((34.42, -3.6), (34.42, -20.4), (1, 0), ((4.4, 1.6),)), ((34.4, -20.42), (13.6, -20.42), (0, -1), ((16.4, 3.0),)), ((13.6, -3.58), (34.4, -3.58), (0, 1), ((12.4, 0.7),)), ((-56.42, -25.0), (-56.42, -8.6), (-1, 0), ((14.4, 1.0), (10.8, 0.6))), ((-56.4, -8.58), (-26.0, -8.58), (0, 1), ((11.4, 1.3), (5.4, 0.4), (18.4, 0.5))), ((-25.98, -8.6), (-25.98, -25.0), (1, 0), ((5.4, 1.3),)))): duna(b, a, c, fora, i * 1.7 + 1, livres)
 
 
 def hangar(o):
@@ -1057,12 +1020,12 @@ def estacao():
     for l in 'lo': sul.janela('tubo_s_0', l, 0.0, 0.9, 0.9, 1.15, tipo='janela_navio', cor=aco, cor_dentro=claro_)
     caminhos(o)
     fora(o)
-    o.depois += [pinturas, lambda: fachadas(o), lambda: neve_peitoris(o)]
+    o.depois += [pinturas, lambda: fachadas(o), aosPes, lambda: neve_peitoris(o)]
     sitio(o, 'nivelado', 95, 16)
     for x, z, w, d, cor in ((0, 16, 19, 17, 'JumpOrange'), (26, 12, 17, 17, 'EyeWhite'), (-26, 12, 17, 17, 'JumpOrange'), (-24, 34, 17, 11, 'EyeWhite'), (24, -12, 21, 17, 'LabTeal'), (-41, -17, 31, 17, 'JumpOrange')): o.ponto(None, 'marca', cor, x, 0, z, 0, w, 0, d)
     o.ponto(None, 'marca', 'EyeWhite', 25, 0, 34, 0, 14, 1, 14)
     o.ponto(None, 'marca', 'SnowShadow', 0, 0, pistaZ, 0, 2 * meiaPista, 0, 2 * meiaLargura)
-    o.vistas += [('chegada', (2, 1.8, 62), (0, 6, 20), 22), ('largo', (-9, 1.8, 46), (8, 6, 26), 18), ('sul', (-6, 1.8, -10), (0, 6, 12), 20), ('leste', (47, 1.8, 26), (24, 6, 10), 20), ('perfura', (44, 1.8, -32), (24, 8, -12), 22), ('hangar', (-30, 1.8, -38), (-46, 4, -18), 20), ('pista', (-72, 1.8, -48), (0, 4, -40), 30), ('embaixo', (-16, 1.7, 8), (0, 1.6, 18), 16), ('voo', (62, 42, 74), (0, 2, 4), 40), ('voo_sul', (-52, 40, -84), (0, 2, 0), 40), ('mesa', (6.4, 4.7, 9.2), (-4, 4.0, 12.5), 14), ('coisa', (31.0, fundoY + 1.7, -12.6), (31.0, fundoY + 3.4, -21), 12), ('bloco', (29.0, 4.7, 5.0), (31.8, 4.4, 7.6), 8), ('poco', (24.0, 1.7, -8.0), (24.0, 0.0, -13.0), 12), ('luneta', (28.6, 8.6, 38.0), (24.6, 9.0, 33.6), 10)]
+    o.vistas += [('chegada', (2, 1.8, 62), (0, 6, 20), 22), ('largo', (-9, 1.8, 46), (8, 6, 26), 18), ('sul', (-6, 1.8, -10), (0, 6, 12), 20), ('leste', (47, 1.8, 26), (24, 6, 10), 20), ('perfura', (44, 1.8, -32), (24, 8, -12), 22), ('hangar', (-30, 1.8, -38), (-46, 4, -18), 20), ('pista', (-72, 1.8, -48), (0, 4, -40), 30), ('embaixo', (-16, 1.7, 8), (0, 1.6, 18), 16), ('voo', (62, 42, 74), (0, 2, 4), 40), ('voo_sul', (-52, 40, -84), (0, 2, 0), 40), ('mesa', (6.4, 4.7, 9.2), (-4, 4.0, 12.5), 14), ('coisa_alto', (31.6, meioY + 1.7, -9.0), (31.0, fundoY + 2.6, -21), 14), ('coisa', (30.4, fundoY + 1.7, -14.6), (31.1, fundoY + 3.2, -21), 12), ('coisa_perto', (30.1, fundoY + 1.7, -18.0), (31.9, fundoY + 3.6, -21), 8), ('coisa_corte', (31.0, fundoY + 1.7, -17.6), (29.4, fundoY + 1.0, -21), 8), ('bloco', (29.0, 4.7, 5.0), (31.8, 4.4, 7.6), 8), ('poco', (24.0, 1.7, -8.0), (24.0, 0.0, -13.0), 12), ('luneta', (28.6, 8.6, 38.0), (24.6, 9.0, 33.6), 10)]
     o.saque_nas_salas({'nucleo/refeitorio': ('Kitchen', 5), 'nucleo/cozinha': ('Kitchen', 5), 'nucleo/vestibulo': ('Clothing', 4), 'nucleo/biblioteca': ('Office', 4), 'lab/lab': ('Pharmacy', 5), 'lab/exame': ('Office', 3), 'dormitorio/quarto_1': ('Bedroom', 4), 'dormitorio/quarto_2': ('Bedroom', 4), 'dormitorio/enfermaria': ('Pharmacy', 5), 'dormitorio/jogos': ('Living', 3), 'estufa/estufa': ('Kitchen', 4), 'sonda/salao': ('Tools', 5), 'sonda/galeria': ('Tools', 3), 'sonda/esconderijo': ('Military', 6), 'hangar/galpao': ('Garage', 5), 'hangar/oficina': ('Tools', 5)})
     o.termina()
 

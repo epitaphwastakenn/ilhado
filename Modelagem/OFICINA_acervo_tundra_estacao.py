@@ -67,7 +67,52 @@ def serraGelo(p, rng, i):
     tor(p, [(0.08, -0.052), (0.08, -0.045)], 'Flash', 10, (-0.7, 1.46, -0.1), 'y', em='g')
 
 
-@fino('te_bloco_gelo', 2.7, 1.5, 2.16, 'bloco de gelo em berço de aço com uma coisa escura dentro, pingando; olhar por +z', luz=(0, 1.3, 0.9), brilho=('LumeCyan', 6.0, 1.5))
+def curvaDe(pts, k=5): return spline([Vector(q) for q in pts], k)
+
+
+def membro(poe, linha, raios, n, perto, semente=1, aneis=10, placa=0.1, quilha=0.0):
+    m = len(linha) - 1
+    def em(t):
+        u = min(m - 1e-6, max(0.0, t * m))
+        q = int(u)
+        return linha[q].lerp(linha[q + 1], u - q), raios[q] + (raios[q + 1] - raios[q]) * (u - q)
+    fases = ((0.0, 1 - placa * 0.9), (0.3, 1.0), (0.72, 1 + placa * 0.8), (0.93, 1 + placa))
+    voltas = [((a + f + (0.16 * math.sin(a * 2.3 + semente) if a else 0)) / aneis, e * (1 + 0.03 * math.sin(a * 3.1 + semente) * (q > 0)), q) for a in range(aneis) for q, (f, e) in enumerate(fases)] + [(1.0, 1 - placa * 0.9, 0)]
+    linhas = []
+    for t, e, fase in voltas:
+        (p, raio), (a, _), (d, _) = em(t), em(t - 0.02), em(t + 0.02)
+        eixo = (d - a).normalized()
+        frente = Vector((0, 0.3, 1))
+        u = (frente - eixo * frente.dot(eixo)).normalized()
+        w = eixo.cross(u)
+        raio *= e * (1 + 0.05 * math.sin(t * 17 + semente))
+        linhas.append((p, [p + (u * math.cos(math.tau * k / n) * (1 + quilha * max(0.0, math.cos(math.tau * k / n - 1.25)) ** 9) + w * math.sin(math.tau * k / n) * (1 + quilha * max(0.0, math.cos(math.tau * k / n - 1.25)) ** 9)) * raio * (1 + 0.035 * math.sin(k * 2.7 + fase + semente)) for k in range(n)], fase))
+    for (p, a, fase), (q, c, _) in zip(linhas, linhas[1:]):
+        meio = (p + q) / 2
+        for k in range(n):
+            g = (a[k], a[(k + 1) % n], c[(k + 1) % n], c[k])
+            centro = (g[0] + g[1] + g[2] + g[3]) / 4
+            fora = centro - meio
+            claro = fora.normalized().dot(Vector((0.1, 0.42, 0.9)))
+            t, mancha = perto(centro.z), math.sin(centro.x * 7.3 + centro.y * 5.1 + semente) + math.sin(centro.y * 11.7 - centro.x * 3.3)
+            if fase == 3: cor = 'DeepBlack'
+            elif t > 0.62: cor = 'DeepSkin' if fase == 2 and claro > 0.93 and mancha > -0.3 else 'DeepSkinDark' if claro > 0.35 and mancha > -0.9 else 'DeepBlue'
+            elif t > 0.3: cor = 'DeepSkinDark' if fase == 2 and claro > 0.7 else 'DeepBlue' if claro > 0.0 or mancha > 0.6 else 'DeepBlack'
+            else: cor = 'DeepBlue' if fase == 2 and claro > 0.2 else 'DeepBlack'
+            poe(list(g), cor, fora)
+    poe(linhas[0][1], 'DeepBlack', linhas[0][0] - linhas[1][0])
+    poe(linhas[-1][1], 'DeepBlack', linhas[-1][0] - linhas[-2][0])
+
+
+def viraP(k):
+    def poe(pts, cor, fora):
+        q = [Vector(v) for v in pts]
+        n = sum(((q[i] - q[0]).cross(q[i + 1] - q[0]) for i in range(1, len(q) - 1)), Vector())
+        if n.length > 1e-9: k.face(q if n.dot(Vector(fora)) > 0 else q[::-1], cor)
+    return poe
+
+
+@fino('te_bloco_gelo', 2.7, 1.6, 2.24, 'bloco serrado da parede de gelo, com um pedaço do bicho congelado dentro; a ponta cortada aparece em +x', luz=(0, 1.3, 1.0), brilho=('LumeCyan', 5.0, 1.0))
 def blocoGelo(p, rng, i):
     for x in (-1.05, 0, 1.05):
         cx(p, x - 0.07, 0.32, -0.66, x + 0.07, 0.46, 0.66, laranja, 0.012)
@@ -77,33 +122,98 @@ def blocoGelo(p, rng, i):
     for z in (-0.56, 0.56): cx(p, -1.25, 0.34, z - 0.05, 1.25, 0.45, z + 0.05, laranja, 0.01)
     macio(p, -1.3, 0.45, -0.72, 1.3, 0.53, 0.72, acoClaro, 0.05)
     for a, e, c, d in ((-1.3, 1.3, 0.69, 0.72), (-1.3, 1.3, -0.72, -0.69), (-1.3, -1.27, -0.69, 0.69), (1.27, 1.3, -0.69, 0.69)): cx(p, a, 0.53, c, e, 0.6, d, acoClaro, 0)
-    contorno = lambda f, y, g=0.0: [(x * f + g * math.sin(z * 9 + y * 3), y, z * f) for x, z in ((-1.08, -0.4), (-0.86, -0.56), (0.7, -0.58), (1.06, -0.36), (1.1, 0.3), (0.84, 0.55), (-0.7, 0.57), (-1.12, 0.34))]
-    p.aneis([contorno(1.0, 0.54), contorno(1.03, 0.66, 0.01), contorno(0.995, 0.8)], lambda a, q: ('GlacierIce', 'SnowMid')[(a + q) % 2])
-    for a, c in ((contorno(0.995, 0.8), contorno(0.98, 1.3, 0.02)), (contorno(0.98, 1.3, 0.02), contorno(0.93, 1.92, 0.02)), (contorno(0.93, 1.92, 0.02), contorno(0.74, 2.1, 0.03))):
-        for q in range(8): p.v.face([a[(q + 1) % 8], a[q], c[q], c[(q + 1) % 8]], 'Glass')
-    p.v.face(contorno(0.74, 2.1, 0.03)[::-1], 'Glass')
-    for q in range(8):
-        a, c = contorno(0.985, 0.8)[q], contorno(0.925, 1.92, 0.02)[q]
-        tubo(p, [a, contorno(0.975, 1.3, 0.02)[q], c], [0.018, 0.012, 0.02], 'Frost', 5, em='d')
-        tubo(p, [c, contorno(0.925, 1.92, 0.02)[(q + 1) % 8]], 0.014, 'Frost', 5, em='d')
-    linha = spline([(-0.98, 1.0, 0.0), (-0.62, 1.2, 0.05), (-0.2, 1.62, -0.05), (0.2, 1.72, 0.0), (0.5, 1.38, 0.06), (0.56, 1.02, 0.08), (0.36, 0.9, 0.1)], 5)
-    n = len(linha)
-    raio = lambda t: (0.21 * (1 - t) ** 0.7 + 0.045) * (1 + 0.13 * (abs(math.sin(t * 22)) ** 6))
-    tubo(p, linha, [raio(q / (n - 1)) for q in range(n)], lambda a, q: 'DeepBlack' if q in (0, 1, 2, 3, 4) else 'CavernRockDark' if a % 4 else 'DeepSkinDark', 9)
-    for q in range(2, n - 3, 3):
-        c = linha[q]
-        r = raio(q / (n - 1))
-        p.bola((c.x, c.y - r * 0.1, c.z + r * 0.93), r * 0.2, 'DeepGlow', 1, 'g')
-    for s, d in ((-1, (-0.5, 1.32, 0.0)), (0, (0.0, 1.68, -0.02)), (1, (0.4, 1.52, 0.03))):
-        c = Vector(d)
-        tubo(p, [c, c + Vector((-0.1 + s * 0.1, 0.12, 0.22)), c + Vector((0.02 + s * 0.12, 0.02, 0.56 if s == 0 else 0.3))], [0.045, 0.03, 0.012], 'DeepBlack', 6)
-    for x in (-0.62, 0.66):
-        for z in (-0.6, 0.6): ripa(p, (x, 0.53, z * 1.06), (x, 1.98, z * 0.93), 0.07, 0.015, 'Hazard', 0, 'd')
-        ripa(p, (x, 1.98, -0.56), (x, 2.115, -0.42), 0.07, 0.015, 'Hazard', 0, 'd')
-        ripa(p, (x, 1.98, 0.56), (x, 2.115, 0.42), 0.07, 0.015, 'Hazard', 0, 'd')
-        ripa(p, (x, 2.12, -0.42), (x, 2.12, 0.42), 0.07, 0.015, 'Hazard', 0, 'd')
-    cx(p, 0.9, 0.36, 0.722, 1.24, 0.52, 0.735, 'Paper', 0, 'd')
-    p.texto('3021 M', (1.07, 0.44, 0.738), 0.07, 'NadirRed', em='d')
+    poe, vidro = viraP(p.k), viraP(p.v)
+    y0, y1, ch = 0.535, 2.1, 0.24
+    planta = [(-1.1, 0.55), (-1.1, -0.57 + ch), (-1.1 + ch, -0.57), (1.1 - ch, -0.57), (1.1, -0.57 + ch), (1.1, 0.55)]
+    for (a, c), (d, e) in zip(planta, planta[1:]):
+        fora = Vector(((a + d) / 2, 0, (c + e) / 2))
+        for q in range(14):
+            v0, v1 = y0 + (y1 - y0) * q / 14, y0 + (y1 - y0) * (q + 1) / 14
+            poe([(a, v0, c), (d, v0, e), (d, v1, e), (a, v1, c)], ('GlacierIce', 'Ice', 'Frost', 'Ice')[q % 4], fora)
+            poe([(a * 0.985, v0, c * 0.97), (d * 0.985, v0, e * 0.97), (d * 0.985, v1, e * 0.97), (a * 0.985, v1, c * 0.97)], 'IceDark' if q < 11 else 'Ice', -fora)
+    poe([(x, y0, z) for x, z in planta], 'Ice', (0, 1, 0))
+    frente = lambda u, h: Vector((u, h, 0.57 + 0.03 * math.sin(u * 4 + h * 3) - (0.02 if abs(u) > 1.09 else 0)))
+    topo = lambda u, z: Vector((u, y1 + (0.035 * math.sin(u * 3 + z * 4) if abs(u) < 0.8 and -0.5 < z < 0.5 else 0), z))
+    n = 40
+    for monta, fora, (cu, cv), (mu, mv), (ru, rv), dobra in ((frente, Vector((0, 0, 1)), (-0.05, 1.3), (1.1, (y1 - y0) / 2), (0.86, 0.6), 0.0), (topo, Vector((0, 1, 0)), (0.0, 0.0), (1.1, 0.57), (0.72, 0.3), 2.0)):
+        meioU, meioV = (0.0, (y0 + y1) / 2) if dobra == 0 else (0.0, 0.0)
+        janela_, quadro_ = [], []
+        for q in range(n):
+            a = math.tau * q / n
+            e = 1 + 0.13 * math.sin(a * 3 + 1 + dobra) + 0.08 * math.sin(a * 7 + dobra) + rng.uniform(-0.05, 0.05)
+            janela_.append((cu + math.cos(a) * ru * e, cv + math.sin(a) * rv * e))
+            k = min(mu / max(1e-6, abs(math.cos(a))), mv / max(1e-6, abs(math.sin(a))))
+            u, v = math.cos(a) * k, math.sin(a) * k
+            if dobra and v < -0.33: u = max(-1.1 + (-0.33 - v), min(1.1 - (-0.33 - v), u))
+            quadro_.append((meioU + u, meioV + v))
+        faixa = lambda q, t: tuple(janela_[q][w] + (quadro_[q][w] - janela_[q][w]) * t for w in (0, 1))
+        niveis = (0.0, 0.16, 0.45, 1.0)
+        for q in range(n):
+            d = (q + 1) % n
+            vidro([monta(cu, cv), monta(*janela_[q]), monta(*janela_[d])], 'Glass', fora)
+            for c, (t0, t1) in enumerate(zip(niveis, niveis[1:])):
+                g = [monta(*faixa(q, t0)), monta(*faixa(d, t0)), monta(*faixa(d, t1)), monta(*faixa(q, t1))]
+                poe(g, (('Ice', 'GlacierIce'), ('GlacierIce', 'Frost'), ('SnowMid', 'Frost', 'Snow' if dobra else 'GlacierIce'))[c][(q * 2 + c) % (3 if c == 2 else 2)], fora)
+                poe([v - fora * 0.02 for v in g], 'Ice', -fora)
+        if dobra == 0: dentroDa = lambda u, h: math.hypot((u + 0.05) / 0.86, (h - 1.3) / 0.6) < 0.82
+    for z, r_ in ((0.3, 0.92), (0.02, 0.8)): vidro([(math.cos(math.tau * q / 14) * r_, 1.3 + math.sin(math.tau * q / 14) * r_ * 0.76, z) for q in range(14)], 'Glass', (0, 0, 1))
+    linha = curvaDe([(1.09, 1.315, 0.0), (0.72, 1.36, 0.03), (0.3, 1.66, 0.06), (-0.22, 1.72, 0.14), (-0.66, 1.42, 0.24), (-0.62, 1.0, 0.33), (-0.28, 0.92, 0.38), (-0.14, 1.12, 0.4)], 5)
+    n = len(linha) - 1
+    membro(poe, linha, [0.25 * (1 - q / n) ** 0.75 + 0.03 for q in range(n + 1)], 12, lambda z: min(1.0, max(0.0, 0.42 + z * 1.5)), 5, aneis=12, placa=0.13)
+    for r_, cor, sai in ((0.262, 'DeepBlack', 0.004), (0.225, 'DeepMaw', 0.008), (0.15, 'AlienFleshDark', 0.012), (0.075, 'Bone', 0.016)): poe([(1.1 + sai, 1.315 + math.sin(math.tau * q / 14) * r_, math.cos(math.tau * q / 14) * r_) for q in range(14)], cor, (1, 0, 0))
+    for q in range(26):
+        x, h, z = rng.uniform(-0.75, 0.7), rng.uniform(0.85, 1.85), rng.choice((0.3, 0.02, 0.565))
+        if math.hypot(x, (h - 1.3) / 0.76) < 0.72: p.bola((x, h, z), rng.uniform(0.012, 0.03), 'Frost', 0)
+    for a, rumo in (((-0.3, 1.5), 2.3), ((0.2, 1.45), -1.0), ((-0.5, 1.15), 3.6), ((0.45, 1.5), 0.6)):
+        u, h = a
+        for q in range(5):
+            rumo += rng.uniform(-0.5, 0.5)
+            uu, hh = u + math.cos(rumo) * 0.13, h + math.sin(rumo) * 0.13
+            e, g = 0.011 * (1 - q / 5), 0.011 * (1 - (q + 1) / 5) + 0.001
+            ox, oh = -math.sin(rumo), math.cos(rumo)
+            if dentroDa(uu, hh): poe([frente(u - ox * e, h - oh * e) + Vector((0, 0, 0.007)), frente(uu - ox * g, hh - oh * g) + Vector((0, 0, 0.007)), frente(uu + ox * g, hh + oh * g) + Vector((0, 0, 0.007)), frente(u + ox * e, h + oh * e) + Vector((0, 0, 0.007))], 'White', (0, 0, 1))
+            u, h = uu, hh
+    for x in (-0.66, 0.66):
+        for z in (-0.6, 0.63): ripa(p, (x, 0.53, z), (x, 2.15, z), 0.07, 0.015, 'Hazard', 0, 'd')
+        ripa(p, (x, 2.155, -0.6), (x, 2.155, 0.63), 0.07, 0.015, 'Hazard', 0, 'd')
+    for q in range(9):
+        x = -1.2 + q * 0.3 + rng.uniform(-0.08, 0.08)
+        tor(p, [(0.03, 0.47), (0.018, 0.47 - rng.uniform(0.1, 0.18)), (0.003, 0.47 - rng.uniform(0.2, 0.3))], 'GlacierIce', 6, (x, 0, 0.7), 'y', em='d')
+    for x, z, w in ((-0.7, 0.72, 0.16), (0.35, 0.74, 0.2)): tor(p, [(w, 0.0), (w * 0.85, 0.015), (w * 0.4, 0.022)], 'Ice', 10, (x, 0, z - 0.12), 'y')
+    cx(p, 0.9, 0.34, 0.6, 1.24, 0.5, 0.735, 'Paper', 0, 'd')
+    p.texto('3021 M', (1.07, 0.42, 0.738), 0.07, 'NadirRed', em='d')
+
+
+@fino('te_andaime', 2.0, 0.95, 3.5, 'andaime de tubo com plataforma, escada e serra de gelo em cima; frente em +z', solido=[(-0.97, 2.2, -0.42, 0.97, 2.35, 0.42), (-0.97, 0, -0.45, -0.88, 3.3, 0.45), (0.88, 0, -0.45, 0.97, 3.3, 0.45)], centra='')
+def andaime(p, rng, i):
+    for x in (-0.92, 0.92):
+        for z in (-0.4, 0.4):
+            tor(p, [(0.09, 0), (0.09, 0.02), (0.03, 0.03), (0.03, 3.32), (0.034, 3.34)], acoClaro, 8, (x, 0, z))
+        for y in (0.3, 1.2, 2.1, 2.9, 3.28): ripa(p, (x, y, -0.4), (x, y, 0.4), 0.045, 0.045, 'Hazard', 0)
+    for z in (-0.4, 0.4):
+        for y in (0.3, 2.16): ripa(p, (-0.92, y, z), (0.92, y, z), 0.045, 0.045, 'Hazard', 0)
+    ripa(p, (-0.92, 0.3, -0.4), (0.92, 2.1, -0.4), 0.03, 0.03, acoClaro, 0)
+    for y in (2.9, 3.28): ripa(p, (-0.92, y, 0.4), (0.92, y, 0.4), 0.04, 0.04, 'Hazard', 0)
+    for q in range(4): ripa(p, (-0.96, 2.22, -0.33 + q * 0.22), (0.96, 2.22, -0.33 + q * 0.22), 0.2, 0.045, ('PlankLight', 'DeadWood')[q % 2], 0)
+    for q in range(8): ripa(p, (0.5, 0.24 + q * 0.26, 0.43), (0.9, 0.24 + q * 0.26, 0.43), 0.03, 0.03, acoClaro, 0)
+    for x in (0.5, 0.9): ripa(p, (x, 0, 0.43), (x, 2.3, 0.43), 0.04, 0.03, acoClaro, 0)
+    macio(p, -0.5, 2.25, -0.14, -0.1, 2.43, 0.1, laranja, 0.04)
+    cx(p, -0.14, 2.3, -0.035, 0.42, 2.4, -0.015, acoClaro, 0)
+    macio(p, 0.26, 2.24, -0.08, 0.4, 2.31, 0.04, 'PlankLight', 0.01)
+    tubo(p, [(-0.44, 2.4, 0.0), (-0.42, 2.52, 0.0), (-0.2, 2.52, 0.0), (-0.18, 2.4, 0.0)], 0.02, preto, 6, 0.04)
+    tubo(p, [(-0.5, 2.32, 0.0), (-0.8, 2.27, 0.1), (-0.96, 2.2, 0.44), (-0.97, 1.0, 0.47), (-0.96, 0.03, 0.5)], 0.016, preto, 5, 0.08)
+
+
+@fino('te_cadeira_caida', 0.9, 0.8, 0.52, 'cadeira moldada tombada para trás', solido=None)
+def cadeiraCaida(p, rng, i):
+    cor = laranja
+    with p.frame(0, 0.262, 0.22, 24, -96, 0):
+        malhaFina(p, lambda u, v: (lambda c: ((u - 0.5) * (0.46 - 0.06 * v), c.y + 0.05 * (2 * u - 1) ** 2, c.z))(suaveFina([(0, 0.44, 0.25), (0, 0.43, 0.05), (0, 0.44, -0.14), (0, 0.55, -0.2), (0, 0.82, -0.245)], 2)[min(8, round(v * 8))]), 4, 8, cor, 0.022)
+        for s_ in (-1, 1):
+            tubo(p, [(s_ * 0.23, 0, 0.23), (s_ * 0.18, 0.425, 0.17)], 0.014, aco, 6)
+            tubo(p, [(s_ * 0.23, 0, -0.25), (s_ * 0.17, 0.425, -0.1)], 0.014, aco, 6)
+            tubo(p, [(s_ * 0.18, 0.42, 0.17), (s_ * 0.17, 0.42, -0.1)], 0.014, aco, 6)
+        for z in (0.17, -0.1): tubo(p, [(-0.18, 0.42, z), (0.18, 0.42, z)], 0.014, aco, 6)
 
 
 def alface(p, x, y, z, r, tom, n=4):
@@ -461,12 +571,14 @@ def estacaoTempo(p, rng, i):
     neveSobre(p, 0.35, 0.95, 0.35, 0.95, 1.86, 0.1)
 
 
-@fino('te_perna', 1.3, 1.3, 2.76, 'perna hidráulica com sapata que segura os módulos', fora=True)
+@fino('te_perna', 2.4, 2.4, 2.76, 'perna hidráulica com sapata que segura os módulos', fora=True)
 def perna(p, rng, i):
     p.aneis([[(u * w, y, v * w) for u, v in cantosFina(1, 1, 0.2, 1)] for y, w in ((-0.1, 1.2), (0.06, 1.24), (0.14, 1.0), (0.2, 0.56), (0.3, 0.5))], laranja)
     tor(p, [(0.15, 0.28), (0.15, 1.5)], acoClaro, 10)
     tor(p, [(0.25, 1.34), (0.22, 1.4), (0.22, 1.9), (0.22, 2.05), (0.22, 2.5), (0.34, 2.56), (0.34, 2.64)], lambda a, q: 'Hazard' if a == 2 else branco, 12)
     tubo(p, [(0.36, 0.14, 0), (0.4, 1.0, 0.0), (0.26, 2.56, 0)], 0.03, preto, 5, em='d')
+    jeito = [rng.uniform(0.8, 1.15) for _ in range(12)]
+    p.aneis([[(math.cos(math.tau * q / 12) * w * jeito[q], y, math.sin(math.tau * q / 12) * w * jeito[q]) for q in range(12)] for w, y in ((1.05, -0.06), (0.86, 0.06), (0.62, 0.14), (0.42, 0.17))], 'Snow')
 
 
 @fino('te_mastro', 3.52, 0.5, 6.2, 'mastro com bandeira inventada, tremulando para +x', fora=True, centra='', solido=[(-0.12, 0, -0.12, 0.12, 6.0, 0.12)], variantes=5)
@@ -598,5 +710,5 @@ def hastes(p, rng, i):
             tor(p, [(0.03, -1.56 + d), (0.055, -1.5 + d), (0.055, 1.44 + d), (0.045, 1.46 + d), (0.045, 1.54 + d)], lambda a, j: 'Brass' if a == 3 else acoClaro, 8, (0, y, z), 'x')
 
 
-nomesEstacao = ['te_estante', 'te_hastes', 'te_calha', 'te_cadeira', 'te_testemunhos', 'te_serra_gelo', 'te_bloco_gelo', 'te_hidroponia', 'te_mesa_posta', 'te_casacos', 'te_beliche', 'te_telescopio', 'te_caixas', 'te_trator_neve', 'te_moto_neve', 'te_treno', 'te_aviao', 'te_estacao_tempo', 'te_perna', 'te_mastro', 'te_estaca', 'te_boneco', 'te_tanque', 'te_farol_pista']
+nomesEstacao = ['te_andaime', 'te_cadeira_caida', 'te_estante', 'te_hastes', 'te_calha', 'te_cadeira', 'te_testemunhos', 'te_serra_gelo', 'te_bloco_gelo', 'te_hidroponia', 'te_mesa_posta', 'te_casacos', 'te_beliche', 'te_telescopio', 'te_caixas', 'te_trator_neve', 'te_moto_neve', 'te_treno', 'te_aviao', 'te_estacao_tempo', 'te_perna', 'te_mastro', 'te_estaca', 'te_boneco', 'te_tanque', 'te_farol_pista']
 if __name__ == '__main__': confereFina(nomesEstacao)
