@@ -196,6 +196,7 @@ namespace Ilhado
             yield return Growth(center, map);
             yield return Pests(center);
             yield return Machine(center);
+            yield return Beds(center);
             yield return Ground();
             yield return End("rocaProva");
         }
@@ -227,7 +228,7 @@ namespace Ilhado
             if (farm.all.Count >= 2)
             {
                 Vector3 local = farm.all[0].Local(farm.all[1].spot);
-                Check(Mathf.Abs(Mathf.Max(Mathf.Abs(local.x), Mathf.Abs(local.z)) - CropBook.tileSize) < 0.02f && Mathf.Min(Mathf.Abs(local.x), Mathf.Abs(local.z)) < 0.02f, "segundo ladrilho encaixou ao lado " + local);
+                Check(Mathf.Abs(Mathf.Repeat(local.x + 0.75f, CropBook.tileSize) - 0.75f) < 0.02f && Mathf.Abs(Mathf.Repeat(local.z + 0.75f, CropBook.tileSize) - 0.75f) < 0.02f, "segundo ladrilho encaixou ao lado " + local);
             }
             else Check(false, "segundo ladrilho não abriu: " + FarmHand.prompt);
             yield return Hold("semente_trigo", 6);
@@ -350,6 +351,28 @@ namespace Ilhado
             farm.PickFieldRpc(stalk);
             yield return new WaitForSeconds(0.5f);
             Check(near.cutPlants > 0 && Count(CropField.ItemOf(kind)) > before, $"colher na fazenda do mapa deu {Count(CropField.ItemOf(kind)) - before} {CropField.ItemOf(kind)}");
+        }
+
+        static IEnumerator Beds(Vector3 center)
+        {
+            BuildPiece piece = Game.building.catalog.Find("canteiro");
+            Check(piece != null, "peça canteiro existe");
+            if (piece == null) yield break;
+            int before = farm.all.Count(tile => tile.Has(FarmMark.Bed));
+            Vector3 spot = center + new Vector3(0f, 0f, -9f);
+            spot.y = Game.terrain.GetHeight(spot.x, spot.z);
+            StructurePiece made = Game.building.ServerSpawnFor(piece, spot, Quaternion.identity, me);
+            yield return Until(() => farm.all.Count(tile => tile.Has(FarmMark.Bed)) > before, 8f);
+            List<FarmTileState> beds = farm.all.Where(tile => tile.Has(FarmMark.Bed)).ToList();
+            Check(beds.Count == 2, "canteiro abriu " + beds.Count + " ladrilhos");
+            if (beds.Count == 0) yield break;
+            foreach (FarmTileState bed in beds) farm.ServerFill(bed.id, CropBook.tomato, 1f);
+            yield return Stand(spot + new Vector3(0f, 0f, -2f), beds[0].spot + Vector3.up * 0.3f);
+            Snap("canteiro");
+            Check(FarmHand.prompt != null && FarmHand.prompt.Contains("Colher"), "aviso no canteiro: " + FarmHand.prompt);
+            made.NetworkObject.Despawn(true);
+            yield return Until(() => !farm.all.Any(tile => tile.Has(FarmMark.Bed)), 8f);
+            Check(!farm.all.Any(tile => tile.Has(FarmMark.Bed)), "desmontar o canteiro leva a terra junto");
         }
 
         static IEnumerator Ground()

@@ -49,6 +49,7 @@ namespace Ilhado
                 reason = "Tem alguma coisa no caminho";
                 return false;
             }
+            place.y += 0.045f;
             return true;
         }
 
