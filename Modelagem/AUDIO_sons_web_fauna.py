@@ -454,3 +454,19 @@ def eating():
     voices('BeastChew', 0.17, *[stack((cut('fsd_423307', bites[3 * k + 1] - 0.1, bites[3 * k + 1] + 0.25, p=0.72, hp=90), 0, 1), (speed(unit(take('ImpactFlesh', k)), 0.8), 0.02, 0.35), (cut('fsd_423307', bites[3 * k + 2] - 0.1, bites[3 * k + 2] + 0.25, p=0.7, hp=90), 0.36, 0.8)) for k in range(4)])
     lap = lambda k, p: speed(unit(take('Drink', k))[:n(0.4)], p)
     voices('BeastDrink', 0.13, *[stack((lap(k, 0.9), 0, 1), (lap(k + 1, 0.82), 0.28, 0.8), (lap(k, 0.86), 0.56, 0.9)) for k in range(2)])
+
+
+@sound('AnteaterCalm', 'AnteaterAlert')
+def anteater():
+    sniff = lambda k, p: cut('fsd_331449', (2.02, 2.32)[k % 2], (2.24, 2.58)[k % 2], p=p, hp=180, lp=5000)
+    voices('AnteaterCalm', 0.14, *[stack((sniff(k, 0.72 + 0.06 * k), 0, 1), (sniff(k + 1, 0.66 + 0.05 * k), 0.42, 0.8)) for k in range(3)])
+    voices('AnteaterAlert', 0.22, *[stack((cut('f:400702', a, a + 0.75, p=0.72, hp=70), 0, 1), (shape(cut('f:415287', b, b + 1.0, p=0.66, hp=260, lp=4200), ((0, 0), (0.15, 1), (0.6, 0.5), (1, 0))), 0.05, 0.55)) for a, b in ((6.05, 0.6), (17.6, 2.2))])
+
+
+@sound('ManedWolfCalm', 'ManedWolfAlert', 'ManedWolfHurt')
+def maned_wolf():
+    far = lambda a, b, p=1.0: cut('i:1752371', a, b, p=p, hp=260, lp=3200, q=(6.5, 8.4), g=0.97, rise=0.04, fall=0.2)
+    near = lambda a, b, p=1.0: cut('i:1187084', a, b, p=p, hp=260, lp=4200, q=(13.0, 15.0), g=0.96, rise=0.03, fall=0.15)
+    voices('ManedWolfCalm', 0.2, air(far(5.1, 5.85), 0.25, 1.5, 1800), air(near(2.75, 3.4), 0.25, 1.5, 1800), air(near(11.95, 12.6), 0.25, 1.5, 1800))
+    voices('ManedWolfAlert', 0.24, *[unit(drive(stack((x, 0, 1), (cut('f:434049', c, c + 0.5, p=0.85, lp=2600), 0, 0.4)), 1.4)) for x, c in ((near(6.05, 6.75, 0.95), 6.1), (near(2.75, 3.4, 0.93), 12.7))])
+    voices('ManedWolfHurt', 0.23, near(6.05, 6.6, 1.35), near(11.95, 12.5, 1.4))

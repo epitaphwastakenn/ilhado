@@ -49,6 +49,8 @@ namespace Ilhado
             { "jacare", new AnimalVoiceSet { calm = SfxId.CaimanCalm, alert = SfxId.CaimanAlert, hurt = SfxId.CaimanHurt, attack = SfxId.CaimanAttack, step = SfxId.StepFlipper, gap = new Vector2(30f, 80f) } },
             { "tucano", new AnimalVoiceSet { calm = SfxId.ToucanCalm, alert = SfxId.ToucanAlert, hurt = SfxId.ToucanAlert, gap = new Vector2(16f, 46f) } },
             { "javali", new AnimalVoiceSet { calm = SfxId.BoarCalm, alert = SfxId.BoarAlert, hurt = SfxId.BoarHurt, attack = SfxId.BoarAttack, step = SfxId.StepHoofSmall, stepTone = 0.85f, gap = new Vector2(10f, 30f) } },
+            { "tamandua", new AnimalVoiceSet { calm = SfxId.AnteaterCalm, alert = SfxId.AnteaterAlert, hurt = SfxId.AnteaterAlert, attack = SfxId.AnteaterAlert, step = SfxId.StepPaw, stepVolume = 0.6f, stepTone = 0.9f, gap = new Vector2(12f, 34f) } },
+            { "lobo_guara", new AnimalVoiceSet { calm = SfxId.ManedWolfCalm, alert = SfxId.ManedWolfAlert, hurt = SfxId.ManedWolfHurt, step = SfxId.StepPaw, stepVolume = 0.5f, stepTone = 1.1f, gap = new Vector2(34f, 90f) } },
             { "caranguejo", new AnimalVoiceSet { calm = SfxId.CrabCalm, alert = SfxId.CrabAlert, hurt = SfxId.CrabAlert, step = SfxId.StepCrab, gap = new Vector2(14f, 40f) } },
 
             { "urso_pardo", new AnimalVoiceSet { calm = SfxId.BrownBearCalm, alert = SfxId.BrownBearAlert, hurt = SfxId.BrownBearHurt, attack = SfxId.BrownBearAttack, step = SfxId.BearStep, stepVolume = 0.6f, stepTone = 1.15f, gap = new Vector2(16f, 42f) } },

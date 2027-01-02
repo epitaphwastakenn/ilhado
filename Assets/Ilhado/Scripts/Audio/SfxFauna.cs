@@ -198,6 +198,11 @@ namespace Ilhado
                 case SfxId.UnderwaterNear:
                 case SfxId.UnderwaterDeep: return new SfxSettings { volume = 0.5f, maxVoices = 1, priority = 2, spatialBlend = 0f };
                 case SfxId.CallWhistle: return new SfxSettings { volume = 0.6f, pitchVariance = 0.03f, minInterval = 0.5f, maxVoices = 2, priority = 4, maxDistance = 90f };
+                case SfxId.AnteaterCalm: return new SfxSettings { volume = 0.38f, pitchVariance = 0.05f, minInterval = 0.12f, maxVoices = 3, priority = 3, maxDistance = 20f };
+                case SfxId.ManedWolfCalm: return new SfxSettings { volume = 0.55f, pitchVariance = 0.04f, minInterval = 0.5f, maxVoices = 2, priority = 3, maxDistance = 130f };
+                case SfxId.AnteaterAlert:
+                case SfxId.ManedWolfAlert:
+                case SfxId.ManedWolfHurt: return new SfxSettings { volume = 0.62f, pitchVariance = 0.05f, minInterval = 0.12f, maxVoices = 3, priority = 4, maxDistance = 65f };
                 default: return new SfxSettings();
             }
         }

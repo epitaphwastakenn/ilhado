@@ -1171,6 +1171,8 @@ Gekko gecko, som 943482, de Gerard Chartier, CC BY 4.0: https://www.inaturalist.
 Usada em: SunLizardCalm.
 Crotalus oreganus helleri, som 1164985, de Tom Minh Van, CC BY 4.0: https://www.inaturalist.org/observations/236191480
 Usada em: RattlesnakeWarn.
+Chrysocyon brachyurus, som 1187084, de Celso Henrique Varela Rios, CC BY 4.0: https://www.inaturalist.org/observations/238325124
+Usada em: ManedWolfAlert, ManedWolfCalm, ManedWolfHurt.
 Crotalus horridus, som 1198998, de Leila Dasher, CC BY 4.0: https://www.inaturalist.org/observations/241234032
 Usada em: RattlesnakeWarn.
 Ramphastos dicolorus, som 1240299, de deboraaye, CC BY 4.0: https://www.inaturalist.org/observations/249576077
@@ -1183,6 +1185,8 @@ Crocuta crocuta, som 1557042, de i_c_riddell, CC BY 4.0: https://www.inaturalist
 Usada em: HyenaAlert, HyenaCalm.
 Mirounga angustirostris, som 1705590, de autor da observação, CC0: https://www.inaturalist.org/observations/328858513
 Usada em: SealAlert.
+Chrysocyon brachyurus, som 1752371, de Celso Henrique Varela Rios, CC BY 4.0: https://www.inaturalist.org/observations/336455859
+Usada em: ManedWolfCalm.
 Ramphastos sulfuratus, som 1756628, de keesgroenendijk, CC BY 4.0: https://www.inaturalist.org/observations/337111146
 Usada em: ToucanCalm.
 Sapajus nigritus, som 1952385, de Valentin Moser, CC BY 4.0: https://www.inaturalist.org/observations/361735834
@@ -1353,7 +1357,7 @@ Usada em: CamelCalm, CapybaraCalm, HorseCalm, MossSnailCalm, OryxCalm.
 Diesel engine 1.WAV, de Sandermotions, CC0: https://freesound.org/s/328615/
 Usada em: TrawlerLoop.
 Dog Sniffing (Near Distance), de ralphwhitehead, CC0: https://freesound.org/s/331449/
-Usada em: ArmadilloCalm.
+Usada em: AnteaterCalm, ArmadilloCalm.
 GullsChatter.wav, de LouisDirector, CC0: https://freesound.org/s/331685/
 Usada em: Gaivota (ambiente), SeagullCry.
 Intense Sizzling 4, de Yoyodaman234, CC0: https://freesound.org/s/334672/
@@ -1403,13 +1407,13 @@ Usada em: ArmadilloAlert, DolphinBlow, HorseAlert, HorseCalm, OryxAttack, Reinde
 The Black Sea - waves' rustle, de tomattka, CC0: https://freesound.org/s/400660/
 Usada em: WavesFar.
 HORSE BLOWS FARM AMBIANCE.wav, de ohmypro, CC0: https://freesound.org/s/400702/
-Usada em: HorseCalm, OryxCalm, TurtleBreath.
+Usada em: AnteaterAlert, HorseCalm, OryxCalm, TurtleBreath.
 Apple Bit and Chewing 1.WAV, de vince2323, CC BY 3.0: https://freesound.org/s/408051/
 Usada em: BiteCrunch.
 creaking sailing boat.wav, de jimsim, CC BY 3.0: https://freesound.org/s/411087/
 Usada em: HullBump, HullCreak, RopeCreak.
 Hissing.m4a, de TheScarlettWitch89, CC BY 3.0: https://freesound.org/s/415287/
-Usada em: CaimanAlert, MossSnailAlert, RattlesnakeHurt, RattlesnakeStrike, SnowOwlAlert, SunLizardAlert, VultureAlert.
+Usada em: AnteaterAlert, CaimanAlert, MossSnailAlert, RattlesnakeHurt, RattlesnakeStrike, SnowOwlAlert, SunLizardAlert, VultureAlert.
 Antique Coffee Grinder With Beans, de alexanderdanner, CC0: https://freesound.org/s/418790/
 Usada em: MillLoop.
 Horse Whinny, Close, A.wav, de InspectorJ, CC BY 3.0: https://freesound.org/s/419231/
@@ -1421,4 +1425,4 @@ Usada em: BeastChew, GrazeChew.
 Pling Ding sound, de dersuperanton, CC BY 3.0: https://freesound.org/s/433646/
 Usada em: CookDing.
 dog growls.wav, de klangfabrik, CC0: https://freesound.org/s/434049/
-Usada em: HyenaAttack.
+Usada em: HyenaAttack, ManedWolfAlert.

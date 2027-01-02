@@ -704,7 +704,12 @@ namespace Ilhado
         BuoyBell,
         UnderwaterNear,
         UnderwaterDeep,
-        CallWhistle
+        CallWhistle,
+        AnteaterCalm,
+        AnteaterAlert,
+        ManedWolfCalm,
+        ManedWolfAlert,
+        ManedWolfHurt
     }
 
     public static class Sfx

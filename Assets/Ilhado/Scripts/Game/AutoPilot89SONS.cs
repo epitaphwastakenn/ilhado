@@ -45,6 +45,7 @@ namespace Ilhado
 
         static SfxId lastPlayed;
         static bool heard;
+        static readonly SfxId[] extra = { SfxId.CallWhistle, SfxId.AnteaterCalm, SfxId.AnteaterAlert, SfxId.ManedWolfCalm, SfxId.ManedWolfAlert, SfxId.ManedWolfHurt };
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Register() => AutoPilot.RegisterMode("sonsFazenda", (pilot, player, t) => { if (t > 1f && pilot.Once("sonsFazenda")) pilot.StartCoroutine(Run(pilot, player)); });
@@ -78,9 +79,9 @@ namespace Ilhado
             int missing = 0;
             int mute = 0;
             int takes = 0;
-            for (int i = first; i <= last + 1; i++)
+            for (int i = first; i <= last + extra.Length; i++)
             {
-                SfxId id = i <= last ? (SfxId)i : SfxId.CallWhistle;
+                SfxId id = i <= last ? (SfxId)i : extra[i - last - 1];
                 AudioClip[] clips = sounds.ClipsOf(id);
                 bool recorded = clips != null && clips.Length > 0 && (clips[0].hideFlags & HideFlags.DontSave) == 0;
                 if (!recorded)
@@ -113,7 +114,7 @@ namespace Ilhado
                 pilot.Note($"{(sounded ? "ok" : "FALHA mudo")} {id} x{clips.Length} {level.x:0.0} dB pico {level.y:0.00}");
                 yield return new WaitForSeconds(0.12f);
             }
-            Check(pilot, missing == 0 && mute == 0, $"{last - first + 2} sons novos, {takes} gravações, {missing} sem gravação, {mute} mudos");
+            Check(pilot, missing == 0 && mute == 0, $"{last - first + 1 + extra.Length} sons novos, {takes} gravações, {missing} sem gravação, {mute} mudos");
             var quiet = new List<string>();
             foreach (AnimalKind kind in AnimalBook.all)
             {
