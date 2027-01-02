@@ -696,6 +696,7 @@ namespace Ilhado
             if (piece.door != null) piece.door.ServerReturnLock(player);
             if (piece.device != null) piece.device.ServerReturn(player);
             if (piece.farm != null) piece.farm.ServerReturn(player);
+            if (piece.TryGetComponent(out CookSpot kitchen)) kitchen.ServerDrop();
             piece.ServerDestroy(false);
             return true;
         }
