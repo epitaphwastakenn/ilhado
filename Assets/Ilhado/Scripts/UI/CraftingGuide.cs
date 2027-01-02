@@ -168,6 +168,8 @@ namespace Ilhado
             }
         }
 
+        public static bool Cooks(CraftingRecipe recipe) => recipe.seconds > 0f && CookSpot.Nearest(recipe.station, Game.localPlayer) != null;
+
         public static string OnStation(CraftingStationKind station) => station == CraftingStationKind.Hand ? "à mão" : (CraftingStation.Article(station) == "um" ? "no " : "na ") + CraftingStation.NameOf(station);
 
         public static ItemDefinition StationItem(CraftingStationKind station)

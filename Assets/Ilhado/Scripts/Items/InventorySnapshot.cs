@@ -126,7 +126,7 @@ namespace Ilhado
 
         public static EquipmentVisuals From(InventoryModel model, ItemStack held)
         {
-            var visuals = new EquipmentVisuals { held = held.item, heldExtra = held.extra, heldLevel = (ushort)FuelCan.Level(held) };
+            var visuals = new EquipmentVisuals { held = held.item, heldExtra = held.extra, heldLevel = (ushort)(Meals.Shares(held.definition) ? held.data : FuelCan.Level(held)) };
             if (model == null) return visuals;
             visuals.hat = Item(model, EquipSlot.Hat);
             visuals.glasses = Item(model, EquipSlot.Glasses);

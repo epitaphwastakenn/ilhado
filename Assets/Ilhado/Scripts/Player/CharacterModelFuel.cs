@@ -10,6 +10,12 @@ namespace Ilhado
         float canPour;
         bool canPouring;
 
+        public void ShowPortion(ItemDefinition item, int eaten)
+        {
+            Mesh mesh = Meals.MeshOf(item, new ItemStack(1, 1, eaten));
+            if (heldFilter != null && heldItem == item && heldFilter.sharedMesh != mesh) heldFilter.sharedMesh = mesh;
+        }
+
         public void ShowFuel(ItemDefinition item, int level, bool pouring)
         {
             if (item != canItem)

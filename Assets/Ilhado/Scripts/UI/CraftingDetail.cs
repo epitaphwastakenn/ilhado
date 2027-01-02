@@ -480,13 +480,13 @@ namespace Ilhado
             int produced = Mathf.Max(1, row.recipe.amount) * times;
             if (pendingRow != null || ready)
             {
-                InventoryUi.SetText(craftTitle, pendingRow != null ? "FABRICANDO..." : "FABRICAR");
-                InventoryUi.SetText(craftNote, produced + "× " + row.recipe.result.displayName);
+                InventoryUi.SetText(craftTitle, pendingRow != null ? "FABRICANDO..." : !CraftingGuide.Cooks(row.recipe) ? "FABRICAR" : row.recipe.burns ? "COZINHAR" : "PREPARAR");
+                InventoryUi.SetText(craftNote, produced + "× " + row.recipe.result.displayName + (CraftingGuide.Cooks(row.recipe) ? "  ·  " + Mathf.CeilToInt(CookSpot.SecondsOf(row.recipe, Meals.Shares(row.recipe.result) ? 1 : times)) + " s" : ""));
             }
             else if (row.state == CraftingState.NeedsStation)
             {
                 InventoryUi.SetText(craftTitle, "LONGE DA ESTAÇÃO");
-                InventoryUi.SetText(craftNote, "Chegue perto da " + CraftingStation.NameOf(row.recipe.station));
+                InventoryUi.SetText(craftNote, (CraftingStation.Article(row.recipe.station) == "um" ? "Chegue perto do " : "Chegue perto da ") + CraftingStation.NameOf(row.recipe.station));
             }
             else
             {
@@ -596,7 +596,7 @@ namespace Ilhado
             success = 1f;
             noticeUntil = 0f;
             int produced = Mathf.Max(1, done.recipe.amount) * Mathf.Min(made, pendingTimes);
-            InventoryUi.SetText(warning, "+" + produced + " " + done.recipe.result.displayName);
+            InventoryUi.SetText(warning, CraftingGuide.Cooks(done.recipe) ? done.recipe.result.displayName + ": pronto em " + Mathf.CeilToInt(CookSpot.SecondsOf(done.recipe, Meals.Shares(done.recipe.result) ? 1 : made)) + " s" : "+" + produced + " " + done.recipe.result.displayName);
             InventoryUi.SetColor(warning, UiTheme.good);
         }
 

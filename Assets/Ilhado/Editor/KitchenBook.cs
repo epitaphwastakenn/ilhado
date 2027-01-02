@@ -28,7 +28,7 @@ namespace Ilhado.EditorTools
 
         static readonly HashSet<string> basics = new HashSet<string> { "farinha", "acucar", "oleo", "massa", "molho_tomate", "manteiga", "queijo" };
 
-        static readonly Dictionary<string, int> rawPrices = new Dictionary<string, int> { { "agua", 15 }, { "carne_crua", 10 }, { "carne_assada", 18 }, { "peixe", 20 }, { "cogumelo", 8 }, { "frutinhas", 8 }, { "coco", 14 }, { "pao", 14 }, { "leite", 12 }, { "ovo", 8 }, { "trufa", 60 }, { "gordura", 10 }, { "carne_caranguejo", 18 }, { "madeira", 4 }, { "chocolate", 22 }, { "maca", 10 }, { "banana", 12 } };
+        static readonly Dictionary<string, int> rawPrices = new Dictionary<string, int> { { "agua", 15 }, { "carne_crua", 10 }, { "carne_assada", 18 }, { "peixe", 20 }, { "cogumelo", 8 }, { "frutinhas", 8 }, { "coco", 14 }, { "pao", 14 }, { "leite", 12 }, { "ovo", 8 }, { "trufa", 60 }, { "mel", 24 }, { "gordura", 10 }, { "carne_caranguejo", 18 }, { "madeira", 4 }, { "chocolate", 22 }, { "maca", 10 }, { "banana", 12 } };
 
         static List<KitchenRecipe> cached;
 
@@ -76,6 +76,7 @@ namespace Ilhado.EditorTools
             yield return Food("pao_na_chapa", "Pão na Chapa", common, "Manteiga dourada dos dois lados. Cheiro de padaria às seis da manhã.", 38f, 0f, 0f, 15f).Gives(vigor, 180f);
             yield return Food("pao_de_queijo", "Pão de Queijo", good, "Ninguém come um só. Está provado, pode tentar.", 22f, 0f, 0f, 10f).Gives(vigor, 180f);
             yield return Food("torrada_geleia", "Torrada com Geleia", common, "Sempre cai com a geleia para baixo. A ilha também obedece à física.", 36f, 3f, 0f, 20f).Gives(swift, 150f);
+            yield return Food("pao_com_mel", "Pão com Mel", good, "As abelhas trabalharam o dia inteiro. Você, três segundos.", 38f, 2f, 5f, 30f).Gives(mending, 180f);
             yield return Food("sanduiche", "Sanduíche Completo", good, "Alface, tomate, queijo, carne e um palito para segurar a ambição.", 72f, 8f, 8f, 15f).Gives(hearty, 480f);
             yield return Food("hamburguer", "Hambúrguer", good, "Carne na brasa e queijo derretido. Precisa de duas mãos e de nenhuma educação.", 75f, 0f, 8f, 20f).Gives(vigor, 420f);
 
@@ -167,6 +168,7 @@ namespace Ilhado.EditorTools
             yield return Bake(12f, "pao_de_queijo", 4, ("queijo", 1), ("mandioca", 1), ("ovo", 1));
             yield return Named("pao_de_queijo_trigo", Bake(12f, "pao_de_queijo", 4, ("queijo", 1), ("farinha", 1), ("ovo", 1)));
             yield return Make(board, 2f, "torrada_geleia", 2, ("pao", 2), ("geleia", 1));
+            yield return Make(board, 2f, "pao_com_mel", 2, ("pao", 2), ("mel", 1));
             yield return Make(board, 3f, "sanduiche", 1, ("pao", 1), ("carne_assada", 1), ("queijo", 1), ("alface", 1), ("tomate", 1));
             yield return Grill(12f, "hamburguer", 1, ("pao", 1), ("carne_crua", 1), ("queijo", 1), ("cebola", 1), ("alface", 1));
 

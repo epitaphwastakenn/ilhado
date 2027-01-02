@@ -192,17 +192,17 @@ namespace Ilhado.EditorTools
             yield return Recipe(anvil, "armario_reforcado", 1, "Construção", ("metal", 110), ("teclado", 1));
             yield return Recipe(anvil, FuelCan.largeId, 1, "Ferramentas", (FuelCan.smallId, 4));
             yield return Recipe(anvil, "braseiro", 1, "Construção", ("metal", 14), ("madeira", 6));
-            yield return Recipe(CraftingStationKind.Campfire, "carne_assada", 1, "Comida", ("carne_crua", 1));
-            yield return Recipe(CraftingStationKind.Campfire, "peixe_assado", 1, "Comida", ("peixe", 1));
+            yield return Slow(Recipe(CraftingStationKind.Campfire, "carne_assada", 1, "Comida", ("carne_crua", 1)), 5f, null);
+            yield return Slow(Recipe(CraftingStationKind.Campfire, "peixe_assado", 1, "Comida", ("peixe", 1)), 6f, null);
             foreach ((string id, int used, int made) in fishDishes)
             {
-                RecipeDraft dish = Recipe(CraftingStationKind.Campfire, "peixe_assado", made, "Comida", (id, used));
+                RecipeDraft dish = Slow(Recipe(CraftingStationKind.Campfire, "peixe_assado", made, "Comida", (id, used)), 6f, null);
                 dish.id = "peixe_assado_" + id;
                 yield return dish;
             }
-            yield return Recipe(CraftingStationKind.Campfire, "milho_assado", 1, "Comida", ("milho", 1));
-            yield return Recipe(CraftingStationKind.Campfire, "cogumelo_assado", 1, "Comida", ("cogumelo", 2));
-            yield return Recipe(CraftingStationKind.Campfire, "ensopado", 1, "Comida", ("carne_crua", 1), ("cenoura", 1), ("cogumelo", 1), ("agua", 1));
+            yield return Slow(Recipe(CraftingStationKind.Campfire, "milho_assado", 1, "Comida", ("milho", 1)), 5f, null);
+            yield return Slow(Recipe(CraftingStationKind.Campfire, "cogumelo_assado", 1, "Comida", ("cogumelo", 2)), 5f, null);
+            yield return Slow(Recipe(CraftingStationKind.Campfire, "ensopado", 1, "Comida", ("carne_crua", 1), ("cenoura", 1), ("cogumelo", 1), ("agua", 1)), 12f, "panela_dourada");
             foreach (RecipeDraft draft in DecorDrafts()) yield return draft;
             foreach (KitchenRecipe dish in KitchenBook.Recipes()) yield return new RecipeDraft { id = dish.id, result = dish.result, amount = dish.amount, category = "Comida", station = dish.station, ingredients = dish.ingredients, seconds = dish.seconds, burns = dish.burns, pan = dish.pan };
             foreach (RecipeDraft draft in FarmDrafts()) yield return draft;
@@ -281,6 +281,14 @@ namespace Ilhado.EditorTools
             yield return Recipe(bench, "abajur", 1, decor, ("madeira", 4), ("metal", 3), ("pano", 2));
             yield return Recipe(bench, "luminaria_pe", 1, decor, ("madeira", 8), ("metal", 3), ("pano", 3));
             yield return Recipe(bench, "lustre", 1, decor, ("madeira", 12), ("metal", 8), ("corda", 1));
+        }
+
+        static RecipeDraft Slow(RecipeDraft draft, float seconds, string pan)
+        {
+            draft.seconds = seconds;
+            draft.burns = true;
+            draft.pan = pan;
+            return draft;
         }
 
         static RecipeDraft Recipe(CraftingStationKind station, string result, int amount, string category, params (string id, int amount)[] ingredients)

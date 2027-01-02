@@ -60,13 +60,16 @@ namespace Ilhado.EditorTools
             return BuildKit.SaveMesh(kit, ItemBuilder.meshFolder + "/" + id + "_resta" + eaten + ".asset");
         }
 
+        static readonly Dictionary<string, Mesh> pans = new Dictionary<string, Mesh>();
+
         public static Mesh Pan(string name)
         {
             if (string.IsNullOrEmpty(name)) return null;
             string path = ItemBuilder.meshFolder + "/" + name + ".asset";
+            if (pans.TryGetValue(name, out Mesh known) && known != null) return known;
             var kit = new MeshKit();
             BlenderModel.Load("COZINHA/" + name).AddTo(kit);
-            return BuildKit.SaveMesh(kit, path);
+            return pans[name] = BuildKit.SaveMesh(kit, path);
         }
     }
 

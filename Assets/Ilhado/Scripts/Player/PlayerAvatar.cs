@@ -184,6 +184,7 @@ namespace Ilhado
                 appliedExtra = extra;
                 model.SetHeldItem(held, extra);
             }
+            if (Meals.Shares(held) && inventory != null) model.ShowPortion(held, agent.IsOwner ? inventory.heldStack.data : inventory.visuals.Value.heldLevel);
             model.ShowFuel(held, inventory == null || held == null ? 0 : agent.IsOwner ? FuelCan.Level(inventory.heldStack) : inventory.visuals.Value.heldLevel, inventory != null && inventory.isPouring);
         }
 

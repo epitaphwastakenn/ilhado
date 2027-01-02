@@ -153,6 +153,12 @@ namespace Ilhado.EditorTools
                     Add(t, "coin", 3, 12, 5f);
                     Add(t, "bandagem", 1, 1, 2f);
                     Add(t, "mod_estomago", 1, 1, 0.5f);
+                    Add(t, "farinha", 1, 3, 4f);
+                    Add(t, "acucar", 1, 2, 3f);
+                    Add(t, "queijo", 1, 1, 2.5f);
+                    Add(t, "biscoito", 1, 3, 2.5f);
+                    Add(t, "geleia", 1, 1, 2f);
+                    Add(t, "oleo", 1, 1, 2f);
                     break;
                 case LootTag.Bedroom:
                     Group(t, 42f, map.clothing, 1, 1);
