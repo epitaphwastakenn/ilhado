@@ -63,6 +63,7 @@ namespace Ilhado
             AutoPilot88FAMILIA.Register();
             AutoPilot88SINAL.Register();
             AutoPilot89NAVE.Register();
+            AutoPilot89BARCO.Register();
             AutoPilot89MARE.Register();
             AutoPilot89MAR.Register();
             string[] args = System.Environment.GetCommandLineArgs();

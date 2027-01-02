@@ -13,6 +13,8 @@ pz0, pz1, pw = -3.05, -1.0, 0.42
 bw = 0.88
 altoTras, altoFrente = 1.72, 1.56
 porta = 0.41
+gz1 = 0.1
+altoEm = lambda z: lerp(altoTras, altoFrente, (z - cz0) / (cz1 - cz0))
 mastro = 0.95
 
 
@@ -31,21 +33,21 @@ def faz(mapa):
     corpo.append(piso(topoD, zs, lc, xs, lambda j: c['ripa'][j % 2], [(-0.8, 0.8, cz0, cz1 - 0.1), (-0.99, 0.99, pz0 - 0.75, pz1)]))
     corpo += casco.alca(0.06, 0.02, 0.07, c['alca'], 0, 1, 0.035)
     for s in (-1, 1):
-        corpo += [box((s * 0.98, 1.06, (pz0 - 0.75 + pz1) / 2), (0.06, 0.3, pz1 - pz0 + 0.79), c['cabine'], 0.014, None, c['alca'])]
+        corpo += [box((s * 0.98, 1.0, (pz0 - 0.75 + pz1) / 2), (0.06, 0.18, pz1 - pz0 + 0.79), c['cabine'], 0.014, None, c['alca'])]
         corpo += [box((s * (pw + 0.02), (banco + pocoY) / 2 - 0.02, (pz0 - 0.75 + pz1) / 2), (0.04, banco - pocoY - 0.02, pz1 - pz0 + 0.75), c['cabine'], 0.006)]
         corpo += [box((s * (pw + 0.045 + q * 0.105), banco - 0.018, (pz0 - 0.75 + pz1) / 2), (0.097, 0.036, pz1 - pz0 + 0.74), c['ripa'][q % 2], 0.004) for q in range(5)]
         corpo += [box((s * 0.955, 0.8, (pz0 - 0.75 + pz1) / 2), (0.03, 0.34, pz1 - pz0 + 0.75), c['cabine'], 0)]
         corpo += [box((s * (pw - 0.004), 0.47, -1.6), (0.014, 0.24, 0.5), c['alca'], 0.005), drum((s * (pw - 0.014), 0.47, -1.6), 0.02, 0.02, 'Brass', (1, 0, 0), 8, 0.004)]
         corpo += almofada((s * (pw + 0.27), banco + 0.035, -1.75), (0.44, 0.075, 1.2), c['colcha'], c['manta'])
     corpo += [piso(pocoY, [pz0 - 0.75, pz0, pz1], pw + 0.01, ripas(pw + 0.01, 0.105), lambda j: c['ripa'][j % 2])]
-    corpo += [box((0, 0.92, pz0 - 0.75), (1.96, 0.58, 0.05), c['cabine'], 0.008, None, c['alca']), box((0, 0.44, pz0 - 0.75), (pw * 2 + 0.08, 0.44, 0.05), c['cabine'], 0)]
-    corpo += [box((0, 0.57, pz0 - 0.5), (0.82, 0.66, 0.44), c['cabine'], 0.014)] + [box((0, 0.915, pz0 - 0.5 + (q - 1.5) * 0.115), (0.86, 0.034, 0.107), c['ripa'][q % 2], 0.004) for q in range(4)] + almofada((0, 0.965, pz0 - 0.5), (0.6, 0.07, 0.4), c['colcha'], c['manta'])
-    for s in (-1, 1): corpo += [drum((s * 0.3, pocoY + 0.006, pz0 - 0.2), 0.04, 0.01, 'MetalPlateDark', (0, 1, 0), 10, 0.002)]
+    corpo += [box((0, 0.86, pz0 - 0.75), (1.96, 0.46, 0.05), c['cabine'], 0.008, None, c['alca']), box((0, 0.44, pz0 - 0.75), (pw * 2 + 0.08, 0.44, 0.05), c['cabine'], 0)]
+    corpo += [box((0, 0.57, pz0 - 0.44), (0.82, 0.66, 0.56), c['cabine'], 0.014)] + [box((0, 0.915, pz0 - 0.44 + (q - 2) * 0.115), (0.86, 0.034, 0.107), c['ripa'][q % 2], 0.004) for q in range(5)] + almofada((0, 0.965, pz0 - 0.42), (0.6, 0.07, 0.48), c['colcha'], c['manta'])
+    for s in (-1, 1): corpo += [drum((s * 0.3, pocoY + 0.006, pz0 + 0.6), 0.04, 0.01, 'MetalPlateDark', (0, 1, 0), 10, 0.002)]
 
-    vp = (0, 1.16, -2.62)
-    corpo += [gomo([(0, pocoY, -2.5, 0.24, 0.22, 0.05), (0, pocoY + 0.06, -2.5, 0.18, 0.17, 0.05), (0, 0.95, -2.48, 0.15, 0.14, 0.05), (0, 1.2, -2.48, 0.2, 0.18, 0.06), (0, 1.27, -2.48, 0.22, 0.2, 0.06)], c['cabine']), tube([(0, 1.16, -2.56), (0, 1.16, -2.64)], 0.025, 'BrassDark', 8), lathe((0, 1.27, -2.48), [(0, 0), (0.085, 0), (0.08, 0.03), (0.06, 0.045)], 'Brass', 14, (0, 1, 0))]
-    bussola((0, 1.318, -2.48), 0.058)
-    corpo += [tube([(-0.1, 1.05, -2.5), (-0.1, 1.36, -2.54), (0.1, 1.36, -2.54), (0.1, 1.05, -2.5)], 0.012, 'MetalPlate', 6)]
+    vp = (0, 1.16, -2.97)
+    corpo += [gomo([(0, pocoY, -2.85, 0.24, 0.22, 0.05), (0, pocoY + 0.06, -2.85, 0.18, 0.17, 0.05), (0, 0.95, -2.83, 0.15, 0.14, 0.05), (0, 1.2, -2.83, 0.2, 0.18, 0.06), (0, 1.27, -2.83, 0.22, 0.2, 0.06)], c['cabine']), tube([(0, 1.16, -2.91), (0, 1.16, -2.99)], 0.025, 'BrassDark', 8), lathe((0, 1.27, -2.83), [(0, 0), (0.085, 0), (0.08, 0.03), (0.06, 0.045)], 'Brass', 14, (0, 1, 0))]
+    bussola((0, 1.318, -2.83), 0.058)
+    corpo += [tube([(-0.1, 1.05, -2.85), (-0.1, 1.36, -2.89), (0.1, 1.36, -2.89), (0.1, 1.05, -2.85)], 0.012, 'MetalPlate', 6)]
     volante = [rosca(vp, 0.3, 0.014, 'MetalPlate' if mapa != 'deserto' else 'DeadWood', (0, 0, 1), None, 26, 6), drum(vp, 0.035, 0.05, 'Brass', (0, 0, 1), 10, 0.008)] + [tube([vp, (math.cos(a) * 0.3, vp[1] + math.sin(a) * 0.3, vp[2])], 0.007, 'MetalPlate', 5) for a in passos(0, math.tau * 5 / 6, 5)] + [tube([(math.cos(a) * 0.3, vp[1] + math.sin(a) * 0.3, vp[2]) for a in passos(math.pi / 2 - 0.16, math.pi / 2 + 0.16, 4)], 0.021, 'Rope', 7)]
     join('Volante', inclina(volante, vp), vp)
 
@@ -73,7 +75,6 @@ def faz(mapa):
     corpo += painel((wb, yb(cz0), cz0), (pj, yb(cz0), cz0), (pj, altoTras, cz0), (wt, altoTras, cz0), 0.05, c['cabine'], c['dentro'][0]) + painel((-pj, yb(cz0), cz0), (-wb, yb(cz0), cz0), (-wt, altoTras, cz0), (-pj, altoTras, cz0), 0.05, c['cabine'], c['dentro'][0])
     for s in (-1, 1): corpo += [box((s * (porta + 0.03), (pocoY + altoTras) / 2, cz0 - 0.015), (0.06, altoTras - pocoY, 0.09), c['alca'], 0.008)]
     corpo += [box((0, pocoY + 0.015, cz0), (porta * 2, 0.05, 0.1), c['alca'], 0.008)]
-    gz1 = -0.12
     def tetoY(x, z): return parede(min(z, fz)) + 0.05 * (1 - (x / 0.82) ** 2) + 0.03
     tzs = [cz0 - 0.07, cz0 + 0.1, gz1, 0.5, mastro, 1.5, fz + 0.05]
     txs = [-0.82, -0.79, -0.6, -porta, 0, porta, 0.6, 0.79, 0.82]
@@ -88,6 +89,7 @@ def faz(mapa):
         corpo.append(vira(verts, faces, tons, rumoP(0, rumo, 0)))
     for s in (-1, 1):
         corpo.append(loft([[(s * 0.82, tetoY(0.82, z) - 0.06, z), (s * 0.82, tetoY(0.82, z) - 0.015, z), (s * 0.835, tetoY(0.82, z) - 0.03, z)] for z in tzs], c['friso'], None, True, (True, True), c['friso']))
+        for z0, z1 in zip(tzs[1:], tzs[2:]): corpo.append(beam((s * 0.745, tetoY(0.745, z0) - 0.065, z0), (s * 0.745, tetoY(0.745, z1) - 0.065, z1), 0.1, 0.05, c['dentro'][1], 0))
         corpo += [tube([(s * 0.58, tetoY(0.58, 0.1) + 0.0, 0.1), (s * 0.58, tetoY(0.58, 0.2) + 0.06, 0.16), (s * 0.58, tetoY(0.58, 1.3) + 0.06, 1.34), (s * 0.58, tetoY(0.58, 1.4), 1.4)], 0.015, c['alca'], 7)]
         corpo += [box((s * (porta + 0.03), altoTras + 0.075, (cz0 + gz1) / 2 + 0.38), (0.045, 0.06, gz1 - cz0 + 0.8), c['alca'], 0.008)]
     for z, lado in ((tzs[0], -1), (tzs[-1], 1)):
@@ -100,8 +102,10 @@ def faz(mapa):
             if z < 0 and abs(a + b) / 2 < porta: continue
             corpo.append(box(((a + b) / 2, h + 0.012, z), (b - a, 0.07, 0.05), c['dentro'][0], 0))
     corpo += [box((0, altoTras + 0.055, gz1), (porta * 2 + 0.06, 0.1, 0.05), c['alca'], 0.008)]
-    gaiuta = ([grade([[(x, altoTras + 0.125 + 0.03 * (1 - (x / 0.44) ** 2), z) for x in passos(-0.44, 0.44, 4)] for z in (cz0 - 0.06, gz1 + 0.02)], c['friso'], rumoP(0, 1, 0)), grade([[(x, altoTras + 0.1 + 0.03 * (1 - (x / 0.44) ** 2), z) for x in passos(-0.44, 0.44, 4)] for z in (cz0 - 0.06, gz1 + 0.02)], 'PlasterCream', rumoP(0, -1, 0))] + [box((s * 0.44, altoTras + 0.11, (cz0 + gz1) / 2 - 0.02), (0.03, 0.045, gz1 - cz0 + 0.08), c['alca'], 0.006) for s in (-1, 1)] + [box((0, altoTras + 0.126, z), (0.88, 0.055, 0.03), c['alca'], 0.006) for z in (cz0 - 0.06, gz1 + 0.02)])
-    corpo += leva(gaiuta, (0, -0.035, 0.87))
+    for g, (g0, g1) in enumerate(((gz1 + 0.05, gz1 + 0.68), (gz1 + 0.01, gz1 + 0.62))):
+        h = lambda x, z, k=g: tetoY(0, z) + 0.02 + 0.05 * k + 0.02 * (1 - (x / 0.44) ** 2)
+        for d, rumo, tinta in ((0.03, 1, c['friso']), (0, -1, 'PlasterCream')): corpo.append(grade([[(x, h(x, z) + d, z) for x in passos(-0.44, 0.44, 4)] for z in (g0, g1)], tinta, rumoP(0, rumo, 0)))
+        corpo += [beam((s * 0.44, h(0.44, g0) + 0.012, g0), (s * 0.44, h(0.44, g1) + 0.012, g1), 0.03, 0.045, c['alca'], 0) for s in (-1, 1)] + [box((0, h(0, z) + 0.008, z), (0.9, 0.055, 0.03), c['alca'], 0) for z in (g0, g1)]
     pa = painel((porta - 0.005, pocoY + 0.045, cz0 - 0.03), (-porta + 0.005, pocoY + 0.045, cz0 - 0.03), (-porta + 0.005, altoTras + 0.07, cz0 - 0.03), (porta - 0.005, altoTras + 0.07, cz0 - 0.03), 0.035, c['alca'], c['alca'], ((0.25, 0.75, 0.6, 0.86),), None, c['friso'], 0.025)
     hy = altoTras + 0.07 - pocoY - 0.045
     pa += [pane([(0.2, pocoY + 0.045 + hy * 0.6, cz0 - 0.012), (-0.2, pocoY + 0.045 + hy * 0.6, cz0 - 0.012), (-0.2, pocoY + 0.045 + hy * 0.86, cz0 - 0.012), (0.2, pocoY + 0.045 + hy * 0.86, cz0 - 0.012)], 'PlasterSky', True)]
@@ -186,7 +190,7 @@ def faz(mapa):
     ry = 2.32
     ret0, ret1 = (0, ry, mastro - 0.12), (0, ry + 0.06, -3.1)
     join('Retranca', [tube([ret0, ret1], 0.05, c['mastro'], 9), lathe(ret1, [(0, -0.06), (0.056, -0.05), (0.056, 0.02), (0, 0.02)], 'MetalPlate', 9, (0, 0, 1), 40), box((0, ry, mastro - 0.115), (0.05, 0.1, 0.09), 'MetalPlate', 0.01), box((0, ry - 0.07, -1.9), (0.04, 0.06, 0.1), 'MetalPlate', 0.008), tube([(0, ry - 0.05, mastro - 1.0), (0, ry - 0.12, mastro - 0.96)], 0.012, 'MetalPlate', 5)], (0, ry, mastro - 0.075))
-    join('Escota', [tube([(0, ry - 0.1, -1.9), (0, 1.36, -2.54)], 0.011, 'Rope', 5), tube([(0.03, ry - 0.1, -1.9), (0.05, 1.36, -2.54)], 0.011, 'Rope', 5)], (0, ry - 0.1, -1.9))
+    join('Escota', [tube([(0, ry - 0.1, -1.9), (0, 1.36, -2.89)], 0.011, 'Rope', 5), tube([(0.03, ry - 0.1, -1.9), (0.05, 1.36, -2.89)], 0.011, 'Rope', 5)], (0, ry - 0.1, -1.9))
     def vela(u, v):
         y = lerp(ry + 0.12, 10.9, v)
         fundo = -3.0
@@ -233,7 +237,7 @@ def faz(mapa):
     corpo += [drum((0, estai0.y + 0.1, estai0.z - 0.04), 0.09, 0.07, 'DrillIron', (0, 1, -0.3), 12, 0.012)]
     for s in (-1, 1):
         for (x, y, z) in ((s * 1.08, 1.0, -1.7), ):
-            corpo += [lathe((s * 0.985, 1.21, z), [(0, 0), (0.07, 0), (0.07, 0.02), (0.05, 0.04), (0.045, 0.09), (0.06, 0.12), (0.055, 0.135), (0, 0.137)], 'MetalPlate', 12, (0, 1, 0))]
+            corpo += [lathe((s * 0.985, 1.09, z), [(0, 0), (0.07, 0), (0.07, 0.02), (0.05, 0.04), (0.045, 0.09), (0.06, 0.12), (0.055, 0.135), (0, 0.137)], 'MetalPlate', 12, (0, 1, 0))]
         corpo += cunho((s * 1.06, casco.topo(0.2) + 0.012, 0.2), 0, 0.9)
         pq = []
         for z in (-4.05, -2.9, -1.6, -0.3, 1.1, 2.4, 3.5):
@@ -261,6 +265,7 @@ def faz(mapa):
     acesos.append(box((0, 4.2, mastro + 0.143), (0.06, 0.06, 0.012), 'Flash', 0.004))
     corpo += [box((0.48, tetoY(0.48, 1.5) + 0.09, 1.55), (0.36, 0.2, 0.26), 'ClothOrange', 0.03)]
     join('TampaBau', [box((-pw - 0.27, banco + 0.012, pz0 - 0.38), (0.48, 0.03, 0.7), c['alca'], 0.008), box((-pw - 0.08, banco + 0.03, pz0 - 0.38), (0.03, 0.012, 0.12), 'Brass', 0.003)], (-pw - 0.5, banco + 0.0, pz0 - 0.38))
+    corpo += apagadas(acesos)
     join('LuzAcesa', acesos)
     corpo += batiza(casco, c['nome'], -0.95, lambda z: casco.topo(z) - 0.4, 0.2, c['letra'] if mapa != 'tundra' else 'ClothWhite', 2.6, 0.008)
     if mapa == 'ilha': corpo += [tube([(s * 0.0, casco.S(0) + 0.05, -4.25), (0, casco.S(0) + 1.1, -4.42)], 0.013, 'WoodLight', 6) for s in (1,)] + [grade([[(0.004 * k + 0.05 * math.sin(i * 1.1) * i / 5, y, -4.44 - i * 0.11) for y in passos(1.78, 2.1, 3)] for i in range(6)], lambda i, j: ('AirlinerTeal', 'ClothYellow', 'ClothOrange')[j], rumoP(k, 0, 0)) for k in (-1, 1)]
@@ -271,13 +276,13 @@ def faz(mapa):
         corpo += monte((-0.3, tetoY(0.3, 1.4) - 0.01, 1.55), 0.36, 0.3, 0.1, rng) + monte((0.3, casco.topo(3.2), 3.2), 0.28, 0.4, 0.12, rng)
     if mapa == 'deserto':
         for s in (-1, 1):
-            for z in (-3.8, -1.08): corpo += [tube([(s * 0.98, 1.18, z), (s * 0.98, 2.1, z)], 0.016, 'DeadWood', 6)]
+            for z in (-3.8, -1.08): corpo += [tube([(s * 0.98, 1.06, z), (s * 0.98, 2.1, z)], 0.016, 'DeadWood', 6)]
         corpo += [tube([(-0.98, 2.1, z), (0.98, 2.1, z)], 0.016, 'DeadWood', 6) for z in (-3.8, -1.08)]
         corpo += toldo(-3.95, -1.0, 1.05, 1.05, 2.2, 0.06, ('Sandstone', 'MummyCloth'), 0.12, 6, 8)
     join('Interior', dentro), join('Corpo', corpo), join('Vidro', vidros)
     contorno(casco, 0.0, 0.03)
     q = 1.0 + 0.125
-    assento(0, (0, q, pz0 - 0.47), pes(0, pocoY, pz0 - 0.0), (0.7, 0.75, pz0 - 0.1), [naRoda(vp, -0.27, 0.13), naRoda(vp, 0.27, 0.13)])
+    assento(0, (0, q, pz0 - 0.31), pes(0, pocoY, pz0 + 0.1), (0.7, 0.75, pz0 - 0.1), [naRoda(vp, -0.27, 0.13), naRoda(vp, 0.27, 0.13)])
     olha(0, 0)
     for i, (s, z) in enumerate(((-1, -1.5), (1, -1.5), (-1, -2.1))): assento(1 + i, (s * (pw + 0.24), banco + 0.075 + 0.125, z), [(s * 0.2, pocoY + 0.09, z - s * 0.13), (s * 0.2, pocoY + 0.09, z + s * 0.13)], (0, pocoY + 0.1, z)), olha(1 + i, -s * 90)
     for i, p in enumerate(((0, pocoY, -1.5), (-1.14, casco.topo(0.3), 0.3), (1.14, casco.topo(0.3), 0.3), (0, casco.topo(3.3), 3.3))): point('Pe%d' % i, p)
@@ -297,6 +302,7 @@ def faz(mapa):
 
 def colide():
     reset()
+    pl = porta + 0.06
     zs = [-4.2, pz0 - 0.75, -2.0, za, 0.2, 1.42, 2.4, zb, 4.3]
     for i, (a, b) in enumerate(zip(zs, zs[1:])):
         oco = za <= a < zb - 0.01
@@ -323,17 +329,17 @@ def colide():
     for s, n_ in ((-1, 'E'), (1, 'D')):
         for k, (a, b, x) in enumerate(((pz0 - 0.75, -2.0, 0.95), (-2.0, za, 0.95), (za, 0.6, 0.8), (0.6, cz1 - 0.1, 0.8))): convexo('Passeio%s%d' % (n_, k), [(s * u, casco.topo(z) + h, z) for z in (a, b) for u in (x, lc(z)) for h in (-0.05, 0.012)])
         bloco('Banco' + n_, (min(s * pw, s * 1.0), pocoY, pz0 - 0.75), (max(s * pw, s * 1.0), banco, pz1))
-        bloco('Braco' + n_, (min(s * 0.95, s * 1.01), banco, pz0 - 0.753), (max(s * 0.95, s * 1.01), 1.21, pz1))
+        bloco('Braco' + n_, (min(s * 0.95, s * 1.01), banco, pz0 - 0.753), (max(s * 0.95, s * 1.01), 1.09, pz1))
         convexo('Cabine' + n_, [(s * (x - d), y, z) for d in (0, 0.06) for x, y, z in ((bw, 0.93, cz0), (bw, 0.95, cz1), (0.76, altoTras, cz0), (0.76, altoFrente, cz1 - 0.28))])
-        bloco('CabineTras' + n_, (min(s * porta, s * 1.38), chao, za - 0.03), (max(s * porta, s * 1.38), casco.topo(za), za + 0.03))
-        bloco('CabineAlta' + n_, (min(s * porta, s * 0.78), 0.9, za - 0.03), (max(s * porta, s * 0.78), altoTras + 0.05, za + 0.04))
-        convexo('TetoLado' + n_, [(s * x, y + h, z) for x in (porta + 0.0, 0.82) for h in (-0.0, 0.09) for y, z in ((altoTras, cz0 - 0.07), (altoTras - 0.045, -0.12))])
-    convexo('Teto', [(x, y + h, z) for x in (-0.82, 0.82) for h in (0.0, 0.09) for y, z in ((altoTras - 0.045, -0.12), (altoFrente, cz1 - 0.23))])
+        bloco('CabineTras' + n_, (min(s * pl, s * 1.38), chao, za - 0.03), (max(s * pl, s * 1.38), casco.topo(za), za + 0.03))
+        bloco('CabineAlta' + n_, (min(s * pl, s * 0.78), 0.9, za - 0.03), (max(s * pl, s * 0.78), altoTras + 0.05, za + 0.04))
+        convexo('TetoLado' + n_, [(s * x, y + h, z) for x in (pl, 0.76) for h in (-0.0, 0.09) for y, z in ((altoTras, cz0 - 0.07), (altoEm(gz1), gz1))])
+    convexo('Teto', [(x, y + h, z) for x in (-0.76, 0.76) for h in (0.0, 0.09) for y, z in ((altoEm(gz1), gz1), (altoFrente, cz1 - 0.23))])
     convexo('CabineFrente', [(s * x, y, z - d) for s in (-1, 1) for d in (0, 0.06) for x, y, z in ((bw, 0.95, cz1), (0.76, altoFrente, cz1 - 0.28))])
-    bloco('Movel0', (-0.43, pocoY, pz0 - 0.75), (0.43, 1.0, pz0 - 0.27)), bloco('Movel1', (-0.11, pocoY, -2.6), (0.11, 1.35, -2.38)), bloco('Parede0', (-1.0, pocoY, pz0 - 0.753), (1.0, 1.21, pz0 - 0.72))
+    bloco('Movel0', (-0.43, pocoY, pz0 - 0.75), (0.43, 1.0, pz0 - 0.16)), bloco('Movel1', (-0.11, pocoY, -2.95), (0.11, 1.35, -2.73)), bloco('Parede0', (-1.0, pocoY, pz0 - 0.753), (1.0, 1.09, pz0 - 0.72))
     bloco('Parede1', (-0.42, chao, za - 0.04), (0.42, pocoY, za + 0.02))
     convexo('Rampa', [(x, y, z) for x in (-0.38, 0.38) for y, z in ((pocoY, za), (chao, za + 0.72), (chao - 0.05, za))])
-    bloco('Movel2', (-1.3, chao, -0.34), (-0.43, 0.45, 0.95)), bloco('Movel3', (-0.98, 0.45, -0.2), (-0.53, 0.56, 0.32)), bloco('Movel4', (0.43, chao, -0.34), (1.3, 0.085, 1.25))
+    bloco('Movel2', (-1.3, chao, -0.34), (-0.5, 0.45, 0.95)), bloco('Movel3', (-0.98, 0.45, -0.2), (-0.53, 0.56, 0.32)), bloco('Movel4', (0.5, chao, -0.34), (1.3, 0.085, 1.25))
     convexo('Cama', [(s * casco.meia(z, 0.1, 0.06), y, z) for z in (1.42, zb) for s in (-1, 1) for y in (chao + 0.1, 0.24)])
     bloco('Parede2', (-0.9, chao, zb - 0.02), (0.9, 1.1, zb + 0.04))
     bloco('PortaCabine', (-porta, pocoY + 0.045, cz0 - 0.03), (porta, altoTras + 0.07, cz0 + 0.005))

@@ -158,20 +158,20 @@ def faz(mapa):
     bz = (0, y0 + 1.088, cb - 0.13)
     dentro += [lathe(bz, [(0, 0), (0.1, 0), (0.1, 0.03), (0.075, 0.05), (0.08, 0.1), (0.066, 0.104)], 'Brass', 14, (0, 1, 0))]
     bussola((0, y0 + 1.195, cb - 0.13), 0.066)
-    eixo = (0, y0 + 1.0, cb - 0.64)
+    eixo = (0, y0 + 1.0, cb - 0.74)
     roda = [rosca(eixo, 0.27, 0.021, 'WoodDark', (0, 0, 1), None, 24, 7), drum(eixo, 0.06, 0.07, 'Brass', (0, 0, 1), 14, 0.012), rosca(eixo, 0.2, 0.008, 'Brass', (0, 0, 1), None, 20, 5)]
     for k in range(8):
         a = k * math.tau / 8
         d = Vector((math.cos(a), math.sin(a), 0))
         roda.append(lathe(eixo, [(0, 0.04), (0.013, 0.045), (0.016, 0.14), (0.012, 0.25), (0.017, 0.29), (0.02, 0.33), (0.012, 0.38), (0, 0.385)], 'WoodLight', 7, tuple(d), 50))
     join('Volante', inclina(roda, eixo), eixo)
-    dentro += [tube([(0, y0 + 1.0, cb - 0.66), (0, y0 + 1.0, cb - 0.38)], 0.026, 'BrassDark', 9), box((0, y0 + 0.84, cb - 0.46), (0.2, 0.34, 0.1), 'WoodDark', 0.014)]
+    dentro += [tube([(0, y0 + 1.0, cb - 0.76), (0, y0 + 1.0, cb - 0.38)], 0.026, 'BrassDark', 9), box((0, y0 + 0.84, cb - 0.46), (0.2, 0.34, 0.1), 'WoodDark', 0.014)]
     mx = (0.27, y0 + 1.1, cb - 0.2)
     dentro += [drum((0.27, y0 + 1.1, cb - 0.2), 0.05, 0.05, 'Brass', (1, 0, 0), 14, 0.008)]
     join('Manete', [tube([mx, (0.27, y0 + 1.24, cb - 0.23)], 0.011, 'Brass', 7), lathe((0.27, y0 + 1.23, cb - 0.23), [(0, 0), (0.02, 0.005), (0.024, 0.03), (0.016, 0.05), (0, 0.052)], 'Red', 9, (0, 1, 0), 50), drum(mx, 0.03, 0.07, 'BrassDark', (1, 0, 0), 10, 0.005)], mx)
-    ba = (0, y0, 1.35)
-    dentro += [lathe(ba, [(0, 0), (0.2, 0), (0.2, 0.025), (0.04, 0.05), (0.035, 0.62), (0.1, 0.64), (0, 0.64)], 'MetalDark', 14, (0, 1, 0)), rosca((0, y0 + 0.28, 1.35), 0.15, 0.012, 'MetalPlate', (0, 1, 0), None, 18, 6)] + [tube([(0, y0 + 0.28, 1.35), (math.cos(a) * 0.15, y0 + 0.28, 1.35 + math.sin(a) * 0.15)], 0.009, 'MetalPlate', 5) for a in (0.5, 2.6, 4.7)]
-    dentro += [gomo([(0, y0 + 0.63, 1.35, 0.36, 0.34, 0.1), (0, y0 + 0.66, 1.35, 0.42, 0.4, 0.12), (0, y0 + 0.72, 1.35, 0.42, 0.4, 0.12), (0, y0 + 0.75, 1.35, 0.34, 0.32, 0.1)], lambda i, j: 'CharLeatherDark' if i == 1 else 'Leather'), tube([(-0.17, y0 + 0.7, 1.2), (-0.17, y0 + 0.95, 1.14), (0.17, y0 + 0.95, 1.14), (0.17, y0 + 0.7, 1.2)], 0.014, 'MetalPlate', 7), gomo([(0, y0 + 0.88, 1.135, 0.38, 0.05, 0.02), (0, y0 + 0.96, 1.13, 0.4, 0.06, 0.025), (0, y0 + 1.06, 1.12, 0.34, 0.04, 0.018)], 'Leather')]
+    ba = (0, y0, 1.585)
+    dentro += [lathe(ba, [(0, 0), (0.2, 0), (0.2, 0.025), (0.04, 0.05), (0.035, 0.62), (0.1, 0.64), (0, 0.64)], 'MetalDark', 14, (0, 1, 0)), rosca((0, y0 + 0.28, 1.585), 0.15, 0.012, 'MetalPlate', (0, 1, 0), None, 18, 6)] + [tube([(0, y0 + 0.28, 1.585), (math.cos(a) * 0.15, y0 + 0.28, 1.585 + math.sin(a) * 0.15)], 0.009, 'MetalPlate', 5) for a in (0.5, 2.6, 4.7)]
+    dentro += [gomo([(0, y0 + 0.63, 1.585, 0.36, 0.34, 0.1), (0, y0 + 0.66, 1.585, 0.42, 0.4, 0.12), (0, y0 + 0.72, 1.585, 0.42, 0.4, 0.12), (0, y0 + 0.75, 1.585, 0.34, 0.32, 0.1)], lambda i, j: 'CharLeatherDark' if i == 1 else 'Leather'), tube([(-0.17, y0 + 0.7, 1.435), (-0.17, y0 + 0.95, 1.375), (0.17, y0 + 0.95, 1.375), (0.17, y0 + 0.7, 1.435)], 0.014, 'MetalPlate', 7), gomo([(0, y0 + 0.88, 1.37, 0.38, 0.05, 0.02), (0, y0 + 0.96, 1.365, 0.4, 0.06, 0.025), (0, y0 + 1.06, 1.355, 0.34, 0.04, 0.018)], 'Leather')]
     dentro += [box((-0.76, y0 + 0.2, 1.14), (0.36, 0.4, 1.1), 'WoodLight', 0.014), box((-0.575, y0 + 0.2, 1.14), (0.014, 0.28, 0.9), 'WoodDark', 0.006)] + almofada((-0.76, y0 + 0.445, 1.14), (0.36, 0.09, 1.08), c['alca'], c['letra'])
     dentro += [box((0.81, y0 + 1.02, 1.9), (0.26, 0.035, 0.68), 'WoodLight', 0.008), beam((0.94, y0 + 0.8, 1.64), (0.72, y0 + 1.0, 1.64), 0.03, 0.03, 'WoodDark', 0.004), beam((0.94, y0 + 0.8, 2.16), (0.72, y0 + 1.0, 2.16), 0.03, 0.03, 'WoodDark', 0.004)]
     dentro += [box((0.82, y0 + 1.042, 2.0), (0.22, 0.006, 0.42), 'Paper', 0.0), tube([(0.8, y0 + 1.055, 1.86), (0.86, y0 + 1.055, 2.12)], 0.008, 'HullRed', 5)] + [lathe((0.81, y0 + 1.038, 1.66), [(0, 0), (0.035, 0), (0.04, 0.09), (0.034, 0.09), (0.03, 0.012), (0, 0.012)], 'ClothWhite', 12, (0, 1, 0))]
@@ -235,6 +235,7 @@ def faz(mapa):
     acesos.append(lathe((0, 6.07, mz), [(0, 0), (0.045, 0.005), (0.045, 0.08), (0, 0.09)], 'Flash', 10, (0, 1, 0), 60))
     corpo += [box((0, 3.84, gz + 0.22), (0.24, 0.1, 0.12), 'MetalDark', 0.012)]
     acesos.append(box((0, 3.815, gz + 0.285), (0.2, 0.07, 0.014), 'Flash', 0.004))
+    corpo += apagadas(acesos)
     join('LuzAcesa', acesos)
     for s in (-1, 1): corpo += boia((s * (cw + 0.075), deque + 0.48, 0.95 if s > 0 else 2.2), (1, 0, 0), 'ClothOrange' if mapa != 'deserto' else 'PlasterPeach', 'ClothWhite', 0.27)
     zc = 4.35
@@ -303,7 +304,7 @@ def faz(mapa):
     ancoraSolta((xa_, ya_ - 0.5, 6.35), 0.75, 'MetalDark', [(xa_ + 0.02, ya_ - 0.05, 6.35), (casco.meia(6.35, ya_ - 0.01, 0) + 0.02, ya_ + 0.1, 6.35), (casco.meia(6.35, ya_ - 0.01, 0) - 0.3, ya_ + 0.06, 6.2)], 72)
     for nome, lista in (('Interior', dentro), ('Corpo', corpo), ('Vidro', vidros)): join(nome, lista)
     contorno(casco, 0.0, 0.05)
-    assento(0, (0, y0 + 0.75 + 0.115, 1.37), [(-0.14, y0 + 0.36, 1.53), (0.14, y0 + 0.36, 1.53)], (0.5, y0 + 0.1, 1.0), [naRoda(eixo, -0.26, 0.08), naRoda(eixo, 0.26, 0.08)])
+    assento(0, (0, y0 + 0.75 + 0.115, 1.607), [(-0.14, y0 + 0.36, 1.77), (0.14, y0 + 0.36, 1.77)], (0.5, y0 + 0.1, 1.0), [naRoda(eixo, -0.26, 0.08), naRoda(eixo, 0.26, 0.08)])
     olha(0, 0)
     assento(1, (-0.74, y0 + 0.49 + 0.115, 1.14), [(-0.26, y0 + 0.09, 1.28), (-0.26, y0 + 0.09, 1.0)], (-0.2, y0 + 0.1, 0.9))
     olha(1, 90)
@@ -312,8 +313,8 @@ def faz(mapa):
     for i, p in enumerate(((0, 0, 5.2), (0, 0, -6.2), (-2.0, 0, 2.2), (2.0, 0, 2.2), (-1.9, 0, -3.6), (1.9, 0, -3.6))): point('Flutua%d' % i, p)
     point('Proa', (0, 0.3, 6.8)), point('Popa', (0, 0, -6.6)), point('Jato', (0, -0.78, zl - 0.5))
     for i, (s, z) in enumerate(((-1, 5.2), (1, 5.2), (-1, -6.2), (1, -6.2))): point('Amarra%d' % i, (s * (casco.meia(z, casco.topo(z) - 0.005, 0) - 0.04), casco.topo(z) + 0.16, z))
-    point('Ancora', (casco.meia(6.35, 2.0, 0) + 0.16, casco.topo(6.35) - 0.05, 6.35)), point('Bau', (-0.52, deque + 0.42, bauz)), point('BauPorao', (0.93, fundoP + 0.6, -3.95)), point('Luz0', (0, 6.11, mz)), point('Luz1', (-tw + 0.09, ct + 0.16, 1.9)), point('Luz2', (tw - 0.09, ct + 0.16, 1.9)), point('Luz3', (0, 3.8, gz + 0.3)), point('LuzCabine', (0, ct - 0.14, 1.5)), point('LuzPorao', (0, altoP - 0.22, -3.6)), point('Farol', (0, ct + 0.27, cb + 0.38)), point('Fumaca', (-0.62, ct + 0.75, 0.85)), point('Tanque', (1.17, deque + 0.56, gx[2])), point('Entrada0', (1.15, 0.1, -7.1)), point('Porao', (0, fundoP, bz0 - 0.4))
-    fecha('traineira', mapa, ((0, 2.6, 1.4), (0, 2.6, 0.8), (-0.6, 2.4, 1.8), (0, 0.5, -3.6), (0, 0.5, -4.3), (0, 0.5, -0.3), (0, 2.5, -4), (0.0, 3.2, 5)), ('Corpo', 'Interior'), casco)
+    point('Ancora', (casco.meia(6.35, 2.0, 0) + 0.16, casco.topo(6.35) - 0.05, 6.35)), point('Bau', (-0.52, deque + 0.42, bauz)), point('BauPorao', (cantoX(-3.95), fundoP + 0.35, -3.95)), point('Luz0', (0, 6.11, mz)), point('Luz1', (-tw + 0.09, ct + 0.16, 1.9)), point('Luz2', (tw - 0.09, ct + 0.16, 1.9)), point('Luz3', (0, 3.8, gz + 0.3)), point('LuzCabine', (0, ct - 0.14, 1.5)), point('LuzPorao', (0, altoP - 0.22, -3.6)), point('Farol', (0, ct + 0.27, cb + 0.38)), point('Fumaca', (-0.62, ct + 0.75, 0.85)), point('Tanque', (1.17, deque + 0.56, gx[2])), point('Entrada0', (1.15, 0.1, -7.1)), point('Porao', (0, fundoP, bz0 - 0.4))
+    fecha('traineira', mapa, ((0, 2.6, 1.6), (0, 2.6, 0.8), (-0.6, 2.4, 1.8), (0, 0.5, -3.6), (0, 0.5, -4.3), (0, 0.5, -0.3), (0, 2.5, -4), (0.0, 3.2, 5)), ('Corpo', 'Interior'), casco)
     fora = [((10.5, 5.2, 10.5), (0, 1.3, 0), 50), ((-9.5, 5.5, -11.5), (0, 1.3, -0.5), 50)]
     if mapa == 'tundra': fora += [((4.5, 2.2, 10.5), (0, 1.4, 5), 50)]
     if mapa == 'ilha': fora += [((0, 2.62, 1.0), (0, 1.95, 2.6), 85), ((0.3, 2.6, 2.1), (-0.3, 1.7, 0.2), 95), ((0, 0.55, -4.4), (0, -0.25, -1.5), 90), ((0.2, 0.6, -0.5), (0, -0.3, -4.5), 90), ((0, 5.6, -7.6), (0, 0.9, -2.6), 75), ((7.5, -5, -7), (0, 0.2, 0), 60), ((1.5, 2.7, -1.6), (0, 1.2, 0.5), 85), ((-0.2, 3.6, 3.4), (0, 1.7, 6), 80)]
@@ -365,7 +366,7 @@ def colide():
     bloco('CabineTras0', (-cw, deque, ca - 0.02), (0.04, ct, ca + 0.06)), bloco('CabineTras1', (0.9, deque, ca - 0.02), (cw, ct, ca + 0.06)), bloco('CabineTras2', (0.04, deque + 2.02, ca - 0.02), (0.9, ct, ca + 0.06))
     bloco('Teto', (-cw - 0.14, ct - 0.06, ca - 0.42), (cw + 0.14, ct + 0.08, cb + 0.28))
     bloco('PortaCabine', (0.05, deque + 0.015, ca), (0.89, deque + 2.01, ca + 0.045))
-    bloco('Movel0', (-cw, deque, cb - 0.48), (cw, deque + 1.03, cb)), bloco('Movel1', (-0.2, deque, 1.15), (0.2, deque + 0.75, 1.55)), bloco('Movel2', (-cw, deque, 0.59), (-0.58, deque + 0.49, 1.69)), bloco('Movel3', (0.68, deque + 0.85, 1.56), (cw, deque + 1.04, 2.24))
+    bloco('Movel0', (-cw, deque, cb - 0.48), (cw, deque + 1.03, cb)), bloco('Movel1', (-0.2, deque, 1.385), (0.2, deque + 0.75, 1.785)), bloco('Movel2', (-cw, deque, 0.59), (-0.58, deque + 0.49, 1.69)), bloco('Movel3', (0.68, deque + 0.85, 1.56), (cw, deque + 1.04, 2.24))
     bloco('Movel4', (-0.97, deque, -0.08), (-0.07, deque + 0.46, 0.38))
     xa = min(casco.meia(z, deque + 0.05, 0.12) for z in (-4.65, -3.15))
     bloco('Movel5', (-xa, deque, -4.67), (-xa + 0.44, deque + 0.42, -3.13)), bloco('Movel6', (xa - 0.44, deque, -4.67), (xa, deque + 0.42, -3.13))

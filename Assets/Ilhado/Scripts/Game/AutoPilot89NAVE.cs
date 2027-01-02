@@ -59,6 +59,8 @@ namespace Ilhado
 
         static WaitForSeconds Wait(float seconds) => new WaitForSeconds(seconds);
 
+        public static bool FindSea(out Vector3 point, out float yaw) => OpenWater(60f, 2.6f, out point, out yaw);
+
         static IEnumerator End()
         {
             stick = Vector2.zero;

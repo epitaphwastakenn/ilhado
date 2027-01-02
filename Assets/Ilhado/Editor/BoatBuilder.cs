@@ -175,7 +175,7 @@ namespace Ilhado.EditorTools
         {
             VehicleForge forge = yard.forge;
             BlenderModel hard = BlenderModel.Load("BARCO/" + spec.kind + "_col");
-            forge.Hull("Casco0", new Vector3(0f, 0f, 0f), Vector3.one * 0.05f);
+            forge.Hull("Casco0", new Vector3(0f, 0f, spec.length * 0.42f), Vector3.one * 0.05f);
             Transform shell = yard.boat.hull.transform;
             foreach (BlenderPart part in hard.parts)
             {

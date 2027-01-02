@@ -85,8 +85,8 @@ def faz(mapa):
         acesos.append(rosca(tuple(m), r * 0.82, 0.003, 'Flash', tuple(n), None, 14, 4))
         nome = 'PonteiroV' if x < px else 'PonteiroG'
         join(nome, [beam(tuple(m), tuple(m + Vector((0, n.z * -1, n.y)).normalized() * r * 0.8), 0.006, 0.003, 'Red', 0), drum(tuple(m), 0.008, 0.006, 'Red', tuple(n), 8, 0.001)], tuple(m))
-    vol = (px, 0.97, painelZ - 0.27)
-    interior += [tube([(px, 0.9, painelZ - 0.06), (px, 0.955, painelZ - 0.25)], 0.024, 'Black', 8)]
+    vol = (px, 0.95, painelZ - 0.36)
+    interior += [tube([(px, 0.9, painelZ - 0.06), (px, 0.935, painelZ - 0.34)], 0.024, 'Black', 8)]
     join('Volante', steering_wheel(vol, 30, 0.18, 0.016, (90, 210, 330), 'Black' if mapa != 'deserto' else 'Leather'), vol)
     mx, my, mz = -0.16, 0.93, painelZ - 0.14
     interior += [box((mx, 0.89, painelZ - 0.11), (0.09, 0.12, 0.12), 'DrillIron', 0.014)]
@@ -99,7 +99,7 @@ def faz(mapa):
     baseV[4] = (baseV[4][0], baseV[2][1], baseV[4][2])
     vidros = [mesh('v', [baseV[i], baseV[i + 1], topoV[i + 1], topoV[i]], [(0, 1, 2), (0, 2, 3)], ['Glass'] * 2, lambda m: P(0, 1.2, 0), True) for i in range(6)]
     corpo += [tube(topoV, 0.017, 'SteelGrayLight', 7), tube(baseV, 0.022, 'DrillIron', 6)] + [tube([baseV[i], topoV[i]], 0.014, 'SteelGrayLight', 6) for i in (0, 1, 2, 4, 5, 6)]
-    for i, (x, z) in enumerate(((-0.5, -0.35), (0.5, -0.35))):
+    for i, (x, z) in enumerate(((-0.5, -0.2), (0.5, -0.2))):
         interior += [lathe((x, chao, z), [(0, 0.0), (0.17, 0.0), (0.17, 0.02), (0.05, 0.035), (0.045, 0.28), (0.13, 0.3), (0, 0.3)], 'SteelGrayLight', 14, (0, 1, 0))]
         interior += [gomo([(x, chao + 0.29, z, 0.42, 0.42, 0.1), (x, chao + 0.33, z, 0.5, 0.5, 0.12), (x, chao + 0.41, z, 0.5, 0.5, 0.12), (x, chao + 0.44, z, 0.42, 0.42, 0.1)], lambda a, b: c['vivo'] if a == 0 else c['estofo'])]
         interior += [gomo([(x, chao + 0.4, z - 0.2, 0.44, 0.12, 0.05), (x, chao + 0.55, z - 0.24, 0.5, 0.13, 0.05), (x, chao + 0.72, z - 0.265, 0.5, 0.13, 0.05), (x, chao + 0.86, z - 0.28, 0.48, 0.11, 0.045), (x, chao + 0.95, z - 0.29, 0.36, 0.07, 0.03)], lambda a, b: c['vivo'] if a == 1 else c['estofo'])]
@@ -138,6 +138,7 @@ def faz(mapa):
     fx, fy, fz = noDeque(0, 1.16, 0.0)
     corpo += [tube([(fx, fy, fz), (fx, fy + 0.09, fz)], 0.02, 'SteelGrayLight', 7), lathe((fx, fy + 0.15, fz), [(0, -0.08), (0.05, -0.07), (0.085, 0.0), (0.09, 0.07), (0.08, 0.075)], 'SteelGrayLight', 14, (0, 0, 1))]
     acesos.append(lathe((fx, fy + 0.15, fz), [(0.082, 0.068), (0.05, 0.078), (0, 0.08)], 'Flash', 14, (0, 0, 1), 60))
+    corpo += apagadas(acesos)
     join('LuzAcesa', acesos)
     corpo += batiza(casco, c['nome'], -0.25, 0.33, 0.24, c['letra'], 3.0, 0.008)
     lz, lw = -3.3, 0.5
@@ -175,8 +176,8 @@ def faz(mapa):
     join('Vidro', vidros)
     contorno(casco, 0.0, 0.04)
     q = chao + 0.44 + 0.125
-    assento(0, (-0.5, q, -0.33), pes(-0.5, chao, 0.25), (-1.6, 0.9, -0.35), [(px - 0.172, 0.99, painelZ - 0.28), (px + 0.172, 0.99, painelZ - 0.28)])
-    assento(1, (0.5, q, -0.33), pes(0.5, chao, 0.25), (1.6, 0.9, -0.35))
+    assento(0, (-0.5, q, -0.18), pes(-0.5, chao, 0.36), (-1.6, 0.9, -0.35), [(px - 0.172, 0.97, painelZ - 0.38), (px + 0.172, 0.97, painelZ - 0.38)])
+    assento(1, (0.5, q, -0.18), pes(0.5, chao, 0.36), (1.6, 0.9, -0.35))
     assento(2, (-0.48, q - 0.01, zb + 0.02), pes(-0.48, chao, zb + 0.55), (-1.6, 0.9, zb))
     assento(3, (0.48, q - 0.01, zb + 0.02), pes(0.48, chao, zb + 0.55), (1.6, 0.9, zb))
     for i, p in enumerate(((0, 0, 2.5), (0, 0, -3.2), (-1.05, 0, 1.0), (1.05, 0, 1.0), (-1.05, 0, -2.0), (1.05, 0, -2.0))): point('Flutua%d' % i, p)
@@ -184,7 +185,7 @@ def faz(mapa):
     for i, (l, t) in enumerate(((-1, 0.84), (1, 0.84), (-1, 0.06), (1, 0.06))):
         p = casco.ponto(t, 1)
         point('Amarra%d' % i, (l * (p[0] - 0.05), p[1] + 0.09, p[2]))
-    point('Ancora', noDeque(0, 3.5, 0.0)), point('Bau', (0.62, yp, -2.97)), point('Luz0', (-0.86, 1.79, -3.1)), point('Luz1', noDeque(-0.33, 3.0, 0.02)), point('Luz2', noDeque(0.33, 3.0, 0.02)), point('Farol', (fx, fy + 0.15, fz + 0.1)), point('Tanque', (-0.72, yp + 0.04, -2.78))
+    point('Ancora', noDeque(0, 3.5, 0.0)), point('Bau', (0.62, yp, -2.97)), point('Luz0', (-0.86, 1.79, -3.1)), point('Luz1', noDeque(-0.33, 3.0, 0.02)), point('Luz2', noDeque(0.33, 3.0, 0.02)), point('Farol', (0, casco.S(1) + 0.2, 3.62)), point('Tanque', (-0.72, yp + 0.04, -2.78))
     point('Entrada0', (0.72, 0.3, -3.55)), point('Entrada1', (-0.72, 0.3, -3.55))
     ancoraSolta((0, noDeque(0, 3.5)[1] - 0.05, 3.65), 0.4, 'SteelGrayDark', [(0, noDeque(0, 3.5)[1] + 0.06, 3.58), noDeque(0, 3.5, 0.085)])
     fecha('lancha', mapa, ((-0.5, 1.5, -0.3), (0.5, 1.5, -0.3), (0, 1.5, zb), (0, 1.9, -1.2)))
@@ -202,7 +203,7 @@ def colide():
         convexo('Proa%d' % i, [(l * casco.meia(z, casco.topo(z), 0) * u, casco.topo(z) + h, z) for z in (a, b) for l in (-1, 1) for u, h in ((1, 0.03), (0.5, 0.1), (1, -0.1))])
     bloco('Movel0', (-1.0, 0.62, 0.52), (1.0, 1.06, 0.96))
     convexo('Movel1', [(x, y, z) for x in (-1, 1) for y, z in ((1.05, 0.9), (1.05, 0.82), (1.58, 0.62), (1.58, 0.55))])
-    for i, x in enumerate((-0.5, 0.5)): bloco('Banco%d' % i, (x - 0.25, chao, -0.6), (x + 0.25, chao + 0.44, -0.1)), bloco('Encosto%d' % i, (x - 0.24, chao + 0.4, -0.68), (x + 0.24, chao + 0.95, -0.53))
+    for i, x in enumerate((-0.5, 0.5)): bloco('Banco%d' % i, (x - 0.25, chao, -0.45), (x + 0.25, chao + 0.44, 0.05)), bloco('Encosto%d' % i, (x - 0.24, chao + 0.4, -0.53), (x + 0.24, chao + 0.95, -0.38))
     bloco('Banco2', (-1.0, chao, popaZ), (1.0, chao + 0.43, popaZ + 0.63)), bloco('Encosto2', (-1.0, chao, popaZ - 0.02), (1.0, chao + 0.78, popaZ + 0.14))
     export('BARCO/lancha_col')
 

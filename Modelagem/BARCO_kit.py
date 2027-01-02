@@ -784,3 +784,18 @@ def vaza(casco, nome='Interior', folga=0.0):
         m = casco.meia(z, y, 0)
         if abs(x) > m - folga or y < casco.K(casco.acha(z, y)): fora.setdefault((round(x * 4) / 4, round(y * 4) / 4, round(z * 2) / 2), []).append(round(abs(x) - m, 3))
     print('VAZA', nome, len(fora), [(k, max(d)) for k, d in sorted(fora.items(), key=lambda q: -max(q[1]))[:14]])
+
+
+def apagadas(acesos):
+    tons = {'Flash': 'ClothWhite', 'TorchGlow': 'MushroomCream', 'NadirRed': 'NadirRedDark', 'ToxicLight': 'ToxicDark', 'Red': 'HullRed'}
+    saida = []
+    for o in acesos:
+        if o.name.startswith('rosca'): continue
+        c = o.copy()
+        c.data = o.data.copy()
+        bpy.context.scene.collection.objects.link(c)
+        meio = sum((v.co for v in c.data.vertices), Vector()) / len(c.data.vertices)
+        for v in c.data.vertices: v.co = meio + (v.co - meio) * 0.94
+        for i, m in enumerate(c.data.materials): c.data.materials[i] = swatch(tons.get(m.name, 'ClothWhite'))
+        saida.append(c)
+    return saida
