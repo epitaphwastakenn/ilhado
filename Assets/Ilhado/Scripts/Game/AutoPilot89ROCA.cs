@@ -11,6 +11,8 @@ namespace Ilhado
     public static class AutoPilot89ROCA
     {
         static bool started;
+        static bool firing;
+        static int held;
         static int passed;
         static int failed;
         static AutoPilot pilot;
@@ -26,9 +28,10 @@ namespace Ilhado
             failed = 0;
         }
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-        static void Register()
+        public static void Register()
         {
+            ResetStatics();
+            AutoPilot89ROCAMoldes.Begin();
             AutoPilot.RegisterMode("rocaProva", (owner, player, t) => Drive(owner, player, t, Prove));
             AutoPilot.RegisterMode("rocaFotos", (owner, player, t) => Drive(owner, player, t, Show));
             AutoPilot.RegisterMode("rocaVolta", (owner, player, t) => Drive(owner, player, t, Back));
@@ -38,6 +41,13 @@ namespace Ilhado
 
         static void Drive(AutoPilot owner, PlayerAgent player, float t, System.Func<IEnumerator> routine)
         {
+            GameInput.simulatedFire = firing;
+            if (Game.isHost) player.vitals.godMode = true;
+            if (t > 280f && owner.Once("rocaLimite"))
+            {
+                Say("resultado passou do tempo");
+                owner.Leave();
+            }
             if (t < 2f || started) return;
             started = true;
             pilot = owner;
@@ -50,16 +60,34 @@ namespace Ilhado
         {
             if (ok) passed++;
             else failed++;
-            pilot.Note((ok ? "OK    " : "FALHA ") + text);
+            Say((ok ? "OK    " : "FALHA ") + text);
+        }
+
+        static void Say(string text)
+        {
+            pilot.Note(text);
+            Debug.Log("[Roca] " + text);
         }
 
         static IEnumerator End(string name)
         {
             GameInput.simulatedFire = false;
             GameInput.SimulateHold(GameButton.Interact, false);
-            pilot.Note($"resultado {name}: {passed} OK, {failed} falhas");
+            Say($"resultado {name}: {passed} OK, {failed} falhas");
             yield return new WaitForSecondsRealtime(0.5f);
             pilot.Leave();
+        }
+
+        static void Snap(string name)
+        {
+            farm.DrawNow();
+            pilot.Shot(name);
+        }
+
+        static void Drone(string name, Vector3 eye, Vector3 target, float wide, float far)
+        {
+            farm.DrawNow();
+            pilot.DroneShot(name, eye, target, wide, far);
         }
 
         static IEnumerator Until(System.Func<bool> ready, float seconds)
@@ -67,10 +95,27 @@ namespace Ilhado
             for (float since = Time.realtimeSinceStartup; !ready() && Time.realtimeSinceStartup - since < seconds;) yield return null;
         }
 
+        static IEnumerator Press(System.Func<bool> done)
+        {
+            GameInput.simulatedFireFrame = Time.frameCount;
+            for (float since = Time.realtimeSinceStartup; !done() && Time.realtimeSinceStartup - since < 2.5f;)
+            {
+                firing = true;
+                yield return null;
+            }
+            firing = false;
+            if (!done())
+            {
+                Snap("travou" + failed);
+                Say($"clique sem efeito: vivo {me.isAlive}, livre {GameInput.gameplayEnabled}, mao {me.inventory.heldItem?.id}, perto {me.interactor?.current}, assento {me.seat?.isBusy}, obra {me.buildTool?.isActive}, ladrilhos {farm.all.Count}, olho {me.cameraRig.AimRay()}, pos {me.transform.position}, primeiro {(farm.all.Count > 0 ? farm.all[0].spot : Vector3.zero)}, aviso {FarmHand.prompt}");
+            }
+        }
+
         static int Count(string id) => me.inventory.model.Count(Game.items.IndexOf(id));
 
         static IEnumerator Hold(string id, int amount = 1)
         {
+            if (Game.isHost && Count(id) < amount && me.inventory.model.Count(Game.items.IndexOf(id)) == 0 && ++held % 5 == 0) me.inventory.ServerClear();
             if (Game.isHost && Count(id) < amount) DebugCheats.Give(me, id, amount - Count(id));
             yield return new WaitForSeconds(0.2f);
             for (int slot = 0; slot < 10; slot++)
@@ -115,8 +160,12 @@ namespace Ilhado
             Vector3 way = look - spot;
             me.motor.Teleport(spot + Vector3.up * 0.1f, Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg);
             yield return new WaitForSeconds(0.35f);
-            AutoPilot4B.LookAt(me, look);
-            yield return new WaitForSeconds(0.25f);
+            for (int i = 0; i < 25; i++)
+            {
+                AutoPilot4B.LookAt(me, look);
+                yield return null;
+            }
+            yield return new WaitForSeconds(0.1f);
         }
 
         static IEnumerator Prove()
@@ -158,16 +207,22 @@ namespace Ilhado
             Vector3 first = Spot(center, 0, 0, 8, 5);
             yield return Stand(first + new Vector3(0f, 0f, -1.6f), first);
             string asked = FarmHand.prompt;
-            GameInput.simulatedFire = true;
-            yield return Until(() => farm.all.Count > 0, 2f);
-            GameInput.simulatedFire = false;
+            yield return Press(() => farm.all.Count > 0);
             Check(farm.all.Count == 1, $"um golpe abre um ladrilho ({farm.all.Count}), aviso: {asked}");
             yield return new WaitForSeconds(0.5f);
+            if (farm.all.Count == 0)
+            {
+                Snap("sem_ladrilho");
+                bool can = farm.Seek(first, 0f, out Vector3 place, out _, out _, out string why);
+                Say($"alvo {first}, jogador {me.transform.position}, olho {me.cameraRig.AimRay()}, pode {can} {place} {why}, mao {me.inventory.heldItem?.id}, foco {GameInput.gameplayEnabled}, perto {me.interactor?.current}, aviso {FarmHand.prompt}");
+                farm.TillRpc(first, 0f);
+                yield return new WaitForSeconds(0.5f);
+                Say("depois do pedido direto " + farm.all.Count);
+                if (farm.all.Count == 0) yield break;
+            }
             int before = farm.all.Count;
             yield return Stand(first + new Vector3(0f, 0f, -1.2f), first + new Vector3(1.3f, 0f, 0.1f));
-            GameInput.simulatedFire = true;
-            yield return Until(() => farm.all.Count > before, 2f);
-            GameInput.simulatedFire = false;
+            yield return Press(() => farm.all.Count > before);
             yield return null;
             if (farm.all.Count >= 2)
             {
@@ -178,34 +233,28 @@ namespace Ilhado
             yield return Hold("semente_trigo", 6);
             int seeds = Count("semente_trigo");
             yield return Stand(first + new Vector3(0f, 0f, -1.4f), farm.all[0].spot);
-            GameInput.simulatedFire = true;
-            yield return Until(() => farm.all[0].crop != 0, 2f);
-            GameInput.simulatedFire = false;
+            yield return Press(() => farm.all[0].crop != 0);
             yield return new WaitForSeconds(0.3f);
             Check(farm.all[0].plant != null && farm.all[0].plant.id == CropBook.wheat && Count("semente_trigo") == seeds - 1, "plantar trigo gasta uma semente");
             yield return Hold(CropBook.wateringCan);
             yield return Stand(first + new Vector3(0f, 0f, -1.4f), farm.all[0].spot);
-            GameInput.simulatedFire = true;
-            GameInput.simulatedFireFrame = Time.frameCount;
-            yield return Until(() => farm.all[0].Has(FarmMark.Wet), 2f);
-            GameInput.simulatedFire = false;
+            yield return Press(() => farm.all[0].Has(FarmMark.Wet));
             yield return new WaitForSeconds(0.3f);
             Check(farm.all[0].Has(FarmMark.Wet) && me.inventory.heldStack.data >= 1, "regar molha e gasta água, regador " + FarmRules.CanLeft(me.inventory.heldStack));
             yield return Hold(FarmRules.manure, 2);
             yield return Stand(first + new Vector3(0f, 0f, -1.4f), farm.all[0].spot);
-            GameInput.simulatedFire = true;
-            yield return Until(() => farm.all[0].Has(FarmMark.Rich), 2f);
-            GameInput.simulatedFire = false;
+            yield return Press(() => farm.all[0].Has(FarmMark.Rich));
             Check(farm.all[0].Has(FarmMark.Rich), "adubar marca a terra");
-            for (int i = 0; i < 12 && !farm.all[0].ripe; i++)
+            for (int i = 0; i < 12 && farm.all.Count > 0 && !farm.all[0].ripe; i++)
             {
                 Pass(0.12f);
                 yield return new WaitForSeconds(1.2f);
             }
+            if (farm.all.Count == 0) yield break;
             Check(farm.all[0].ripe, "trigo maduro pelo relógio do mundo, " + farm.all[0].grown + "%");
             int crop = Count(CropBook.wheat);
             yield return Stand(first + new Vector3(0f, 0f, -1.4f), farm.all[0].spot);
-            pilot.Shot("trigo_maduro");
+            Snap("trigo_maduro");
             yield return new WaitForSeconds(0.4f);
             string told = FarmHand.prompt;
             GameInput.SimulateHold(GameButton.Interact, true);
@@ -228,13 +277,11 @@ namespace Ilhado
                 if (farm.ServerPut(spot, 0f, here[i].id, 0f, 1f)) put++;
             }
             yield return new WaitForSeconds(1.5f);
-            pilot.Note($"plantas postas {put}/{here.Count}");
-            Vector3 eye = Spot(center, 4, 0, 8, 5) + new Vector3(0f, 4.6f, -6.5f);
+            Say($"plantas postas {put}/{here.Count}");
             me.motor.Teleport(Spot(center, 4, 0, 8, 5) + new Vector3(6f, 0.1f, -9f), 0f);
             for (int step = 0; step < 4; step++)
             {
                 yield return new WaitForSeconds(0.8f);
-                pilot.DroneShot("etapa" + step, eye, center + Vector3.up * 0.3f, 55f, 800f);
                 yield return new WaitForSeconds(0.8f);
                 for (int k = 0; k < (step == 2 ? 12 : 1); k++)
                 {
@@ -252,6 +299,7 @@ namespace Ilhado
             foreach (FarmTileState tile in farm.all.Where(tile => tile.ripe).ToList())
             {
                 me.motor.Teleport(tile.spot + Vector3.up * 0.3f, 0f);
+                me.inventory.ServerClear();
                 yield return new WaitForSeconds(0.12f);
                 int had = Count(tile.plant.id);
                 farm.HarvestRpc(tile.id, false);
@@ -275,7 +323,7 @@ namespace Ilhado
             yield return Until(() => farm.pestCount > 0, 45f);
             Check(farm.pestCount > 0, "praga apareceu na roça sem guarda");
             yield return new WaitForSeconds(5f);
-            pilot.DroneShot("praga", center + new Vector3(3f, 2.6f, -5f), center, 50f, 800f);
+            Drone("praga", center + new Vector3(3f, 2.6f, -5f), center, 50f, 800f);
             yield return Until(() => farm.all.Any(tile => tile.bites > 0), 50f);
             Check(farm.all.Any(tile => tile.bites > 0) && farm.all.All(tile => tile.bites <= FarmRules.mostBites), "beliscou e não sumiu nada");
             farm.pestPace = 0.05f;
@@ -292,13 +340,13 @@ namespace Ilhado
             CropField near = CropField.all.OrderBy(field => (field.GetComponent<MeshRenderer>().bounds.center - center).sqrMagnitude).FirstOrDefault();
             if (near == null)
             {
-                pilot.Note("este mapa não tem lavoura pronta");
+                Say("este mapa não tem lavoura pronta");
                 yield break;
             }
             Vector3 stalk = near.PlantAt(near.plantCount / 2, out CropKind kind);
             yield return Stand(stalk + new Vector3(0f, 0f, -1.3f), stalk + Vector3.up * 0.4f);
             int before = Count(CropField.ItemOf(kind));
-            pilot.Note("aviso na lavoura: " + FarmHand.prompt);
+            Say("aviso na lavoura: " + FarmHand.prompt);
             farm.PickFieldRpc(stalk);
             yield return new WaitForSeconds(0.5f);
             Check(near.cutPlants > 0 && Count(CropField.ItemOf(kind)) > before, $"colher na fazenda do mapa deu {Count(CropField.ItemOf(kind)) - before} {CropField.ItemOf(kind)}");
@@ -320,7 +368,7 @@ namespace Ilhado
                 else reasons[why ?? "sem motivo"] = reasons.TryGetValue(why ?? "sem motivo", out int n) ? n + 1 : 1;
                 if (i % 300 == 0) yield return null;
             }
-            pilot.Note($"chão que dá roça: {good}; recusas: " + string.Join(" | ", reasons.Select(pair => pair.Key + "=" + pair.Value)));
+            Say($"chão que dá roça: {good}; recusas: " + string.Join(" | ", reasons.Select(pair => pair.Key + "=" + pair.Value)));
             Check(good > 60, "há terra para plantar neste mapa");
         }
 
@@ -340,28 +388,49 @@ namespace Ilhado
                 for (int z = 0; z < deep; z++)
                 {
                     CropPlant plant = here[(x + z / 4 * wide) % here.Count];
-                    if (!plant.tree || z % 4 == 1) farm.ServerPut(Spot(center, x, z, wide, deep), 0f, plant.id, z % 4 == 3 ? 1f : z % 4 == 2 ? 0.8f : plant.tree ? 1f : 1f, x % 3 == 0 ? 0f : 1f);
+                    if (!plant.tree || z % 4 == 1) farm.ServerPut(Spot(center, x, z, wide, deep), 0f, plant.id, z % 4 == 3 || plant.tree ? 1f : z % 4 == 2 ? 0.8f : z % 4 == 1 ? 0.4f : 0.1f, x % 3 == 0 ? 0f : 1f);
                 }
             }
             me.motor.Teleport(center + new Vector3(0f, 0.3f, -7.4f), 0f);
             yield return new WaitForSeconds(2.5f);
-            pilot.DroneShot("campo_perto", center + new Vector3(-5f, 2.2f, -8f), center + Vector3.up * 0.5f, 55f, 800f);
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-rocaTinta") >= 0)
+            {
+                Material kept = FarmLibrary.instance.plant;
+                foreach (string name in new[] { "PaletteLit", "FloraWood" })
+                {
+                    Material paint = name == "PaletteLit" ? kept : Resources.FindObjectsOfTypeAll<Material>().FirstOrDefault(material => material.name == name);
+                    Say($"tinta {name}: {(paint != null ? paint.shader.name + " " + paint.enableInstancing : "ausente")}");
+                    if (paint == null) continue;
+                    FarmView.single = false;
+                    FarmLibrary.instance.plant = paint;
+                    farm.ForgetLook();
+                    yield return new WaitForSeconds(1.5f);
+                    Drone("tinta_" + name, center + new Vector3(-5f, 2.2f, -8f), center + Vector3.up * 0.5f, 55f, 800f);
+                    yield return new WaitForSeconds(0.8f);
+                }
+                FarmLibrary.instance.plant = kept;
+            }
+            Drone("campo_perto", center + new Vector3(-5f, 2.2f, -8f), center + Vector3.up * 0.5f, 55f, 800f);
             yield return new WaitForSeconds(0.8f);
-            pilot.DroneShot("campo_cima", center + new Vector3(2f, 9f, -10f), center, 60f, 800f);
+            Drone("campo_cima", center + new Vector3(2f, 9f, -10f), center, 60f, 800f);
             yield return new WaitForSeconds(0.8f);
-            pilot.DroneShot("campo_longe", center + new Vector3(18f, 6f, -45f), center, 45f, 800f);
+            Drone("campo_longe", center + new Vector3(18f, 6f, -45f), center, 45f, 800f);
             yield return new WaitForSeconds(0.8f);
-            pilot.Note("desenhadas " + farm.drawn);
+            Say("desenhadas " + farm.drawn);
             foreach (string id in new[] { CropBook.hoe, CropBook.wateringCan, "semente_tomate", "semente_maca", CropBook.pumpkin, CropBook.wheat, CropBook.bucket, CropBook.shears, CropBook.lasso, CropBook.saddle, CropBook.hay, FarmRules.manure, CropBook.egg, CropBook.milk })
             {
                 yield return Hold(id, 3);
                 yield return Stand(center + new Vector3(0f, 0f, -7f), center + new Vector3(0f, 0.1f, -4.4f));
                 yield return new WaitForSeconds(0.5f);
-                pilot.Shot("mao_" + id);
+                Snap("mao_" + id);
                 yield return new WaitForSeconds(0.3f);
                 if (id != CropBook.hoe && id != CropBook.wateringCan && id != CropBook.saddle) continue;
-                Vector3 side = me.transform.position + me.transform.forward * 1.9f + me.transform.right * 1.4f + Vector3.up * 1.5f;
-                pilot.DroneShot("corpo_" + id, side, me.transform.position + Vector3.up * 1.1f, 48f, 800f);
+                GameInput.SimulatePress(GameButton.Perspective);
+                yield return new WaitForSeconds(0.8f);
+                if (id != CropBook.saddle) me.model.PlayFarm(id == CropBook.hoe ? FarmFx.Till : FarmFx.Water);
+                yield return new WaitForSeconds(0.22f);
+                Snap("corpo_" + id);
+                GameInput.SimulatePress(GameButton.Perspective);
                 yield return new WaitForSeconds(0.5f);
             }
             yield return End("rocaFotos");
@@ -375,14 +444,14 @@ namespace Ilhado
                 Field(out Vector3 center, 5, 3);
                 for (int i = 0; i < 15; i++) farm.ServerPut(Spot(center, i % 5, i / 5, 5, 3), 0f, i < 12 ? CropBook.all[i].id : string.Empty, i * 0.07f, 0.6f);
                 yield return new WaitForSeconds(2f);
-                pilot.Note("salvei " + Sum());
+                Say("salvei " + Sum());
                 Check(farm.all.Count >= 12, "roça montada para salvar");
                 Game.save.SaveWorld();
                 yield return new WaitForSeconds(3f);
                 yield return End("rocaVolta ida");
                 yield break;
             }
-            pilot.Note("voltou " + Sum());
+            Say("voltou " + Sum());
             Check(farm.all.Count >= 12 && farm.all.Count(tile => tile.crop != 0) >= 10, "roça voltou do arquivo");
             Check(farm.all.Any(tile => tile.Has(FarmMark.Wet)), "água voltou do arquivo");
             float before = farm.all.Sum(tile => tile.growth);
@@ -398,6 +467,7 @@ namespace Ilhado
         {
             yield return Until(() => Game.players.Count > 1, 60f);
             Check(Game.players.Count > 1, "convidado chegou");
+            yield return new WaitForSeconds(7f);
             Field(out Vector3 center, 5, 3);
             for (int i = 0; i < 6; i++) farm.ServerPut(Spot(center, i % 5, i / 5, 5, 3), 0f, CropBook.wheat, i < 2 ? 1f : 0.3f, 1f);
             PlayerAgent guest = Game.players.FirstOrDefault(player => player != me);

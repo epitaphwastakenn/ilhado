@@ -45,6 +45,7 @@ namespace Ilhado
                 PestLeavesRpc(pest.tile, scared);
             }
             if (nextPest == 0f) nextPest = Time.time + pestGap * 0.5f;
+            if (pestPace > 10f) nextPest = Mathf.Min(nextPest, Time.time);
             if (Time.time < nextPest || tiles.Count < 3) return;
             nextPest = Time.time + Random.Range(pestGap, pestGap * 2.4f) / Mathf.Max(0.1f, pestPace);
             if (pests.Count > 1 || mapIndex == CropBook.caveMap) return;

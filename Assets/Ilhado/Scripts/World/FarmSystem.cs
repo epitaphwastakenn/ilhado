@@ -78,6 +78,14 @@ namespace Ilhado
             view.Sync(shown);
         }
 
+        public void DrawNow() => view.Draw(shown);
+
+        public void ForgetLook()
+        {
+            view.Clear();
+            stale = true;
+        }
+
         static long Key(int x, int z) => (long)x << 32 | (uint)z;
 
         public int TileAt(Vector3 point, float margin = 0f, float tall = 3f)

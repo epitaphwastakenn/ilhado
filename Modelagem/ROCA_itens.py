@@ -286,7 +286,7 @@ def leite(m, g):
     for x, z, r in ((-0.008, 0.062, 0.013), (0.014, 0.05, 0.009), (0.008, 0.072, 0.007)): m.ball((x, -0.0395, z), (r, 0.0025, r * 0.8), 'ClothBlack', 8, 3)
 
 
-def ovo(m, g): m.lathe([(0, 0), (0.013, 0.003), (0.0235, 0.014), (0.0265, 0.029), (0.021, 0.048), (0.011, 0.06), (0, 0.064)], 14, lambda i, j: 'PlasterPeach' if (i * 7 + j * 3) % 23 else 'SkinDark')
+def ovo(m, g): m.lathe([(0, 0), (0.013, 0.003), (0.0235, 0.014), (0.0265, 0.029), (0.021, 0.048), (0.011, 0.06), (0, 0.064)], 14, 'PlasterPeach')
 
 
 def trufa(m, g):
@@ -470,6 +470,7 @@ def sela(m, g):
     m.points = [p - Vector((0, 0, 0.3)) for p in m.points]
 
 
+ferramentas = ('enxada', 'regador', 'tesoura_tosa', 'balde', 'laco', 'sela')
 itens = {}
 for name, f in list(globals().items()):
     if name.startswith('i_'): itens[name[2:]] = f
@@ -491,7 +492,9 @@ def main():
     sizes = {}
     for name in chosen:
         reset()
-        _, sizes[name] = monta(name)
+        objs, sizes[name] = monta(name)
+        if name not in ferramentas:
+            for o in objs: o.data.transform(turn(0, 0, 180))
         export('ROCA/' + name)
     print('TAMANHOS', sizes)
     if '-semfoto' in args: return

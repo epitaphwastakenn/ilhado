@@ -51,6 +51,8 @@ namespace Ilhado
             }
         }
 
+        public static void Lend(FarmLibrary library) => cached = library;
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
         {

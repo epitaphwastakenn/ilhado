@@ -55,6 +55,8 @@ namespace Ilhado
         readonly Plane[] planes = new Plane[6];
         int pass;
 
+        public static bool single;
+
         public int drawn { get; private set; }
 
         public void Clear()
@@ -106,7 +108,7 @@ namespace Ilhado
                 Quaternion turn = tile.rotation;
                 float rise = Mathf.Clamp01((Time.time - look.soilAt) / popSeconds);
                 bool close = away < shadowReach;
-                Put(tile.Has(FarmMark.Wet) ? library.soilWet : library.soilDry, Matrix4x4.TRS(tile.spot, turn, new Vector3(1f, Mathf.Lerp(0.2f, 1f, rise), 1f)), close, library.plant);
+                Put(tile.Has(FarmMark.Wet) ? library.soilWet : library.soilDry, Matrix4x4.TRS(tile.spot, turn, new Vector3(tile.Has(FarmMark.Bed) ? 1f : 1.04f, Mathf.Lerp(0.2f, 1f, rise), tile.Has(FarmMark.Bed) ? 1f : 1.04f)), close, library.plant);
                 if (tile.crop == 0) continue;
                 float size = Size(tile);
                 float pop = Mathf.Clamp01((Time.time - look.changed) / popSeconds);
@@ -176,11 +178,18 @@ namespace Ilhado
                 Pack pack = order[i];
                 if (pack.paint == null) continue;
                 var look = new RenderParams(pack.paint) { layer = Layers.world, receiveShadows = true, lightProbeUsage = LightProbeUsage.Off, worldBounds = new Bounds(Vector3.zero, new Vector3(6000f, 2000f, 6000f)) };
+                bool many = pack.paint.enableInstancing && !single;
                 look.shadowCastingMode = ShadowCastingMode.On;
-                for (int start = 0; start < pack.nearCount; start += batch) Graphics.RenderMeshInstanced(look, pack.mesh, 0, pack.near, Mathf.Min(batch, pack.nearCount - start), start);
+                Send(look, pack.mesh, pack.near, pack.nearCount, many);
                 look.shadowCastingMode = ShadowCastingMode.Off;
-                for (int start = 0; start < pack.farCount; start += batch) Graphics.RenderMeshInstanced(look, pack.mesh, 0, pack.far, Mathf.Min(batch, pack.farCount - start), start);
+                Send(look, pack.mesh, pack.far, pack.farCount, many);
             }
+        }
+
+        static void Send(in RenderParams look, Mesh mesh, Matrix4x4[] places, int count, bool many)
+        {
+            if (many) for (int start = 0; start < count; start += batch) Graphics.RenderMeshInstanced(look, mesh, 0, places, Mathf.Min(batch, count - start), start);
+            else for (int i = 0; i < count; i++) Graphics.RenderMesh(look, mesh, 0, places[i]);
         }
 
         bool InSight(Vector3 center, float radius)

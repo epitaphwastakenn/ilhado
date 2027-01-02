@@ -85,6 +85,7 @@ namespace Ilhado
             AutoPilot87CAPANGAS.Register();
             AutoPilot85CARGA.Register();
             AutoPilot89COZINHA.Register();
+            AutoPilot89ROCA.Register();
             AutoPilot.RegisterMode("zona71Som", (pilot, player, t) => { if (t > 1f && pilot.Once("zona71Som")) pilot.StartCoroutine(Hear(pilot, player)); });
         }
 
