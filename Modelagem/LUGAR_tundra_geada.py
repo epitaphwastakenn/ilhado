@@ -14,7 +14,7 @@ molhada = ('PlankDark', 'WoodDark', 'PlankDark', 'BarkDark')
 pisos['deque_molhado'] = dict(pisos['tabua'], tons=molhada)
 cor_piso['deque_molhado'], borda_piso['deque_molhado'] = 'PlankDark', 'WoodDark'
 gelo = ((-15.0, -15.2), (-12.4, -13.6), (-9.6, -14.4), (-8.0, -16.6), (-7.75, -20.0), (-7.9, -24.0), (-7.0, -26.6), (-7.6, -29.6), (-9.8, -31.2), (-12.8, -30.6), (-14.9, -28.6), (-15.3, -24.0), (-14.7, -19.6))
-furo = (-11.6, -26.9, 1.15)
+furo = (-11.4, -25.7, 1.2, 2.1)
 
 
 def trecho(*dados, **op): kitMar.trecho(*dados, **dict(dict(cores=molhada), **op))
@@ -601,7 +601,7 @@ def capitao(o):
 
 
 def baleeira(o):
-    c = o.corpo('baleeira', -41.0, 1.0, 240, 0.1, fora=[(0.9, 'casco_verm'), (3.3, 'casco_negro'), (None, 'tabua_branca')], te=0.3, moderno=True, alto=True, cor_corte='WoodDark')
+    c = o.corpo('baleeira', -41.0, 1.0, 240, 0.1, fora=[(0.9, 'casco_verm'), (1.0, 'casco_faixa'), (3.3, 'casco_negro'), (None, 'tabua_branca')], te=0.3, moderno=True, alto=True, cor_corte='WoodDark')
     p = c.sala('porao', -6.4, 6.4, -2.3, 2.3, 0.12, 2.9, piso='tabua', parede='ripa_crua', teto='WoodDark', laje=0.4, cobre=0.0)
     d = c.sala('conves', -6.7, 6.7, -2.6, 2.6, 3.42, ceu=True, piso='deque_molhado', laje=0.4)
     c.abre('porao', 'fora', 's', 3.4, 2.0, 2.5, 'vao')
@@ -708,9 +708,9 @@ def baleeira(o):
 def gelos(o):
     def placa():
         b = bloco('gelo_banquisa')
-        fx, fz, r = furo
+        fx, fz, rx, rz = furo
         n = 16
-        aro = [(fx + math.sin(math.tau * i / n) * r * (1 + 0.08 * math.sin(i * 2.3)), fz + math.cos(math.tau * i / n) * r * (1 + 0.08 * math.sin(i * 2.3))) for i in range(n)]
+        aro = [(fx + math.copysign(abs(math.sin(math.tau * i / n)) ** 0.6, math.sin(math.tau * i / n)) * rx * (1 + 0.05 * math.sin(i * 2.3)), fz + math.copysign(abs(math.cos(math.tau * i / n)) ** 0.6, math.cos(math.tau * i / n)) * rz * (1 + 0.03 * math.sin(i * 2.3))) for i in range(n)]
         cx, cz = sum(q[0] for q in gelo) / len(gelo), sum(q[1] for q in gelo) / len(gelo)
         topo = lambda x, z: -1.86 + 0.02 * math.sin(x * 1.7 + z)
         fora = []
@@ -735,15 +735,22 @@ def gelos(o):
         lateral(aro, True, ('Frost', 'GlacierIce', 'GlacierBlue'), -6.4)
         def bloco_(x0, x1, z0, z1): b.solido(x0, -6.6, z0, x1, -1.86, z1)
         bloco_(-15.0, -7.95, -23.4, -16.2)
-        bloco_(-14.8, fx - r, -29.8, -23.4)
-        bloco_(fx + r, -7.6, -29.8, -23.4)
-        bloco_(fx - r, fx + r, fz + r, -23.4)
-        bloco_(fx - r, fx + r, -30.8, fz - r)
+        bloco_(-14.8, fx - rx, -29.8, -23.4)
+        bloco_(fx + rx, -7.6, -29.8, -23.4)
+        bloco_(fx - rx, fx + rx, fz + rz - 0.05, -23.4)
+        bloco_(fx - rx, fx + rx, -30.8, fz - rz)
         bloco_(-13.4, -9.2, -16.2, -14.2)
         bloco_(-13.2, -9.4, -31.0, -29.8)
-        with b.frame(fx + r - 0.02, 0, fz, -90):
-            for s in (-0.26, 0.26): b.d.tube((s, -3.2, 0.1), (s, -1.0, 0.1), 0.035, None, 8, 'LogLight')
-            for y in (-3.0, -2.7, -2.4, -2.1): b.d.tube((-0.26, y, 0.1), (0.26, y, 0.1), 0.028, None, 7, 'LogLight')
+        for q, y in enumerate((-2.18, -2.5, -2.84, -3.18)):
+            z1, z0 = fz + rz + 0.1, fz + rz - 0.5 * (q + 1)
+            b.k.tijolo(fx - 1.16 + 0.03 * q, -6.4, z0, fx + 1.16 - 0.03 * q, y, z1 if q == 0 else z0 + 0.52, ('Frost', 'GlacierIce')[q % 2])
+            b.solido(fx - 1.2, -6.6, z0, fx + 1.2, y, z1)
+        for s_ in (-1, 1):
+            x = fx + s_ * 1.45
+            for z in (fz + rz + 0.25, fz + rz - 1.5):
+                b.k.tube((x, -2.1, z), (x, -0.9, z), 0.06, 0.05, 8, 'LogLight')
+                b.solido(x - 0.05, -1.86, z - 0.05, x + 0.05, -0.9, z + 0.05)
+            b.d.tube((x, -1.0, fz + rz + 0.25), (x, -1.0, fz + rz - 1.5), 0.028, None, 7, 'Rope')
     o.depois.append(placa)
 
     def soltos():
@@ -824,6 +831,41 @@ def barcos(o):
     amarra_barco(o, 'bl_lancha', 6.4, marY - 0.55, -43.2, 0, [(0, (8.35, deque + 0.12, -40.6)), (2, (8.35, deque + 0.12, -45.8))], marY)
 
 
+def assenta(b, pts, meio, larg=1.1, alto=0.34, semente=1, vaos=(), dist=-0.3):
+    solo = lambda x, z: 0.0 if z > 0.25 else kitMar.areia(x, z)
+    (x0, z0), (x1, z1) = pts[0], pts[1]
+    fora = (z1 - z0) * ((x0 + x1) / 2 - meio[0]) - (x1 - x0) * ((z0 + z1) / 2 - meio[1])
+    beira_neve(b, [(x, 0, z) for x, z in pts], dist, larg, alto, (1 if fora > 0 else -1,), semente, solo, vaos, 0.7)
+
+
+def pesDasCasas(o):
+    b = bloco('verde_neve_pe')
+    igreja, barcos_, dono = (28.0, 38.0), (41.0, 12.0), (-15.0, 36.0)
+    assenta(b, [(24.0, 42.1), (35.4, 42.1)], igreja, 1.2, 0.42, 21)
+    assenta(b, [(24.0, 33.9), (35.4, 33.9)], igreja, 1.0, 0.34, 22, ((24.0, 33.4, 1.4),))
+    assenta(b, [(35.4, 33.9), (35.4, 42.1)], igreja, 1.3, 0.5, 23)
+    assenta(b, [(34.4, 1.6), (34.4, 22.8)], barcos_, 1.0, 0.36, 24, ((34.0, 19.4, 2.0), (33.8, 15.6, 1.0), (33.4, 9.4, 2.0)))
+    assenta(b, [(47.6, 1.6), (47.6, 22.8)], barcos_, 1.3, 0.5, 25, ((48.4, 16.0, 1.4),))
+    assenta(b, [(34.4, 22.8), (47.6, 22.8)], barcos_, 1.1, 0.42, 26, ((44.9, 23.4, 2.0),))
+    assenta(b, [(-19.4, 30.4), (-19.4, 41.8)], dono, 1.1, 0.4, 27, ((-19.9, 39.8, 1.5), (-19.8, 34.4, 1.0)))
+    assenta(b, [(-19.4, 41.8), (-10.8, 41.8)], dono, 1.2, 0.45, 28, ((-15.0, 42.4, 1.1),))
+    assenta(b, [(-19.4, 30.4), (-10.8, 30.4)], dono, 1.0, 0.36, 29)
+    assenta(b, [(-10.8, 30.4), (-10.8, 41.8)], dono, 0.9, 0.3, 30, ((-10.2, 32.5, 1.6),))
+    nau = next(c for c in o.corpos if c.nome == 'baleeira')
+    for lado in (-1, 1):
+        linha = [nau.mundo(x, 0, lado * w) for x, w in ((-9.9, 0.9), (-8.6, 1.9), (-6.7, 2.45), (0.0, 2.6), (6.7, 2.45), (9.0, 1.75), (11.0, 0.7), (11.8, 0.15))]
+        assenta(b, [(p[0], p[2]) for p in linha], (nau.x, nau.z), 2.0, 0.85, 31 + lado, ((-39.4, 5.9, 2.2),), -0.45)
+    rng = random.Random(52)
+    for q in range(26):
+        x, lado = rng.uniform(-9.5, 10.5), rng.choice((-1, 1))
+        p = nau.mundo(x, 0, lado * (2.9 + rng.uniform(0.0, 1.5)))
+        if math.hypot(p[0] + 39.4, p[2] - 5.9) < 2.6: continue
+        t = rng.uniform(0.18, 0.5)
+        chao_ = 0.0 if p[2] > 0.25 else kitMar.areia(p[0], p[2])
+        b.k.blob((p[0], chao_ + t * 0.2, p[2]), (t, t * 0.7, t * 0.85), rng.choice(('RockMid', 'SlateDark', 'TundraRock')), 1, 0.16, q)
+    assenta(b, [(28.5, -1.0), (31.5, -1.0)], (30.0, -2.5), 1.0, 0.45, 41)
+
+
 def terraFria(o):
     chao = Chao(o)
     chao.rua([(0, 54), (0, 34), (0, 14)], 6, 'estrada_terra', raio=3.0, nome='rua da vila')
@@ -879,6 +921,7 @@ def terraFria(o):
         beira_neve(b, [(-9, 0, 9.8), (-17, 0, 8), (-30, 0, 6.4)], 1.5, 0.9, 0.4, semente=6, vaos=((-14, 6.2, 1), (-21, 13.0, 3.2)))
         for x, z, r, h, q in ((-12.2, 4.6, 1.2, 0.5, 1), (12.6, 5.6, 1.5, 0.7, 2), (-40.4, 14.6, 2.2, 0.9, 3), (31.4, 3.0, 1.6, 0.8, 4), (33.0, 24.6, 1.4, 0.8, 5), (20.0, 34.2, 1.2, 0.6, 6), (36.4, 33.0, 1.8, 0.9, 7), (-20.8, 42.4, 1.6, 0.8, 8), (-44.6, 24.0, 2.0, 0.8, 9), (10.4, 45.6, 1.7, 0.8, 10), (-9.4, 47.6, 1.8, 0.8, 11), (48.8, 24.4, 1.5, 0.7, 12)): monte_neve(b, x, 0, z, r, h, q)
     o.depois.append(neves)
+    o.depois.append(lambda: pesDasCasas(o))
 
 
 def vila_geada():
@@ -908,6 +951,6 @@ def vila_geada():
     o.termina()
 
 
-for nome_, base_, tons_ in (('casco_verm', 'TimberRed', ('TimberRed', 'TimberRedDark')), ('casco_negro', 'Soot', ('Soot', 'Soot'))): estilos[nome_] = dict(estilos['ripa_vinho'], base=base_, tons=tons_, raros=(base_,))
+for nome_, base_, tons_ in (('casco_verm', 'TimberRed', ('TimberRed', 'TimberRedDark')), ('casco_negro', 'Soot', ('Soot', 'Soot')), ('casco_faixa', 'EyeWhite', ('EyeWhite', 'EyeWhite'))): estilos[nome_] = dict(estilos['ripa_vinho'], base=base_, tons=tons_, raros=(base_,))
 
 if 'vila_geada' in args() or not args(): vila_geada()
