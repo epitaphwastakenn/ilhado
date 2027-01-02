@@ -71,6 +71,14 @@ namespace Ilhado
                 float begin = Number(words[2]);
                 float end = Number(words[3]);
                 bool woods = words[0].StartsWith("mata");
+                if (words[0] == "carro")
+                {
+                    Vehicle car = Vehicle.all.Where(one => one.headlights.Any(lamp => lamp != null && lamp.type == LightType.Spot) && one.transform.position.y > Game.terrain.seaLevel + 1f).OrderByDescending(one => Enumerable.Range(1, 8).Count(i => !Physics.Linecast(one.transform.position + Vector3.up * 1.2f + one.transform.forward * 4f, Ground(one.transform.position + one.transform.forward * (begin * i / 8f)) + Vector3.up * 3f, Layers.groundMask, QueryTriggerInteraction.Ignore))).First();
+                    foreach (Light lamp in car.headlights) if (lamp != null) lamp.enabled = true;
+                    Vector3 ahead = Vector3.ProjectOnPlane(car.transform.forward, Vector3.up).normalized;
+                    yield return new Route { name = "carro", night = true, hour = 1.35f, from = car.transform.position + ahead * begin, to = car.transform.position + ahead * end, look = car.transform.position };
+                    continue;
+                }
                 Vector3 center = woods ? Woods(Mathf.Abs(end - begin)) : Center(words[0]);
                 Vector3 course = woods ? woodsCourse : Approach(center, begin, end);
                 Vector3 from = woods ? center : center + course * begin;

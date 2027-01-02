@@ -164,8 +164,8 @@ namespace Ilhado
                     return;
                 }
                 float power = lamp.target != null ? lamp.outline : 0f;
-                if (lamp.place == unknown && power > dimmest && studies > 0 && Classify(director, lamp)) studies--;
-                if (lamp.place == unknown && power > dimmest) left = true;
+                if (lamp.place == unknown && !lamp.roams && power > dimmest && studies > 0 && Classify(director, lamp)) studies--;
+                if (lamp.place == unknown && !lamp.roams && power > dimmest) left = true;
                 if (lamp.place != pool) continue;
                 lamp.farPower = lamp.farPower <= 0f || power <= 0f ? power : Mathf.Lerp(lamp.farPower, power, 0.25f);
                 if (Mathf.Abs(lamp.farPower - lamp.farDrawn) > change * Mathf.Max(lamp.farDrawn, lamp.farPower) && Mathf.Max(lamp.farDrawn, lamp.farPower) > dimmest) dirty = true;
@@ -179,11 +179,6 @@ namespace Ilhado
             if (lamp.beacon || Deadzone.exists && Deadzone.DarknessAt(spot) > deadDark)
             {
                 lamp.Settle(apart);
-                return false;
-            }
-            if (lamp.roams)
-            {
-                lamp.Settle(roaming);
                 return false;
             }
             director.Inspect(lamp);
@@ -248,8 +243,10 @@ namespace Ilhado
             for (int i = 0; i < LampShade.roamers.Count && still + moving < capacity; i++)
             {
                 LampShade lamp = LampShade.roamers[i];
-                if (lamp == null || lamp.place != roaming || !lamp.isLit || lamp.strength < poorest) continue;
+                if (lamp == null || !lamp.isLit || lamp.strength < poorest) continue;
                 Vector3 spot = lamp.target.transform.position;
+                if (lamp.place != roaming) lamp.Settle(roaming);
+                if (Deadzone.exists && Deadzone.DarknessAt(spot) > deadDark) continue;
                 if ((spot - eye).sqrMagnitude > roamReach * roamReach) continue;
                 glows[still + moving++] = Draw(lamp, spot, Mathf.Min(lamp.strength, 12f));
             }
