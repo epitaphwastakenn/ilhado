@@ -25,6 +25,7 @@ namespace Ilhado
     public partial class PlayerSeat
     {
         const float mountExitDelay = 0.5f;
+        const float farthestLag = 3f;
         const float whistlePause = 2.5f;
 
         readonly NetworkVariable<SeatLink> mountLink = new NetworkVariable<SeatLink>();
@@ -33,6 +34,7 @@ namespace Ilhado
         AnimalBehaviour steedShown;
         float mountedAt;
         float headingShown;
+        Vector3 feetShown;
         float whistledAt = -10f;
         float whistleAsked = -10f;
 
@@ -82,6 +84,7 @@ namespace Ilhado
             steedShown = target;
             mountedAt = Time.time;
             headingShown = target.transform.eulerAngles.y;
+            feetShown = transform.position;
             target.BindRider(agent);
             Sfx.PlayAt(SfxId.SaddleOn, target.transform.position + Vector3.up, 0.5f, 0.9f, 12f);
         }
@@ -125,8 +128,19 @@ namespace Ilhado
             MountPose pose = IsOwner && motor != null ? motor.ridePose : ridePose.Value;
             headingShown = IsOwner ? pose.heading : Mathf.LerpAngle(headingShown, pose.heading, 1f - Mathf.Exp(-13f * dt));
             float drop = IsOwner && motor != null ? motor.rideDrop : 0f;
-            steedShown.CarryRider(transform.position + Vector3.up * drop, pose, headingShown, dt);
+            steedShown.CarryRider(IsOwner ? transform.position + Vector3.up * drop : SmoothFeet(pose, dt), pose, headingShown, dt);
             if (motor != null) motor.PoseSeat(this);
+        }
+
+        Vector3 SmoothFeet(MountPose pose, float dt)
+        {
+            Vector3 real = transform.position;
+            Vector3 stride = Quaternion.Euler(0f, headingShown, 0f) * Vector3.forward * (pose.pace * dt);
+            feetShown += stride;
+            Vector3 gap = real - feetShown;
+            if (gap.sqrMagnitude > farthestLag * farthestLag) feetShown = real;
+            else feetShown += new Vector3(gap.x, 0f, gap.z) * (1f - Mathf.Exp(-7f * dt)) + Vector3.up * (gap.y * (1f - Mathf.Exp(-16f * dt)));
+            return feetShown;
         }
 
         public bool ServerMount(AnimalBehaviour target)

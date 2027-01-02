@@ -664,20 +664,33 @@ namespace Ilhado
             Check(pilot, horse.isRidden && horse.riderNow == guest, "dono da sala ve o convidado montado");
             float top = 0f;
             float apart = 0f;
+            float peak = 0f;
+            yield return new WaitForSeconds(1.4f);
             Vector3 last = horse.transform.position;
-            player.motor.Face(90f, 0f);
+            int jumps = 0;
+            float worst = 0f;
+            float shotAt = Time.time + 1.2f;
             for (float until = Time.time + 9f; Time.time < until;)
             {
                 yield return new WaitForEndOfFrame();
                 if (!horse.isRidden) break;
-                top = Mathf.Max(top, (horse.transform.position - last).magnitude / Mathf.Max(0.001f, Time.deltaTime));
+                float step = (horse.transform.position - last).magnitude;
+                worst = Mathf.Max(worst, step - 13f * Time.deltaTime);
+                if (step > 13f * Time.deltaTime + 0.25f) jumps++;
+                top = Mathf.Lerp(top, step / Mathf.Max(0.001f, Time.deltaTime), 0.1f);
+                peak = Mathf.Max(peak, top);
+                if (shotAt > 0f && Time.time > shotAt)
+                {
+                    shotAt = 0f;
+                    pilot.Shot("rede_convidado_montado");
+                }
                 last = horse.transform.position;
                 apart = Mathf.Max(apart, Vector3.Distance(horse.transform.position, guest.transform.position));
                 Vector3 way = horse.transform.position - player.transform.position;
                 player.motor.Face(Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg, 0f);
             }
-            pilot.Shot("rede_convidado_montado");
-            Check(pilot, top > 4f && apart < 1f, "convidado anda a " + top.ToString("F1") + " m/s na tela do dono, cavalo longe do cavaleiro no maximo " + apart.ToString("F2") + " m");
+            pilot.Note("passos maiores que o galope: " + jumps + ", pior sobra " + worst.ToString("F2") + " m");
+            Check(pilot, peak > 4f && peak < 16f && apart < 2.5f && jumps < 4, "convidado anda a " + peak.ToString("F1") + " m/s na tela do dono, cavalo longe do cavaleiro no maximo " + apart.ToString("F2") + " m");
             yield return new WaitForSeconds(14f);
             Check(pilot, !horse.isRidden, "convidado desceu");
             End(pilot);
@@ -734,7 +747,7 @@ namespace Ilhado
             yield return new WaitForSeconds(4f);
             GameInput.SimulatePress(GameButton.Interact);
             yield return new WaitForSeconds(1.5f);
-            Check(pilot, !player.seat.isMounted && player.motor.isGrounded, "convidado desce no chao");
+            Check(pilot, !player.seat.isMounted && player.motor.isGrounded, "convidado desce no chao: montado=" + player.seat.isMounted + " chao=" + player.motor.isGrounded + " nadando=" + player.motor.isSwimming + " em " + player.transform.position.ToString("F1") + " terreno " + Game.terrain.GetHeight(player.transform.position.x, player.transform.position.z).ToString("F1"));
             yield return new WaitForSeconds(6f);
             End(pilot);
         }
