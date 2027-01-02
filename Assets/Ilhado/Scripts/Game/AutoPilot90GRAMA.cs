@@ -125,6 +125,93 @@ namespace Ilhado
             return Mathf.InverseLerp(0.01f, 0.1f, terrain.biome == Biome.Cavern ? color.g - color.r : color.g - Mathf.Max(color.r, color.b));
         }
 
+        static float Open(Vector3 spot, float yaw)
+        {
+            TerrainGenerator terrain = Game.terrain;
+            float eye = spot.y + 1.65f;
+            float score = 0f;
+            for (int fan = -3; fan <= 3; fan++)
+            {
+                Vector3 way = Quaternion.Euler(0f, yaw + fan * 11f, 0f) * Vector3.forward;
+                float highest = -9f;
+                for (float s = 8f; s <= 210f; s += 7f)
+                {
+                    float x = spot.x + way.x * s;
+                    float z = spot.z + way.z * s;
+                    float tilt = (terrain.GetHeight(x, z) - eye) / s;
+                    if (s > 55f && tilt > highest) score += Green(x, z);
+                    highest = Mathf.Max(highest, tilt);
+                }
+            }
+            return score;
+        }
+
+        static bool Overlook(out Vector3 start, out float yaw)
+        {
+            TerrainGenerator terrain = Game.terrain;
+            start = player.transform.position;
+            yaw = 0f;
+            float best = 0f;
+            for (int i = 0; i < 900; i++)
+            {
+                float angle = i * 2.399963f;
+                float distance = terrain.islandRadius * (0.1f + 0.75f * (i / 900f));
+                var spot = new Vector3(Mathf.Cos(angle) * distance, 0f, Mathf.Sin(angle) * distance);
+                spot.y = terrain.SurfaceHeight(spot.x, spot.z);
+                if (spot.y < terrain.WaterLevelAt(spot.x, spot.z) + 1f || Game.pois.IsInsidePoi(spot, 6f) || terrain.PaintAt(spot.x, spot.z) != GroundStyle.None || terrain.GetNormal(spot.x, spot.z).y < 0.85f) continue;
+                for (int k = 0; k < 8; k++)
+                {
+                    float score = Open(spot, k * 45f);
+                    if (score <= best) continue;
+                    Vector3 way = Quaternion.Euler(0f, k * 45f, 0f) * Vector3.forward;
+                    bool closed = false;
+                    for (int ray = -2; ray <= 2 && !closed; ray++) closed = Physics.SphereCast(spot + Vector3.up * 1.9f, 0.5f, Quaternion.Euler(0f, ray * 12f, 0f) * way, out RaycastHit hit, 60f, Layers.groundMask, QueryTriggerInteraction.Ignore) && (hit.normal.y < 0.8f || hit.distance < 25f);
+                    if (closed) continue;
+                    best = score;
+                    start = spot;
+                    yaw = k * 45f;
+                }
+            }
+            Tell($"mirante {start.x:0.0},{start.z:0.0},{yaw:0} nota {best:0.0}");
+            return best > 0f;
+        }
+
+        static IEnumerator Views(Vector3 start, float yaw)
+        {
+            GrassField field = Object.FindAnyObjectByType<GrassField>();
+            for (int k = 0; k < 2; k++)
+            {
+                field.nearOnly = k == 0;
+                for (int i = 0; i < 4; i++)
+                {
+                    Step(start, yaw, i * 6f, 0f, 2f);
+                    yield return Wait(1f);
+                    yield return Take($"vista_{(k == 0 ? "antes" : "depois")}_{i}");
+                }
+                Tell($"vista {(k == 0 ? "antes" : "depois")}: perto {field.drawnTufts} longe {field.drawnFar}");
+            }
+            for (int k = 0; k < 2; k++)
+            {
+                field.nearOnly = k == 0;
+                yield return Wait(0.5f);
+                float next = 0f;
+                int index = 0;
+                for (float done = 0f; done < 50f;)
+                {
+                    Step(start, yaw, done, 0f, 3f);
+                    if (done >= next)
+                    {
+                        yield return Take($"passo_{(k == 0 ? "antes" : "depois")}_{index++:00}");
+                        next += 2.5f;
+                    }
+                    else yield return null;
+                    done += pace * Mathf.Min(Time.unscaledDeltaTime, 0.1f);
+                }
+            }
+            yield return Duel(field, "mirante", 14f, _ => Step(start, yaw, 0f, 0f, 2f));
+            yield return Duel(field, "mirante andando", 14f, t => Step(start, yaw, t * pace, 0f, 3f));
+        }
+
         static bool Route(out Vector3 start, out float yaw)
         {
             TerrainGenerator terrain = Game.terrain;
@@ -192,13 +279,17 @@ namespace Ilhado
             GraphicsOptions.sync.Set(0);
             Game.pixels.SetPreset(Game.pixels.presetLabels.Length - 1);
             yield return Wait(1f);
-if (Has("-filme") || Has("-provas")) Game.ui.hud.gameObject.SetActive(false);
-            Route(out Vector3 start, out float yaw);
+if (Has("-filme") || Has("-provas") || Has("-mirante")) Game.ui.hud.gameObject.SetActive(false);
+            Vector3 start;
+            float yaw;
+            if (Has("-mirante") && !Has("-rota")) Overlook(out start, out yaw);
+            else Route(out start, out yaw);
             Tell($"tela {Screen.width}x{Screen.height} imagem {Game.pixels.presetName} qualidade {GraphicsOptions.current} distancia {GraphicsOptions.view.value} grama {GraphicsOptions.grass.value}");
             Step(start, yaw, 0f, 0f, 2f);
             if (Has("-semAnel")) Object.FindAnyObjectByType<GrassField>().nearOnly = true;
             yield return Wait(8f);
             if (Has("-filme")) yield return Film(start, yaw);
+            if (Has("-mirante")) yield return Views(start, yaw);
             if (Has("-provas")) yield return Proofs(start, yaw);
             if (Has("-custo")) yield return Cost(start, yaw);
             Tell("FIM");
@@ -208,6 +299,7 @@ if (Has("-filme") || Has("-provas")) Game.ui.hud.gameObject.SetActive(false);
         static IEnumerator Film(Vector3 start, float yaw)
         {
             int index = 0;
+            foreach (GrassField one in Object.FindObjectsByType<GrassField>()) Tell($"campo de grama: ligado {one.isActiveAndEnabled} só perto {one.nearOnly} perto {one.drawnTufts} longe {one.drawnFar} pedaços {one.plantedFar}");
             float done = 0f;
             float next = 0f;
             float stepSize = Has("-fino") ? 1f : 2.5f;
