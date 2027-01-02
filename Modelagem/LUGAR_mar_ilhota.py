@@ -8,8 +8,8 @@ patio_ = 4.0
 def altura(x, z):
     a, r = math.atan2(x, z), math.hypot(x, z)
     borda_ = 15.5 + 1.6 * math.sin(2 * a + 1) + 1.1 * math.sin(5 * a) + 0.7 * math.sin(9 * a + 2)
-    y = patio_ - 13.2 * suave(borda_, borda_ + 12, r) ** 0.8 + (0.55 * math.sin(a * 7 + r) * suave(borda_ - 1, borda_ + 3, r))
-    if z > 13 and abs(x) < 5: y = min(y, 0.35 - 7 * suave(20, 25, z)) if abs(x) < 3.6 else min(y, 2.0)
+    y = patio_ - 13.2 * suave(borda_, borda_ + 12, r) ** 0.8 + (0.45 * math.sin(a * 7) * suave(borda_ - 1, borda_ + 3, r) * (1 - suave(borda_ + 3, borda_ + 7, r)))
+    if z > 13 and abs(x) < 5: y = min(y, max(0.35, 0.9 + (18.9 - z) * 0.667 - 0.5) - 7 * suave(20, 25, z)) if abs(x) < 3.6 else min(y, 2.0)
     return y
 
 
@@ -28,7 +28,9 @@ def rochedo(o):
                 b = bloco('rochedo_%d' % (j // 12))
                 for camada in (b.k, b.x):
                     if i == 0: camada.tri(q[0], q[1], q[2], cor)
-                    else: camada.quad(*q, cor)
+                    else:
+                        camada.tri(q[0], q[1], q[2], cor)
+                        camada.tri(q[0], q[2], q[3], cor)
         for i in range(16):
             a = i * 0.41 + 0.3
             r = 19 + (i * 7 % 5)
@@ -37,10 +39,6 @@ def rochedo(o):
             s = 1.2 + 0.5 * (i % 4)
             bola(bloco('pedras_%d' % (i // 5)).k, (x, altura(x, z) + 0.2, z), s, ('RockDark', 'RockMid', 'MossRock')[i % 3], 2, 0.15, i, (1, 0.8, 1.1))
             bloco('pedras_%d' % (i // 5)).casco([(x + dx * s * 0.75, altura(x, z) + 0.2 + dy * s * 0.6, z + dz * s * 0.8) for dx in (-1, 1) for dy in (-1, 1) for dz in (-1, 1)])
-        b = bloco('pe_da_escada')
-        for z0, z1, y in ((14.2, 15.6, 3.0), (15.6, 17.0, 2.0), (17.0, 18.3, 1.1)):
-            b.k.tijolo(-1.15, -3, z0, 1.15, y, z1, 'CastleStoneDark')
-            b.solido(-1.15, -3, z0, 1.15, y, z1)
     o.depois.append(faz)
 
 
@@ -50,16 +48,16 @@ def ilhota_farol():
     o.alcance = 46
     rochedo(o)
     w = o.corpo('patio', 0, 0, 0, fora='castelo', te=0.3, alto=True)
-    w.sala('terreiro', -8, 8, 3.5, 14.25, patio_ + 0.1, ceu=True, piso='laje', laje=0.8)
+    w.sala('terreiro', -8, 8, 3.5, 14.25, patio_ + 0.1, ceu=True, piso='laje', laje=0.8, fundo=1.6)
     w.sala('cais', -3, 3, 18.2, 32, 0.9, ceu=True, piso='tabua', laje=0.34)
     w.escada('cais', 'terreiro', 0, 18.9, 's', 2.0, material='pedra', guarda='ferro')
     estaca_guia(o, [(x, z) for x in (-3.3, 3.3) for z in (24, 28.5, 32)], 2.3, -9, 0.9)
     desce_agua(o, 3.0, 26, 90, 0.9)
-    t = o.torre('torre', -7.5, -5, fora=[(patio_ + 2.2, 'est_pedra'), (patio_ + 7.2, 'est_branco'), (patio_ + 12.2, 'est_vermelho'), (None, 'est_branco')], te=1.0, n=16)
+    t = o.torre('torre', -7.5, -5, fora=[(patio_ + 2.25, 'est_pedra'), (patio_ + 7.2, 'est_branco'), (patio_ + 12.2, 'est_vermelho'), (None, 'est_branco')], te=1.0, n=16)
     nomes, pisos = ('entrada', 'deposito', 'vigia'), ('ladrilho_vinho', 'tabua', 'taco')
     s = {}
     for i, nome in enumerate(nomes):
-        t.te = (1.15, 0.9, 0.62)[i]
+        t.te = (1.25, 1.05, 0.72)[i]
         s[nome] = t.disco(nome, F.raioDentro, patio_ + 0.2 + F.andar * i, F.andar - 0.5, piso=pisos[i], parede='m_farol', teto='PlasterWhite')
     F.altoLente = alto = patio_ + 0.2 + F.andar * 3
     t.te = 0.32
@@ -75,6 +73,16 @@ def ilhota_farol():
         for a in angs: t.janela(n_, a, w=1.2, h=2.0, y=0.98, tipo='janela_arco')
     t.guardas.append(('ferro', [[(x, alto, z) for x, _, z in F.circulo(F.raioVidro + 1.43, 16)]]))
     F.cupula(o, t)
+
+    def costas_da_moldura():
+        malha = t.b.d.bm
+        for f in list(malha.faces):
+            m_ = f.calc_center_median()
+            if not (patio_ + 0.2 < m_.y < patio_ + 2.9 and abs(m_.x + 7.5) < 1.3 and m_.z > 0.2): continue
+            f.normal_update()
+            g = malha.faces.new([malha.verts.new(v.co - f.normal * 0.012) for v in reversed(f.verts)])
+            g.material_index = f.material_index
+    o.depois.append(costas_da_moldura)
     F.lampada_grande(o, t)
     c = o.corpo('casa', 0, 0, 0, fora=[(patio_ + 1.1, 'est_pedra'), (None, 'est_cal')], te=0.4, moderno=True, cor_soco='CastleStoneDark')
     sala = c.sala('sala', 1.6, 8.0, -7.5, 2.0, patio_ + 0.25, 3.1, piso='tabua', parede='m_farol', teto='PlankDark', fundo=1.5)

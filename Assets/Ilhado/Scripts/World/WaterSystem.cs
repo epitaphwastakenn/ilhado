@@ -31,6 +31,8 @@ namespace Ilhado
         static readonly int sunDirectionId = Shader.PropertyToID("_SeaSunDirection");
         static readonly int ambientId = Shader.PropertyToID("_SeaAmbient");
         static readonly int murkId = Shader.PropertyToID("_SeaMurk");
+        const float colorReach = 0.3f;
+        const float sunReach = 0.55f;
         static readonly int murkShapeId = Shader.PropertyToID("_SeaMurkShape");
         static readonly int skyTintId = Shader.PropertyToID("_SeaSkyTint");
         static readonly int diverId = Shader.PropertyToID("_SeaDiver");
@@ -211,7 +213,7 @@ namespace Ilhado
             Shader.SetGlobalVector(lookId, new Vector4(look.shine.x, look.shine.y, look.shine.z, look.shine.w * Mathf.Lerp(1f, look.moonShine, night)));
             Send(8, iceId, new Vector4(look.ice, 0f, 0f, 0f));
             Shader.SetGlobalVector(murkId, Vector4.Lerp(look.murk, look.freshMurk, FreshShare()));
-            Send(9, murkShapeId, look.murkShape);
+            Send(9, murkShapeId, new Vector4(look.murkShape.x, look.murkShape.y * sunReach, look.murkShape.z * colorReach, look.murkShape.w));
             PlayerAgent player = Game.localPlayer;
             Vector3 diver = player != null ? player.transform.position + Vector3.up * 0.5f : Vector3.zero;
             Shader.SetGlobalVector(diverId, new Vector4(diver.x, diver.y, diver.z, player != null && player.motor != null && player.motor.isInWater ? 1f : 0f));

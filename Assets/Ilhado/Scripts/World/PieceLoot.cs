@@ -10,7 +10,9 @@ namespace Ilhado
         const int mostMilitary = 12;
         static readonly string[] prized = { "crate_familia", "crate_armory", "military", "crate_police", "crate_pharmacy" };
 
-        static bool Limited(IReadOnlyList<PoiSite> sites, int poi) => poi >= 0 && poi < sites.Count && sites[poi].piece.Length > 0 && sites[poi].rule.wish.loot > 0;
+        static readonly HashSet<string> sea = new HashSet<string> { "naufragio", "aviao_afundado", "ossada", "ilhota_farol", "plataforma", "posto_flutuante", "templo_raso", "baleeiro_gelo" };
+
+        static bool Limited(IReadOnlyList<PoiSite> sites, int poi) => poi >= 0 && poi < sites.Count && sites[poi].piece.Length > 0 && !sea.Contains(sites[poi].piece) && sites[poi].rule.wish.loot > 0;
 
         public static void Fill(List<PoiLootRoom> rooms, IReadOnlyList<PoiSite> sites)
         {

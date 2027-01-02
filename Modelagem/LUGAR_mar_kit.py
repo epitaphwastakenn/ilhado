@@ -7,6 +7,7 @@ import glob, importlib
 
 for arquivo in sorted(glob.glob(os.path.join(root, 'Modelagem', 'OFICINA_acervo*.py'))): importlib.import_module(os.path.basename(arquivo)[:-3])
 
+brilhoCoral = ('Ember', 'GeodePink', 'TorchGlow', 'LumeViolet', 'Fire')
 coresCoral = (('JumpOrange', 'AirlinerOrange'), ('BlossomPink', 'BlossomPinkDark'), ('BlossomYellow', 'BlossomYellowDark'), ('GeodePurple', 'LichPurple'), ('HullRed', 'JumpOrange'))
 
 
@@ -22,9 +23,9 @@ def tona(o, nivel, raio, fundura, chao=None):
     o.ponto(None, 'mar', 'tona', 0, nivel, 0, 0, raio, fundura, raio * 2)
 
 
-def bola(k, c, r, cor, detalhe=1, torto=0.0, semente=1, forma=(1, 1, 1)):
+def bola(k, c, r, cor, detalhe=1, torto=0.0, semente=1, forma=(1, 1, 1), liso=False):
     k.stack.append(k.stack[-1] @ Matrix.Translation(Vector(c)) @ Matrix.Diagonal((*forma, 1)))
-    k.blob((0, 0, 0), r, cor, detalhe, torto, semente)
+    k.blob((0, 0, 0), r, cor, detalhe, torto, semente, liso)
     k.stack.pop()
 
 
@@ -33,7 +34,7 @@ def suave(a, b, x):
     return t * t * (3 - 2 * t)
 
 
-def casca(b, grade, esp, fora, dentro, tem=lambda i, j: True, tag='k', eixo=None, colide=True, volta=False):
+def casca(b, grade, esp, fora, dentro, tem=lambda i, j: True, tag='k', eixo=None, colide=True, volta=False, lisa=True, petala=None):
     n, m = len(grade), len(grade[0])
     p = [[Vector(q) for q in linha] for linha in grade]
     meio = eixo or (lambda i, j: sum(p[i], Vector()) / m)
@@ -57,24 +58,49 @@ def casca(b, grade, esp, fora, dentro, tem=lambda i, j: True, tag='k', eixo=None
     ha = lambda i, j: 0 <= i < n - 1 and (volta or 0 <= j < m - 1) and tem(i, j % m)
     cam = getattr(b, tag)
 
-    def face(pts, cor, rumo):
+    guardados = ({}, {})
+
+    def face(pts, cor, rumo, nos=None, pele=0):
         n_ = (pts[2] - pts[0]).cross(pts[3] - pts[1])
         if n_.length < 1e-6: return
-        if n_.dot(rumo) < 0: pts = pts[::-1]
-        cam.quad(*pts, cor)
-        if colide: b.x.quad(*pts, cor)
+        ordem = [3, 2, 1, 0] if n_.dot(rumo) < 0 else [0, 1, 2, 3]
+        if colide: b.x.quad(*[pts[q] for q in ordem], cor)
+        if nos is None or not lisa or min((pts[q] - pts[(q + 1) % 4]).length for q in range(4)) < 1e-4:
+            cam.quad(*[pts[q] for q in ordem], cor)
+            return
+        vs = []
+        for q in ordem:
+            if nos[q] not in guardados[pele]: guardados[pele][nos[q]] = cam.bm.verts.new(cam.stack[-1] @ pts[q])
+            vs.append(guardados[pele][nos[q]])
+        f = cam.bm.faces.new(vs)
+        f.material_index, f.smooth = cam.slot(cor), True
+
+    sorte = random.Random(n * 31 + m)
+
+    def rasga(a, c, para, dentro_, cor):
+        lado_ = c - a
+        fundo_ = (para - (a + c) / 2)
+        comp = petala * sorte.uniform(0.35, 1.0)
+        ponta = (a + c) / 2 + lado_ * sorte.uniform(-0.25, 0.25) + fundo_.normalized() * comp * 0.75 + dentro_ * comp * sorte.uniform(0.3, 1.0)
+        meio_ = (a + c) / 2 + fundo_.normalized() * comp * 0.5 + dentro_ * comp * 0.12
+        g = dentro_ * esp
+        cam.rings([[a, c, c + g, a + g], [meio_ - lado_ * 0.36, meio_ + lado_ * 0.36, meio_ + lado_ * 0.36 + g * 0.8, meio_ - lado_ * 0.36 + g * 0.8], [ponta - lado_ * 0.08, ponta + lado_ * 0.08, ponta + lado_ * 0.08 + g * 0.5, ponta - lado_ * 0.08 + g * 0.5]], cor, (True, True))
     for i in range(n - 1):
         for j in range(colunas):
             if not ha(i, j): continue
             k = (j + 1) % m
             fora_ = [p[i][j], p[i + 1][j], p[i + 1][k], p[i][k]]
             rumo = (normais[i][j] + normais[i + 1][j] + normais[i + 1][k] + normais[i][k]) * lado
-            face(fora_, fora(i, j), rumo)
-            face([d[i][j], d[i + 1][j], d[i + 1][k], d[i][k]], dentro(i, j), -rumo)
+            nos = ((i, j), (i + 1, j), (i + 1, k), (i, k))
+            face(fora_, fora(i, j), rumo, nos, 0)
+            face([d[i][j], d[i + 1][j], d[i + 1][k], d[i][k]], dentro(i, j), -rumo, nos, 1)
             centro = sum(fora_, Vector()) / 4
             for (ai, aj), (q, r) in (((i - 1, j), ((i, j), (i, k))), ((i + 1, j), ((i + 1, k), (i + 1, j))), ((i, j - 1), ((i + 1, j), (i, j))), ((i, j + 1), ((i, k), (i + 1, k)))):
                 if ha(ai, aj): continue
                 face([p[q[0]][q[1]], p[r[0]][r[1]], d[r[0]][r[1]], d[q[0]][q[1]]], dentro(i, j), (p[q[0]][q[1]] + p[r[0]][r[1]]) / 2 - centro)
+                if petala and 0 <= ai < n - 1 and (volta or 0 <= aj < m - 1):
+                    u = aj % m
+                    rasga(p[q[0]][q[1]], p[r[0]][r[1]], (p[ai][u] + p[ai + 1][(u + 1) % m]) / 2, -rumo.normalized(), dentro(i, j))
 
 
 def duna(b, x, z, rx, rz, h, semente=1, yaw=0, cor='Sand', n=18, aneis=5):
@@ -104,6 +130,7 @@ def duna(b, x, z, rx, rz, h, semente=1, yaw=0, cor='Sand', n=18, aneis=5):
 def coral(b, x, y, z, tipo, s=1.0, semente=1, cor=None, pitch=0, roll=0):
     rng = random.Random(semente * 31 + len(tipo))
     claro, escuro = coresCoral[(semente if cor is None else cor) % len(coresCoral)]
+    luz_ = brilhoCoral[(semente if cor is None else cor) % len(coresCoral)]
     with b.frame(x, y, z, rng.uniform(0, 360), pitch, roll, s):
         k = b.k
         if tipo == 'galho':
@@ -111,7 +138,7 @@ def coral(b, x, y, z, tipo, s=1.0, semente=1, cor=None, pitch=0, roll=0):
                 c = a + rumo * comp
                 k.tube(tuple(a), tuple(c), r, r * 0.72, 6, escuro if nivel == 0 else claro, (nivel == 0, True))
                 if nivel >= 2:
-                    if rng.random() < 0.4: b.g.blob(tuple(c), r * 1.15, ('LumeTeal', 'GeodePink', 'BlossomYellow')[semente % 3], 1)
+                    b.g.tube(tuple(a + rumo * comp * 0.55), tuple(c + rumo * 0.02), r * 0.92, r * 0.8, 6, luz_, (False, True))
                     return
                 for q in range(3 if nivel == 0 else 2):
                     g = q * 2.2 + rng.uniform(0, 1.3) + nivel
@@ -123,9 +150,11 @@ def coral(b, x, y, z, tipo, s=1.0, semente=1, cor=None, pitch=0, roll=0):
             onda = [rng.uniform(0.82, 1.12) for _ in range(14)]
             perfil = ((0.3, -0.12), (0.16, 0.2), (0.24, 0.42), (0.92, 0.62), (1.0, 0.68), (0.9, 0.73), (0.35, 0.66), (0.08, 0.64))
             k.rings([[(math.sin(math.tau * j / 14) * r * (onda[j] if r > 0.5 else 1), h + (0.05 * math.sin(j * 1.7) if r > 0.5 else 0), math.cos(math.tau * j / 14) * r * (onda[j] if r > 0.5 else 1)) for j in range(14)] for r, h in perfil], lambda i, j: escuro if i < 3 else claro, (True, True))
+            for q in range(9): b.g.blob((math.sin(q * 2.4) * (0.2 + 0.07 * q), 0.7, math.cos(q * 2.4) * (0.2 + 0.07 * q)), 0.05, luz_, 0)
         elif tipo == 'cerebro':
             bola(k, (0, 0.22, 0), 0.62, claro, 2, 0.05, semente, (1, 0.72, 0.92))
             for q in range(6): b.d.rings([[(math.sin(math.tau * j / 10 + q) * r, h, math.cos(math.tau * j / 10 + q) * r * 0.92) for j in range(10)] for r, h in ((0.615 - q * 0.09, 0.3 + q * 0.06), (0.645 - q * 0.09, 0.33 + q * 0.06), (0.6 - q * 0.09, 0.37 + q * 0.06))], escuro, (False, False)) if q < 4 else None
+            for q in range(7): b.g.blob((math.sin(q * 0.9) * 0.56, 0.36 + 0.03 * (q % 3), math.cos(q * 0.9) * 0.52), 0.04, luz_, 0)
         elif tipo == 'leque':
             n = 13
             borda = [(math.sin(math.radians(-72 + 144 * j / (n - 1))) * (1 + 0.07 * math.sin(j * 2.3)), 0.18 + math.cos(math.radians(-72 + 144 * j / (n - 1))) * (1.05 + 0.08 * math.sin(j * 1.9))) for j in range(n)]
@@ -139,6 +168,7 @@ def coral(b, x, y, z, tipo, s=1.0, semente=1, cor=None, pitch=0, roll=0):
             for j in range(n - 1):
                 a, c = borda[j], borda[j + 1]
                 k.quad((a[0], a[1], curva_(a[0], 0) - 0.022), (a[0], a[1], curva_(a[0], 0) + 0.022), (c[0], c[1], curva_(c[0], 0) + 0.022), (c[0], c[1], curva_(c[0], 0) - 0.022), claro)
+            for j in range(0, n - 1, 2): b.g.tube((borda[j][0], borda[j][1], curva_(borda[j][0], 0)), (borda[j + 1][0], borda[j + 1][1], curva_(borda[j + 1][0], 0)), 0.03, 0.03, 5, luz_, (True, True))
             for j in range(1, n - 1, 2): b.d.tube((0, 0.1, 0.0), (borda[j][0] * 0.94, borda[j][1] * 0.94, curva_(borda[j][0] * 0.94, 0)), 0.034, 0.012, 5, escuro, (False, True))
             k.tube((0, -0.15, 0), (0, 0.24, 0), 0.09, 0.06, 7, escuro, (True, True))
         elif tipo == 'tubo':
@@ -147,6 +177,7 @@ def coral(b, x, y, z, tipo, s=1.0, semente=1, cor=None, pitch=0, roll=0):
                 alto, grosso = rng.uniform(0.5, 1.0) + (0.25 if q == 0 else 0), rng.uniform(0.09, 0.13)
                 px, pz = math.sin(g) * r, math.cos(g) * r
                 k.rings([[(px * (1 + h * 0.5) + math.sin(math.tau * j / 9) * v, h, pz * (1 + h * 0.5) + math.cos(math.tau * j / 9) * v) for j in range(9)] for v, h in ((grosso * 0.8, -0.1), (grosso, alto * 0.6), (grosso * 1.25, alto), (grosso * 0.85, alto), (grosso * 0.6, alto * 0.72))], lambda i, j: claro if i < 3 else escuro, (True, True))
+                b.g.rings([[(px * (1 + h * 0.5) + math.sin(math.tau * j / 9) * v, h, pz * (1 + h * 0.5) + math.cos(math.tau * j / 9) * v) for j in range(9)] for v, h in ((grosso * 1.26, alto - 0.05), (grosso * 1.34, alto), (grosso * 1.26, alto + 0.035), (grosso * 0.84, alto + 0.03), (grosso * 0.8, alto - 0.05))], luz_, (False, False))
         elif tipo == 'anemona':
             k.rings([[(math.sin(math.tau * j / 10) * v, h, math.cos(math.tau * j / 10) * v) for j in range(10)] for v, h in ((0.3, -0.06), (0.2, 0.14), (0.26, 0.26), (0.1, 0.24))], escuro, (True, True))
             for q in range(14):
@@ -154,7 +185,7 @@ def coral(b, x, y, z, tipo, s=1.0, semente=1, cor=None, pitch=0, roll=0):
                 a = Vector((math.sin(g) * r, 0.22, math.cos(g) * r))
                 c = a + Vector((math.sin(g) * 0.12 + 0.03, 0.2, math.cos(g) * 0.12))
                 k.tube(tuple(a), tuple(c), 0.032, 0.026, 5, claro, (False, False))
-                k.tube(tuple(c), tuple(c + Vector((math.sin(g + 0.8) * 0.1, 0.13, math.cos(g + 0.8) * 0.1))), 0.026, 0.012, 5, claro, (False, True))
+                b.g.tube(tuple(c), tuple(c + Vector((math.sin(g + 0.8) * 0.1, 0.13, math.cos(g + 0.8) * 0.1))), 0.026, 0.012, 5, luz_, (False, True))
 
 
 def jardim(o, pontos, nome='coral', s=1.0, semente=1):
@@ -168,6 +199,7 @@ def jardim(o, pontos, nome='coral', s=1.0, semente=1):
             g = rng.uniform(0, 6.28)
             coral(b, x + math.sin(g) * s, y, z + math.cos(g) * s, ('anemona', 'galho', 'cerebro')[i % 3], s * rng.uniform(0.45, 0.8), i * 3 + semente)
     o.depois.append(faz)
+    for q in pontos[1::4]: o.luzes.append((None, q[0] + 0.5, (q[1] if len(q) == 3 else 0) + 2.0, q[-1] + 0.5, 'HotSpark', 9.5, 3.4))
 
 
 def algas(b, x, y, z, h=3.0, n=5, semente=1, r=0.5):
@@ -212,7 +244,7 @@ def cabo_guia(o, pontos, cor='LumeTeal', nome='guia', luz=6.0):
             resto -= comp
         b.k.blob(tuple(pontos[-1]), 0.05, 'SteelGrayDark', 1)
     o.depois.append(faz)
-    for p in pontos[::2]: o.luzes.append((None, p[0], p[1] + 0.2, p[2], cor, luz, 1.4))
+    for p in pontos[1:2]: o.luzes.append((None, p[0], p[1] + 0.2, p[2], cor, luz, 1.4))
 
 
 def bolsa_de_ar(o, nome, x0, x1, z0, z1, y, topo, corpo=None):
@@ -232,11 +264,17 @@ def bolsa_de_ar(o, nome, x0, x1, z0, z1, y, topo, corpo=None):
 def sino_de_ar(o, x, y, z, yaw=0, nome='sino', cor='BlossomYellow'):
     def faz():
         b = bloco('sino_' + nome)
-        with b.frame(x, y, z, yaw):
+        with b.frame(x, y + 0.12, z, yaw, 0, 0, 1.45):
             anel = lambda r, h: [(math.sin(math.tau * j / 16) * r, h, math.cos(math.tau * j / 16) * r) for j in range(16)]
             b.k.rings([anel(r, h) for r, h in ((1.35, 1.5), (1.45, 1.5), (1.45, 1.62), (1.36, 1.66), (1.36, 2.7), (1.1, 3.15), (0.6, 3.4), (0.14, 3.46), (0.14, 3.7))], lambda i, j: 'SteelGrayDark' if i in (0, 1, 7) else cor if i != 4 or j % 4 else 'SteelGrayLight', (False, True))
             b.k.rings([anel(r, h) for r, h in ((1.35, 1.5), (1.29, 2.68), (1.04, 3.08), (0.56, 3.32), (0.02, 3.36))], 'EyeWhite', (False, True), inside_out=True)
             b.g.blob((0, 3.16, 0), 0.13, 'TorchGlow', 1)
+            b.g.rings([anel(r, h) for r, h in ((1.44, 1.72), (1.49, 1.74), (1.49, 1.88), (1.44, 1.9))], 'HotSpark', (False, False))
+            b.g.blob((0, 3.86, 0), 0.19, 'HotSpark', 1)
+            b.k.tube((0, 3.66, 0), (0, 3.72, 0), 0.16, 0.16, 8, 'SteelGrayDark', (True, True))
+            for q in range(4):
+                a = math.tau * (q + 0.5) / 4
+                b.g.rings([[(math.sin(a) * v + math.cos(a) * math.sin(math.tau * j / 10) * r, 2.25 + math.cos(math.tau * j / 10) * r, math.cos(a) * v - math.sin(a) * math.sin(math.tau * j / 10) * r) for j in range(10)] for r, v in ((0.2, 1.3), (0.2, 1.42), (0.02, 1.44))], 'TorchGlow', (True, True))
             b.k.tube((0, 3.36, 0), (0, 3.22, 0), 0.05, 0.05, 8, 'SteelGrayDark', (True, True))
             for g in range(3):
                 a = math.tau * g / 3 + 0.5
@@ -251,9 +289,10 @@ def sino_de_ar(o, x, y, z, yaw=0, nome='sino', cor='BlossomYellow'):
             b.a.pol(anel(1.33, 1.85), 'WaterShallow')
             b.a.pol(anel(1.33, 1.82)[::-1], 'WaterShallow')
     o.depois.append(faz)
-    o.ponto(None, 'seco', nome, x, y + 1.85, z, yaw, 1.9, 1.3, 1.9)
-    o.luzes.append((None, x, y + 2.5, z, 'TorchGlow', 9, 2.2))
-    o.luzes.append((None, x, y + 1.0, z, 'TorchGlow', 7, 1.6))
+    o.ponto(None, 'seco', nome, x, y + 2.8, z, yaw, 2.9, 1.9, 2.9)
+    o.luzes.append((None, x, y + 3.9, z, 'TorchGlow', 10, 2.4))
+    o.luzes.append((None, x, y + 6.2, z, 'TorchGlow', 15, 3.2))
+    o.luzes.append((None, x, y + 0.9, z, 'TorchGlow', 9, 2.4))
 
 
 def boia_de_marca(o, x, z, nivel, cor='JumpOrange', fundo=0):
@@ -370,7 +409,7 @@ def varal_de_luz(o, pontos, cai=0.5, cor='TorchGlow', nome='festa', passo=0.9, l
     for a, c in zip(pontos, pontos[1:]): o.luzes.append((None, (a[0] + c[0]) / 2, (a[1] + c[1]) / 2 - cai, (a[2] + c[2]) / 2, cor, luz, 1.3))
 
 
-def varre(b, pts, raios, cor, n=8, tag='k', chato=1.0, solido=False):
+def varre(b, pts, raios, cor, n=8, tag='k', chato=1.0, solido=False, liso=True):
     pts = [Vector(p) for p in pts]
     aneis, lado = [], None
     for i, p in enumerate(pts):
@@ -380,6 +419,42 @@ def varre(b, pts, raios, cor, n=8, tag='k', chato=1.0, solido=False):
         outro = rumo.cross(lado)
         r = raios[i] if isinstance(raios, (list, tuple)) else raios(i / (len(pts) - 1))
         aneis.append([tuple(p + lado * math.cos(math.tau * j / n) * r + outro * math.sin(math.tau * j / n) * r * chato) for j in range(n)])
-    getattr(b, tag).rings(aneis, cor, (True, True))
+    getattr(b, tag).rings(aneis, cor, (True, True), liso and n >= 7)
     if solido:
         for a, c in zip(aneis, aneis[1:]): b.casco(a + c)
+
+
+def trelica(b, a, c, w, passos, cor, r=0.06, colide=True):
+    a, c = Vector(a), Vector(c)
+    rumo = (c - a).normalized()
+    u = rumo.cross(Vector((0, 1, 0)) if abs(rumo.y) < 0.9 else Vector((1, 0, 0))).normalized()
+    v = rumo.cross(u)
+    quinas = [(u * x + v * y) * w / 2 for x, y in ((1, 1), (-1, 1), (-1, -1), (1, -1))]
+    for q in quinas: b.k.tube(tuple(a + q), tuple(c + q), r, r, 8, cor, (True, True))
+    for i in range(passos):
+        p0, p1 = a.lerp(c, i / passos), a.lerp(c, (i + 1) / passos)
+        for k in range(4):
+            q, s = quinas[k], quinas[(k + 1) % 4]
+            b.k.tube(tuple(p0 + (q if i % 2 else s)), tuple(p1 + (s if i % 2 else q)), r * 0.6, r * 0.6, 6, cor, (True, True))
+            b.k.tube(tuple(p1 + q), tuple(p1 + s), r * 0.6, r * 0.6, 6, cor, (True, True))
+    if colide: b.casco([tuple(p + q) for p in (a, c) for q in quinas])
+
+
+def rebites(b, pts, fora_, cor='SteelGrayDark', r=0.045, passo=0.45):
+    for a, c, f in zip(pts, pts[1:], fora_):
+        a, c, f = Vector(a), Vector(c), Vector(f).normalized()
+        rumo = (c - a)
+        n = max(1, round(rumo.length / passo))
+        if rumo.length < 1e-4: continue
+        u = rumo.normalized()
+        v = f.cross(u)
+        for i in range(n):
+            p = a + rumo * ((i + 0.5) / n)
+            base = [p + u * r + v * r, p - u * r + v * r, p - u * r - v * r, p + u * r - v * r]
+            b.d.rings([[tuple(q) for q in base], [tuple(q + (p - q) * 0.55 + f * r * 0.8) for q in base]], cor, (False, True))
+
+
+def pano_rasgado(b, grade, cor, esp=0.03): casca(b, grade, esp, cor, cor, eixo=lambda i, j: Vector(grade[i][j]) + Vector((0.01, -9, 0.02)), colide=False, petala=None)
+
+
+def rede_de_luz(o, base, boia, nivel): cabo_guia(o, [base, ((base[0] * 2 + boia[0]) / 3, (base[1] * 2 + nivel) / 3, (base[2] * 2 + boia[1]) / 3), ((base[0] + boia[0] * 2) / 3, (base[1] + nivel * 2) / 3, (base[2] + boia[1] * 2) / 3), (boia[0], nivel - 0.6, boia[1])], 'HotSpark', 'subida', 9)

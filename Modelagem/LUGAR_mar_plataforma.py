@@ -2,22 +2,6 @@ from LUGAR_ilha_pesqueiros import *
 from LUGAR_mar_kit import *
 
 
-def trelica(b, a, c, w, passos, cor, r=0.06):
-    a, c = Vector(a), Vector(c)
-    rumo = (c - a).normalized()
-    u = rumo.cross(Vector((0, 1, 0)) if abs(rumo.y) < 0.9 else Vector((1, 0, 0))).normalized()
-    v = rumo.cross(u)
-    quinas = [(u * x + v * y) * w / 2 for x, y in ((1, 1), (-1, 1), (-1, -1), (1, -1))]
-    for q in quinas: b.k.tube(tuple(a + q), tuple(c + q), r, r, 7, cor, (True, True))
-    for i in range(passos):
-        p0, p1 = a.lerp(c, i / passos), a.lerp(c, (i + 1) / passos)
-        for k in range(4):
-            q, s = quinas[k], quinas[(k + 1) % 4]
-            b.k.tube(tuple(p0 + (q if i % 2 else s)), tuple(p1 + (s if i % 2 else q)), r * 0.6, r * 0.6, 6, cor, (True, True))
-            b.k.tube(tuple(p1 + q), tuple(p1 + s), r * 0.6, r * 0.6, 6, cor, (True, True))
-    b.casco([tuple(p + q) for p in (a, c) for q in quinas])
-
-
 def plataforma():
     o = Obra('plataforma', 'MAR/', 'Plataforma Netuno 3')
     tona(o, 0.0, 36, 14)

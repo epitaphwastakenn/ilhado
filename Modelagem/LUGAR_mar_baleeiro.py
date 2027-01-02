@@ -42,6 +42,7 @@ def baleeiro_gelo():
         for z in (-15.2, -13.9, -12.9):
             l0, l1 = larg(z) - 0.1, larg(z + 1.3) - 0.1
             b.k.pol([(-l0, 4.05, z), (-l1, 4.05, z + 1.3), (l1, 4.05, z + 1.3), (l0, 4.05, z)], 'PlankDark')
+            b.k.pol([(l0, 3.8, z), (l1, 3.8, z + 1.3), (-l1, 3.8, z + 1.3), (-l0, 3.8, z)], 'WoodDark')
             b.casco([(x, y, k) for x, k in ((-l0, z), (-l1, z + 1.3), (l1, z + 1.3), (l0, z)) for y in (3.8, 4.05)])
         b.k.tube((0, 5.2, -18.0), (0, 8.2, -27.5), 0.24, 0.1, 9, 'BarkDark', (True, True))
         for z, h in ((-9.8, 15.5), (-0.6, 18.0)):
@@ -52,6 +53,7 @@ def baleeiro_gelo():
                 varre(b, [(-m + 0.1 + (2 * m - 0.2) * q / 8, y + 0.2 + 0.05 * math.sin(q * 2), z - 0.28) for q in range(9)], lambda t: 0.16 + 0.05 * math.sin(t * 20), 'MummyCloth', 8)
                 for q in range(7): b.k.tube((-m + 0.4 + q * (2 * m - 0.8) / 6, y - 0.08, z - 0.28), (-m + 0.4 + q * (2 * m - 0.8) / 6, y - 0.5 - 0.3 * (q % 3), z - 0.28), 0.05, 0.008, 5, 'GlacierIce', (True, True))
             for s in (-1, 1):
+                for d in (-1.2, 1.2): bola(b.k, (s * (larg(z + d) - 0.1), topo(z) - 0.06, z + d), 0.13, 'WoodDark', 1, liso=True)
                 for d in (-1.2, 1.2): b.k.tube((s * (larg(z + d) - 0.1), topo(z) - 0.1, z + d), (s * 0.1, h * 0.76, z), 0.035, 0.035, 6, 'Rope', (True, True))
         b.k.tube((0, 15.3, -9.8), (0, 17.8, -0.6), 0.03, 0.03, 6, 'Rope', (True, True))
         b.k.tube((0, 15.3, -9.8), (0, 8.1, -27.2), 0.03, 0.03, 6, 'Rope', (True, True))
