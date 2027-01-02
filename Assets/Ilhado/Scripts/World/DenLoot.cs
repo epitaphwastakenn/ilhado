@@ -42,7 +42,7 @@ namespace Ilhado
             else if (id == map + "_" + hoard) table = Fill(data, id, PieceLocals.Civil(data, map + "_crate_armory" + PieceLocals.civilMark), new Vector2Int(4, 5), hoardCoins);
             else if (id == map + "_" + vaultGold)
             {
-                table = Fill(data, id, PieceLocals.Civil(data, map + "_crate_armory" + PieceLocals.civilMark), new Vector2Int(2, 3), new Vector2Int(450, 650));
+                table = Fill(data, id, PieceLocals.Civil(data, map + "_crate_armory" + PieceLocals.civilMark), new Vector2Int(4, 6), new Vector2Int(450, 650));
                 Sure(data, table, ("peixe_ouro", 1, 1));
             }
             else if (id == map + "_" + vaultArms)
