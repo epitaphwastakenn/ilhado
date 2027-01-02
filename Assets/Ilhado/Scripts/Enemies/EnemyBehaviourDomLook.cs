@@ -57,7 +57,7 @@ namespace Ilhado
             if (body != null)
             {
                 body.bodyHidden = true;
-                body.armSpread = 0.15f;
+                body.armSpread = 0.17f;
                 body.afterPose = PoseBody;
             }
             if (jaw != null) facePoints[0] = jaw.localPosition;
@@ -357,7 +357,7 @@ namespace Ilhado
             string text = DomLines.Of(talk, index);
             speech = Mathf.Clamp(text.Length * 0.055f, 1.2f, 4f);
             if (!LocalNear(38f)) return;
-            GameEvents.Notify("Dom Bellacorte: " + text, new Color(1f, 0.84f, 0.52f, 1f));
+            SpeechBubbles.Say(transform, sit > 0.5f ? 1.85f : 2.1f, text, Mathf.Clamp(text.Length * 0.075f, 2.4f, 5f), talk != DomTalk.Guest && talk != DomTalk.Alone, 38f);
             Sfx.PlayAt(SfxId.FungusGrunt, transform.position + Vector3.up * 1.5f, 0.35f, Random.Range(0.78f, 0.86f));
         }
 

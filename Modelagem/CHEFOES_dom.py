@@ -130,7 +130,7 @@ jacket = Clay(0.012)
 jacket.ball((0, 0.99, 0.085), (0.327, 0.275, 0.31), k=0.05)
 jacket.ball((0, 1.2, 0.015), (0.285, 0.2, 0.205), k=0.09)
 jacket.cone((-0.235, 1.285, -0.005), (0.235, 1.285, -0.005), 0.093, 0.093, k=0.06)
-jacket.ball((0, 0.76, 0.035), (0.335, 0.26, 0.29), k=0.06)
+jacket.ball((0, 0.76, 0.035), (0.31, 0.26, 0.285), k=0.06)
 jacket.ball((0, 1.36, -0.02), (0.15, 0.055, 0.13), k=0.05)
 plain = Clay(0.012)
 plain.shapes = list(jacket.shapes)
@@ -157,7 +157,7 @@ def blazer():
         out = mix(out, rgb(132, 108, 78), line(x, 0.002) * (z < 0) * 0.8)
         out = mix(out, rgb(150, 126, 94), line(y - 0.634, 0.002) * 0.7)
         return out * (1 - 0.2 * folds(p, [(0.98, 0.06, 1), (1.2, 0.05, -1), (0.75, 0.06, 1)]))[:, None]
-    return jacket.mesh(3700, 'White'), tone
+    return jacket.mesh(3180, 'White'), tone
 
 
 def lapels():
@@ -189,7 +189,7 @@ def trimmings():
     for s in sides:
         rows = []
         for t in np.linspace(0, 1, 7):
-            a = math.pi * (1 - t) * 0.98 + 0.1 * t
+            a = math.pi * (1 - t) * 1.03 + 0.1 * t
             r = 0.134 + 0.012 * t
             y = 1.392 - 0.008 * t
             up = np.array((s * math.sin(a) * r, y + 0.012, math.cos(a) * r * 0.98 + 0.005))
@@ -201,11 +201,24 @@ def trimmings():
         pile.sphere(q, (0.0115, 0.0115, 0.006), 'Gold', 'Torso', None, 4, 8)
     chain = [front(core, x, 0.975 - 0.032 * math.sin(math.pi * (x + 0.14) / 0.158), 0.006)[0] for x in np.linspace(-0.14, 0.018, 9)]
     pile.tube(chain, [0.0052] * 9, 'Gold', 'Torso', 5)
-    spot = front(plain, -0.17, 1.24, 0.016)[0]
-    pile.slab([(-0.032, -0.012), (0.03, -0.012), (0.024, 0.02), (0.008, 0.012), (-0.006, 0.034), (-0.02, 0.014)], 0.014, 'Velvet', 'Torso', facing((-0.35, 0.25, 1)), spot, 0.2, 40)
-    rose = front(plain, 0.158, 1.275, 0.02)[0]
-    for a in range(5): pile.sphere(rose + (0.0125 * math.cos(a * 1.257), 0.0125 * math.sin(a * 1.257), 0), (0.0125, 0.0125, 0.009), 'Red', 'Torso', None, 4, 7)
-    pile.sphere(rose + (0, 0, 0.007), 0.0105, 'Red', 'Torso', None, 4, 7)
+    spot = front(plain, -0.17, 1.24, 0.004)[0]
+    turn = facing((-0.35, 0.25, 1))
+    c = Clay(0.0036)
+    for x, tall, lean in ((-0.016, 0.027, -0.009), (0.001, 0.037, 0.001), (0.017, 0.025, 0.009)):
+        low, high = spot + turn @ np.array((x, -0.014, 0.004)), spot + turn @ np.array((x + lean, tall, 0.011))
+        c.cone(low, (low + high) / 2, 0.0125, 0.0125, k=0.006)
+        c.cone((low + high) / 2, high, 0.0125, 0.0022, k=0.002)
+    pile.join(c.mesh(420, 'White', False))
+    pile.block(spot + turn @ np.array((0, -0.016, 0.0075)), (0.076, 0.016, 0.016), 'White', 'Torso', 0.004, turn)
+    rose = front(plain, 0.158, 1.275, 0.012)[0]
+    frame = facing((0.35, 0.2, 1))
+    for count, far, size, lift, tip in ((6, 0.0215, 0.0155, 0.0, 34), (5, 0.0125, 0.0125, 0.007, 52), (3, 0.0045, 0.0085, 0.013, 72)):
+        for a in range(count):
+            w = math.tau * (a + 0.5 * (count == 5)) / count
+            out = np.array((math.cos(w), math.sin(w), 0))
+            n = unit(out * math.sin(math.radians(tip)) * -1 + np.array((0, 0, 1)) * math.cos(math.radians(tip)))
+            pile.sphere(rose + frame @ (out * far + np.array((0, 0, lift))), (size, size, 0.0038), 'Red', 'Torso', frame @ facing(n, (out[1], -out[0], 0.01)), 4, 8)
+    for w in (3.6, 5.2): pile.spike(rose + frame @ np.array((math.cos(w) * 0.018, math.sin(w) * 0.018, -0.002)), rose + frame @ np.array((math.cos(w) * 0.05, math.sin(w) * 0.05, 0.002)), 0.011, 'Green', 'Torso', 5, steps=3, flat=0.35, up=(0, 0, 1))
     keep = pile.colors.copy()
 
     def tone(p, n):
@@ -216,11 +229,19 @@ def trimmings():
         out[:] = mix(flat(p, (96, 14, 34)), rgb(214, 160, 70), stripes * 0.9)
         collar = (y > 1.32) & ~tie
         out[collar] = weave(p, white, 0.05)[collar]
-        petals = np.hypot(x - rose[0], y - rose[1]) < 0.034
-        petals &= z > 0.1
-        out[petals] = mix(flat(p, (196, 24, 36)), rgb(104, 8, 20), ramp(0.35, 0.7, grain(p, 160, 4)))[petals]
-        pocket = np.hypot(x - spot[0], y - spot[1]) < 0.05
-        out[pocket] = weave(p, rgb(150, 30, 50), 0.2)[pocket]
+        q = (p - rose) @ frame
+        far = np.hypot(q[:, 0], q[:, 1])
+        petals = (far < 0.056) & (np.abs(q[:, 2]) < 0.04)
+        bloom = mix(flat(p, (206, 30, 44)), rgb(112, 10, 24), ramp(0.014, 0.0, q[:, 2] + 0.006 * np.sin(far * 400)))
+        bloom = mix(bloom, rgb(238, 92, 92), ramp(0.9, 1.0, far / 0.037) * 0.5)
+        bloom = np.where((far > 0.0385)[:, None], flat(p, (62, 104, 52)), bloom)
+        out[petals] = bloom[petals]
+        pocket = (np.hypot(x - spot[0], y - spot[1]) < 0.06) & (z > 0.1)
+        cloth = (p - spot) @ turn
+        scarf = mix(weave(p, rgb(152, 30, 50), 0.15), rgb(92, 12, 28), ramp(0.014, 0.004, cloth[:, 2]))
+        scarf = mix(scarf, rgb(232, 206, 150), line(np.abs(np.sin(cloth[:, 0] * 150 + 1.2)) - 0.97, 0.05) * ramp(0.0, 0.02, cloth[:, 1]) * 0.7)
+        scarf = np.where((cloth[:, 1] < -0.0075)[:, None], rgb(214, 202, 176), scarf)
+        out[pocket] = scarf[pocket]
         metal = (y < 1.09) & (z > 0.1)
         out[metal] = mix(flat(p, gold), rgb(255, 236, 170), ramp(0.3, 0.9, n[:, 1]))[metal]
         return out
@@ -280,7 +301,7 @@ def hands():
         c.cone((0.311, 0.678, z), (0.303, low + r, z), r, r * 0.9, k=0.004, both=True)
     c.cone((0.3, 0.755, 0.04), (0.276, 0.705, 0.052), 0.02, 0.0165, k=0.014, both=True)
     c.cone((0.276, 0.705, 0.052), (0.27, 0.682, 0.054), 0.0165, 0.014, k=0.004, both=True)
-    out = c.mesh(2300, 'White')
+    out = c.mesh(1950, 'White')
     ring = [(-0.312 + math.cos(a) * 0.0205, 0.697, 0.015 + math.sin(a) * 0.0205) for a in np.linspace(0, math.tau, 11)]
     band = Pile()
     band.tube(ring, [0.006] * 11, 'Gold', 'Rig', 6, caps=False)
@@ -348,7 +369,7 @@ def face():
         out[mouth] = np.where((p[mouth][:, 1] > 1.4905)[:, None], rgb(232, 218, 190), rgb(70, 16, 20))
         ear = (np.abs(p[:, 0]) > 0.225) & (np.hypot(p[:, 1] - 1.592, p[:, 2] + 0.004) < 0.028)
         return mix(out, rgb(150, 78, 62), ear * 0.6)
-    return head.mesh(5000, 'White'), tone
+    return head.mesh(4600, 'White'), tone
 
 
 def jaw():
@@ -403,9 +424,19 @@ def brow(s):
     return pile, hairy
 
 
+def strands(lanes, drift, scale, seed):
+    fine = grain(np.stack([lanes, lanes * 0 + 3.1, drift * 0.05], axis=1), scale, seed)
+    wide = grain(np.stack([lanes, lanes * 0 + 7.7, drift * 0.05], axis=1), scale * 0.3, seed + 1)
+    return fine * 0.6 + wide * 0.4
+
+
+def gray(value):
+    out = mix(np.tile(rgb(186, 187, 192), (len(value), 1)), rgb(206, 207, 210), ramp(0.5, 0.72, value))
+    return mix(out, rgb(164, 166, 174), ramp(0.48, 0.28, value))
+
+
 def hairy(p, n):
-    streak = grain(np.stack([p[:, 0] * 0.35 + p[:, 1] * 0.8, p[:, 1] * 0.25, p[:, 2] * 0.5], axis=1), 300, 7)
-    return mix(flat(p, silver), hair_dark, ramp(0.45, 0.75, streak) * 0.9)
+    return gray(strands(p[:, 1] * 0.8 + p[:, 2] * 0.5 - np.abs(p[:, 0]) * 0.18, p[:, 0], 420, 7))
 
 
 def moustache():
@@ -413,9 +444,10 @@ def moustache():
     pile.tube([(-0.004, 1.532, 0.243), (0.03, 1.522, 0.247), (0.068, 1.508, 0.229), (0.102, 1.503, 0.2), (0.13, 1.52, 0.176), (0.141, 1.543, 0.167)], [(0.012, 0.012), (0.0235, 0.019), (0.0235, 0.018), (0.0155, 0.012), (0.0085, 0.007), (0.002, 0.002)], 'White', 'Rig', 11, up=(0, 0, 1), both=True)
 
     def tone(p, n):
-        run = np.abs(p[:, 0]) * 0.45 + (p[:, 1] - 1.52) * 1.6
-        streak = grain(np.stack([run, run * 0, p[:, 2] * 0.3], axis=1), 330, 5)
-        return mix(flat(p, (222, 222, 226)), rgb(132, 132, 142), ramp(0.42, 0.72, streak) * 0.9)
+        x = np.abs(p[:, 0])
+        middle = np.interp(x, [0, 0.03, 0.068, 0.102, 0.13, 0.141], [1.532, 1.522, 1.508, 1.503, 1.52, 1.543])
+        out = gray(strands(p[:, 1] - middle + p[:, 2] * 0.25, x, 430, 5)) * 1.06
+        return out * (1 - 0.25 * line(x, 0.004))[:, None]
     return pile, tone
 
 
@@ -429,11 +461,13 @@ def hair():
     c.ball((0.235, 1.59, -0.015), (0.04, 0.064, 0.046), k=0.015, both=True, cut=True)
 
     def tone(p, n):
-        streak = grain(np.stack([p[:, 0] * 1.0, p[:, 1] * 0.06 + np.abs(p[:, 0]) * 0.1, p[:, 2] * 0.04], axis=1), 260, 3)
-        low = ramp(1.76, 1.6, p[:, 1])
-        out = mix(flat(p, silver), hair_dark, np.clip(ramp(0.4, 0.72, streak) * 0.85 + low * 0.45, 0, 1))
-        return mix(out, rgb(246, 246, 250), ramp(0.82, 0.99, n[:, 1]) * ramp(0.5, 0.3, streak) * 0.7)
-    return c.mesh(2300, 'White'), tone
+        behind = ramp(0.35, 0.85, -n[:, 2])
+        around = np.arctan2(p[:, 0], p[:, 1] - 1.56) * 0.21
+        comb = strands(around, p[:, 2], 300, 3) * (1 - behind) + strands(p[:, 0], p[:, 1], 300, 4) * behind
+        out = gray(comb)
+        out = mix(out, rgb(150, 152, 160), ramp(1.74, 1.58, p[:, 1]) * 0.3)
+        return mix(out, rgb(220, 221, 224), ramp(0.8, 0.99, n[:, 1]) * 0.35)
+    return c.mesh(2050, 'White'), tone
 
 
 def cigar():
@@ -467,11 +501,19 @@ def overcoat():
             row.append((math.sin(r) * wide * wave, y - 0, z - 0.02))
         rows.append(row)
     pile.sheet(rows[::-1], 'White', 'Torso', 0.022, 70)
-    for s in sides:
-        pile.tube([(s * 0.36, 1.2, -0.02), (s * 0.45, 1.21, -0.02), (s * 0.525, 1.06, -0.03), (s * 0.54, 0.86, -0.05), (s * 0.535, 0.7, -0.06), (s * 0.535, 0.695, -0.06)], [(0.03, 0.04), (0.055, 0.075), (0.052, 0.088), (0.045, 0.086), (0.048, 0.088), (0.03, 0.07)], 'White', 'Torso', 10, up=(0, 0, 1))
+    c = Clay(0.012)
+    c.ball((0.385, 1.235, -0.03), (0.092, 0.085, 0.105), k=0.06, both=True)
+    c.cone((0.425, 1.21, -0.03), (0.487, 1.05, -0.035), 0.082, 0.08, k=0.07, both=True)
+    c.cone((0.487, 1.05, -0.035), (0.512, 0.87, -0.04), 0.08, 0.075, k=0.05, both=True)
+    c.cone((0.512, 0.87, -0.04), (0.506, 0.67, -0.02), 0.075, 0.086, k=0.05, both=True)
+    c.ball((0.56, 1.0, 0.03), (0.02, 0.09, 0.025), k=0.05, both=True, cut=True)
+    c.box((0, 0.6, 0), (0.8, 0.09, 0.4), k=0.006, round=0.001, cut=True)
+    pile.join(c.mesh(1050, 'White'))
 
     def tone(p, n):
         out = weave(p, coat, 0.2)
+        sleeve = np.abs(p[:, 0]) > 0.4
+        out *= (1 - 0.3 * folds(p, [(1.0, 0.07, 1), (1.14, 0.05, -1), (0.82, 0.05, 1)]) * sleeve)[:, None]
         herring = np.abs(((np.arctan2(p[:, 0], p[:, 2]) * 0.4 * 34) % 1) - 0.5) * 0.02 + p[:, 1]
         out = mix(out, rgb(104, 74, 56), ramp(0.1, 0.5, np.sin(herring * 700)) * 0.5)
         inner = np.sum(n * unit(np.stack([p[:, 0], p[:, 0] * 0, p[:, 2] + 0.02], axis=1)), axis=1) < -0.15
@@ -490,7 +532,7 @@ def collar():
     c.chain(ring, [0.082, 0.082, 0.084, 0.088, 0.092, 0.092, 0.088, 0.078, 0.055], k=0.03, both=True)
     end = np.array(ring[-1])
     c.chain([end, (0.2, 1.17, 0.215), (0.225, 1.05, 0.25)], [0.055, 0.056, 0.034], k=0.03, both=True)
-    out = c.mesh(1500, 'White')
+    out = c.mesh(1250, 'White')
     rng = np.random.default_rng(4)
     tufts = Pile()
     normals = c.gradient(out.points)
@@ -542,6 +584,6 @@ if __name__ == '__main__':
         preview(shots + 'dom.png', (20, 90, 200, 340), 6, 800)
         for o in made:
             if o.name.startswith('Casaco'): o.hide_render = True
-        preview(shots + 'domsem.png', (15, 330), 4, 800, [o for o in made if not o.name.startswith('Casaco')])
+        preview(shots + 'domsem.png', (15, 90), 4, 800, [o for o in made if not o.name.startswith('Casaco')])
         faceparts = [o for o in made if not o.name.startswith(('Casaco', 'Corpo'))]
-        preview(shots + 'domrosto.png', (0, 35, 90), 4, 800, faceparts)
+        preview(shots + 'domrosto.png', (10, 90, 180), 4, 800, faceparts)
