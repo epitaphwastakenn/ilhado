@@ -7,3 +7,4 @@
 *.asset linguist-generated
 *.mat linguist-generated
 *.meta linguist-generated
+Assets/Ilhado/Modelos/FAUNA/ajustes.txt merge=union
