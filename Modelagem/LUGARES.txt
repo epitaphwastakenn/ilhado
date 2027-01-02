@@ -145,3 +145,13 @@ TUNDRA/chale_c LUGAR_tundra_chales.py chale_c
 TUNDRA/chale_d LUGAR_tundra_chales.py chale_d
 TUNDRA/chale_e LUGAR_tundra_chales.py chale_e
 TUNDRA/chale_f LUGAR_tundra_chales.py chale_f
+# TUNDRA: abrigos e ninhos (T_ERMOS)
+TUNDRA/abrigo_neve_a LUGAR_tundra_ermos.py abrigo_neve_a
+TUNDRA/abrigo_neve_b LUGAR_tundra_ermos.py abrigo_neve_b
+TUNDRA/abrigo_neve_c LUGAR_tundra_ermos.py abrigo_neve_c
+TUNDRA/abrigo_neve_d LUGAR_tundra_ermos.py abrigo_neve_d
+TUNDRA/ninho_neve_a LUGAR_tundra_ermos.py ninho_neve_a
+TUNDRA/ninho_neve_b LUGAR_tundra_ermos.py ninho_neve_b
+TUNDRA/ninho_neve_c LUGAR_tundra_ermos.py ninho_neve_c
+TUNDRA/ninho_neve_d LUGAR_tundra_ermos.py ninho_neve_d
+TUNDRA/ninho_neve_e LUGAR_tundra_ermos.py ninho_neve_e
