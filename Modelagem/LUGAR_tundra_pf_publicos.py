@@ -17,8 +17,8 @@ def pf_hospital():
     c.sala('corredor0', -13.6, 13.6, -4.2, -1.8, a, 3.3, **ver)
     c.sala('raio_x', -13.6, -7.8, -10.6, -4.6, a, 3.3, **azu)
     c.sala('consultorio', -7.4, -1.9, -10.6, -4.6, a, 3.3, **mad)
-    c.sala('esc0', -1.5, 2.0, -10.6, -4.6, a, 3.3, **ver)
-    c.sala('descida', 2.4, 10.6, -6.6, -4.6, a, 3.3, **ver)
+    c.sala('esc0', -1.5, 2.0, -10.6, -4.6, a, 3.3, chega=(0.25, -5.1), **ver)
+    c.sala('descida', 2.4, 10.6, -6.6, -4.6, a, 3.3, chega=(9.9, -5.5), **ver)
     c.sala('passagem', 11.0, 13.6, -6.6, -4.6, a, 3.3, **ver)
     c.sala('farmacia', 2.4, 13.6, -10.6, -7.0, a, 3.3, **ver)
     c.sala('antecamara', 0.8, 10.6, -6.6, -1.2, p, 3.0, piso='concreto', parede='pf_banho', teto='Concrete')
@@ -541,9 +541,9 @@ def mobilia_delegacia_pf(o, c):
     q.saque(-0.6, -5.0, 'Police')
 
     q = s['delegado']
-    q.poe('mesa_policial', 10.4, -2.6, 90)
-    q.poe('cadeira_escritorio', 11.3, -2.6, -90)
-    for z in (-3.1, -2.1): q.poe('cadeira_simples', 9.2, z, 90)
+    q.poe('mesa_policial', 10.4, -3.1, 90)
+    q.poe('cadeira_escritorio', 11.3, -3.1, -90)
+    for z in (-3.6, -2.7): q.poe('cadeira_simples', 9.2, z, 90)
     q.encosta('estante_livros', 's', 9.4)
     q.encosta('estante_livros', 's', 10.7)
     q.encosta('cofre_pequeno', 's', 12.0)
@@ -810,7 +810,7 @@ def mobilia_prefeitura_pf(o, c):
     q.saque(1.7, 5.6, 'General')
     q = s['torre2']
     q.poe('civ_maquina_relogio', 1.86, 7.6, -90)
-    q.saque(1.7, 9.2, 'Tools')
+    q.saque(1.6, 4.7, 'Tools')
     q = s['torre3']
     q.teto('lz_sino', 1.3, 7.4)
     q.saque(1.6, 4.6, 'Hunting')
