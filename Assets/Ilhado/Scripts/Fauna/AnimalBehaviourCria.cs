@@ -255,7 +255,7 @@ namespace Ilhado
             ServerMark(productTrait, false);
             FaceTo(player.transform.position);
             Linger(AnimalState.Idle, 2.5f);
-            JoyRpc(0);
+            JoyRpc(kind.product == "leite" ? (byte)3 : kind.product == "la" ? (byte)4 : (byte)0);
             if (word != null) Tell(player, word, false);
             return true;
         }
@@ -265,7 +265,7 @@ namespace Ilhado
             if (!player.inventory.ServerConsume(Game.items.IndexOf(saddleId), 1)) return false;
             ServerMark(saddledTrait, true);
             Linger(AnimalState.Idle, 2f);
-            JoyRpc(0);
+            JoyRpc(5);
             Tell(player, shownName + " aceitou a sela. Chame com {Whistle} de longe.", false);
             return true;
         }
@@ -347,7 +347,21 @@ namespace Ilhado
         public void OrderRpc(bool follow, RpcParams rpcParams = default)
         {
             PlayerAgent player = Game.FindPlayer(rpcParams.Receive.SenderClientId);
-            if (!IsMine(player) || !InHand(player, 8f)) return;
+            if (IsMine(player) && InHand(player, 8f)) ServerOrder(follow);
+        }
+
+        public void AskAct() => ActRpc();
+
+        public void ServerFill()
+        {
+            fed = 100f;
+            joy = 90f;
+            ShowCare();
+        }
+
+        public void ServerOrder(bool follow)
+        {
+            if (!IsServer) return;
             followShown.Value = follow;
             if (follow) return;
             SetHome(transform.position);

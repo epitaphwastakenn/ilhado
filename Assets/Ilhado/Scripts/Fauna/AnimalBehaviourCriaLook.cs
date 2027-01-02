@@ -41,9 +41,9 @@ namespace Ilhado
         {
             joyClock = 1.6f;
             if (strength == 0) return;
-            if (body != null) body.Kick(Vector3.up, 2.5f + strength);
+            if (body != null) body.Kick(Vector3.up, strength == 2 ? 4.5f : 3f);
             if (strength == 2) Sfx.PlayAt(SfxId.LevelUp, transform.position, 0.5f, 1.2f, 18f);
-            else Sfx.PlayAt(SfxId.Eat, transform.position, 0.45f, kind.height > 1f ? 0.75f : 1.2f, 14f);
+            else Sfx.PlayAt(strength == 3 ? SfxId.MilkSquirt : strength == 4 ? SfxId.ShearsSnip : strength == 5 ? SfxId.SaddleOn : SfxId.GrazeChew, transform.position, 0.6f, strength == 1 && kind.height < 0.7f ? 1.25f : 1f, 16f);
         }
 
         void ShowRope(float dt)
@@ -159,7 +159,7 @@ namespace Ilhado
         void SpeakRpc(byte line, bool warning)
         {
             SpeechBubbles.Say(transform, kind.height + 0.25f, AnimalWords.Parrot(line, warning), warning ? 2.6f : 3.6f, warning, speechRange);
-            Sfx.PlayAt(SfxId.CrowCaw, transform.position, warning ? 0.8f : 0.4f, warning ? 1.7f : 1.9f, 20f);
+            Sfx.PlayAt(warning ? SfxId.ParrotAlert : SfxId.ParrotCalm, transform.position, warning ? 0.8f : 0.45f, 1f, 20f);
         }
 
         void ShowPerch()

@@ -83,7 +83,7 @@ namespace Ilhado
             mountedAt = Time.time;
             headingShown = target.transform.eulerAngles.y;
             target.BindRider(agent);
-            Sfx.PlayAt(SfxId.GunFoley, target.transform.position + Vector3.up, 0.5f, 0.75f, 12f);
+            Sfx.PlayAt(SfxId.SaddleOn, target.transform.position + Vector3.up, 0.5f, 0.9f, 12f);
         }
 
         void UnbindMount()

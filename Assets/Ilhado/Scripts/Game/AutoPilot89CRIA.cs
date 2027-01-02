@@ -1,0 +1,530 @@
+using System.Collections;
+using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
+using UnityEngine;
+
+namespace Ilhado
+{
+    [NoAutoStaticsCleanup]
+    public static class AutoPilot89CRIA
+    {
+        static bool started;
+        static int passed;
+        static int failed;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics()
+        {
+            started = false;
+            passed = 0;
+            failed = 0;
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void Register()
+        {
+            AutoPilot.RegisterMode("criaProva", (pilot, player, t) => Drive(pilot, player, t, Prove));
+            AutoPilot.RegisterMode("criaVolta", (pilot, player, t) => Drive(pilot, player, t, Reload));
+            AutoPilot.RegisterMode("criaRede", (pilot, player, t) => Drive(pilot, player, t, Game.isHost ? Host : Guest));
+            AutoPilot.ShareMode("criaRede");
+        }
+
+        static void Drive(AutoPilot pilot, PlayerAgent player, float t, System.Func<AutoPilot, PlayerAgent, IEnumerator> routine)
+        {
+            if (t < 2f || started) return;
+            started = true;
+            AnimalSystem.allowStandIns = true;
+            pilot.StartCoroutine(routine(pilot, player));
+        }
+
+        static void Check(AutoPilot pilot, bool ok, string text)
+        {
+            if (ok) passed++;
+            else failed++;
+            pilot.Note((ok ? "OK    " : "FALHA ") + text);
+        }
+
+        static void End(AutoPilot pilot)
+        {
+            Still();
+            pilot.Note("CRIA total OK=" + passed + " FALHA=" + failed);
+            pilot.Leave();
+        }
+
+        static void Still()
+        {
+            GameInput.simulatedMove = Vector2.zero;
+            GameInput.simulatedSprint = false;
+            GameInput.simulatedCrouch = false;
+        }
+
+        static Vector3 Ground(Vector3 point)
+        {
+            point.y = Game.terrain.GetHeight(point.x, point.z);
+            return point;
+        }
+
+        static float Rough(Vector3 center, float radius)
+        {
+            float low = float.MaxValue;
+            float high = float.MinValue;
+            for (int i = 0; i < 48; i++)
+            {
+                Vector3 spot = center + Quaternion.Euler(0f, i * 30f, 0f) * Vector3.forward * (radius * (1 + i / 12) * 0.25f);
+                if (!Game.terrain.IsLand(spot.x, spot.z) || Game.pois.IsInsidePoi(spot, 5f) || Physics.CheckSphere(Ground(spot) + Vector3.up * 1.6f, 1f, Layers.worldMask)) return 99f;
+                float height = Game.terrain.GetHeight(spot.x, spot.z);
+                low = Mathf.Min(low, height);
+                high = Mathf.Max(high, height);
+            }
+            return high - low;
+        }
+
+        static Vector3 Meadow(Vector3 from, float radius)
+        {
+            var random = new System.Random(5);
+            Vector3 best = from;
+            float least = 98f;
+            for (int i = 0; i < 2500 && least > 1f; i++)
+            {
+                float angle = (float)random.NextDouble() * 360f;
+                Vector3 spot = Quaternion.Euler(0f, angle, 0f) * Vector3.forward * (Game.terrain.boundaryRadius * 0.8f * Mathf.Sqrt((float)random.NextDouble()));
+                float rough = Rough(spot, radius);
+                if (rough >= least) continue;
+                least = rough;
+                best = spot;
+            }
+            return Ground(best);
+        }
+
+        static IEnumerator Hold(PlayerAgent player, string id)
+        {
+            if (player.inventory.ServerCount(Game.items.IndexOf(id)) == 0) DebugCheats.Give(player, id, id == "trigo" || id == "milho" || id == "banana" ? 40 : 1);
+            yield return null;
+            for (int slot = 0; slot < 9; slot++)
+            {
+                if (player.inventory.heldItem != null && player.inventory.heldItem.id == id) yield break;
+                player.inventory.RequestSelectRpc((byte)slot);
+                yield return new WaitForSeconds(0.15f);
+            }
+        }
+
+        static void Near(PlayerAgent player, AnimalBehaviour animal, float gap = 1.3f)
+        {
+            Vector3 side = animal.transform.right * (animal.kind.length * 0.3f + gap);
+            player.motor.Teleport(Ground(animal.transform.position + side) + Vector3.up * 0.1f, Mathf.Atan2(-side.x, -side.z) * Mathf.Rad2Deg);
+        }
+
+        static IEnumerator Befriend(PlayerAgent player, AnimalBehaviour animal, string food)
+        {
+            yield return Hold(player, food);
+            for (int i = 0; i < 6 && !animal.isTamed; i++)
+            {
+                Near(player, animal);
+                yield return new WaitForSeconds(0.3f);
+                animal.ServerAct(player);
+                yield return new WaitForSeconds(7.2f);
+            }
+        }
+
+        static AnimalBehaviour Spawn(string id, Vector3 center, float x, float z)
+        {
+            return AnimalSystem.ServerSpawn(id, Ground(center + new Vector3(x, 0f, z)), 0f);
+        }
+
+        static void Fence(Vector3 center, float half, bool gate)
+        {
+            BuildPiece piece = Game.building.catalog.Find("cerca_madeira");
+            if (piece == null) return;
+            int count = Mathf.RoundToInt(half * 2f / 2.5f);
+            for (int side = 0; side < 4; side++)
+            {
+                Quaternion turn = Quaternion.Euler(0f, side * 90f, 0f);
+                for (int i = 0; i < count; i++)
+                {
+                    if (gate && side == 0 && i == count / 2) continue;
+                    Vector3 place = center + turn * new Vector3((i + 0.5f) * 2.5f - half, 0f, half);
+                    Game.building.ServerSpawnFor(piece, Ground(place), turn, Game.localPlayer);
+                }
+            }
+        }
+
+        static IEnumerator Prove(AutoPilot pilot, PlayerAgent player)
+        {
+            player.vitals.godMode = true;
+            Vector3 field = Meadow(player.transform.position, 22f);
+            player.motor.Teleport(field + Vector3.up * 0.3f, 0f);
+            yield return new WaitForSeconds(4f);
+            pilot.Note("campo " + field.ToString("F1") + " bichos=" + AnimalSystem.Count() + " modo de teste com vaga=" + !AnimalSystem.Exists("onca"));
+            AnimalBehaviour cow = Spawn("vaca", field, 4f, 4f);
+            AnimalBehaviour hen = Spawn("galinha", field, -4f, 4f);
+            AnimalBehaviour rooster = Spawn("galo", field, -4f, 2f);
+            AnimalBehaviour sheep = Spawn("ovelha", field, 4f, -4f);
+            AnimalBehaviour horse = Spawn("cavalo", field, -5f, -5f);
+            Check(pilot, cow != null && hen != null && rooster != null && sheep != null && horse != null, "os cinco bichos da fazenda nascem");
+            if (cow == null || horse == null || hen == null || rooster == null || sheep == null)
+            {
+                End(pilot);
+                yield break;
+            }
+            yield return new WaitForSeconds(1f);
+            yield return Befriend(player, cow, "trigo");
+            Check(pilot, cow.isTamed && cow.IsMine(player), "vaca vira minha com trigo: nome " + cow.shownName);
+            yield return Befriend(player, sheep, "trigo");
+            yield return Befriend(player, horse, "trigo");
+            yield return Befriend(player, hen, "milho");
+            yield return Befriend(player, rooster, "milho");
+            Check(pilot, sheep.isTamed && horse.isTamed && hen.isTamed && rooster.isTamed, "ovelha, cavalo, galinha e galo tambem");
+            yield return Hold(player, "balde");
+            cow.ServerAge(0.9f, true);
+            Near(player, cow);
+            yield return new WaitForSeconds(0.3f);
+            string prompt = cow.GetPrompt(player);
+            int before = player.inventory.ServerCount(Game.items.IndexOf("leite"));
+            bool milked = cow.ServerAct(player);
+            Check(pilot, milked && player.inventory.ServerCount(Game.items.IndexOf("leite")) > before, "ordenhar com balde: \"" + prompt + "\" pronto=" + cow.hasProduct);
+            yield return Hold(player, "tesoura_tosa");
+            sheep.ServerAge(2f, true);
+            Near(player, sheep);
+            yield return new WaitForSeconds(0.3f);
+            Check(pilot, sheep.ServerAct(player) && player.inventory.ServerCount(Game.items.IndexOf("la")) > 0, "tosar com tesoura");
+
+            yield return Hold(player, "laco");
+            AnimalBehaviour wild = Spawn("porco", field, 6f, 0f);
+            player.motor.Teleport(field + Vector3.up * 0.2f, 90f);
+            yield return new WaitForSeconds(0.5f);
+            Vector3 way = wild.transform.position + Vector3.up * 0.5f - player.eyePosition;
+            player.motor.Face(Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg, -Mathf.Atan2(way.y, new Vector2(way.x, way.z).magnitude) * Mathf.Rad2Deg);
+            yield return null;
+            Check(pilot, AnimalFarm.LassoTarget(player) == wild, "a mira do laço acha o porco a " + way.magnitude.ToString("F1") + " m");
+            wild.LassoRpc();
+            yield return new WaitForSeconds(0.5f);
+            Check(pilot, wild.isLeashed, "porco laçado");
+            pilot.Shot("laco");
+            GameInput.simulatedMove = new Vector2(0f, 1f);
+            float limit = Time.time + 26f;
+            player.motor.Face(270f, 0f);
+            while (Time.time < limit && wild.isLeashed && wild.trustNow < AnimalBehaviour.calmTrust)
+            {
+                player.motor.Face(Mathf.Repeat(Time.time * 24f, 360f), 0f);
+                yield return null;
+            }
+            yield return new WaitForSeconds(3f);
+            Still();
+            yield return new WaitForSeconds(2.5f);
+            float gap = Vector3.Distance(wild.transform.position, player.transform.position);
+            Check(pilot, wild.isLeashed && gap < 6f, "porco cansa de puxar e vem pela corda: distancia " + gap.ToString("F1") + " confianca " + wild.trustNow.ToString("F0"));
+
+            Fence(field, 10f, false);
+            yield return new WaitForSeconds(1.5f);
+            foreach (AnimalBehaviour animal in new[] { cow, hen, rooster, sheep, wild }) animal.Settle(Ground(field + new Vector3(Random.Range(-4f, 4f), 0f, Random.Range(-4f, 4f))));
+            player.motor.Teleport(Ground(field + Vector3.forward * 3f) + Vector3.up * 0.2f, 0f);
+            yield return new WaitForSeconds(5f);
+            FarmPen pen = FarmFences.PenAt(field);
+            Check(pilot, pen != null && pen.closed, "curral fechado: " + (pen != null ? pen.area.ToString("F0") + " m2" : "nenhum"));
+            Check(pilot, wild.isTamed, "porco levado para o curral vira meu");
+            foreach (AnimalBehaviour animal in new[] { cow, hen, rooster, sheep, wild }) if (animal.leadBy != null) animal.ServerLead(null);
+            foreach (AnimalBehaviour animal in new[] { cow, hen, rooster, sheep, wild }) animal.ServerOrder(false);
+            yield return new WaitForSeconds(28f);
+            int outside = 0;
+            float moved = 0f;
+            foreach (AnimalBehaviour animal in new[] { cow, hen, rooster, sheep, wild })
+            {
+                Vector3 offset = animal.transform.position - field;
+                if (Mathf.Max(Mathf.Abs(offset.x), Mathf.Abs(offset.z)) > 10.2f) outside++;
+                moved += new Vector2(offset.x, offset.z).magnitude;
+            }
+            Check(pilot, outside == 0, "a cerca segura os cinco por 28 s (fora: " + outside + ", media do centro " + (moved / 5f).ToString("F1") + " m)");
+            pilot.Shot("curral");
+
+            hen.ServerAge(0.01f, true);
+            for (int i = 0; i < 3; i++)
+            {
+                hen.ServerFill();
+                rooster.ServerFill();
+                yield return null;
+            }
+            int count = AnimalSystem.Count("pintinho");
+            hen.Settle(Ground(field));
+            rooster.Settle(Ground(field + Vector3.right * 2f));
+            limit = Time.time + 75f;
+            while (Time.time < limit && !hen.isCarrying) yield return new WaitForSeconds(0.5f);
+            Check(pilot, hen.isCarrying, "galinha e galo alimentados formam ninhada");
+            hen.ServerAge(0.4f, true);
+            yield return new WaitForSeconds(0.5f);
+            Check(pilot, AnimalSystem.Count("pintinho") > count, "nascem pintinhos: " + (AnimalSystem.Count("pintinho") - count));
+            AnimalBehaviour chick = AnimalSystem.Nearest(field, 20f, "pintinho");
+            int adults = AnimalSystem.Count("galinha") + AnimalSystem.Count("galo");
+            if (chick != null) chick.ServerAge(1.6f, true);
+            yield return new WaitForSeconds(0.5f);
+            Check(pilot, AnimalSystem.Count("galinha") + AnimalSystem.Count("galo") > adults, "pintinho cresce");
+
+            yield return Ride(pilot, player, horse, field);
+
+            AnimalBehaviour parrot = Spawn("papagaio", field, 2f, 0f);
+            if (parrot != null)
+            {
+                player.motor.Teleport(Ground(field) + Vector3.up * 0.2f, 0f);
+                parrot.ServerTame(player);
+                yield return Hold(player, "laco");
+                parrot.Settle(Ground(player.transform.position + Vector3.right));
+                yield return null;
+                player.inventory.RequestSelectRpc(8);
+                yield return new WaitForSeconds(0.4f);
+                bool perched = parrot.ServerAct(player);
+                int spoken = SpeechBubbles.spokenCount;
+                yield return new WaitForSeconds(10f);
+                Check(pilot, perched && parrot.isPerched && Vector3.Distance(parrot.transform.position, player.transform.position) < 2f, "papagaio no ombro");
+                Check(pilot, SpeechBubbles.spokenCount > spoken, "papagaio falou: " + SpeechBubbles.lastSpoken);
+                pilot.Shot("papagaio");
+            }
+            horse.Settle(Ground(field + Vector3.right * 16f));
+            yield return new WaitForSeconds(0.5f);
+            foreach (AnimalBehaviour animal in AnimalSystem.all) if (animal.isTamed) pilot.Note("GUARDA " + Line(animal));
+            Check(pilot, Game.save.SaveSilently(), "mundo salvo em " + Game.save.currentWorldName);
+            End(pilot);
+        }
+
+        static string Line(AnimalBehaviour animal) => animal.id + "|" + animal.petName.Value + "|" + animal.owner + "|sela=" + animal.isSaddled + "|idade=" + animal.ageDays.ToString("F2") + "|pronto=" + animal.hasProduct + "|" + animal.transform.position.ToString("F0");
+
+        static IEnumerator Ride(AutoPilot pilot, PlayerAgent player, AnimalBehaviour horse, Vector3 field)
+        {
+            yield return Hold(player, "sela");
+            horse.Settle(Ground(field + new Vector3(0f, 0f, -18f)));
+            yield return new WaitForSeconds(0.3f);
+            Near(player, horse);
+            yield return new WaitForSeconds(0.3f);
+            Check(pilot, horse.ServerAct(player) && horse.isSaddled, "sela no cavalo");
+            player.inventory.RequestSelectRpc(8);
+            yield return new WaitForSeconds(0.5f);
+            Near(player, horse);
+            yield return new WaitForSeconds(0.3f);
+            Check(pilot, horse.ServerAct(player), "montar");
+            yield return new WaitForSeconds(0.8f);
+            Check(pilot, player.seat.isMounted && horse.riderNow == player, "montado, altura do olho " + (player.eyePosition.y - player.transform.position.y).ToString("F2"));
+            if (!player.seat.isMounted) yield break;
+            pilot.Shot("montado_parado");
+            Vector3 hill = Hill(field);
+            player.motor.Teleport(Ground(hill) + Vector3.up * 0.1f, 0f);
+            Vector3 up = Uphill(hill);
+            float yaw = Mathf.Atan2(up.x, up.z) * Mathf.Rad2Deg;
+            player.motor.Face(yaw, 6f);
+            yield return new WaitForSeconds(0.5f);
+            GameInput.simulatedMove = new Vector2(0f, 1f);
+            yield return new WaitForSeconds(2f);
+            float shake = 0f;
+            float top = 0f;
+            float rise = player.transform.position.y;
+            int frames = 0;
+            float lastEye = player.eyePosition.y;
+            float lastStep = 0f;
+            float lastTime = Time.time;
+            for (float until = Time.time + 3.5f; Time.time < until;)
+            {
+                yield return new WaitForEndOfFrame();
+                float dt = Mathf.Max(0.001f, Time.time - lastTime);
+                lastTime = Time.time;
+                float step = (player.eyePosition.y - lastEye) / dt;
+                lastEye = player.eyePosition.y;
+                if (frames++ > 2) shake = Mathf.Max(shake, Mathf.Abs(step - lastStep));
+                lastStep = step;
+                top = Mathf.Max(top, new Vector2(player.motor.velocity.x, player.motor.velocity.z).magnitude);
+            }
+            rise = player.transform.position.y - rise;
+            Check(pilot, top > 2.5f, "trote no morro: " + top.ToString("F1") + " m/s, subiu " + rise.ToString("F1") + " m, maior tranco da vista " + shake.ToString("F2") + " m/s");
+            pilot.Shot("trote_morro");
+            player.motor.Teleport(Ground(field + new Vector3(0f, 0f, -24f)) + Vector3.up * 0.1f, 0f);
+            player.motor.Face(0f, 4f);
+            GameInput.simulatedSprint = true;
+            top = 0f;
+            float peak = -99f;
+            bool asked = false;
+            for (float until = Time.time + 5.5f; Time.time < until;)
+            {
+                yield return null;
+                top = Mathf.Max(top, new Vector2(player.motor.velocity.x, player.motor.velocity.z).magnitude);
+                peak = Mathf.Max(peak, player.transform.position.y - Game.terrain.GetHeight(player.transform.position.x, player.transform.position.z));
+                if (!asked && player.transform.position.z > field.z - 14f)
+                {
+                    asked = true;
+                    GameInput.SimulatePress(GameButton.Jump);
+                    yield return new WaitForSeconds(0.28f);
+                    pilot.Shot("salto");
+                }
+                if (player.transform.position.z > field.z + 4f) break;
+            }
+            Still();
+            bool over = player.transform.position.z > field.z - 9f;
+            Check(pilot, top > 8f, "galope: " + top.ToString("F1") + " m/s, folego " + player.motor.rideBreath.ToString("F2"));
+            Check(pilot, peak > 1.2f && over, "salto de " + peak.ToString("F2") + " m, passou a cerca=" + over);
+            yield return new WaitForSeconds(2.5f);
+            GameInput.SimulatePress(GameButton.Jump);
+            yield return new WaitForSeconds(0.5f);
+            Check(pilot, horse.isRearing, "parado, o pulo empina");
+            pilot.Shot("empinar");
+            yield return new WaitForSeconds(1.8f);
+            GameInput.SimulatePress(GameButton.Interact);
+            yield return new WaitForSeconds(1f);
+            Check(pilot, !player.seat.isMounted && !horse.isRidden && player.motor.isGrounded, "descer");
+            Near(player, horse, 1.6f);
+            player.motor.Teleport(Ground(field + new Vector3(30f, 0f, -30f)) + Vector3.up * 0.2f, 0f);
+            horse.Settle(Ground(field + new Vector3(-14f, 0f, -24f)));
+            yield return new WaitForSeconds(1f);
+            player.seat.AskWhistle();
+            yield return new WaitForSeconds(13f);
+            float gap = Vector3.Distance(horse.transform.position, player.transform.position);
+            Check(pilot, gap < 6f, "assobio traz o cavalo: ficou a " + gap.ToString("F1") + " m");
+        }
+
+        static Vector3 Uphill(Vector3 spot)
+        {
+            float x = Game.terrain.GetHeight(spot.x + 2f, spot.z) - Game.terrain.GetHeight(spot.x - 2f, spot.z);
+            float z = Game.terrain.GetHeight(spot.x, spot.z + 2f) - Game.terrain.GetHeight(spot.x, spot.z - 2f);
+            return new Vector3(x, 0f, z).normalized;
+        }
+
+        static Vector3 Hill(Vector3 fallback)
+        {
+            var random = new System.Random(9);
+            for (int i = 0; i < 4000; i++)
+            {
+                float angle = (float)random.NextDouble() * 360f;
+                Vector3 spot = Quaternion.Euler(0f, angle, 0f) * Vector3.forward * (Game.terrain.boundaryRadius * 0.75f * Mathf.Sqrt((float)random.NextDouble()));
+                if (!Game.terrain.IsLand(spot.x, spot.z) || Game.pois.IsInsidePoi(spot, 8f)) continue;
+                Vector3 up = Uphill(spot);
+                bool good = true;
+                for (int step = 0; step <= 8 && good; step++)
+                {
+                    Vector3 a = Ground(spot + up * (step * 3f));
+                    Vector3 b = Ground(spot + up * (step * 3f + 3f));
+                    float slope = (b.y - a.y) / 3f;
+                    good = slope > 0.22f && slope < 0.55f && !Physics.CheckSphere(a + Vector3.up * 1.8f, 1.1f, Layers.worldMask);
+                }
+                if (good) return spot;
+            }
+            return fallback;
+        }
+
+        static IEnumerator Reload(AutoPilot pilot, PlayerAgent player)
+        {
+            player.vitals.godMode = true;
+            float limit = Time.time + 20f;
+            while (AnimalFarm.waitingCount > 0 && Time.time < limit) yield return null;
+            yield return new WaitForSeconds(3f);
+            int owned = 0;
+            int saddled = 0;
+            foreach (AnimalBehaviour animal in AnimalSystem.all)
+            {
+                if (!animal.isTamed) continue;
+                owned++;
+                if (animal.isSaddled) saddled++;
+                pilot.Note("VOLTOU " + Line(animal));
+            }
+            Check(pilot, owned >= 7 && saddled == 1, "voltaram " + owned + " bichos, com sela " + saddled);
+            End(pilot);
+        }
+
+        static IEnumerator Host(AutoPilot pilot, PlayerAgent player)
+        {
+            player.vitals.godMode = true;
+            Vector3 field = Meadow(player.transform.position, 22f);
+            player.motor.Teleport(field + Vector3.up * 0.3f, 0f);
+            float limit = Time.time + 90f;
+            while (Game.players.Count < 2 && Time.time < limit) yield return null;
+            yield return new WaitForSeconds(5f);
+            PlayerAgent guest = null;
+            foreach (PlayerAgent other in Game.players) if (other != player) guest = other;
+            if (guest == null)
+            {
+                Check(pilot, false, "convidado entrou");
+                End(pilot);
+                yield break;
+            }
+            guest.vitals.godMode = true;
+            DebugCheats.Give(guest, "sela", 1);
+            DebugCheats.Give(guest, "trigo", 20);
+            DebugCheats.Give(guest, "laco", 1);
+            guest.ServerTeleport(field + new Vector3(3f, 0.3f, 0f), 0f);
+            yield return new WaitForSeconds(2f);
+            AnimalBehaviour horse = Spawn("cavalo", field, 5f, 2f);
+            horse.ServerTame(guest);
+            limit = Time.time + 60f;
+            while (!horse.isRidden && Time.time < limit) yield return null;
+            Check(pilot, horse.isRidden && horse.riderNow == guest, "dono da sala ve o convidado montado");
+            float top = 0f;
+            float apart = 0f;
+            Vector3 last = horse.transform.position;
+            player.motor.Face(90f, 0f);
+            for (float until = Time.time + 9f; Time.time < until;)
+            {
+                yield return new WaitForEndOfFrame();
+                if (!horse.isRidden) break;
+                top = Mathf.Max(top, (horse.transform.position - last).magnitude / Mathf.Max(0.001f, Time.deltaTime));
+                last = horse.transform.position;
+                apart = Mathf.Max(apart, Vector3.Distance(horse.transform.position, guest.transform.position));
+                Vector3 way = horse.transform.position - player.transform.position;
+                player.motor.Face(Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg, 0f);
+            }
+            pilot.Shot("rede_convidado_montado");
+            Check(pilot, top > 4f && apart < 1f, "convidado anda a " + top.ToString("F1") + " m/s na tela do dono, cavalo longe do cavaleiro no maximo " + apart.ToString("F2") + " m");
+            yield return new WaitForSeconds(14f);
+            Check(pilot, !horse.isRidden, "convidado desceu");
+            End(pilot);
+        }
+
+        static IEnumerator Guest(AutoPilot pilot, PlayerAgent player)
+        {
+            AnimalBehaviour horse = null;
+            float limit = Time.time + 80f;
+            while (Time.time < limit)
+            {
+                foreach (AnimalBehaviour animal in AnimalSystem.all) if (animal.isTamed && animal.IsMine(player)) horse = animal;
+                if (horse != null) break;
+                yield return new WaitForSeconds(0.3f);
+            }
+            Check(pilot, horse != null, "convidado ve o cavalo dele: " + (horse != null ? horse.shownName : "nenhum"));
+            if (horse == null)
+            {
+                End(pilot);
+                yield break;
+            }
+            yield return new WaitForSeconds(1f);
+            for (int slot = 0; slot < 9; slot++)
+            {
+                if (player.inventory.heldItem != null && player.inventory.heldItem.id == "sela") break;
+                player.inventory.RequestSelectRpc((byte)slot);
+                yield return new WaitForSeconds(0.5f);
+            }
+            Near(player, horse);
+            yield return new WaitForSeconds(0.6f);
+            pilot.Note("aviso: " + horse.GetPrompt(player));
+            horse.AskAct();
+            yield return new WaitForSeconds(1f);
+            Check(pilot, horse.isSaddled, "convidado sela");
+            player.inventory.RequestSelectRpc(8);
+            yield return new WaitForSeconds(0.6f);
+            Near(player, horse);
+            yield return new WaitForSeconds(0.6f);
+            horse.AskAct();
+            yield return new WaitForSeconds(1.2f);
+            Check(pilot, player.seat.isMounted, "convidado monta");
+            GameInput.simulatedMove = new Vector2(0f, 1f);
+            GameInput.simulatedSprint = true;
+            float top = 0f;
+            for (float until = Time.time + 6f; Time.time < until;)
+            {
+                player.motor.Face(Mathf.Repeat(Time.time * 30f, 360f), 4f);
+                top = Mathf.Max(top, new Vector2(player.motor.velocity.x, player.motor.velocity.z).magnitude);
+                yield return null;
+            }
+            pilot.Shot("rede_eu_montado");
+            Still();
+            Check(pilot, top > 5f, "galope do convidado " + top.ToString("F1") + " m/s");
+            yield return new WaitForSeconds(4f);
+            GameInput.SimulatePress(GameButton.Interact);
+            yield return new WaitForSeconds(1.5f);
+            Check(pilot, !player.seat.isMounted && player.motor.isGrounded, "convidado desce no chao");
+            yield return new WaitForSeconds(6f);
+            End(pilot);
+        }
+    }
+}

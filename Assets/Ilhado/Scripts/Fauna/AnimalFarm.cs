@@ -145,7 +145,7 @@ namespace Ilhado
             AnimalSave save = waiting[last];
             waiting.RemoveAt(last);
             if (save == null || string.IsNullOrEmpty(save.id)) return;
-            if (Game.enemies.PrefabFor(save.id) == null)
+            if (!AnimalSystem.Exists(save.id))
             {
                 strangers.Add(save);
                 return;
@@ -274,7 +274,7 @@ namespace Ilhado
             save.health = 0f;
             save.product = 0f;
             save.breedRest = restDays * 0.5f;
-            if (Game.enemies == null || Game.enemies.PrefabFor(save.id) == null) return;
+            if (Game.enemies == null || !AnimalSystem.Exists(save.id)) return;
             if (string.IsNullOrEmpty(save.name)) save.name = AnimalWords.AnyName();
             AnimalBehaviour grown = Place(save);
             if (grown == null) return;
@@ -340,7 +340,7 @@ namespace Ilhado
             for (int i = 0; i < AnimalBook.all.Count; i++)
             {
                 AnimalKind kind = AnimalBook.all[i];
-                if (kind.temper != AnimalTemper.Hunter || kind.swims || !AnimalBook.LivesIn(kind, Game.world.mapIndex.Value) || Game.enemies.PrefabFor(kind.id) == null) continue;
+                if (kind.temper != AnimalTemper.Hunter || kind.swims || !AnimalBook.LivesIn(kind, Game.world.mapIndex.Value) || !AnimalSystem.Exists(kind.id)) continue;
                 if (Random.Range(0, ++seen) == 0) found = kind.id;
             }
             return found;
@@ -443,7 +443,7 @@ namespace Ilhado
             if (held == null || held.id != AnimalBehaviour.lassoId) return;
             lassoAt = Time.time + lassoPause;
             if (player.model != null) player.model.PlayAction(AvatarAction.Throw);
-            Sfx.Play(SfxId.Whoosh, 0.5f, 1.1f);
+            Sfx.Play(SfxId.LassoThrow, 0.6f, 1f);
             AnimalBehaviour target = LassoTarget(player);
             if (target != null) target.LassoRpc();
         }

@@ -128,7 +128,7 @@ namespace Ilhado
                 return;
             }
             body.Play(rearClip, 0.12f);
-            Sfx.PlayAt(SfxId.ElkSnort, feet + Vector3.up * 1.6f, 0.9f, 1.25f, 30f);
+            Sfx.PlayAt(kind.id == "camelo" ? SfxId.CamelAlert : SfxId.HorseNeigh, feet + Vector3.up * 1.6f, 0.9f, 1f, 45f);
         }
 
         bool HoldRider(Vector3 position)
