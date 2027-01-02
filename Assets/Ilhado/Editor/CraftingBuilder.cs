@@ -73,11 +73,13 @@ namespace Ilhado.EditorTools
             {
                 if (!bare.Contains(id)) throw new System.InvalidOperationException("[Builder] Fabricação: um jogador pelado não consegue chegar em " + id);
             }
-            HashSet<string> looted = Closure(drafts, new[] { "madeira", "pedra", "pano", "polvora", "carne_crua", "camiseta", "peixe", "milho", "cogumelo", "cenoura", "agua", "galao_gasolina", "supressor", VolcanoDeposit.itemId }.Concat(fishDishes.Select(dish => dish.id)).Concat(KitchenBook.Gathered()).Concat(new[] { "forno_barro", "moinho_mao", "mesa_preparo", "batedeira" }).Concat(SuperRelicBuilder.Pieces()).ToArray(), null);
+            HashSet<string> looted = Closure(drafts, new[] { "madeira", "pedra", "pano", "polvora", "carne_crua", "camiseta", "peixe", "milho", "cogumelo", "cenoura", "agua", "galao_gasolina", "supressor", VolcanoDeposit.itemId }.Concat(fishDishes.Select(dish => dish.id)).Concat(KitchenBook.Gathered()).Concat(AnimalGoods()).Concat(new[] { "forno_barro", "moinho_mao", "mesa_preparo", "batedeira" }).Concat(SuperRelicBuilder.Pieces()).ToArray(), null);
             string[] stuck = drafts.Where(draft => !looted.Contains(draft.result) || !Usable(draft, looted)).Select(draft => draft.id).ToArray();
             if (stuck.Length > 0) throw new System.InvalidOperationException("[Builder] Fabricação: receitas inalcançáveis " + string.Join(", ", stuck));
             Debug.Log("[Check] Fabricação: só com madeira e pedra do mapa" + log + "; com pano, pólvora e carne achados, todas as " + drafts.Length + " receitas são alcançáveis");
         }
+
+        static IEnumerable<string> AnimalGoods() => AnimalBook.all.SelectMany(kind => new[] { kind.product, kind.extra, AnimalBook.hideId, CropBook.hay }).Where(id => !string.IsNullOrEmpty(id)).Distinct();
 
         static HashSet<string> Closure(RecipeDraft[] drafts, string[] start, System.Text.StringBuilder log)
         {
