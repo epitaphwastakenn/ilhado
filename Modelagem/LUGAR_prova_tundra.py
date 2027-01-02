@@ -42,6 +42,8 @@ def prova():
     o.vistas.append(('grama', (15, 4.4, 5), (11, 3.6, -3)))
     o.vistas.append(('pedra', (-15.5, 3, 18), (-11, 2.4, 11)))
     o.vistas.append(('modulo', (3.6, 2.6, 17.4), (0, 2.4, 11)))
+    o.vistas.append(('oitao', (-21, 3.4, 2), (-15, 4, -5)))
+    o.vistas.append(('oitao_v', (20, 3.4, 1), (14, 4, -5)))
     o.vistas.append(('muro', (8, 3.4, 26), (3, 1.2, 20)))
     o.termina()
 

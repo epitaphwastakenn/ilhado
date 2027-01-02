@@ -69,6 +69,37 @@ def desenha_tabuado(k, u0, u1, y0, y1, livre, e, rng, lugar):
             k.tijolo(p, y0, 0, q, y1, 0.05, e['quina_cor'], sem='t')
 
 
+def oitao_tabuado(k, L, h, m, e, rng, f):
+    n = max(1, round(L / e.get('passo', 0.3)))
+    topo = lambda u: h * max(0.0, 1 - abs(u) / (L / 2)) - 0.01
+    for i in range(n):
+        a, c, cor = -L / 2 + L * i / n + 0.004, -L / 2 + L * (i + 1) / n - 0.004, rng.choice(e['tabuas'])
+        if f and a < f['c'] + f['w'] / 2 + 0.16 and c > f['c'] - f['w'] / 2 - 0.16: continue
+        pts = [(a, 0.0), (c, 0.0), (c, topo(c)), *([(0.0, topo(0.0))] if a < 0 < c else []), (a, topo(a))]
+        pts = [(u, max(0.0, v), m + 0.012) for u, v in pts]
+        pts = [q for j, q in enumerate(pts) if math.dist(q, pts[j - 1]) > 0.004]
+        if len(pts) > 2: k.pol(pts, cor)
+        if i and topo(a) > 0.08: k.tijolo(a - 0.032, 0, m, a + 0.024, min(topo(a - 0.032), topo(a + 0.024)), m + 0.034, e['mata'], sem='t')
+
+
+def oitao_tora(k, L, h, m, e, rng, f):
+    n = max(1, round(h / e.get('tora', 0.27)))
+    d = h / n
+    for j in range(n):
+        meio = d * (j + 0.5)
+        lado = L / 2 * (1 - (meio + d * 0.3) / h)
+        if lado < 0.1: continue
+        trechos = [(-lado, lado)]
+        if f and f['lo'] - 0.16 < meio < f['hi'] + 0.16: trechos = [(-lado, f['c'] - f['w'] / 2 - 0.16), (f['c'] + f['w'] / 2 + 0.16, lado)]
+        cor = rng.choice(e['toras'])
+        for a, c in trechos:
+            if c - a < 0.1: continue
+            perfil = [(meio - math.cos(math.pi * i / 4) * d / 2, m + math.sin(math.pi * i / 4) * d * 0.39) for i in range(5)]
+            verts = [(a, v, z) for v, z in perfil] + [(c, v, z) for v, z in perfil]
+            solta(k, k.m, verts, [(i, i + 5, i + 6, i + 1) for i in range(4)], cor)
+            solta(k, k.m, verts, [(4, 3, 2, 1, 0), (5, 6, 7, 8, 9)], 'LogEnd', liso=False)
+
+
 def vagas(livre, v0, v1, larg, folga=0.0):
     for a, c in livre(v0, v1):
         a, c = a + folga, c - folga
@@ -204,10 +235,10 @@ def cobre_grama(b, p, fora, e, rng):
 
 madeira = dict(topo='WoodDark', moldura='WoodDark', vao='WoodDark', fiada=0.3, pedra=(1.0, 2.0), tinta=0.0, relevo=0.0, alto=0.02, raros=('WoodDark',))
 estilosDoFrio = {
-    'tora': dict(madeira, base='BarkLight', tons=('LogLight',), toras=('LogLight', 'BarkLight', 'LogLight'), desenho=desenha_tora, folga_vao=0.14, moldura='WoodDark'),
-    'tora_escura': dict(madeira, base='RootDark', tons=('RoofShingle',), toras=('RoofShingle', 'RoofShingleDark', 'WoodDark'), desenho=desenha_tora, folga_vao=0.14, moldura='LogLight')}
-for nome, base, tabuas, mata, quina in (('vermelha', 'TimberRedDark', ('TimberRed', 'TimberRed', 'HullRed'), 'TimberRed', 'PlasterWhite'), ('amarela', 'PlasterOchre', ('PlasterOchre', 'PlasterOchre', 'BlossomYellowDark'), 'PlasterOchre', 'PlasterWhite'), ('branca', 'PlasterCream', ('PlasterWhite', 'PlasterWhite', 'PlasterCream'), 'PlasterWhite', 'WoodDark'), ('azul', 'RoofBlue', ('RoofBlue', 'RoofBlue', 'BossReserved05'), 'RoofBlue', 'PlasterWhite'), ('verde', 'PaintGreen', ('PaintGreen', 'PaintGreen', 'RoofGreen'), 'PaintGreen', 'PlasterWhite'), ('escura', 'RootDark', ('RoofShingleDark', 'WoodDark', 'RoofShingleDark'), 'RootDark', 'WoodDark')):
-    estilosDoFrio['tabua_' + nome] = dict(madeira, base=base, tons=tabuas, tabuas=tabuas, mata=mata, quina_cor=quina, moldura=quina, desenho=desenha_tabuado, folga_vao=0.13)
+    'tora': dict(madeira, base='BarkLight', tons=('LogLight',), toras=('LogLight', 'BarkLight', 'LogLight'), desenho=desenha_tora, oitao=oitao_tora, folga_vao=0.14, moldura='WoodDark'),
+    'tora_escura': dict(madeira, base='RootDark', tons=('RoofShingle',), toras=('RoofShingle', 'RoofShingleDark', 'WoodDark'), desenho=desenha_tora, oitao=oitao_tora, folga_vao=0.14, moldura='LogLight')}
+for nome, base, tabuas, mata, quina in (('vermelha', 'TimberRedDark', ('TimberRed', 'TimberRed', 'HullRed'), 'TimberRed', 'PlasterWhite'), ('amarela', 'PlasterOchre', ('PlasterOchre',), 'PlasterOchre', 'PlasterWhite'), ('branca', 'PlasterCream', ('PlasterWhite', 'PlasterWhite', 'PlasterCream'), 'PlasterWhite', 'WoodDark'), ('azul', 'RoofBlue', ('RoofBlue', 'RoofBlue', 'BossReserved05'), 'RoofBlue', 'PlasterWhite'), ('verde', 'PaintGreen', ('PaintGreen', 'PaintGreen', 'RoofGreen'), 'PaintGreen', 'PlasterWhite'), ('escura', 'RootDark', ('RoofShingleDark', 'WoodDark', 'RoofShingleDark'), 'RootDark', 'WoodDark')):
+    estilosDoFrio['tabua_' + nome] = dict(madeira, base=base, tons=tabuas, tabuas=tabuas, mata=mata, quina_cor=quina, moldura=quina, desenho=desenha_tabuado, oitao=oitao_tabuado, folga_vao=0.13)
 estilosDoFrio['pedra_neve'] = dict(estilos['castelo'], verga_neve=True)
 estilosDoFrio['pedra_escura_neve'] = dict(estilos['fundacao'], verga_neve=True)
 nobre = dict(topo='WoodDark', moldura='WoodDark', vao='WoodDark', fiada=0.5, pedra=(1.0, 2.0), tinta=0.0, relevo=0.0, alto=0.02, raros=('WoodDark',), pe='RootDark', almofada='WoodDark', folga_vao=0.2)

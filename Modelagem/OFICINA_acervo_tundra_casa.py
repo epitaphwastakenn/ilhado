@@ -223,13 +223,13 @@ def lareiraRustica(p, rng, i=0):
         muroPedra(p, a, b, 0.08, 1.16, 0.46, rng, 0.21, (0.18, 0.34))
         fora = (lambda u, v, t: (s * (0.98 + t), v, (0.46 - u) if s > 0 else u))
         muroPedra(p, 0.0, 0.46, 0.08, 1.16, 0, rng, 0.21, (0.18, 0.3), giro=fora)
-        dentro = (lambda u, v, t: (s * (0.52 - t), v, u if s > 0 else 0.46 - u))
+        dentro = (lambda u, v, t: (s * (0.514 - t), v, u if s > 0 else 0.46 - u))
         muroPedra(p, 0.02, 0.44, 0.08, 1.02, 0, rng, 0.21, (0.18, 0.3), 0.02, ('SlateDark', 'BasaltDark', 'RockDark'), 'CharStrap', dentro)
-    cx(p, -0.53, 0.08, 0, 0.53, 1.03, 0.03, 'CharStrap', 0)
+    cx(p, -0.53, 0.09, 0.005, 0.53, 1.03, 0.024, 'CharStrap', 0)
     muroPedra(p, -0.5, 0.5, 0.08, 1.02, 0.03, rng, 0.21, (0.2, 0.34), 0.02, ('SlateDark', 'BasaltDark', 'RockDark'), 'CharStrap')
     cx(p, -0.98, 1.0, 0, 0.98, 1.17, 0.44, 'BasaltLight', 0)
     muroPedra(p, -1.06, 1.06, 0, 0.09, 0.86, rng, 0.09, (0.3, 0.5), 0.02)
-    cx(p, -1.06, 0, 0, 1.06, 0.07, 0.86, 'CastleStoneDark', 0.01)
+    cx(p, -1.055, 0, 0, 1.055, 0.07, 0.85, 'CastleStoneDark', 0.01)
     for a, b in ((-1.06, -0.36), (-0.36, 0.38), (0.38, 1.06)): cx(p, a + 0.005, 0.07, 0.0, b - 0.005, 0.1, 0.87, rng.choice(pedrasFrias), 0.012)
     lenho(p, (-1.08, 1.24, 0.37), (1.08, 1.24, 0.37), 0.13, 'BarkLight', lados=12, seed=4, nos=3)
     cx(p, -1.04, 1.31, 0.0, 1.04, 1.365, 0.54, 'WoodDark', 0.014)
@@ -262,7 +262,7 @@ def meiaDe(p, x, y, z, cor, rng):
     tor(p, [(0.05, -0.05), (0.056, -0.04), (0.056, 0.005), (0.048, 0.014)], 'CharFur', 12, (x, y, z), em='k')
 
 
-@fino('tu_lenha', 1.7, 0.62, 1.38, 'pilha de lenha rachada entre estacas, com telhadinho de tabua e neve em cima', fora=True)
+@fino('tu_lenha', 1.74, 0.66, 1.42, 'pilha de lenha rachada entre estacas, com telhadinho de tabua e neve em cima', fora=True)
 def lenhaPilha(p, rng, i=0):
     for x in (-0.76, 0.76):
         for z in (-0.2, 0.2): macio(p, x - 0.04, 0, z - 0.04, x + 0.04, 1.2 if z < 0 else 1.06, z + 0.04, 'WoodDark', 0.012, 0.004, n=1, seg=1)
@@ -313,7 +313,7 @@ def portaBotas(p, rng, i=0):
     for k in range(3): cx(p, 0.115, 0.5, -0.05 + k * 0.05, 0.425, 0.553, -0.03 + k * 0.05, 'PineMid', 0.006, 'd')
 
 
-@cid('tu_cabide', 1.5, 0.34, 1.35, 'cabide de parede com casacos, cachecol, gorro e luvas; y=0.65 deixa a prateleira a 2 m', onde='parede', variantes=2)
+@cid('tu_cabide', 1.58, 0.34, 1.35, 'cabide de parede com casacos, cachecol, gorro e luvas; y=0.65 deixa a prateleira a 2 m', onde='parede', variantes=2)
 def cabideCasacos(p, rng, i=0):
     laminaFina(p, [(-0.72, 1.02), (0.72, 1.02), (0.72, 1.13), (0.66, 1.18), (-0.66, 1.18), (-0.72, 1.13)], 0.028, 'WoodDark', lambda u, v, t: (u, v, t))
     cx(p, -0.74, 1.18, 0, 0.74, 1.208, 0.24, 'PlankDark', 0.008)
@@ -336,7 +336,7 @@ def cabideCasacos(p, rng, i=0):
             macio(p, -0.044, -0.001, -0.105, 0.044, 0.036, -0.055, 'CharFur', 0.018, 0.012)
 
 
-@cid('tapete_pele', 1.9, 1.5, 0.12, 'tapete de pele de urso-pardo ou de rena, com volume; pisa por cima', solido=None, variantes=3)
+@cid('tapete_pele', 1.62, 1.56, 0.12, 'tapete de pele de urso-pardo ou de rena, com volume; pisa por cima', solido=None, variantes=3, fundo=True)
 def tapetePele(p, rng, i=0):
     cor, claro, escuro = (('CharFurDark', 'KhakiDark', 'BarkDark'), ('EyeWhite', 'CharFur', 'WolfGray'), ('BarkGray', 'CharFur', 'Leather'))[i]
     forma_ = [(0, 0.66), (0.1, 0.62), (0.2, 0.5), (0.36, 0.55), (0.58, 0.66), (0.7, 0.62), (0.66, 0.5), (0.48, 0.34), (0.44, 0.12), (0.46, -0.14), (0.56, -0.36), (0.74, -0.56), (0.72, -0.68), (0.58, -0.67), (0.36, -0.52), (0.2, -0.54), (0.06, -0.62), (0, -0.7)]
@@ -355,7 +355,7 @@ def tapetePele(p, rng, i=0):
             bolha(p, (0, 0.034, 0.15), (0.017, 0.012, 0.012), 'EyeBlack', 8, 5)
 
 
-@cid('tu_chifre', 1.0, 0.36, 1.0, 'galhada de alce em escudo de madeira', onde='parede')
+@cid('tu_chifre', 1.12, 0.26, 1.0, 'galhada de alce em escudo de madeira', onde='parede')
 def chifreParede(p, rng, i=0):
     esc = suaveFina([(0, 0, 0), (0.13, 0.08, 0), (0.17, 0.26, 0), (0.12, 0.38, 0), (0, 0.42, 0), (-0.12, 0.38, 0), (-0.17, 0.26, 0), (-0.13, 0.08, 0)], 3, True)
     laminaFina(p, [(q.x, q.y) for q in esc], 0.034, 'WoodDark', lambda u, v, t: (u, v, t), 0.01)
@@ -481,7 +481,7 @@ def tricoCesto(p, rng, i=0):
     novelo(p, 0.235, 0.045, 0.05, 0.043, 'BlossomYellowDark', rng)
 
 
-@cid('tu_esquis_parede', 0.95, 0.3, 2.0, 'par de esquis antigos cruzados com bastoes, no suporte; y=0.5', onde='parede')
+@cid('tu_esquis_parede', 0.8, 0.3, 2.0, 'par de esquis antigos cruzados com bastoes, no suporte; y=0.5', onde='parede')
 def esquisParede(p, rng, i=0):
     for y in (0.55, 1.3): laminaFina(p, [(-0.34, y - 0.04), (0.34, y - 0.04), (0.37, y), (0.34, y + 0.04), (-0.34, y + 0.04), (-0.37, y)], 0.026, 'WoodDark', lambda u, v, t: (u, v, t), 0.007)
     for s, z in ((-1, 0.03), (1, 0.066)):
@@ -491,7 +491,7 @@ def esquisParede(p, rng, i=0):
         for s in (-1, 1): tubo(p, [(s * (0.12 if y == 0.55 else 0.02), y + 0.0, 0.02), (s * (0.12 if y == 0.55 else 0.02), y - 0.01, 0.15), (s * (0.12 if y == 0.55 else 0.02), y + 0.03, 0.162)], 0.009, 'Brass', 7, 0.02)
 
 
-@cid('tu_raquetes_parede', 0.72, 0.09, 0.95, 'raquetes de neve de couro trancado cruzadas na parede; y=1.1', onde='parede')
+@cid('tu_raquetes_parede', 0.52, 0.13, 0.86, 'raquetes de neve de couro trancado cruzadas na parede; y=1.1', onde='parede')
 def raquetesParede(p, rng, i=0):
     raquete(p, -0.02, 0.5, 0.0, 1.08, 22)
     raquete(p, 0.02, 0.5, 0.034, 1.08, -22)

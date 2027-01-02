@@ -35,13 +35,15 @@ def lustreCristal(p, rng, i=0):
                 w = a + (t - 1) * 0.09
                 cristal(p, math.cos(w) * (R - 0.0), y + sobe * 0.52 - 0.012 * abs(t - 1), math.sin(w) * (R - 0.0), 0.075 if t == 1 else 0.055, 0.012)
             b = math.tau * (k + 1 + 0.5 * andar) / n
-            for t in range(1, 6):
-                u = t / 6
+            tubo(p, [(math.cos(a + (b - a) * u) * R * 0.985, y + 0.03 - 0.07 * math.sin(math.pi * u), math.sin(a + (b - a) * u) * R * 0.985) for u in (0, 0.25, 0.5, 0.75, 1)], 0.003, ouroEscuro, 3)
+            for t in range(1, 5):
+                u = t / 5
                 w, cai = a + (b - a) * u, 0.07 * math.sin(math.pi * u)
                 cristal(p, math.cos(w) * R * 0.985, y + 0.03 - cai, math.sin(w) * R * 0.985, 0.034, 0.009, 'EyeWhite' if t % 2 else 'Frost', 5)
         aro(p, (0, y - 0.005, 0), R, 0.008, ouroEscuro, 'y', 36, 5)
         for k in range(n):
             a = math.tau * (k + 0.5) / n
+            tubo(p, [(math.cos(a) * (0.03 + (R - 0.03) * u), y + 0.36 * (1 - u) ** 1.8 - 0.01, math.sin(a) * (0.03 + (R - 0.03) * u)) for u in (0, 0.2, 0.4, 0.6, 0.8, 1)], 0.003, ouroEscuro, 3)
             for t in range(6):
                 u = (t + 0.5) / 6
                 r = 0.05 + (R - 0.05) * u
@@ -308,11 +310,11 @@ def estofado(p, w, cor, vies, nu, assentos, d=0.86, h=0.92, pe='classico'):
     for s in (-1, 1): rolo_braco(p, s * (w / 2 - 0.1), -d / 2 + 0.06, d / 2 - 0.05, 0.13, 0.64, 0.08, cor, s)
 
 
-@cid('poltrona_capitone', 0.98, 0.92, 0.96, 'poltrona de couro capitone: caramelo, vinho ou verde', familia='assento', frente=0.5, variantes=3, fundo=True)
+@cid('poltrona_capitone', 0.98, 0.92, 1.0, 'poltrona de couro capitone: caramelo, vinho ou verde', familia='assento', frente=0.5, variantes=3, fundo=True)
 def poltronaCapitone(p, rng, i=0): estofado(p, 0.94, ('Leather', 'BossReserved04', 'TrinitDark')[i], ('CharLeatherDark', 'RotFleshDark', 'PineDark')[i], 4, 1)
 
 
-@cid('sofa_veludo', 2.2, 0.92, 0.96, 'sofa de veludo vinho capitone com tachas douradas e almofadas', familia='assento', frente=0.5, fundo=True)
+@cid('sofa_veludo', 2.2, 0.92, 1.0, 'sofa de veludo vinho capitone com tachas douradas e almofadas', familia='assento', frente=0.5, fundo=True)
 def sofaVeludo(p, rng, i=0):
     estofado(p, 2.16, 'BossReserved04', ouroEscuro, 9, 3)
     travesseiro(p, (-0.72, 0.6, 0.02), 0.4, 0.14, 0.4, ouroEscuro, (8, -72, 0), 6, vies='BrassDark')
@@ -381,7 +383,7 @@ def maco_dinheiro(p, x, y, z, giro=0, cor='TrinitLight', faixa='CharFur'):
         p.d.face([(0.026, 0.0372, 0.024), (0.066, 0.0372, 0.024), (0.066, 0.0372, -0.024), (0.026, 0.0372, -0.024)], 'TrinitMid')
 
 
-@cid('globo_bebidas', 0.95, 0.95, 1.12, 'globo terrestre que abre e guarda bebida: garrafas e copos dentro', fundo=True)
+@cid('globo_bebidas', 0.95, 1.04, 1.4, 'globo terrestre que abre e guarda bebida: garrafas e copos dentro', fundo=True)
 def globoBebidas(p, rng, i=0):
     for k in range(3):
         a = math.tau * k / 3 + 0.5
@@ -416,14 +418,14 @@ def globoBebidas(p, rng, i=0):
         tor(p, [(0.03, 0.52), (0.036, 0.6), (0.031, 0.6), (0.026, 0.535)], 'Frost', 10, (x, 0, z), tampas=(True, True))
 
 
-@cid('gramofone', 0.72, 0.78, 1.12, 'gramofone de corneta dourada em movel com discos (som: ponto a parte)', fundo=True)
+@cid('gramofone', 0.68, 0.6, 1.22, 'gramofone de corneta dourada em movel com discos (som: ponto a parte)', fundo=True)
 def gramofone(p, rng, i=0):
     cx(p, -0.27, 0.06, -0.24, 0.27, 0.42, 0.24, noz, 0.01)
     for x in (-0.24, 0.24):
         for z in (-0.21, 0.21): tor(p, [(0.018, 0), (0.026, 0.03), (0.02, 0.065)], nozEscura, 9, (x, 0, z))
     for k in range(9):
         x = -0.2 + k * 0.045
-        ripa(p, (x, 0.13, 0.232), (x + 0.01, 0.35, 0.232), 0.012, 0.03, ('CharFur', 'BossReserved04', 'CharFur', 'PineMid')[k % 4], 0.002)
+        ripa(p, (x, 0.13, 0.243), (x + 0.01, 0.35, 0.243), 0.012, 0.03, ('CharFur', 'BossReserved04', 'CharFur', 'PineMid')[k % 4], 0.002)
     frisa(p, -0.25, 0.1, 0.25, 0.38, ((0, 0.24), (0, 0.256), (0.02, 0.256), (0.026, 0.241)), nozEscura)
     cx(p, -0.29, 0.42, -0.26, 0.29, 0.45, 0.26, nozEscura, 0.01)
     cx(p, -0.2, 0.45, -0.2, 0.2, 0.6, 0.2, noz, 0.012)
@@ -521,9 +523,9 @@ def cortinaPesada(p, rng, i=0):
             ripa(p, q, (q[0], q[1] - 0.05, q[2]), 0.016, 0.01, ouroEscuro, 0, 'd')
 
 
-@cid('tapete_vermelho', 1.4, 3.6, 0.03, 'passadeira vinho com barra dourada; para escada use tapete_escada(corpo)', solido=None)
+@cid('tapete_vermelho', 1.4, 3.6, 0.03, 'passadeira vinho com barra dourada; para escada use tapete_escada(corpo)', solido=None, fundo=True)
 def tapeteVermelho(p, rng, i=0):
-    bordaTapete(p, 1.3, 3.5, vinhoFundo, 0.018)
+    cx(p, -0.65, 0, -1.75, 0.65, 0.016, 1.75, vinhoFundo, 0.003)
     def cor(a, b):
         d = min(a, 25 - a, b, 69 - b)
         if d in (1, 3): return ouroEscuro
@@ -561,7 +563,7 @@ def vasoGrande(p, rng, i=0):
 @cid('umidor', 0.46, 0.34, 0.4, 'caixa de charutos aberta, com charutos em fila e tampa forrada', onde='tampo', fundo=True)
 def umidor(p, rng, i=0):
     cx(p, -0.21, 0, -0.14, 0.21, 0.016, 0.14, nozEscura, 0.005)
-    for a in ((-0.21, 0.0, -0.14, 0.21, 0.12, -0.12), (-0.21, 0, 0.12, 0.21, 0.12, 0.14), (-0.21, 0, -0.121, -0.19, 0.12, 0.121), (0.19, 0, -0.121, 0.21, 0.12, 0.121)): cx(p, *a, noz, 0.004)
+    for a in ((-0.207, 0.016, -0.137, 0.207, 0.12, -0.12), (-0.207, 0.016, 0.12, 0.207, 0.12, 0.137), (-0.207, 0.016, -0.121, -0.19, 0.12, 0.121), (0.19, 0.016, -0.121, 0.207, 0.12, 0.121)): cx(p, *a, noz, 0.004)
     cx(p, -0.19, 0.06, -0.12, 0.19, 0.07, 0.12, 'LogLight', 0)
     for k in range(13): charuto(p, (-0.171 + k * 0.0285, 0.083, 0.105), (-0.171 + k * 0.0285, 0.083, -0.1))
     for k in range(7): charuto(p, (-0.157 + k * 0.0285, 0.102, 0.105), (-0.157 + k * 0.0285, 0.102, -0.1))
@@ -604,7 +606,7 @@ def caixaChampanhe(p, rng, i=0):
         for z in (-0.105, 0.105): garrafaEspumante(p, x, 0.255, z)
 
 
-@cid('dinheiro_pilha', 0.72, 0.5, 0.36, 'pilha de dinheiro em macos com um saco de moedas; poe em mesa, palete ou cofre', onde='tampo', fundo=True, variantes=2)
+@cid('dinheiro_pilha', 0.72, 0.42, 0.34, 'pilha de dinheiro em macos com um saco de moedas; poe em mesa, palete ou cofre', onde='tampo', fundo=True, variantes=2)
 def dinheiroPilha(p, rng, i=0):
     for a in range(4):
         for b in range(5):

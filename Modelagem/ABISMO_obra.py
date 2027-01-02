@@ -298,6 +298,7 @@ def oitao(b, x, z, yaw, larg, y, h, t, e, dentro='sala', furos=(), seed=1):
                 b.casco([(p, v, zz) for p, v in ((a0, v0), (a1, v0), (c1, v1), (c0, v1)) for zz in (-m, m)])
                 if abs(a0 - c0) > 0.01: b.k.quad((a0, v0 - 0.02, -m), (a0, v0 - 0.02, m), (c0, v1 - 0.02, m), (c0, v1 - 0.02, -m), ef['base'])
                 if abs(a1 - c1) > 0.01: b.k.quad((a1, v0 - 0.02, m), (a1, v0 - 0.02, -m), (c1, v1 - 0.02, -m), (c1, v1 - 0.02, m), ef['base'])
+        if ef.get('oitao'): ef['oitao'](b.d, L, h, t / 2, ef, rng, f)
         if f:
             m = t / 2
             for u, s in ((f['c'] - f['w'] / 2, 1), (f['c'] + f['w'] / 2, -1)):
