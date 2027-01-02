@@ -1,5 +1,5 @@
 import sys, time, ABISMO_base
-sys.stdout.reconfigure(line_buffering=True)
+if hasattr(sys.stdout, 'reconfigure'): sys.stdout.reconfigure(line_buffering=True)
 from LUGAR_tundra_cidade_kit import *
 from OFICINA_acervo_cidade_porto import *
 from OFICINA_chao import Chao, distancia
@@ -55,7 +55,7 @@ def campo_da_cidade(o, chao, raio=99.0, passo=1.5):
 
     def longe(x0, x1, z0, z1): return np.hypot(np.maximum(0, np.maximum(x0 - X, X - x1)), np.maximum(0, np.maximum(z0 - Z, Z - z1)))
     alto = np.zeros(len(X))
-    altos = [(2.0, 52.0, -65.5, -59.0), (19.0, 33.0, -60.0, -55.6)] + [(x - 5.6, x + 5.6, z - 5.6, z + 8.0) for _, x, z, _, y in casas if y]
+    altos = [(2.0, 52.0, -65.5, -59.0), (19.0, 33.0, -60.0, -55.6)] + [(x - 6.8, x + 6.8, z - 6.2, z + 8.0) for _, x, z, _, y in casas if y]
     for i, q in enumerate(altos): alto = np.maximum(alto, altoBairro - 0.12 - 0.1 * (i < 2) - 0.66 * np.maximum(0, longe(*q) - 0.5))
     morro = alto + 0.5 * np.array([ruido(x * 0.16, z * 0.16) for x, z in zip(X, Z)]) * np.clip(alto * (altoBairro - 0.3 - alto), 0, 1) * (np.hypot(X - 25, Z + 51) > 9)
     fundo = np.minimum(np.maximum(morro, 0), fundoRio + 1.35 * np.maximum(0, longe(-meiaRio, meiaRio, rioS + 0.8, rioN - 0.8) - 0.9))
@@ -114,8 +114,9 @@ def ruas(o):
     chao.praca((43, 73, 40.3, 44.4), 'laje', raio=0.0, nome='frente do hospital')
     chao.praca((-85, -55, -13.7, -10.6), 'laje', raio=0.0, nome='frente da delegacia')
     chao.praca((45.8, 50.4, -11, 19), 'laje', raio=0.0, nome='frente do cinema')
-    for q in ((73.9, 76.6, -12.6, 20.6), (50.0, 74.2, 18.8, 20.6), (50.0, 74.2, -12.6, -10.8)): chao.praca(q, 'laje', raio=0.0, nome='volta do cinema')
+    for q in ((73.98, 76.8, -12.8, 20.8), (50.2, 74.2, 18.98, 20.8), (50.2, 74.2, -12.8, -10.98)): chao.praca(q, 'laje_rasa', raio=0.0, nome='volta do cinema')
     chao.beco([(-22.0, 0.0, 24.0), (-55.0, 0.0, 24.0)], 3.4, 'laje_rasa', solta=(1,), nome='beco do mercado', alto=calcadaAlta)
+    chao.trilha([(-54.4, 0.0, 24.0), (-55.6, 0.0, 34.0), (-54.8, 0.0, 50.0), (-55.4, 0.0, 62.0), (-49.0, 0.0, 69.0)], 1.6, 'terra', solta=(1,), nome='trilha do pinhal')
     chao.beco([(28.4, 0.0, 40.2), (28.4, 0.0, 66.0)], 2.8, 'laje_rasa', solta=(1,), nome='beco do hotel', alto=calcadaAlta)
     y = altoBairro
     chao.praca((2.0, 52.0, -65.5, -59.0), 'laje', y=y, raio=2.0, nome='rua alta', alto=0.0)
@@ -127,10 +128,13 @@ def ruas(o):
     for nome, x, z, yaw, yc in casas:
         for u, v, g, w in portas[nome]: chao.liga((*no_mundo((x, z, yaw), u, v, g), w), piso='laje', y=float(yc), **(dict(alto=0.0) if yc else {}))
     for x, z, w, yaw in ((ruaX, 27.2, 7.4, 0), (ruaX, 10.0, 7.4, 0), (ruaX, -12.6, 7.4, 0), (ruaX, 40.8, 7.4, 0), (-9.2, 34, 7.4, 90), (33.0, 34, 7.4, 90), (47, 34, 7.4, 90), (40, 26.6, 6.4, 0), (40, 4, 6.4, 0), (-23, -20, 7.4, 90), (-9.0, -20, 7.4, 90), (-70, -20, 7.4, 90), (ruaX, -55, 7.4, 0)): chao.pedestre(x, z, w, yaw)
+    for folga_, cor in ((1.5, 'BasaltDark'), (3.0, 'CastleStoneDark')):
+        pts = redondo_(rinque[0], rinque[1], rinque[2] + folga_ * 2, rinque[3] + folga_ * 2, 7.0 + folga_, 7)
+        chao.risca([*pts, pts[0]], 0.45, cor)
     for f, corte in ((norte, None), (sul, None)):
         for lado in (-2.66, -1.34): chao.risca([(px + n[0] * lado, pz + n[1] * lado) for (px, pz), n in zip(f.eixo[:, :2], f.lados)], 0.075, 'SteelGrayLight')
     campo_da_cidade(o, chao)
-    chao.grupos['laje']['malha'] = ('fiada', 4.2, 2.8)
+    chao.grupos['laje']['malha'] = ('fiada', 2.7, 1.8)
     chao.prepara()
     eixo = np.arange(-99.0, 99.2, 0.2)
     X, Z = np.meshgrid(eixo, eixo, indexing='ij')
@@ -147,8 +151,16 @@ def rio(o):
             b = bloco('gelo_%d' % (i // 8))
             for j in range(4):
                 z0, z1 = rioS - 0.02 + 12.04 * j / 4, rioS - 0.02 + 12.04 * (j + 1) / 4
-                b.k.quad((a, gelo, z0), (a, gelo, z1), (c, gelo, z1), (c, gelo, z0), 'Ice' if ruido(i * 0.5, j * 0.7) > -0.1 else 'GlacierIce')
+                b.k.quad((a, gelo, z0), (a, gelo, z1), (c, gelo, z1), (c, gelo, z0), 'Ice')
             b.solido(a, gelo - 0.6, rioS, c, gelo, rioN)
+        for i in range(34):
+            x, z, r0 = rng.uniform(-74, 74), rng.uniform(-40, -32), rng.uniform(0.7, 2.2)
+            b, n = bloco('gelo_%d' % int((x + 80) / 32)), 18
+            anel = lambda f, h: [(x + math.cos(math.tau * q / n) * r0 * 1.7 * f * (1 + 0.3 * ruido(i * 3.7 + math.cos(math.tau * q / n), math.sin(math.tau * q / n))), gelo + h, min(rioN - 0.1, max(rioS + 0.1, z + math.sin(math.tau * q / n) * r0 * f * (1 + 0.3 * ruido(i * 3.7 + math.cos(math.tau * q / n), math.sin(math.tau * q / n)))))) for q in range(n)]
+            fora_, dentro_ = anel(1.0, 0.004), anel(0.72, 0.05)
+            for q in range(n):
+                b.k.face([fora_[q], dentro_[q], dentro_[(q + 1) % n], fora_[(q + 1) % n]], corNeve, True, both=True)
+                b.k.face([dentro_[q], (x, gelo + 0.07, min(rioN - 0.1, max(rioS + 0.1, z))), dentro_[(q + 1) % n]], corNeve, True, both=True)
         for i in range(26):
             x, z, g = rng.uniform(-76, 76), rng.uniform(-40.4, -31.6), rng.uniform(0, 180)
             b = bloco('gelo_%d' % int((x + 80) / 32))
@@ -456,11 +468,16 @@ def mina(o):
 
 def rua_viva(o):
     o.poe('pf_bonde', ruaX - 2.0, 45.5, 0, y=0.06)
-    o.poe('pf_quiosque', 30.6, 7.0, -90)
+    o.poe('pf_quiosque', 30.6, 7.0, -90, semente=0)
+    o.poe('pf_quiosque', -3.6, -9.6, 20, semente=1)
+    o.poe('braseiro', 28.6, 17.4, 0)
+    for x, z, g in ((26.0, 20.2, 150), (31.6, 18.8, -115)): o.poe('pf_banco', x, z, g, semente=1)
+    o.poe('pf_treno', 5.0, -10.4, 70, semente=0)
+    for pts, g in (([(-86.4, -14.6), (-58, -14.6), (-36, -14.6)], 180), ([(4, -14.6), (26, -14.6)], 180)): rede_eletrica(o, pts, g)
     for x, z in ((-8.6, 20.6), (-8.6, 4.0), (-8.6, -9.0), (32.6, 20.6), (32.6, -6.0), (12, 25.6), (12, -11.8), (3, 25.6), (21, 25.6)): o.poe('pf_poste', x, z)
     for x, z, yaw in ((-23.4, 57.6, 90), (-23.2, -4, 90), (-23.2, 22, 90), (-36, -14.6, 180), (-58, -14.6, 180), (-86.4, -14.6, 180), (4, -14.6, 180), (26, -14.6, 180), (47.0, 21, -90), (47.0, -8, -90), (56, 28.2, 0), (76, 40.6, 180), (88, 28.2, 0), (-35.9, 84.5, 90), (-8.6, -52, -90), (-8.6, -76, -90), (-26.4, -89, 90), (-33, -57.8, 180), (-52, -57.8, 180)): o.poe('p_poste_rua', x, z, yaw, alcance=16.0, forca=8.0)
     for x, z in ((-66, -45.6), (-44, -45.6), (-30, -45.6), (4, -45.8), (46, -45.6), (68, -45.6), (52, -28.6), (74, -28.6)): o.poe('pf_poste', x, z)
-    for x, z, g, i in ((-3.4, 21.6, 180, 0), (27.6, 21.6, 180, 1), (6, -5.2, 0, 1), (18, -5.2, 0, 0), (-5.0, 1.2, 90, 0), (-5.0, 12.8, 90, 1), (-60, -46.4, 0, 0), (-24.6 - 9, -46.4, 0, 1), (60, -46.4, 0, 0), (-40, -28.0, 180, 1), (30, -28.0, 180, 0), (66, -28.0, 180, 1), (-24.1, 12, 90, 1)): o.poe('pf_banco', x, z, g, semente=i)
+    for x, z, g, i in ((-3.4, 21.6, 180, 0), (6, -5.2, 0, 1), (18, -5.2, 0, 0), (-5.0, 1.2, 90, 0), (-5.0, 12.8, 90, 1), (-60, -46.4, 0, 0), (-24.6 - 9, -46.4, 0, 1), (60, -46.4, 0, 0), (-40, -28.0, 180, 1), (30, -28.0, 180, 0), (66, -28.0, 180, 1), (-24.1, 12, 90, 1)): o.poe('pf_banco', x, z, g, semente=i)
     for x, z, g, i in ((-6.6, 23.8, 150, 0), (30.8, 22.6, -150, 1), (-33, 65.6, 90, 2), (72.4, 41.0, 190, 1)): o.poe('pf_boneco_neve', x, z, g, semente=i)
     for i, (x, z, g) in enumerate(((ruaX + 2.7, 48, 2), (22, 36.9, 91), (42.4, -8, 181), (-44, -17.1, 91), (ruaX - 2.7, -74, 1), (-31, -60.4, 92))): o.poe('pf_carro_neve', x, z, g, y=0.06, semente=i % 4)
     for tipo, x, z, g in (('carro', ruaX + 2.4, 18, 0), ('viatura', -78, -17.4, 90), ('viatura', -62.0, -22.6, -90), ('picape', 52, 36.4, 90), ('jipe', -62, -58.5, 90)): o.ponto(None, 'veiculo', tipo, x, o.terreno(x, z) + 0.06, z, g)
@@ -477,14 +494,22 @@ def rua_viva(o):
 
 
 def pinhal(o):
-    lista = [(-60, 24, 0), (-66, 30, 1), (-58, 36, 2), (-72, 22, 3), (-64, 44, 0), (-75, 38, 2), (-58, 52, 1), (-68, 56, 0), (-52, 64, 2), (-60, 68, 0), (-86, 18, 1), (-50, 83, 1), (-44, 86, 0), (-78, 50, 1),
+    lista = [(-60, 24, 0), (-66, 30, 1), (-58, 36, 2), (-72, 22, 3), (-64, 44, 0), (-75, 38, 2), (-58, 52, 1), (-68, 56, 0), (-60, 68, 0), (-86, 18, 1), (-50, 83, 1), (-44, 86, 0), (-78, 50, 1),
         (0, 74, 0), (6, 82, 2), (16, 74, 1), (24, 78, 0), (14, 88, 3), (34, 72, 2), (44, 76, 0), (66, 72, 2), (2, 90, 1), (76, 62, 3), (-4, 76, 3), (-14, 89, 0), (-20, 89, 3),
         (92, 8, 0), (82, 6, 1), (90, -4, 2), (80, -6, 0), (86, -16, 3), (81, -14, 1),
         (5, -51.5, 1), (12, -52.4, 3), (16.6, -50.2, 0), (36, -51.4, 2), (42, -53, 1), (58, -56, 2), (66, -52.6, 1), (54, -70, 1), (52, -78, 0), (34, -83, 3), (18, -84, 0), (2, -78, 2), (0, -56, 3), (-4, -76, 1), (-3, -86, 0), (4, -88, 3), (72, -58, 0),
         (-32, -51.6, 3), (-42, -52.4, 1), (-88, -50, 0), (-87, -62, 2), (-66, -83, 1), (-78, -83, 3), (-56, -84, 0), (-39.5, -86, 3), (-30, -87, 1), (-92, -8, 1), (-54, -4, 3)]
+    pes = []
     for i, (x, z, q) in enumerate(lista):
         y = min(o.terreno(x + a, z + b) for a in (-0.4, 0, 0.4) for b in (-0.4, 0, 0.4))
         o.poe('pf_pinheiro', x, z, i * 53, y=y, semente=q, **(dict(livre='raiz enterrada na encosta') if y > 0.02 or o.terreno(x + 1, z + 1) > 0.05 else {}))
+        pes.append((x, y, z, i))
+
+    def monta_pes():
+        for x, y, z, i in pes:
+            a, r_ = i * 1.9, 1.25 + 0.5 * ((i * 7) % 5) / 5
+            monte(bloco('pes_%d_%d' % (round(x / 30), round(z / 30))), [(x - math.cos(a) * r_, z - math.sin(a) * r_), (x, z), (x + math.cos(a) * r_, z + math.sin(a) * r_)], r_ * 1.7, 0.34 + 0.12 * (i % 3), o.terreno, i)
+    o.depois.append(monta_pes)
     o.poe('pf_boneco_neve', ruaX, -87, 0, semente=1)
     for x, z in ((-7.4, -12.2), (31.8, 13.2), (30.6, -1.0)): o.poe('pf_pinheiro', x, z, x * 9, semente=3)
 
@@ -522,7 +547,7 @@ def fase(nome):
 
 
 descolaTudo = OFICINA.descola
-OFICINA.descola = lambda o, blocos: descolaTudo(o, {k: b for k, b in blocos.items() if not k.startswith(('fora', 'varal', 'montes', 'campo'))})
+OFICINA.descola = lambda o, blocos: descolaTudo(o, {k: b for k, b in blocos.items() if not k.startswith(('fora', 'varal', 'montes', 'pes', 'campo'))})
 
 
 def pedra_fria():

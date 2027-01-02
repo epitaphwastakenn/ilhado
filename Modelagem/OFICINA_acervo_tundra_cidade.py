@@ -265,20 +265,21 @@ def bonde(p, rng, i):
             tubo(p, [(s * (X + 0.11), 2.9, z), (s * (X + 0.11), 2.9 - h, z)], [0.018, 0.003], 'Ice', 5, em='d')
 
 
-@cid('pf_quiosque', 3.30, 2.70, 3.65, 'quiosque de chocolate quente e patins; atende em +z, porta atrás', fora=True, centra='', frente=0.9, luz=(0, 2.2, 1.0), brilho=('TorchGlow', 9.0, 2.2), familia='rua', fundo=True, solido=[(-1.5, 0, 0.75, 1.5, 1.05, 1.2), (-1.5, 0, -1.2, -1.4, 2.4, 1.2), (1.4, 0, -1.2, 1.5, 2.4, 1.2), (-1.5, 0, -1.2, 0.0, 2.4, -1.1), (-1.6, 2.4, -1.3, 1.6, 2.7, 1.3)])
+@cid('pf_quiosque', 3.30, 2.70, 3.65, 'quiosque de chocolate quente e patins; atende em +z, porta atrás', fora=True, centra='', frente=0.9, luz=(0, 2.2, 1.0), brilho=('TorchGlow', 9.0, 2.2), familia='rua', fundo=True, variantes=2, solido=[(-1.5, 0, 0.75, 1.5, 1.05, 1.2), (-1.5, 0, -1.2, -1.4, 2.4, 1.2), (1.4, 0, -1.2, 1.5, 2.4, 1.2), (-1.5, 0, -1.2, 0.0, 2.4, -1.1), (-1.6, 2.4, -1.3, 1.6, 2.7, 1.3)])
 def quiosque(p, rng, i):
+    listra, texto_ = (('HullRed', 'Bone'), 'CHOCOLATE QUENTE') if i == 0 else (('BossReserved02', 'Bone'), 'ALUGUEL DE PATINS')
     cx(p, -1.5, 0.0, -1.2, 1.5, 0.07, 1.2, 'PlankDark', 0.01)
     for q in range(10):
         a = -1.5 + q * 0.3
-        cx(p, a + 0.004, 0.07, 1.1, a + 0.296, 0.98, 1.2, ('HullRed', 'Bone')[q % 2], 0.008)
+        cx(p, a + 0.004, 0.07, 1.1, a + 0.296, 0.98, 1.2, listra[q % 2], 0.008)
     for s in (-1, 1):
         for q in range(8):
             a = -1.2 + q * 0.3
-            cx(p, s * 1.4, 0.07, a + 0.004, s * 1.5, 2.4, a + 0.296, ('HullRed', 'Bone')[q % 2], 0.008)
-    for q in range(5): cx(p, -1.4 + q * 0.28 + 0.004, 0.07, -1.2, -1.4 + (q + 1) * 0.28 - 0.004, 2.4, -1.1, ('HullRed', 'Bone')[q % 2], 0.008)
+            cx(p, s * 1.4, 0.07, a + 0.004, s * 1.5, 2.4, a + 0.296, listra[q % 2], 0.008)
+    for q in range(5): cx(p, -1.4 + q * 0.28 + 0.004, 0.07, -1.2, -1.4 + (q + 1) * 0.28 - 0.004, 2.4, -1.1, listra[q % 2], 0.008)
     cx(p, -1.62, 0.98, 0.72, 1.62, 1.05, 1.38, 'WoodLight', 0.012)
-    cx(p, -1.5, 2.05, 1.08, 1.5, 2.42, 1.2, 'WoodDark', 0.01)
-    with p.frame(0, 2.235, 1.203): letreiro(p, 'CHOCOLATE QUENTE', (0, 0, 0), 0.2, 'BlossomYellow', largura=2.6)
+    cx(p, -1.5, 1.92, 1.08, 1.5, 2.42, 1.2, 'WoodDark', 0.01)
+    with p.frame(0, 2.1, 1.203): letreiro(p, texto_, (0, 0, 0), 0.2, 'BlossomYellow', largura=2.6)
     topo = [(-1.75, -1.45), (1.75, -1.45), (1.75, 1.6), (-1.75, 1.6)]
     anel = lambda f, y: [(x * f, y, 0.07 + (z - 0.07) * f) for x, z in topo]
     p.aneis([anel(1.0, 2.38), anel(1.0, 2.46), anel(0.12, 3.3)], 'TrinitDark')
@@ -286,12 +287,13 @@ def quiosque(p, rng, i):
     p.aneis([miudo(0.95, 2.52), miudo(1.0, 2.5), miudo(1.02, 2.56), miudo(0.97, 2.66), miudo(0.7, 2.92), miudo(0.3, 3.3), miudo(0.08, 3.42)], branco, liso=True)
     tubo(p, [(0.9, 2.7, -0.6), (0.9, 3.5, -0.6)], 0.09, 'SteelGrayDark', 10)
     tor(p, [(0.15, 3.5), (0.15, 3.53), (0.02, 3.62)], 'SteelGrayDark', 12, (0.9, 0, -0.6))
-    tor(p, [(0.17, 1.05), (0.19, 1.08), (0.19, 1.42), (0.13, 1.5), (0.03, 1.55)], 'Brass', 16, (-0.85, 0, 0.92))
-    tubo(p, [(-0.85, 1.14, 1.09), (-0.85, 1.14, 1.2), (-0.85, 1.09, 1.21)], 0.016, 'BrassDark', 6)
-    for q in range(5):
-        x, z = -0.35 + q * 0.16, 1.05 + 0.1 * (q % 2)
-        tor(p, [(0.036, 1.05), (0.043, 1.15), (0.037, 1.15), (0.035, 1.13)], ('HullRed', 'EyeWhite')[q % 2], 10, (x, 0, z))
-        tor(p, [(0.036, 1.135), (0.0, 1.14)], 'ClothBrown', 10, (x, 0, z))
+    if i == 0:
+        tor(p, [(0.17, 1.05), (0.19, 1.08), (0.19, 1.42), (0.13, 1.5), (0.03, 1.55)], 'Brass', 16, (-0.85, 0, 0.92))
+        tubo(p, [(-0.85, 1.14, 1.09), (-0.85, 1.14, 1.2), (-0.85, 1.09, 1.21)], 0.016, 'BrassDark', 6)
+        for q in range(5):
+            x, z = -0.35 + q * 0.16, 1.05 + 0.1 * (q % 2)
+            tor(p, [(0.036, 1.05), (0.043, 1.15), (0.037, 1.15), (0.035, 1.13)], ('HullRed', 'EyeWhite')[q % 2], 10, (x, 0, z))
+            tor(p, [(0.036, 1.135), (0.0, 1.14)], 'ClothBrown', 10, (x, 0, z))
     cx(p, -1.38, 1.5, -1.09, -0.05, 1.54, -0.85, 'WoodLight', 0.006)
     cx(p, -1.38, 0.9, -1.09, -0.05, 0.94, -0.85, 'WoodLight', 0.006)
     for y in (0.94, 1.54):

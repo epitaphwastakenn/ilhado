@@ -48,7 +48,7 @@ def manta(b, x0, x1, linha, alto=0.26, raio=0.42, sobra=0.09, semente=1, pontas=
     for i in range(len(U) - 1):
         for j in range(len(V) - 1):
             k.face([P[i][j], P[i][j + 1], P[i + 1][j + 1], P[i + 1][j]], corNeve, True)
-            if V[j] < vs[0] + 0.05 or V[j + 1] > vs[-1] - 0.05: k.face([B[i + 1][j], B[i + 1][j + 1], B[i][j + 1], B[i][j]], corSombra)
+            if w1 - w0 < 1.3 or V[j] < vs[0] + 0.05 or V[j + 1] > vs[-1] - 0.05: k.face([B[i + 1][j], B[i + 1][j + 1], B[i][j + 1], B[i][j]], corSombra)
         for j, giro in ((0, 1), (len(V) - 1, -1)): k.face([B[i][j], P[i][j], P[i + 1][j], B[i + 1][j]][::giro], corSombra)
     for i, giro in ((0, -1), (len(U) - 1, 1)):
         for j in range(len(V) - 1): k.face([B[i][j], P[i][j], P[i][j + 1], B[i][j + 1]][::giro], corSombra)
@@ -190,7 +190,7 @@ def monte(b, pts, w, h, y=0.0, semente=1, camada='k'):
         linha += [(p[0] + (q[0] - p[0]) * i / n, p[1] + (q[1] - p[1]) * i / n) for i in range(n)]
     linha.append(pts[-1])
     total = len(linha) - 1
-    k, aneis = getattr(b, camada), []
+    k, aneis, solo = getattr(b, camada), [], y if callable(y) else lambda *_: y
     for i, (x, z) in enumerate(linha):
         a, c = linha[max(0, i - 1)], linha[min(total, i + 1)]
         L = math.hypot(c[0] - a[0], c[1] - a[1]) or 1
@@ -198,8 +198,9 @@ def monte(b, pts, w, h, y=0.0, semente=1, camada='k'):
         ponta = math.sqrt(max(0.0, 1 - (1 - min(1.0, min(i, total - i) / max(1.0, min(2.2, total / 2)))) ** 2))
         alto = h * (1 + 0.45 * ruido(x * 0.5 + semente, z * 0.5)) * ponta
         meia = w / 2 * (0.35 + 0.65 * ponta) * (1 + 0.2 * ruido(x * 0.7, z * 0.7 + semente))
-        aneis.append([(x + nx * u * meia, y - 0.05 + (alto + 0.05) * f, z + nz * u * meia) for u, f in ((-1, 0), (-0.86, 0.42), (-0.5, 0.86), (0.05, 1.0), (0.55, 0.8), (0.88, 0.36), (1, 0))])
+        aneis.append([(x + nx * u * meia, solo(x + nx * u * meia, z + nz * u * meia) - 0.05 + (alto + 0.05) * f, z + nz * u * meia) for u, f in ((-1, 0), (-0.86, 0.42), (-0.5, 0.86), (0.05, 1.0), (0.55, 0.8), (0.88, 0.36), (1, 0))])
     for a, c in zip(aneis, aneis[1:]):
+        k.face([a[6], c[6], c[0], a[0]], corSombra)
         for j in range(6): k.face([a[j], c[j], c[j + 1], a[j + 1]], corNeve, True)
     for anel, giro in ((aneis[0], 1), (aneis[-1], -1)): k.face(anel[::giro], corNeve, True)
 
@@ -241,7 +242,7 @@ def veste(o, c, x0, x1, z0, z1, y0, y1, cor='PlasterWhite', passo=0.92, neve=Tru
                     u = a1 - 0.25 if lado != 'n' else a0 + 0.25
                     x, z = pos(u, 0.09)
                     if solta(x, 1.0, z) and not any(q[0] < u < q[1] for q in furos):
-                        b.k.tube((x, 0.12, z), (x, y1 - 0.12, z), 0.045, None, 8, 'SteelGrayDark')
+                        b.k.tube((x, 0.12, z), (x, y1 + 0.16, z), 0.045, None, 8, 'SteelGrayDark')
                         fora_ = pos(u, 0.3)
                         b.k.tube((x, 0.15, z), (fora_[0], 0.04, fora_[1]), 0.045, None, 8, 'SteelGrayDark')
                         for y in (0.7, (0.7 + y1) / 2, y1 - 0.6): b.d.tube((x, y, z), (x, y + 0.05, z), 0.062, None, 8, 'SteelGrayDark')
