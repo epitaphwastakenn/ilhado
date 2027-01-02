@@ -157,7 +157,7 @@ def louro(f):
 
 
 if __name__ == '__main__':
-    table = dict(galinha=dict(k=1.07, andar=(0.9, 0.34), correr=(4.0, 0.78), senta=0.088, deita=0.075), galo=dict(k=1.24, andar=(1.0, 0.4), correr=(4.5, 0.9), senta=0.1, deita=0.088), pintinho=dict(k=0.3, andar=(0.6, 0.085), correr=(2.6, 0.2), senta=0.03, deita=0.04))
+    table = dict(galinha=dict(k=1.07, andar=(0.9, 0.34), correr=(4.0, 0.78), senta=0.128, deita=0.075), galo=dict(k=1.24, andar=(1.0, 0.4), correr=(4.5, 0.9), senta=0.148, deita=0.088), pintinho=dict(k=0.3, andar=(0.6, 0.085), correr=(2.6, 0.2), senta=0.038, deita=0.04))
     want = [a for a in sys.argv if a in (*table, 'papagaio')]
     for name, c in table.items():
         if want and name not in want: continue
@@ -166,7 +166,7 @@ if __name__ == '__main__':
         if name == 'galo': galo(f, c, solto)
         escorrega(f)
         f.grava()
-        if '-sem' not in sys.argv and '_' not in name: rolo(f, name, None, 8, size=(1900, 280))
+        if '-sem' not in sys.argv and '_' not in name: rolo(f, name, [a for a in sys.argv if a in [c[0] for c in f.clips]] or None, 8, size=(1900, 280))
     if not want or 'papagaio' in want:
         f = abre_bicho('papagaio')
         louro(f)

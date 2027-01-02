@@ -16,7 +16,7 @@ def cavalo(name, coat, baby=False):
     f.bone('crina2', (0, 1.9, 0.78), 'pescoco2')
     f.bone('topete', (0, 2.02, 0.98), 'cabeca')
     f.bone('sela', (0, 1.6, -0.03), 'corpo')
-    f.bone('estriboE', (-0.27, 1.33, 0.06), 'sela', True)
+    f.bone('estriboE', (-0.335, 0.93, 0.08), 'sela', True)
     P = Place((0, 1.93, 0.96), rx(50))
     m = Argila(f, 0.0115, 0.04)
     m.on('pele', coat['pelo'])
@@ -180,7 +180,7 @@ def arreio(f, m, P):
         strap(seat, path, 0.06, 'CharLeatherDark', 'sela', 0.014, lambda p: vec(p[0], p[1] - 1.15, 0))
     for s, e in lados:
         bone = 'estribo' + e
-        top, low = vec(s * 0.292, 1.33, 0.06), vec(s * 0.335, 0.86, 0.08)
+        top, low = vec(s * 0.292, 1.33, 0.06), vec(s * 0.335, 0.975, 0.08)
         strap(seat, [top, mix(top, low, 0.33) + (s * 0.012, 0, 0), mix(top, low, 0.66) + (s * 0.008, 0, 0), low], 0.045, 'CharLeatherDark', bone, 0.014, lambda p, s=s: vec(s, 0, 0))
         ring = [low + vec(0.0, 0.02 - 0.075 + 0.075 * math.cos(a), 0) + vec(0, 0, 0.062 * math.sin(a)) for a in np.linspace(-2.2, 2.2, 9)]
         seat.tube(ring, [0.009] * 9, 'Brass', bone, 6)

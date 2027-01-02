@@ -28,7 +28,6 @@ def crina(f, clip_poses):
             elif name in ('parado', 'descansar'): a, b = 1.2 * onda(t, 2, 0.1), 1.5 * onda(t, 2)
             else: continue
             pose.turns.update(crina1=(0, 0, a * 0.9), crina2=(0, 0, b * 0.9), topete=(-a * 0.5, 0, 0))
-            pose.turns.update(estriboE=(a * 0.5, 0, 0), estriboD=(a * 0.5, 0, 0))
 
 
 def faz(name, moves=None, k=1.0, baby=False, test=True, run=13.0, v=1.7):

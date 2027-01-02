@@ -57,8 +57,8 @@ namespace Ilhado
                 float wide = Mathf.Lerp(0.3f, 0.36f, Mathf.InverseLerp(1.5f, 2.1f, kind.height));
                 saddle.footLeft = Stirrup("estriboE", anchor, new Vector3(-wide, -0.66f, 0.14f));
                 saddle.footRight = Stirrup("estriboD", anchor, new Vector3(wide, -0.66f, 0.14f));
-                saddle.handLeft = Point("MaoE", anchor, new Vector3(-0.07f, 0.2f, 0.4f));
-                saddle.handRight = Point("MaoD", anchor, new Vector3(0.07f, 0.2f, 0.4f));
+                saddle.handLeft = Point("MaoE", anchor, kind.id == "cavalo" ? new Vector3(-0.055f, 0.13f, 0.3f) : new Vector3(-0.07f, 0.2f, 0.4f));
+                saddle.handRight = Point("MaoD", anchor, kind.id == "cavalo" ? new Vector3(0.055f, 0.13f, 0.3f) : new Vector3(0.07f, 0.2f, 0.4f));
             }
             saddle.occupant = player;
             saddleLocal = ReadSaddle(out saddleTilt);

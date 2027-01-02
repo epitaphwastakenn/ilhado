@@ -18,7 +18,7 @@ def fios(p, scale, seed=1, low=0.5):
 def pele(m, scale=150, edge=0.02, soft=0.004, streak=0.26, low=0.5, kind='pelo', bare=('casco', 'ubere', 'couro'), shift=(0, 0, 0), firme=('CharMouth',)):
     def tone(p, n):
         p = p - vec(*shift)
-        hair = fios(p, scale, 3, low) if kind != 'crina' else 0.5 * grain(p * (1, 0.045, 0.5), scale, 2) + 0.5 * grain(p * (1, 0.035, 0.5), scale * 2.1, 5)
+        hair = fios(p, scale, 3, low) if kind != 'crina' else 0.5 * grain((p + p[:, 1:2] * (0, 0, -0.5)) * (0.2, 0.035, 0.8), scale, 2) + 0.5 * grain((p + p[:, 1:2] * (0, 0, -0.5)) * (0.2, 0.03, 0.8), scale * 2.1, 5)
         rim = edge
         if hasattr(m, 'fino'): rim = edge * (1 - 0.72 * ramp(m.fino[1], m.fino[1] * 0.7, np.linalg.norm(p - m.fino[0], axis=1)))
         live = [name for name in m.names if m.of(name)]
@@ -38,7 +38,7 @@ def pele(m, scale=150, edge=0.02, soft=0.004, streak=0.26, low=0.5, kind='pelo',
         if kind == 'la':
             curl = np.abs(grain(p, scale * 0.42, 4) - 0.5) * 2
             return out * (0.8 + 0.3 * curl ** 0.6 + 0.06 * (grain(p, scale, 8) - 0.5))[:, None]
-        if kind == 'crina': out = out + 30 * (ramp(0.5, 0.78, hair) * (0.35 + 0.65 * ramp(-0.2, 0.9, n[:, 1] + 0.4)))[:, None]
+        if kind == 'crina': out = out + 18 * (ramp(0.5, 0.78, hair) * (0.35 + 0.65 * ramp(-0.2, 0.9, n[:, 1] + 0.4)))[:, None]
         naked = np.isin(owner, [live.index(name) for name in bare if name in live])
         force = np.where(naked, 0.1, streak if kind != 'crina' else 0.75)
         wide = 1 + 0.16 * (grain(p, scale * 0.045, 11) - 0.5)

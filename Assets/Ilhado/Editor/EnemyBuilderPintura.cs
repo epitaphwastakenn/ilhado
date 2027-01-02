@@ -21,6 +21,8 @@ namespace Ilhado.EditorTools
             material.SetColor("_BaseColor", Color.white);
             material.SetFloat("_Smoothness", clear ? 0.7f : folder == faunaFolder && IsSeaSkin(file) ? 0.5f : 0.2f);
             material.SetFloat("_Metallic", 0f);
+            material.SetFloat("_EnvironmentReflections", 0f);
+            material.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
             if (shines)
             {
                 material.SetTexture("_EmissionMap", SkinPicture(path + "_luz.png", false));
