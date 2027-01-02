@@ -47,7 +47,7 @@ def casa_a():
     for s, tag, n in ((sala, 'Living', 4), (cozinha, 'Kitchen', 3), (quarto, 'Bedroom', 3), (banheiro, 'Bathroom', 1)): espalha(s, tag, n)
     o.poe('pilha_lenha', 5.7, -1.4, 90)
     pinta_folhas(c, 'PaintGreen')
-    veste(o, c, -4.6, 4.6, -4.9, 3.6, 1.15, p + 3.55)
+    veste(o, c, -4.6, 4.6, -4.9, 3.6, 1.15, p + 3.55, oitao=True)
     fecha_casa(o, c)
 
 
@@ -200,7 +200,7 @@ def casa_c():
             travesseiro(b, -1.7, 1.7, 0.58, -0.02, 0.12, 0.09, 4)
     o.depois.append(placa)
     pinta_folhas(c, 'TimberRedDark')
-    veste(o, c, -4.95, 5.0, -4.9, 3.8, d + 0.05, d + 3.45)
+    veste(o, c, -4.95, 5.0, -4.9, 3.8, d + 0.05, d + 3.45, oitao=True)
     fecha_casa(o, c)
 
 
@@ -308,7 +308,7 @@ def casa_e():
     for s, tag, n in ((sala, 'Living', 5), (quarto, 'Bedroom', 4), (relojoaria, 'Tools', 4)): espalha(s, tag, n)
     o.poe('pilha_lenha', -5.3, -3.0, 90)
     pinta_folhas(c, 'GlacierBlue')
-    veste(o, c, -4.4, 4.65, -4.6, 3.4, d + 0.05, d + 3.45, 'MushroomCream')
+    veste(o, c, -4.4, 4.65, -4.6, 3.4, d + 0.05, d + 3.45, 'MushroomCream', oitao=True)
     fecha_casa(o, c)
 
 

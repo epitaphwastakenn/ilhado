@@ -219,7 +219,7 @@ def furos_no_lado(c, pos, a0, a1, folga):
     return saida
 
 
-def veste(o, c, x0, x1, z0, z1, y0, y1, cor='PlasterWhite', passo=0.92, neve=True, canos=True, livres=()):
+def veste(o, c, x0, x1, z0, z1, y0, y1, cor='PlasterWhite', passo=0.92, neve=True, canos=True, livres=(), oitao=False):
     t = c.te
 
     def faz():
@@ -242,7 +242,7 @@ def veste(o, c, x0, x1, z0, z1, y0, y1, cor='PlasterWhite', passo=0.92, neve=Tru
                     u = a1 - 0.25 if lado != 'n' else a0 + 0.25
                     x, z = pos(u, 0.09)
                     if solta(x, 1.0, z) and not any(q[0] < u < q[1] for q in furos):
-                        b.k.tube((x, 0.12, z), (x, y1 + 0.16, z), 0.045, None, 8, 'SteelGrayDark')
+                        b.k.tube((x, 0.12, z), (x, y1 + (0.15 if oitao and lado in 'ns' else 0.03), z), 0.045, None, 8, 'SteelGrayDark')
                         fora_ = pos(u, 0.3)
                         b.k.tube((x, 0.15, z), (fora_[0], 0.04, fora_[1]), 0.045, None, 8, 'SteelGrayDark')
                         for y in (0.7, (0.7 + y1) / 2, y1 - 0.6): b.d.tube((x, y, z), (x, y + 0.05, z), 0.062, None, 8, 'SteelGrayDark')
